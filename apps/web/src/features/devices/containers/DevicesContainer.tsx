@@ -10,6 +10,8 @@ import {
   useUpdateDevice,
   useDeleteDevice,
   useAssignDevice,
+  useActiveAssignments,
+  useEndAssignment,
 } from '../hooks/useDevices';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceFormDialog } from '../components/DeviceFormDialog';
@@ -25,10 +27,12 @@ export function DevicesContainer() {
   const { data: devices = [] } = useDevices();
   const { data: animals = [] } = useAnimals();
   const { data: farms = [] } = useFarms();
+  const { data: activeAssignments = [] } = useActiveAssignments();
   const createDevice = useCreateDevice();
   const updateDevice = useUpdateDevice();
   const deleteDevice = useDeleteDevice();
   const assignDevice = useAssignDevice();
+  const endAssignment = useEndAssignment();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editDevice, setEditDevice] = useState<Device | null>(null);
@@ -37,6 +41,19 @@ export function DevicesContainer() {
 
   const isSaving = createDevice.isPending || updateDevice.isPending;
   const farmName = (farmId: string) => farms.find((f) => f._id === farmId)?.name ?? '-';
+
+  const animalLabel = (animalId: string) => {
+    const animal = animals.find((a) => a._id === animalId);
+    if (!animal) return '-';
+    return `${animal.earTag}${animal.name ? ` - ${animal.name}` : ''}`;
+  };
+
+  const activeAssignment = (deviceId: string) => {
+    const assignment = activeAssignments.find((a) => a.deviceId === deviceId);
+    return assignment
+      ? { assignmentId: assignment._id, animalLabel: animalLabel(assignment.animalId) }
+      : null;
+  };
 
   // Atama diyaloğunda yalnızca cihazla aynı çiftlikteki hayvanlar listelenir
   // (API de aynı kuralı uygular).
@@ -77,7 +94,9 @@ export function DevicesContainer() {
 
   const columns = createDeviceColumns({
     farmName,
+    activeAssignment,
     onAssign: setAssignDeviceId,
+    onUnassign: (assignmentId) => endAssignment.mutate(assignmentId),
     onEdit: (device) => {
       setEditDevice(device);
       setFormOpen(true);

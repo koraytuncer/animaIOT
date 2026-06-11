@@ -29,6 +29,12 @@ export class AssignmentsController {
     return this.assignmentsService.findByAnimal(animalId, req.user.userId);
   }
 
+  // ':id' route'undan önce gelmeli
+  @Get('active')
+  findActive(@Request() req) {
+    return this.assignmentsService.findActiveForUser(req.user.userId);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseObjectIdPipe) id: string, @Request() req) {
     return this.assignmentsService.findOne(id, req.user.userId);

@@ -28,6 +28,15 @@ export class AssignmentsService {
       .sort({ startDate: -1 });
   }
 
+  /** Kullanıcının cihazlarındaki tüm aktif atamalar (cihaz listesi ekranı için). */
+  async findActiveForUser(userId: string) {
+    const devices = await this.devicesService.findAll(userId);
+    return this.assignmentModel.find({
+      deviceId: { $in: devices.map((device) => device._id) },
+      endDate: null,
+    });
+  }
+
   async findOne(id: string, userId: string) {
     const assignment = await this.assignmentModel.findById(id);
     if (!assignment)

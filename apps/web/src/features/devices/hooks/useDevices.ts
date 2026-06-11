@@ -4,6 +4,7 @@ import { assignmentsService, type CreateAssignmentInput } from '../services/assi
 import type { DeviceCreateValues, DeviceUpdateValues } from '../schemas/deviceSchema';
 
 const DEVICES_KEY = ['devices'] as const;
+const ACTIVE_ASSIGNMENTS_KEY = ['assignments', 'active'] as const;
 
 export function useDevices() {
   return useQuery({
@@ -37,8 +38,25 @@ export function useDeleteDevice() {
   });
 }
 
+export function useActiveAssignments() {
+  return useQuery({
+    queryKey: ACTIVE_ASSIGNMENTS_KEY,
+    queryFn: assignmentsService.getActive,
+  });
+}
+
 export function useAssignDevice() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateAssignmentInput) => assignmentsService.create(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY }),
+  });
+}
+
+export function useEndAssignment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => assignmentsService.end(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY }),
   });
 }

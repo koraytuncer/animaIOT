@@ -1,8 +1,7 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Home, Beef, Cpu, LineChart, LogOut } from 'lucide-react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { NavLink, Outlet } from 'react-router-dom';
+import { Home, Beef, Cpu, LineChart } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { NavUser } from '@/components/common/NavUser';
 
 const navItems = [
   { to: '/farms', label: 'Çiftlikler', icon: Home },
@@ -12,14 +11,6 @@ const navItems = [
 ];
 
 export function MainLayout() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  function handleLogout() {
-    logout();
-    navigate('/login');
-  }
-
   return (
     <div className="flex min-h-screen bg-neutral-50">
       <aside className="flex w-60 flex-col border-r bg-white">
@@ -44,19 +35,16 @@ export function MainLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="border-t p-3">
-          <div className="mb-2 px-3 text-sm text-neutral-500">
-            {user?.firstName} {user?.lastName}
-          </div>
-          <Button variant="ghost" className="w-full justify-start gap-3" onClick={handleLogout}>
-            <LogOut className="h-4 w-4" />
-            Çıkış
-          </Button>
-        </div>
       </aside>
-      <main className="flex-1 overflow-auto">
-        <Outlet />
-      </main>
+      <div className="flex flex-1 flex-col">
+        {/* px-8: sayfa içerikleri p-8 kullanıyor, sağ kenar hizası birebir aynı olmalı */}
+        <header className="flex h-16 items-center justify-end border-b bg-white px-8">
+          <NavUser />
+        </header>
+        <main className="flex-1 overflow-auto">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
