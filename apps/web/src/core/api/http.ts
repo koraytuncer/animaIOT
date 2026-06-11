@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/authStore';
  */
 export const http = axios.create({
   baseURL: '/api',
+  timeout: 15_000,
 });
 
 http.interceptors.request.use((config) => {
@@ -42,6 +43,11 @@ http.interceptors.response.use(
     return response;
   },
   (error: AxiosError<ApiResponse<unknown>>) => {
+    // React Query iptal ettiğinde veya sayfa değişince abort — toast gösterme.
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401) {
       useAuthStore.getState().clear();
       if (window.location.pathname !== '/login') {

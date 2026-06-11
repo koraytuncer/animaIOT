@@ -1,13 +1,36 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { animalsService } from '../services/animalsService';
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
-const ANIMALS_KEY = ['animals'] as const;
+export const ANIMALS_KEY = ['animals'] as const;
 
-export function useAnimals(farmId?: string) {
+export function animalsQueryKey(farmId?: string) {
+  return [...ANIMALS_KEY, farmId ?? 'all'] as const;
+}
+
+type FarmScopedOptions = {
+  enabled?: boolean;
+};
+
+export function useAnimals(farmId?: string, options?: FarmScopedOptions) {
   return useQuery({
-    queryKey: [...ANIMALS_KEY, farmId ?? 'all'],
-    queryFn: () => animalsService.getAll(farmId),
+    queryKey: animalsQueryKey(farmId),
+    queryFn: ({ signal }) => animalsService.getAll(farmId, signal),
+    enabled: options?.enabled ?? true,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function prefetchAnimals(queryClient: QueryClient, farmId: string) {
+  return queryClient.prefetchQuery({
+    queryKey: animalsQueryKey(farmId),
+    queryFn: ({ signal }) => animalsService.getAll(farmId, signal),
   });
 }
 

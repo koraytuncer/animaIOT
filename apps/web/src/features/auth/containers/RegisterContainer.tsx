@@ -10,7 +10,7 @@ export function RegisterContainer() {
 
   function handleSubmit(input: RegisterInput) {
     mutate(input, {
-      onSuccess: () => navigate(ROUTES.farms),
+      onSuccess: () => navigate(ROUTES.home),
       // Hata mesajı merkezî interceptor tarafından gösterilir.
     });
   }

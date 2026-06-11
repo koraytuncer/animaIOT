@@ -2,16 +2,16 @@ import * as React from 'react';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarHeader,
   SidebarRail,
 } from '@/components/ui/sidebar';
+import { NavUser } from '@/components/common/NavUser';
 import { FarmSwitcher } from './FarmSwitcher';
 import { NavMain } from './NavMain';
 
 /**
- * Uygulama kenar çubuğu (shadcn sidebar-07 uyarlaması):
- * üstte çiftlik değiştirici, altında ana menü.
- * Kullanıcı kutusu sidebar'da değil, üst barda (NavUser).
+ * Uygulama kenar çubuğu: üstte çiftlik değiştirici, ortada menü, altta kullanıcı.
  */
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   return (
@@ -22,6 +22,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain />
       </SidebarContent>
+      <SidebarFooter>
+        <NavUser />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

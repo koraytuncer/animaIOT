@@ -1,15 +1,38 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { devicesService } from '../services/devicesService';
 import { assignmentsService, type CreateAssignmentInput } from '../services/assignmentsService';
 import type { DeviceCreateValues, DeviceUpdateValues } from '../schemas/deviceSchema';
 
-const DEVICES_KEY = ['devices'] as const;
+export const DEVICES_KEY = ['devices'] as const;
 const ACTIVE_ASSIGNMENTS_KEY = ['assignments', 'active'] as const;
 
-export function useDevices() {
+export function devicesQueryKey(farmId?: string) {
+  return [...DEVICES_KEY, farmId ?? 'all'] as const;
+}
+
+type FarmScopedOptions = {
+  enabled?: boolean;
+};
+
+export function useDevices(farmId?: string, options?: FarmScopedOptions) {
   return useQuery({
-    queryKey: DEVICES_KEY,
-    queryFn: devicesService.getAll,
+    queryKey: devicesQueryKey(farmId),
+    queryFn: ({ signal }) => devicesService.getAll(farmId, signal),
+    enabled: options?.enabled ?? true,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function prefetchDevices(queryClient: QueryClient, farmId: string) {
+  return queryClient.prefetchQuery({
+    queryKey: devicesQueryKey(farmId),
+    queryFn: ({ signal }) => devicesService.getAll(farmId, signal),
   });
 }
 

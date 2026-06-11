@@ -13,7 +13,11 @@ export class DevicesService {
     private farmsService: FarmsService,
   ) {}
 
-  async findAll(userId: string) {
+  async findAll(userId: string, farmId?: string) {
+    if (farmId) {
+      await this.farmsService.findOne(farmId, userId);
+      return this.deviceModel.find({ farmId: new Types.ObjectId(farmId) });
+    }
     const farmIds = await this.farmsService.getUserFarmIds(userId);
     return this.deviceModel.find({ farmId: { $in: farmIds } });
   }

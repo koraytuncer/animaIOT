@@ -13,13 +13,16 @@ import { createAnimalColumns } from '../components/AnimalColumns';
 import { AnimalFormDialog } from '../components/AnimalFormDialog';
 import type { Animal } from '../types/animalTypes';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
+import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export function AnimalsContainer() {
+  const { activeFarmId, farmId, queryOptions, hydrated } = useActiveFarmScope();
   const { data: taxonomy } = useAnimalTaxonomy();
-  const { data: animals = [] } = useAnimals();
+  const { data: animals = [] } = useAnimals(farmId, queryOptions);
   const { data: farms = [] } = useFarms();
+  const activeFarm = farms.find((farm) => farm._id === activeFarmId);
   const createAnimal = useCreateAnimal();
   const updateAnimal = useUpdateAnimal();
   const deleteAnimal = useDeleteAnimal();
@@ -77,20 +80,30 @@ export function AnimalsContainer() {
     <div className="p-8">
       <PageHeader
         title="Hayvanlar"
+        description={activeFarm ? activeFarm.name : undefined}
         action={
-          <AnimalFormDialog
-            open={formOpen}
-            onOpenChange={handleFormOpenChange}
-            farms={farms}
-            taxonomy={taxonomy}
-            animal={editAnimal}
-            loading={isSaving}
-            onCreate={handleCreate}
-            onUpdate={handleUpdate}
-          />
+          activeFarmId ? (
+            <AnimalFormDialog
+              open={formOpen}
+              onOpenChange={handleFormOpenChange}
+              farms={farms}
+              defaultFarmId={activeFarmId}
+              taxonomy={taxonomy}
+              animal={editAnimal}
+              loading={isSaving}
+              onCreate={handleCreate}
+              onUpdate={handleUpdate}
+            />
+          ) : null
         }
       />
-      <DataTable columns={columns} data={animals} emptyMessage="Henüz hayvan yok" />
+      {!hydrated ? (
+        <p className="text-muted-foreground">Yükleniyor...</p>
+      ) : !activeFarmId ? (
+        <p className="text-muted-foreground">Listelemek için sidebar&apos;dan bir çiftlik seçin.</p>
+      ) : (
+        <DataTable columns={columns} data={animals} emptyMessage="Bu çiftlikte henüz hayvan yok" />
+      )}
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}

@@ -22,11 +22,14 @@ import type {
   DeviceUpdateValues,
   AssignmentFormValues,
 } from '../schemas/deviceSchema';
+import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 
 export function DevicesContainer() {
-  const { data: devices = [] } = useDevices();
-  const { data: animals = [] } = useAnimals();
+  const { activeFarmId, farmId, queryOptions, hydrated } = useActiveFarmScope();
+  const { data: devices = [] } = useDevices(farmId, queryOptions);
+  const { data: animals = [] } = useAnimals(farmId, queryOptions);
   const { data: farms = [] } = useFarms();
+  const activeFarm = farms.find((farm) => farm._id === activeFarmId);
   const { data: activeAssignments = [] } = useActiveAssignments();
   const createDevice = useCreateDevice();
   const updateDevice = useUpdateDevice();
@@ -57,10 +60,7 @@ export function DevicesContainer() {
 
   // Atama diyaloğunda yalnızca cihazla aynı çiftlikteki hayvanlar listelenir
   // (API de aynı kuralı uygular).
-  const assignTarget = devices.find((d) => d._id === assignDeviceId);
-  const assignableAnimals = assignTarget
-    ? animals.filter((a) => a.farmId === assignTarget.farmId)
-    : animals;
+  const assignableAnimals = animals;
 
   function handleFormOpenChange(open: boolean) {
     setFormOpen(open);
@@ -108,19 +108,29 @@ export function DevicesContainer() {
     <div className="p-8">
       <PageHeader
         title="Cihazlar"
+        description={activeFarm ? activeFarm.name : undefined}
         action={
-          <DeviceFormDialog
-            open={formOpen}
-            onOpenChange={handleFormOpenChange}
-            farms={farms}
-            device={editDevice}
-            loading={isSaving}
-            onCreate={handleCreate}
-            onUpdate={handleUpdate}
-          />
+          activeFarmId ? (
+            <DeviceFormDialog
+              open={formOpen}
+              onOpenChange={handleFormOpenChange}
+              farms={farms}
+              defaultFarmId={activeFarmId}
+              device={editDevice}
+              loading={isSaving}
+              onCreate={handleCreate}
+              onUpdate={handleUpdate}
+            />
+          ) : null
         }
       />
-      <DataTable columns={columns} data={devices} emptyMessage="Henüz cihaz yok" />
+      {!hydrated ? (
+        <p className="text-muted-foreground">Yükleniyor...</p>
+      ) : !activeFarmId ? (
+        <p className="text-muted-foreground">Listelemek için sidebar&apos;dan bir çiftlik seçin.</p>
+      ) : (
+        <DataTable columns={columns} data={devices} emptyMessage="Bu çiftlikte henüz cihaz yok" />
+      )}
       <AssignDeviceDialog
         open={assignDeviceId !== null}
         onOpenChange={(open) => !open && setAssignDeviceId(null)}

@@ -3,9 +3,10 @@ import type { Animal } from '../types/animalTypes';
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export const animalsService = {
-  getAll: async (farmId?: string): Promise<Animal[]> => {
+  getAll: async (farmId?: string, signal?: AbortSignal): Promise<Animal[]> => {
     const { data } = await http.get<Animal[]>('/animals', {
       params: farmId ? { farmId } : undefined,
+      signal,
     });
     return data;
   },

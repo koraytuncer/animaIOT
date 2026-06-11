@@ -14,9 +14,13 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { useQueryClient } from '@tanstack/react-query';
+import { prefetchAnimals } from '@/features/animals/hooks/useAnimals';
+import { prefetchDevices } from '@/features/devices/hooks/useDevices';
 import { useFarms, useCreateFarm } from '@/features/farms/hooks/useFarms';
 import { FarmFormDialog } from '@/features/farms/components/FarmFormDialog';
 import type { FarmFormValues } from '@/features/farms/schemas/farmSchema';
+import { usePersistHydrated } from '@/hooks/usePersistHydrated';
 import { useFarmStore } from '@/store/farmStore';
 
 /**
@@ -24,14 +28,24 @@ import { useFarmStore } from '@/store/farmStore';
  * Aktif çiftlik farmStore'da tutulur; "Çiftlik Ekle" mevcut FarmFormDialog'u açar.
  */
 export function FarmSwitcher() {
+  const queryClient = useQueryClient();
   const { isMobile } = useSidebar();
-  const { data: farms = [] } = useFarms();
+  const hydrated = usePersistHydrated();
+  const { data: farms = [], isLoading: farmsLoading } = useFarms();
   const createFarm = useCreateFarm();
   const activeFarmId = useFarmStore((s) => s.activeFarmId);
   const setActiveFarm = useFarmStore((s) => s.setActiveFarm);
+  const startFarmSwitch = useFarmStore((s) => s.startFarmSwitch);
   const [createOpen, setCreateOpen] = useState(false);
 
   const activeFarm = farms.find((farm) => farm._id === activeFarmId) ?? farms[0];
+  const switcherLoading = !hydrated || farmsLoading;
+  const farmTitle = switcherLoading
+    ? 'Yükleniyor...'
+    : (activeFarm?.name ?? 'Çiftlik seçilmedi');
+  const farmSubtitle = switcherLoading
+    ? 'Çiftlikler getiriliyor'
+    : (activeFarm?.city ?? 'Önce bir çiftlik ekleyin');
 
   // Store'daki id silinmiş/başka kullanıcıya ait bir çiftliği gösteriyorsa ilk çiftliğe düş.
   useEffect(() => {
@@ -40,6 +54,14 @@ export function FarmSwitcher() {
       setActiveFarm(farms[0]._id);
     }
   }, [farms, activeFarmId, setActiveFarm]);
+
+  function selectFarm(farmId: string) {
+    if (farmId === activeFarmId) return;
+    startFarmSwitch();
+    void prefetchAnimals(queryClient, farmId);
+    void prefetchDevices(queryClient, farmId);
+    setActiveFarm(farmId);
+  }
 
   function handleCreate(values: FarmFormValues) {
     createFarm.mutate(values, {
@@ -63,12 +85,8 @@ export function FarmSwitcher() {
                 <Warehouse className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">
-                  {activeFarm ? activeFarm.name : 'Çiftlik seçilmedi'}
-                </span>
-                <span className="truncate text-xs">
-                  {activeFarm?.city ?? 'Önce bir çiftlik ekleyin'}
-                </span>
+                <span className="truncate font-medium">{farmTitle}</span>
+                <span className="truncate text-xs">{farmSubtitle}</span>
               </div>
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
@@ -85,7 +103,7 @@ export function FarmSwitcher() {
             {farms.map((farm) => (
               <DropdownMenuItem
                 key={farm._id}
-                onClick={() => setActiveFarm(farm._id)}
+                onClick={() => selectFarm(farm._id)}
                 className="gap-2 p-2"
               >
                 <div className="flex size-6 items-center justify-center rounded-md border">

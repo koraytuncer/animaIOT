@@ -46,6 +46,7 @@ interface DeviceFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   farms: Farm[];
+  defaultFarmId?: string;
   device?: Device | null;
   loading?: boolean;
   onCreate: (values: DeviceCreateValues) => void;
@@ -56,6 +57,7 @@ export function DeviceFormDialog({
   open,
   onOpenChange,
   farms,
+  defaultFarmId,
   device,
   loading,
   onCreate,
@@ -82,9 +84,14 @@ export function DeviceFormDialog({
         status: device.status,
       });
     } else {
-      createForm.reset({ farmId: '', deviceCode: '', firmwareVersion: '', status: 'unknown' });
+      createForm.reset({
+        farmId: defaultFarmId ?? '',
+        deviceCode: '',
+        firmwareVersion: '',
+        status: 'unknown',
+      });
     }
-  }, [open, device, createForm, updateForm]);
+  }, [open, device, defaultFarmId, createForm, updateForm]);
 
   function handleCreateSubmit(values: DeviceCreateValues) {
     onCreate(values);

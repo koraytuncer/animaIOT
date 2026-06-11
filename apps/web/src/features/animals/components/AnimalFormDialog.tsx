@@ -54,6 +54,7 @@ interface AnimalFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   farms: FarmOption[];
+  defaultFarmId?: string;
   taxonomy: AnimalTaxonomy;
   animal?: Animal | null;
   loading?: boolean;
@@ -65,6 +66,7 @@ export function AnimalFormDialog({
   open,
   onOpenChange,
   farms,
+  defaultFarmId,
   taxonomy,
   animal,
   loading,
@@ -112,7 +114,7 @@ export function AnimalFormDialog({
       });
     } else {
       createForm.reset({
-        farmId: '',
+        farmId: defaultFarmId ?? '',
         earTag: '',
         name: '',
         gender: 'female',
@@ -122,7 +124,7 @@ export function AnimalFormDialog({
         status: 'active',
       });
     }
-  }, [open, animal, createForm, updateForm]);
+  }, [open, animal, defaultFarmId, createForm, updateForm]);
 
   function handleCreateSubmit(values: AnimalCreateValues) {
     onCreate(values);

@@ -8,6 +8,7 @@ import { FarmsContainer } from '@/features/farms/containers/FarmsContainer';
 import { AnimalsContainer } from '@/features/animals/containers/AnimalsContainer';
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
 import { TelemetryContainer } from '@/features/telemetry/containers/TelemetryContainer';
+import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
 import { ROUTES } from './paths';
 
 export function AppRoutes() {
@@ -29,13 +30,14 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       >
+        <Route path={ROUTES.home} element={<DashboardContainer />} />
         <Route path={ROUTES.farms} element={<FarmsContainer />} />
         <Route path={ROUTES.animals} element={<AnimalsContainer />} />
         <Route path={ROUTES.devices} element={<DevicesContainer />} />
         <Route path={ROUTES.telemetry} element={<TelemetryContainer />} />
       </Route>
 
-      <Route path="*" element={<Navigate to={ROUTES.farms} replace />} />
+      <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
     </Routes>
   );
 }
