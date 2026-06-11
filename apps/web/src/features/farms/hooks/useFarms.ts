@@ -1,0 +1,28 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { farmsService } from '../services/farmsService';
+import type { FarmFormValues } from '../schemas/farmSchema';
+
+const FARMS_KEY = ['farms'] as const;
+
+export function useFarms() {
+  return useQuery({
+    queryKey: FARMS_KEY,
+    queryFn: farmsService.getAll,
+  });
+}
+
+export function useCreateFarm() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: FarmFormValues) => farmsService.create(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FARMS_KEY }),
+  });
+}
+
+export function useDeleteFarm() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => farmsService.remove(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FARMS_KEY }),
+  });
+}

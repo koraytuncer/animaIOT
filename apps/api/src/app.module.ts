@@ -1,0 +1,30 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import { AuthModule } from './modules/auth/auth.module';
+import { FarmsModule } from './modules/farms/farms.module';
+import { AnimalsModule } from './modules/animals/animals.module';
+import { DevicesModule } from './modules/devices/devices.module';
+import { AssignmentsModule } from './modules/assignments/assignments.module';
+import { TelemetryModule } from './modules/telemetry/telemetry.module';
+import { OtaModule } from './modules/ota/ota.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        uri: config.get<string>('MONGO_URI'),
+      }),
+    }),
+    AuthModule,
+    FarmsModule,
+    AnimalsModule,
+    DevicesModule,
+    AssignmentsModule,
+    TelemetryModule,
+    OtaModule,
+  ],
+})
+export class AppModule {}
