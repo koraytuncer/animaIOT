@@ -1,22 +1,28 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Device, DeviceDocument } from './device.schema';
 import { CreateDeviceDto, UpdateDeviceDto } from './devices.dto';
+import { FarmsService } from '../farms/farms.service';
+import { MESSAGES } from '../../common/messages';
 
 @Injectable()
 export class DevicesService {
   constructor(
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
+    private farmsService: FarmsService,
   ) {}
 
-  async findAll() {
-    return this.deviceModel.find();
+  async findAll(userId: string) {
+    const farmIds = await this.farmsService.getUserFarmIds(userId);
+    return this.deviceModel.find({ farmId: { $in: farmIds } });
   }
 
-  async findOne(id: string) {
+  /** Sahiplik doğrulamalı tekil erişim — diğer modüller de bunu kullanır. */
+  async findOne(id: string, userId: string) {
     const device = await this.deviceModel.findById(id);
-    if (!device) throw new NotFoundException('Device not found');
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    await this.farmsService.findOne(device.farmId.toString(), userId);
     return device;
   }
 
@@ -24,17 +30,28 @@ export class DevicesService {
     return this.deviceModel.findOne({ deviceCode });
   }
 
-  async create(dto: CreateDeviceDto) {
-    return this.deviceModel.create(dto);
+  async create(userId: string, dto: CreateDeviceDto) {
+    await this.farmsService.findOne(dto.farmId, userId);
+    return this.deviceModel.create({
+      ...dto,
+      farmId: new Types.ObjectId(dto.farmId),
+    });
   }
 
-  async update(id: string, dto: UpdateDeviceDto) {
-    await this.findOne(id);
-    return this.deviceModel.findByIdAndUpdate(id, dto, { new: true });
+  async update(id: string, userId: string, dto: UpdateDeviceDto) {
+    await this.findOne(id, userId);
+    const { farmId, ...rest } = dto;
+    const updates: Record<string, unknown> = { ...rest };
+    if (farmId) {
+      // Devredilen çiftlik de aynı kullanıcıya ait olmalı
+      await this.farmsService.findOne(farmId, userId);
+      updates.farmId = new Types.ObjectId(farmId);
+    }
+    return this.deviceModel.findByIdAndUpdate(id, updates, { new: true });
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
+  async remove(id: string, userId: string) {
+    await this.findOne(id, userId);
     await this.deviceModel.findByIdAndDelete(id);
   }
 

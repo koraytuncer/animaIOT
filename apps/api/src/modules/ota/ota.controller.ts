@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Body, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OtaService } from './ota.service';
 import { CreateFirmwareDto } from './ota.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
+import { MESSAGES } from '../../common/messages';
 
 @Controller('ota')
 export class OtaController {
@@ -17,7 +19,8 @@ export class OtaController {
   }
 
   @Post('release')
-  @ResponseMessage('Firmware yayınlandı')
+  @UseGuards(JwtAuthGuard)
+  @ResponseMessage(MESSAGES.ota.success.released)
   release(@Body() dto: CreateFirmwareDto) {
     return this.otaService.release(dto);
   }

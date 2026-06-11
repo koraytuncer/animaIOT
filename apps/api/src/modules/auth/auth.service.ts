@@ -9,6 +9,7 @@ import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { User, UserDocument } from './user.schema';
 import { RegisterDto, LoginDto } from './auth.dto';
+import { MESSAGES } from '../../common/messages';
 
 @Injectable()
 export class AuthService {
@@ -19,7 +20,7 @@ export class AuthService {
 
   async register(dto: RegisterDto) {
     const existing = await this.userModel.findOne({ email: dto.email });
-    if (existing) throw new ConflictException('Email already in use');
+    if (existing) throw new ConflictException(MESSAGES.auth.error.emailInUse);
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const user = await this.userModel.create({
@@ -35,10 +36,12 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.userModel.findOne({ email: dto.email });
-    if (!user) throw new UnauthorizedException('Invalid credentials');
+    if (!user)
+      throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
-    if (!valid) throw new UnauthorizedException('Invalid credentials');
+    if (!valid)
+      throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
 
     return this.signToken(user);
   }

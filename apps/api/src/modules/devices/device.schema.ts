@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export type DeviceDocument = Device & Document;
 
@@ -11,6 +11,10 @@ export enum DeviceStatus {
 
 @Schema({ timestamps: true })
 export class Device {
+  /** Cihazın şu an atandığı çiftlik; devir = bu alanın güncellenmesi. */
+  @Prop({ type: Types.ObjectId, required: true, ref: 'Farm' })
+  farmId: Types.ObjectId;
+
   @Prop({ required: true, unique: true })
   deviceCode: string;
 

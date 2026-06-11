@@ -8,12 +8,15 @@ import { Model, Types } from 'mongoose';
 import { Animal, AnimalDocument } from './animal.schema';
 import { AnimalTypesService } from './animal-types.service';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
+import { FarmsService } from '../farms/farms.service';
+import { MESSAGES } from '../../common/messages';
 
 @Injectable()
 export class AnimalsService {
   constructor(
     @InjectModel(Animal.name) private animalModel: Model<AnimalDocument>,
     private animalTypesService: AnimalTypesService,
+    private farmsService: FarmsService,
   ) {}
 
   private async assertTaxonomy(dto: {
@@ -26,28 +29,36 @@ export class AnimalsService {
     } catch (error) {
       const code = error instanceof Error ? error.message : 'INVALID_TAXONOMY';
       const messages: Record<string, string> = {
-        INVALID_GENDER: 'Geçersiz cinsiyet',
-        INVALID_ANIMAL_TYPE: 'Geçersiz hayvan tipi',
-        INVALID_BREED: 'Seçilen ırk hayvan tipi ile uyumlu değil',
+        INVALID_GENDER: MESSAGES.animals.error.invalidGender,
+        INVALID_ANIMAL_TYPE: MESSAGES.animals.error.invalidAnimalType,
+        INVALID_BREED: MESSAGES.animals.error.invalidBreed,
       };
       throw new BadRequestException(
-        messages[code] ?? 'Geçersiz hayvan sınıflandırması',
+        messages[code] ?? MESSAGES.animals.error.invalidTaxonomy,
       );
     }
   }
 
-  async findAll(farmId?: string) {
-    const filter = farmId ? { farmId: new Types.ObjectId(farmId) } : {};
-    return this.animalModel.find(filter);
+  async findAll(userId: string, farmId?: string) {
+    if (farmId) {
+      // Çiftlik bu kullanıcıya ait mi? (404/403 farmsService'ten gelir)
+      await this.farmsService.findOne(farmId, userId);
+      return this.animalModel.find({ farmId: new Types.ObjectId(farmId) });
+    }
+    const farmIds = await this.farmsService.getUserFarmIds(userId);
+    return this.animalModel.find({ farmId: { $in: farmIds } });
   }
 
-  async findOne(id: string) {
+  /** Sahiplik doğrulamalı tekil erişim — diğer modüller de bunu kullanır. */
+  async findOne(id: string, userId: string) {
     const animal = await this.animalModel.findById(id);
-    if (!animal) throw new NotFoundException('Animal not found');
+    if (!animal) throw new NotFoundException(MESSAGES.animals.error.notFound);
+    await this.farmsService.findOne(animal.farmId.toString(), userId);
     return animal;
   }
 
-  async create(dto: CreateAnimalDto) {
+  async create(userId: string, dto: CreateAnimalDto) {
+    await this.farmsService.findOne(dto.farmId, userId);
     await this.assertTaxonomy(dto);
     return this.animalModel.create({
       ...dto,
@@ -55,8 +66,8 @@ export class AnimalsService {
     });
   }
 
-  async update(id: string, dto: UpdateAnimalDto) {
-    const existing = await this.findOne(id);
+  async update(id: string, userId: string, dto: UpdateAnimalDto) {
+    const existing = await this.findOne(id, userId);
     const merged = {
       gender: dto.gender ?? existing.gender,
       animalType: dto.animalType ?? existing.animalType,
@@ -66,8 +77,8 @@ export class AnimalsService {
     return this.animalModel.findByIdAndUpdate(id, dto, { new: true });
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
+  async remove(id: string, userId: string) {
+    await this.findOne(id, userId);
     await this.animalModel.findByIdAndDelete(id);
   }
 }

@@ -10,5 +10,6 @@ import { FarmsController } from './farms.controller';
   ],
   controllers: [FarmsController],
   providers: [FarmsService],
+  exports: [FarmsService],
 })
 export class FarmsModule {}

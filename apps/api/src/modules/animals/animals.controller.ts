@@ -7,6 +7,7 @@ import {
   Body,
   Param,
   Query,
+  Request,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -15,6 +16,8 @@ import { AnimalTypesService } from './animal-types.service';
 import type { AnimalTaxonomy } from './animal-taxonomy.types';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
+import { MESSAGES } from '../../common/messages';
+import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 
 @UseGuards(JwtAuthGuard)
 @Controller('animals')
@@ -30,30 +33,34 @@ export class AnimalsController {
   }
 
   @Get()
-  findAll(@Query('farmId') farmId?: string) {
-    return this.animalsService.findAll(farmId);
+  findAll(@Request() req, @Query('farmId', ParseObjectIdPipe) farmId?: string) {
+    return this.animalsService.findAll(req.user.userId, farmId);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.animalsService.findOne(id);
+  findOne(@Param('id', ParseObjectIdPipe) id: string, @Request() req) {
+    return this.animalsService.findOne(id, req.user.userId);
   }
 
   @Post()
-  @ResponseMessage('Hayvan oluşturuldu')
-  create(@Body() dto: CreateAnimalDto) {
-    return this.animalsService.create(dto);
+  @ResponseMessage(MESSAGES.animals.success.created)
+  create(@Request() req, @Body() dto: CreateAnimalDto) {
+    return this.animalsService.create(req.user.userId, dto);
   }
 
   @Put(':id')
-  @ResponseMessage('Hayvan güncellendi')
-  update(@Param('id') id: string, @Body() dto: UpdateAnimalDto) {
-    return this.animalsService.update(id, dto);
+  @ResponseMessage(MESSAGES.animals.success.updated)
+  update(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Request() req,
+    @Body() dto: UpdateAnimalDto,
+  ) {
+    return this.animalsService.update(id, req.user.userId, dto);
   }
 
   @Delete(':id')
-  @ResponseMessage('Hayvan silindi')
-  remove(@Param('id') id: string) {
-    return this.animalsService.remove(id);
+  @ResponseMessage(MESSAGES.animals.success.deleted)
+  remove(@Param('id', ParseObjectIdPipe) id: string, @Request() req) {
+    return this.animalsService.remove(id, req.user.userId);
   }
 }

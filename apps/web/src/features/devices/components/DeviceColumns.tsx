@@ -4,12 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import type { Device } from '../types/deviceTypes';
 
 interface DeviceColumnsDeps {
+  farmName: (farmId: string) => string;
   onAssign: (deviceId: string) => void;
   onEdit: (device: Device) => void;
   onDelete: (id: string) => void;
 }
 
 export function createDeviceColumns({
+  farmName,
   onAssign,
   onEdit,
   onDelete,
@@ -19,6 +21,11 @@ export function createDeviceColumns({
       accessorKey: 'deviceCode',
       header: 'Cihaz Kodu',
       cell: ({ row }) => <span className="font-medium">{row.original.deviceCode}</span>,
+    },
+    {
+      accessorKey: 'farmId',
+      header: 'Çiftlik',
+      cell: ({ row }) => farmName(row.original.farmId),
     },
     {
       accessorKey: 'firmwareVersion',

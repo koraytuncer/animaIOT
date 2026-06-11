@@ -11,7 +11,7 @@ export class Animal {
   @Prop({ type: Types.ObjectId, required: true, ref: 'Farm' })
   farmId: Types.ObjectId;
 
-  @Prop({ required: true })
+  @Prop({ required: true, unique: true })
   earTag: string;
 
   @Prop()

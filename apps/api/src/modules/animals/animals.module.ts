@@ -5,6 +5,7 @@ import { AnimalType, AnimalTypeSchema } from './animal-type.schema';
 import { AnimalsService } from './animals.service';
 import { AnimalTypesService } from './animal-types.service';
 import { AnimalsController } from './animals.controller';
+import { FarmsModule } from '../farms/farms.module';
 
 @Module({
   imports: [
@@ -12,9 +13,10 @@ import { AnimalsController } from './animals.controller';
       { name: Animal.name, schema: AnimalSchema },
       { name: AnimalType.name, schema: AnimalTypeSchema },
     ]),
+    FarmsModule,
   ],
   controllers: [AnimalsController],
   providers: [AnimalsService, AnimalTypesService],
-  exports: [AnimalTypesService],
+  exports: [AnimalsService, AnimalTypesService],
 })
 export class AnimalsModule {}

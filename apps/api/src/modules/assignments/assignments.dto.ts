@@ -1,9 +1,10 @@
-import { IsString } from 'class-validator';
+import { IsMongoId } from 'class-validator';
+import { MESSAGES } from '../../common/messages';
 
 export class CreateAssignmentDto {
-  @IsString()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
   animalId: string;
 
-  @IsString()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
   deviceId: string;
 }

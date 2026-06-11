@@ -48,25 +48,43 @@ export class TelemetryService {
     });
   }
 
-  async getLatest(animalId: string) {
-    const deviceId =
-      await this.assignmentsService.getActiveDeviceForAnimal(animalId);
-    if (!deviceId) return null;
-
-    return this.telemetryModel.findOne({ deviceId }).sort({ timestamp: -1 });
+  /**
+   * Hayvanın atama pencereleri: her atama için {cihaz, [start, end]} aralığı.
+   * Cihazın başka hayvanda olduğu dönemlerin verisi böylece dışarıda kalır,
+   * hayvanın önceki cihazlardaki geçmişi ise dahil olur.
+   * (findByAnimal sahiplik doğrulamasını da yapar.)
+   */
+  private async getAssignmentWindows(animalId: string, userId: string) {
+    const assignments = await this.assignmentsService.findByAnimal(
+      animalId,
+      userId,
+    );
+    return assignments.map((assignment) => ({
+      deviceId: assignment.deviceId,
+      timestamp: {
+        $gte: assignment.startDate,
+        $lte: assignment.endDate ?? new Date(),
+      },
+    }));
   }
 
-  async getHistory(animalId: string, from?: string, to?: string) {
-    const deviceId =
-      await this.assignmentsService.getActiveDeviceForAnimal(animalId);
-    if (!deviceId) return [];
+  async getLatest(animalId: string, userId: string) {
+    const windows = await this.getAssignmentWindows(animalId, userId);
+    if (!windows.length) return null;
+    return this.telemetryModel.findOne({ $or: windows }).sort({ timestamp: -1 });
+  }
 
-    const filter: Record<string, unknown> = { deviceId };
+  async getHistory(animalId: string, userId: string, from?: string, to?: string) {
+    const windows = await this.getAssignmentWindows(animalId, userId);
+    if (!windows.length) return [];
+
+    const filter: Record<string, unknown> = { $or: windows };
     if (from || to) {
-      filter.timestamp = {};
-      if (from)
-        (filter.timestamp as Record<string, unknown>).$gte = new Date(from);
-      if (to) (filter.timestamp as Record<string, unknown>).$lte = new Date(to);
+      const range: Record<string, Date> = {};
+      if (from) range.$gte = new Date(from);
+      if (to) range.$lte = new Date(to);
+      // Üst seviye timestamp filtresi pencere aralıklarıyla AND'lenir
+      filter.timestamp = range;
     }
 
     return this.telemetryModel.find(filter).sort({ timestamp: -1 }).limit(1000);

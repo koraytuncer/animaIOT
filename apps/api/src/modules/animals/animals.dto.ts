@@ -1,8 +1,15 @@
-import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsDateString,
+  IsMongoId,
+} from 'class-validator';
 import { AnimalGender, AnimalStatus } from './animal.enums';
+import { MESSAGES } from '../../common/messages';
 
 export class CreateAnimalDto {
-  @IsString()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
   farmId: string;
 
   @IsString()

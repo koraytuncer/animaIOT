@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
+import { useFarms } from '@/features/farms/hooks/useFarms';
 import {
   useDevices,
   useCreateDevice,
@@ -23,6 +24,7 @@ import type {
 export function DevicesContainer() {
   const { data: devices = [] } = useDevices();
   const { data: animals = [] } = useAnimals();
+  const { data: farms = [] } = useFarms();
   const createDevice = useCreateDevice();
   const updateDevice = useUpdateDevice();
   const deleteDevice = useDeleteDevice();
@@ -34,6 +36,14 @@ export function DevicesContainer() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const isSaving = createDevice.isPending || updateDevice.isPending;
+  const farmName = (farmId: string) => farms.find((f) => f._id === farmId)?.name ?? '-';
+
+  // Atama diyaloğunda yalnızca cihazla aynı çiftlikteki hayvanlar listelenir
+  // (API de aynı kuralı uygular).
+  const assignTarget = devices.find((d) => d._id === assignDeviceId);
+  const assignableAnimals = assignTarget
+    ? animals.filter((a) => a.farmId === assignTarget.farmId)
+    : animals;
 
   function handleFormOpenChange(open: boolean) {
     setFormOpen(open);
@@ -66,6 +76,7 @@ export function DevicesContainer() {
   }
 
   const columns = createDeviceColumns({
+    farmName,
     onAssign: setAssignDeviceId,
     onEdit: (device) => {
       setEditDevice(device);
@@ -82,6 +93,7 @@ export function DevicesContainer() {
           <DeviceFormDialog
             open={formOpen}
             onOpenChange={handleFormOpenChange}
+            farms={farms}
             device={editDevice}
             loading={isSaving}
             onCreate={handleCreate}
@@ -93,7 +105,7 @@ export function DevicesContainer() {
       <AssignDeviceDialog
         open={assignDeviceId !== null}
         onOpenChange={(open) => !open && setAssignDeviceId(null)}
-        animals={animals}
+        animals={assignableAnimals}
         loading={assignDevice.isPending}
         onSubmit={handleAssign}
       />

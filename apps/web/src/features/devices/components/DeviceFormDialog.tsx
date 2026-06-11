@@ -34,6 +34,7 @@ import {
   type DeviceUpdateValues,
 } from '../schemas/deviceSchema';
 import type { Device, DeviceStatus } from '../types/deviceTypes';
+import type { Farm } from '@/features/farms/types/farmTypes';
 
 const STATUS_OPTIONS: { value: DeviceStatus; label: string }[] = [
   { value: 'online', label: 'Çevrimiçi' },
@@ -44,6 +45,7 @@ const STATUS_OPTIONS: { value: DeviceStatus; label: string }[] = [
 interface DeviceFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  farms: Farm[];
   device?: Device | null;
   loading?: boolean;
   onCreate: (values: DeviceCreateValues) => void;
@@ -53,6 +55,7 @@ interface DeviceFormDialogProps {
 export function DeviceFormDialog({
   open,
   onOpenChange,
+  farms,
   device,
   loading,
   onCreate,
@@ -62,23 +65,24 @@ export function DeviceFormDialog({
 
   const createForm = useForm<DeviceCreateValues>({
     resolver: zodResolver(deviceCreateSchema),
-    defaultValues: { deviceCode: '', firmwareVersion: '', status: 'unknown' },
+    defaultValues: { farmId: '', deviceCode: '', firmwareVersion: '', status: 'unknown' },
   });
 
   const updateForm = useForm<DeviceUpdateValues>({
     resolver: zodResolver(deviceUpdateSchema),
-    defaultValues: { firmwareVersion: '', status: 'unknown' },
+    defaultValues: { farmId: '', firmwareVersion: '', status: 'unknown' },
   });
 
   useEffect(() => {
     if (!open) return;
     if (device) {
       updateForm.reset({
+        farmId: device.farmId,
         firmwareVersion: device.firmwareVersion ?? '',
         status: device.status,
       });
     } else {
-      createForm.reset({ deviceCode: '', firmwareVersion: '', status: 'unknown' });
+      createForm.reset({ farmId: '', deviceCode: '', firmwareVersion: '', status: 'unknown' });
     }
   }, [open, device, createForm, updateForm]);
 
@@ -112,6 +116,30 @@ export function DeviceFormDialog({
                 <p className="text-muted-foreground">Cihaz Kodu</p>
                 <p className="font-medium">{device.deviceCode}</p>
               </div>
+              <FormField
+                control={updateForm.control}
+                name="farmId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Çiftlik</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Çiftlik seçin" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {farms.map((farm) => (
+                          <SelectItem key={farm._id} value={farm._id}>
+                            {farm.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={updateForm.control}
                 name="firmwareVersion"
@@ -159,6 +187,30 @@ export function DeviceFormDialog({
         ) : (
           <Form {...createForm}>
             <form onSubmit={createForm.handleSubmit(handleCreateSubmit)} className="space-y-4">
+              <FormField
+                control={createForm.control}
+                name="farmId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Çiftlik</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Çiftlik seçin" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {farms.map((farm) => (
+                          <SelectItem key={farm._id} value={farm._id}>
+                            {farm.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={createForm.control}
                 name="deviceCode"
