@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useFarmStore } from '@/store/farmStore';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -22,6 +23,7 @@ function initials(name: string) {
 /** Üst bardaki kullanıcı kutusu: avatar + ad/e-posta, menüde çıkış. */
 export function NavUser() {
   const { user, logout } = useAuth();
+  const clearActiveFarm = useFarmStore((s) => s.clear);
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -30,6 +32,7 @@ export function NavUser() {
   const label = initials(name);
 
   function handleLogout() {
+    clearActiveFarm();
     logout();
     navigate('/login', { replace: true });
   }

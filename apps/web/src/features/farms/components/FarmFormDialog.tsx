@@ -28,6 +28,8 @@ interface FarmFormDialogProps {
   onOpenChange: (open: boolean) => void;
   farm?: Farm | null;
   loading?: boolean;
+  /** false verilirse "Yeni Çiftlik" trigger butonu render edilmez (dışarıdan açılır, örn. sidebar). */
+  showTrigger?: boolean;
   onCreate: (values: FarmFormValues) => void;
   onUpdate: (values: FarmFormValues) => void;
 }
@@ -37,6 +39,7 @@ export function FarmFormDialog({
   onOpenChange,
   farm,
   loading,
+  showTrigger = true,
   onCreate,
   onUpdate,
 }: FarmFormDialogProps) {
@@ -67,7 +70,7 @@ export function FarmFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {!isEdit && (
+      {!isEdit && showTrigger && (
         <DialogTrigger asChild>
           <Button>
             <Plus className="h-4 w-4" /> Yeni Çiftlik
