@@ -9,7 +9,9 @@ import { AssignmentsModule } from '../assignments/assignments.module';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Telemetry.name, schema: TelemetrySchema }]),
+    MongooseModule.forFeature([
+      { name: Telemetry.name, schema: TelemetrySchema },
+    ]),
     DevicesModule,
     AssignmentsModule,
   ],

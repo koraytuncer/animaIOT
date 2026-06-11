@@ -6,7 +6,9 @@ import { CreateDeviceDto, UpdateDeviceDto } from './devices.dto';
 
 @Injectable()
 export class DevicesService {
-  constructor(@InjectModel(Device.name) private deviceModel: Model<DeviceDocument>) {}
+  constructor(
+    @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
+  ) {}
 
   async findAll() {
     return this.deviceModel.find();

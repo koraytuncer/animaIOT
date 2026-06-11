@@ -1,6 +1,6 @@
 import { http } from '@/core/api/http';
 import type { Animal } from '../types/animalTypes';
-import type { AnimalFormValues } from '../schemas/animalSchema';
+import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export const animalsService = {
   getAll: async (farmId?: string): Promise<Animal[]> => {
@@ -10,8 +10,13 @@ export const animalsService = {
     return data;
   },
 
-  create: async (input: AnimalFormValues): Promise<Animal> => {
+  create: async (input: AnimalCreateValues): Promise<Animal> => {
     const { data } = await http.post<Animal>('/animals', input);
+    return data;
+  },
+
+  update: async (id: string, input: AnimalUpdateValues): Promise<Animal> => {
+    const { data } = await http.put<Animal>(`/animals/${id}`, input);
     return data;
   },
 

@@ -5,7 +5,11 @@ import { OtaService } from './ota.service';
 import { OtaController } from './ota.controller';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Firmware.name, schema: FirmwareSchema }])],
+  imports: [
+    MongooseModule.forFeature([
+      { name: Firmware.name, schema: FirmwareSchema },
+    ]),
+  ],
   controllers: [OtaController],
   providers: [OtaService],
 })

@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
-import { AnimalStatus } from './animal.schema';
+import { AnimalGender, AnimalStatus } from './animal.enums';
 
 export class CreateAnimalDto {
   @IsString()
@@ -12,13 +12,14 @@ export class CreateAnimalDto {
   @IsString()
   name?: string;
 
-  @IsOptional()
-  @IsString()
-  species?: string;
+  @IsEnum(AnimalGender)
+  gender: AnimalGender;
 
-  @IsOptional()
   @IsString()
-  breed?: string;
+  animalType: string;
+
+  @IsString()
+  breed: string;
 
   @IsOptional()
   @IsDateString()
@@ -35,8 +36,12 @@ export class UpdateAnimalDto {
   name?: string;
 
   @IsOptional()
+  @IsEnum(AnimalGender)
+  gender?: AnimalGender;
+
+  @IsOptional()
   @IsString()
-  species?: string;
+  animalType?: string;
 
   @IsOptional()
   @IsString()

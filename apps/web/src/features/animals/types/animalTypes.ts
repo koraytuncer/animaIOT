@@ -5,8 +5,9 @@ export interface Animal {
   farmId: string;
   earTag: string;
   name?: string;
-  species?: string;
-  breed?: string;
+  gender: string;
+  animalType: string;
+  breed: string;
   birthDate?: string;
   status: AnimalStatus;
 }

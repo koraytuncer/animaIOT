@@ -3,23 +3,48 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useFarms } from '@/features/farms/hooks/useFarms';
-import { useAnimals, useCreateAnimal, useDeleteAnimal } from '../hooks/useAnimals';
+import {
+  useAnimals,
+  useCreateAnimal,
+  useUpdateAnimal,
+  useDeleteAnimal,
+} from '../hooks/useAnimals';
 import { createAnimalColumns } from '../components/AnimalColumns';
 import { AnimalFormDialog } from '../components/AnimalFormDialog';
-import type { AnimalFormValues } from '../schemas/animalSchema';
+import type { Animal } from '../types/animalTypes';
+import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
+
+import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export function AnimalsContainer() {
+  const { data: taxonomy } = useAnimalTaxonomy();
   const { data: animals = [] } = useAnimals();
   const { data: farms = [] } = useFarms();
   const createAnimal = useCreateAnimal();
+  const updateAnimal = useUpdateAnimal();
   const deleteAnimal = useDeleteAnimal();
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editAnimal, setEditAnimal] = useState<Animal | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const farmName = (farmId: string) => farms.find((f) => f._id === farmId)?.name ?? '-';
+  const isSaving = createAnimal.isPending || updateAnimal.isPending;
 
-  function handleCreate(values: AnimalFormValues) {
-    createAnimal.mutate(values, { onSuccess: () => setDialogOpen(false) });
+  function handleFormOpenChange(open: boolean) {
+    setFormOpen(open);
+    if (!open) setEditAnimal(null);
+  }
+
+  function handleCreate(values: AnimalCreateValues) {
+    createAnimal.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+  }
+
+  function handleUpdate(values: AnimalUpdateValues) {
+    if (!editAnimal) return;
+    updateAnimal.mutate(
+      { id: editAnimal._id, input: values },
+      { onSuccess: () => handleFormOpenChange(false) },
+    );
   }
 
   function handleConfirmDelete() {
@@ -27,7 +52,26 @@ export function AnimalsContainer() {
     deleteAnimal.mutate(deleteId, { onSuccess: () => setDeleteId(null) });
   }
 
-  const columns = createAnimalColumns({ farmName, onDelete: setDeleteId });
+  const columns = taxonomy
+    ? createAnimalColumns({
+        taxonomy,
+        farmName,
+        onEdit: (animal) => {
+          setEditAnimal(animal);
+          setFormOpen(true);
+        },
+        onDelete: setDeleteId,
+      })
+    : [];
+
+  if (!taxonomy) {
+    return (
+      <div className="p-8">
+        <PageHeader title="Hayvanlar" />
+        <p className="text-muted-foreground">Hayvan tipleri yükleniyor...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-8">
@@ -35,11 +79,14 @@ export function AnimalsContainer() {
         title="Hayvanlar"
         action={
           <AnimalFormDialog
-            open={dialogOpen}
-            onOpenChange={setDialogOpen}
+            open={formOpen}
+            onOpenChange={handleFormOpenChange}
             farms={farms}
-            loading={createAnimal.isPending}
-            onSubmit={handleCreate}
+            taxonomy={taxonomy}
+            animal={editAnimal}
+            loading={isSaving}
+            onCreate={handleCreate}
+            onUpdate={handleUpdate}
           />
         }
       />

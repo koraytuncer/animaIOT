@@ -5,7 +5,9 @@ import { DevicesService } from './devices.service';
 import { DevicesController } from './devices.controller';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Device.name, schema: DeviceSchema }])],
+  imports: [
+    MongooseModule.forFeature([{ name: Device.name, schema: DeviceSchema }]),
+  ],
   controllers: [DevicesController],
   providers: [DevicesService],
   exports: [DevicesService],

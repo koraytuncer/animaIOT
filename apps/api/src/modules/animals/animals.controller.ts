@@ -1,13 +1,33 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AnimalsService } from './animals.service';
+import { AnimalTypesService } from './animal-types.service';
+import type { AnimalTaxonomy } from './animal-taxonomy.types';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 
 @UseGuards(JwtAuthGuard)
 @Controller('animals')
 export class AnimalsController {
-  constructor(private readonly animalsService: AnimalsService) {}
+  constructor(
+    private readonly animalsService: AnimalsService,
+    private readonly animalTypesService: AnimalTypesService,
+  ) {}
+
+  @Get('taxonomy')
+  getTaxonomy(): Promise<AnimalTaxonomy> {
+    return this.animalTypesService.getTaxonomy();
+  }
 
   @Get()
   findAll(@Query('farmId') farmId?: string) {

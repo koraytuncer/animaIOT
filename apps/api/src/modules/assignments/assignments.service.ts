@@ -6,7 +6,10 @@ import { CreateAssignmentDto } from './assignments.dto';
 
 @Injectable()
 export class AssignmentsService {
-  constructor(@InjectModel(Assignment.name) private assignmentModel: Model<AssignmentDocument>) {}
+  constructor(
+    @InjectModel(Assignment.name)
+    private assignmentModel: Model<AssignmentDocument>,
+  ) {}
 
   async findByAnimal(animalId: string) {
     return this.assignmentModel
@@ -20,7 +23,9 @@ export class AssignmentsService {
     return assignment;
   }
 
-  async getActiveDeviceForAnimal(animalId: string): Promise<Types.ObjectId | null> {
+  async getActiveDeviceForAnimal(
+    animalId: string,
+  ): Promise<Types.ObjectId | null> {
     const assignment = await this.assignmentModel.findOne({
       animalId: new Types.ObjectId(animalId),
       endDate: null,
@@ -38,12 +43,20 @@ export class AssignmentsService {
       { endDate: new Date() },
     );
 
-    return this.assignmentModel.create({ animalId, deviceId, startDate: new Date() });
+    return this.assignmentModel.create({
+      animalId,
+      deviceId,
+      startDate: new Date(),
+    });
   }
 
   async endAssignment(id: string) {
     const assignment = await this.findOne(id);
     if (assignment.endDate) return assignment;
-    return this.assignmentModel.findByIdAndUpdate(id, { endDate: new Date() }, { new: true });
+    return this.assignmentModel.findByIdAndUpdate(
+      id,
+      { endDate: new Date() },
+      { new: true },
+    );
   }
 }

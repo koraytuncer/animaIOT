@@ -22,7 +22,8 @@ export interface RawTelemetryPayload {
 @Injectable()
 export class TelemetryService {
   constructor(
-    @InjectModel(Telemetry.name) private telemetryModel: Model<TelemetryDocument>,
+    @InjectModel(Telemetry.name)
+    private telemetryModel: Model<TelemetryDocument>,
     private assignmentsService: AssignmentsService,
   ) {}
 
@@ -48,22 +49,23 @@ export class TelemetryService {
   }
 
   async getLatest(animalId: string) {
-    const deviceId = await this.assignmentsService.getActiveDeviceForAnimal(animalId);
+    const deviceId =
+      await this.assignmentsService.getActiveDeviceForAnimal(animalId);
     if (!deviceId) return null;
 
-    return this.telemetryModel
-      .findOne({ deviceId })
-      .sort({ timestamp: -1 });
+    return this.telemetryModel.findOne({ deviceId }).sort({ timestamp: -1 });
   }
 
   async getHistory(animalId: string, from?: string, to?: string) {
-    const deviceId = await this.assignmentsService.getActiveDeviceForAnimal(animalId);
+    const deviceId =
+      await this.assignmentsService.getActiveDeviceForAnimal(animalId);
     if (!deviceId) return [];
 
     const filter: Record<string, unknown> = { deviceId };
     if (from || to) {
       filter.timestamp = {};
-      if (from) (filter.timestamp as Record<string, unknown>).$gte = new Date(from);
+      if (from)
+        (filter.timestamp as Record<string, unknown>).$gte = new Date(from);
       if (to) (filter.timestamp as Record<string, unknown>).$lte = new Date(to);
     }
 

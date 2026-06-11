@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Farm, FarmDocument } from './farm.schema';
@@ -20,7 +24,10 @@ export class FarmsService {
   }
 
   async create(userId: string, dto: CreateFarmDto) {
-    return this.farmModel.create({ userId: new Types.ObjectId(userId), ...dto });
+    return this.farmModel.create({
+      userId: new Types.ObjectId(userId),
+      ...dto,
+    });
   }
 
   async update(id: string, userId: string, dto: UpdateFarmDto) {

@@ -58,6 +58,6 @@ export class MqttConsumerService implements OnModuleInit {
     }
 
     await this.devicesService.updateLastSeen(deviceCode);
-    await this.telemetryService.saveFromMqtt(device._id as any, payload);
+    await this.telemetryService.saveFromMqtt(device._id, payload);
   }
 }

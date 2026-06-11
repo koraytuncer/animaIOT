@@ -1,9 +1,13 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { TableRowActions } from '@/components/common/TableRowActions';
 import type { Farm } from '../types/farmTypes';
 
-export function createFarmColumns(onDelete: (id: string) => void): ColumnDef<Farm>[] {
+interface FarmColumnsDeps {
+  onEdit: (farm: Farm) => void;
+  onDelete: (id: string) => void;
+}
+
+export function createFarmColumns({ onEdit, onDelete }: FarmColumnsDeps): ColumnDef<Farm>[] {
   return [
     {
       accessorKey: 'name',
@@ -17,11 +21,12 @@ export function createFarmColumns(onDelete: (id: string) => void): ColumnDef<Far
     },
     {
       id: 'actions',
-      header: '',
+      header: 'İşlemler',
       cell: ({ row }) => (
-        <Button variant="ghost" size="icon" onClick={() => onDelete(row.original._id)}>
-          <Trash2 className="h-4 w-4 text-red-500" />
-        </Button>
+        <TableRowActions
+          onEdit={() => onEdit(row.original)}
+          onDelete={() => onDelete(row.original._id)}
+        />
       ),
     },
   ];

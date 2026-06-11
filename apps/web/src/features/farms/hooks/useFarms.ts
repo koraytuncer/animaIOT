@@ -19,6 +19,15 @@ export function useCreateFarm() {
   });
 }
 
+export function useUpdateFarm() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: FarmFormValues }) =>
+      farmsService.update(id, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FARMS_KEY }),
+  });
+}
+
 export function useDeleteFarm() {
   const qc = useQueryClient();
   return useMutation({

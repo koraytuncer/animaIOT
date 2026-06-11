@@ -3,25 +3,53 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
-import { useDevices, useCreateDevice, useDeleteDevice, useAssignDevice } from '../hooks/useDevices';
+import {
+  useDevices,
+  useCreateDevice,
+  useUpdateDevice,
+  useDeleteDevice,
+  useAssignDevice,
+} from '../hooks/useDevices';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceFormDialog } from '../components/DeviceFormDialog';
 import { AssignDeviceDialog } from '../components/AssignDeviceDialog';
-import type { DeviceFormValues, AssignmentFormValues } from '../schemas/deviceSchema';
+import type { Device } from '../types/deviceTypes';
+import type {
+  DeviceCreateValues,
+  DeviceUpdateValues,
+  AssignmentFormValues,
+} from '../schemas/deviceSchema';
 
 export function DevicesContainer() {
   const { data: devices = [] } = useDevices();
   const { data: animals = [] } = useAnimals();
   const createDevice = useCreateDevice();
+  const updateDevice = useUpdateDevice();
   const deleteDevice = useDeleteDevice();
   const assignDevice = useAssignDevice();
 
   const [formOpen, setFormOpen] = useState(false);
+  const [editDevice, setEditDevice] = useState<Device | null>(null);
   const [assignDeviceId, setAssignDeviceId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  function handleCreate(values: DeviceFormValues) {
-    createDevice.mutate(values, { onSuccess: () => setFormOpen(false) });
+  const isSaving = createDevice.isPending || updateDevice.isPending;
+
+  function handleFormOpenChange(open: boolean) {
+    setFormOpen(open);
+    if (!open) setEditDevice(null);
+  }
+
+  function handleCreate(values: DeviceCreateValues) {
+    createDevice.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+  }
+
+  function handleUpdate(values: DeviceUpdateValues) {
+    if (!editDevice) return;
+    updateDevice.mutate(
+      { id: editDevice._id, input: values },
+      { onSuccess: () => handleFormOpenChange(false) },
+    );
   }
 
   function handleConfirmDelete() {
@@ -37,7 +65,14 @@ export function DevicesContainer() {
     );
   }
 
-  const columns = createDeviceColumns({ onAssign: setAssignDeviceId, onDelete: setDeleteId });
+  const columns = createDeviceColumns({
+    onAssign: setAssignDeviceId,
+    onEdit: (device) => {
+      setEditDevice(device);
+      setFormOpen(true);
+    },
+    onDelete: setDeleteId,
+  });
 
   return (
     <div className="p-8">
@@ -46,9 +81,11 @@ export function DevicesContainer() {
         action={
           <DeviceFormDialog
             open={formOpen}
-            onOpenChange={setFormOpen}
-            loading={createDevice.isPending}
-            onSubmit={handleCreate}
+            onOpenChange={handleFormOpenChange}
+            device={editDevice}
+            loading={isSaving}
+            onCreate={handleCreate}
+            onUpdate={handleUpdate}
           />
         }
       />

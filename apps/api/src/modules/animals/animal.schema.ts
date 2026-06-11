@@ -1,14 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { AnimalStatus, AnimalGender } from './animal.enums';
 
 export type AnimalDocument = Animal & Document;
 
-export enum AnimalStatus {
-  ACTIVE = 'active',
-  SICK = 'sick',
-  SOLD = 'sold',
-  DEAD = 'dead',
-}
+export { AnimalStatus, AnimalGender } from './animal.enums';
 
 @Schema({ timestamps: true })
 export class Animal {
@@ -21,13 +17,16 @@ export class Animal {
   @Prop()
   name: string;
 
-  @Prop()
-  species: string;
+  @Prop({ enum: AnimalGender, required: true })
+  gender: AnimalGender;
 
-  @Prop()
+  @Prop({ required: true })
+  animalType: string;
+
+  @Prop({ required: true })
   breed: string;
 
-  @Prop()
+  @Prop({ type: Date })
   birthDate: Date;
 
   @Prop({ enum: AnimalStatus, default: AnimalStatus.ACTIVE })

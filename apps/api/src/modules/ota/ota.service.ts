@@ -6,10 +6,14 @@ import { CreateFirmwareDto } from './ota.dto';
 
 @Injectable()
 export class OtaService {
-  constructor(@InjectModel(Firmware.name) private firmwareModel: Model<FirmwareDocument>) {}
+  constructor(
+    @InjectModel(Firmware.name) private firmwareModel: Model<FirmwareDocument>,
+  ) {}
 
   async check(deviceCode: string, currentVersion: string) {
-    const latest = await this.firmwareModel.findOne({ active: true }).sort({ createdAt: -1 });
+    const latest = await this.firmwareModel
+      .findOne({ active: true })
+      .sort({ createdAt: -1 });
 
     if (!latest || latest.version === currentVersion) {
       return { update: false };

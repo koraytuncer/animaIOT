@@ -13,6 +13,11 @@ export const farmsService = {
     return data;
   },
 
+  update: async (id: string, input: FarmFormValues): Promise<Farm> => {
+    const { data } = await http.put<Farm>(`/farms/${id}`, input);
+    return data;
+  },
+
   remove: async (id: string): Promise<void> => {
     await http.delete(`/farms/${id}`);
   },

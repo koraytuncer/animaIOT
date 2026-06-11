@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { devicesService } from '../services/devicesService';
 import { assignmentsService, type CreateAssignmentInput } from '../services/assignmentsService';
-import type { DeviceFormValues } from '../schemas/deviceSchema';
+import type { DeviceCreateValues, DeviceUpdateValues } from '../schemas/deviceSchema';
 
 const DEVICES_KEY = ['devices'] as const;
 
@@ -15,7 +15,16 @@ export function useDevices() {
 export function useCreateDevice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: DeviceFormValues) => devicesService.create(input),
+    mutationFn: (input: DeviceCreateValues) => devicesService.create(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+  });
+}
+
+export function useUpdateDevice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: DeviceUpdateValues }) =>
+      devicesService.update(id, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
   });
 }

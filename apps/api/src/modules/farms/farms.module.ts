@@ -5,7 +5,9 @@ import { FarmsService } from './farms.service';
 import { FarmsController } from './farms.controller';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Farm.name, schema: FarmSchema }])],
+  imports: [
+    MongooseModule.forFeature([{ name: Farm.name, schema: FarmSchema }]),
+  ],
   controllers: [FarmsController],
   providers: [FarmsService],
 })

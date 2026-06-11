@@ -1,15 +1,23 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { TableRowActions } from '@/components/common/TableRowActions';
 import { AnimalStatusBadge } from './AnimalStatusBadge';
+import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
+import { findLabel, formatTypeLabel } from '../types/animalTaxonomyTypes';
 import type { Animal } from '../types/animalTypes';
 
 interface AnimalColumnsDeps {
+  taxonomy: AnimalTaxonomy;
   farmName: (farmId: string) => string;
+  onEdit: (animal: Animal) => void;
   onDelete: (id: string) => void;
 }
 
-export function createAnimalColumns({ farmName, onDelete }: AnimalColumnsDeps): ColumnDef<Animal>[] {
+export function createAnimalColumns({
+  taxonomy,
+  farmName,
+  onEdit,
+  onDelete,
+}: AnimalColumnsDeps): ColumnDef<Animal>[] {
   return [
     {
       accessorKey: 'earTag',
@@ -27,10 +35,22 @@ export function createAnimalColumns({ farmName, onDelete }: AnimalColumnsDeps): 
       cell: ({ row }) => farmName(row.original.farmId),
     },
     {
-      id: 'speciesBreed',
-      header: 'Tür / Irk',
-      cell: ({ row }) =>
-        [row.original.species, row.original.breed].filter(Boolean).join(' / ') || '-',
+      id: 'type',
+      header: 'Tip',
+      cell: ({ row }) => formatTypeLabel(taxonomy, row.original.animalType),
+    },
+    {
+      id: 'breed',
+      header: 'Irk',
+      cell: ({ row }) => {
+        const breeds = taxonomy.types.flatMap((t) => t.breeds);
+        return findLabel(breeds, row.original.breed);
+      },
+    },
+    {
+      id: 'gender',
+      header: 'Cinsiyet',
+      cell: ({ row }) => findLabel(taxonomy.genders, row.original.gender),
     },
     {
       accessorKey: 'status',
@@ -39,11 +59,12 @@ export function createAnimalColumns({ farmName, onDelete }: AnimalColumnsDeps): 
     },
     {
       id: 'actions',
-      header: '',
+      header: 'İşlemler',
       cell: ({ row }) => (
-        <Button variant="ghost" size="icon" onClick={() => onDelete(row.original._id)}>
-          <Trash2 className="h-4 w-4 text-red-500" />
-        </Button>
+        <TableRowActions
+          onEdit={() => onEdit(row.original)}
+          onDelete={() => onDelete(row.original._id)}
+        />
       ),
     },
   ];
