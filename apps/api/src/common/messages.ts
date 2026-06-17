@@ -58,6 +58,7 @@ export const MESSAGES = {
     },
     error: {
       notFound: 'Cihaz bulunamadı',
+      hasActiveAssignment: 'Ataması olan cihaz silinemez; önce atamayı kaldırın',
     },
   },
   assignments: {

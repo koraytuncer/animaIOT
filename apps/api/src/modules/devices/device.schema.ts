@@ -24,7 +24,7 @@ export class Device {
   @Prop()
   lastSeenAt: Date;
 
-  @Prop({ enum: DeviceStatus, default: DeviceStatus.UNKNOWN })
+  @Prop({ enum: DeviceStatus, default: DeviceStatus.OFFLINE })
   status: DeviceStatus;
 }
 

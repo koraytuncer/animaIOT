@@ -8,7 +8,6 @@ import { useFarms } from '@/features/farms/hooks/useFarms';
 import {
   useDevices,
   useCreateDevice,
-  useUpdateDevice,
   useDeleteDevice,
   useAssignDevice,
   useActiveAssignments,
@@ -17,10 +16,8 @@ import {
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceFormDialog } from '../components/DeviceFormDialog';
 import { AssignDeviceDialog } from '../components/AssignDeviceDialog';
-import type { Device } from '../types/deviceTypes';
 import type {
   DeviceCreateValues,
-  DeviceUpdateValues,
   AssignmentFormValues,
 } from '../schemas/deviceSchema';
 import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
@@ -33,17 +30,14 @@ export function DevicesContainer() {
   const activeFarm = farms.find((farm) => farm._id === activeFarmId);
   const { data: activeAssignments = [] } = useActiveAssignments();
   const createDevice = useCreateDevice();
-  const updateDevice = useUpdateDevice();
   const deleteDevice = useDeleteDevice();
   const assignDevice = useAssignDevice();
   const endAssignment = useEndAssignment();
 
   const [formOpen, setFormOpen] = useState(false);
-  const [editDevice, setEditDevice] = useState<Device | null>(null);
   const [assignDeviceId, setAssignDeviceId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const isSaving = createDevice.isPending || updateDevice.isPending;
   const farmName = (fId: string) => farms.find((f) => f._id === fId)?.name ?? '-';
 
   const animalLabel = (animalId: string) => {
@@ -59,28 +53,13 @@ export function DevicesContainer() {
       : null;
   };
 
-  // Atama diyaloğunda yalnızca cihazla aynı çiftlikteki hayvanlar listelenir
-  // (API de aynı kuralı uygular).
   const assignableAnimals = animals;
-
-  function handleFormOpenChange(open: boolean) {
-    setFormOpen(open);
-    if (!open) setEditDevice(null);
-  }
 
   function handleCreate(values: DeviceCreateValues) {
     if (!activeFarmId) return;
     createDevice.mutate(
       { ...values, farmId: activeFarmId },
-      { onSuccess: () => handleFormOpenChange(false) },
-    );
-  }
-
-  function handleUpdate(values: DeviceUpdateValues) {
-    if (!editDevice) return;
-    updateDevice.mutate(
-      { id: editDevice._id, input: values },
-      { onSuccess: () => handleFormOpenChange(false) },
+      { onSuccess: () => setFormOpen(false) },
     );
   }
 
@@ -102,10 +81,6 @@ export function DevicesContainer() {
     activeAssignment,
     onAssign: setAssignDeviceId,
     onUnassign: (assignmentId) => endAssignment.mutate(assignmentId),
-    onEdit: (device) => {
-      setEditDevice(device);
-      setFormOpen(true);
-    },
     onDelete: setDeleteId,
   });
 
@@ -119,12 +94,9 @@ export function DevicesContainer() {
           activeFarmId ? (
             <DeviceFormDialog
               open={formOpen}
-              onOpenChange={handleFormOpenChange}
-              device={editDevice}
-              loading={isSaving}
-              onCreateOpen={() => setEditDevice(null)}
+              onOpenChange={setFormOpen}
+              loading={createDevice.isPending}
               onCreate={handleCreate}
-              onUpdate={handleUpdate}
             />
           ) : null
         }

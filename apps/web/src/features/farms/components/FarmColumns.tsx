@@ -34,6 +34,7 @@ export function createFarmColumns({
     {
       id: 'actions',
       header: 'İşlemler',
+      meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => (
         <TableRowActions
           onEdit={() => onEdit(row.original)}

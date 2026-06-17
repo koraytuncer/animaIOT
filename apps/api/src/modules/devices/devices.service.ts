@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Device, DeviceDocument } from './device.schema';
+import { Device, DeviceDocument, DeviceStatus } from './device.schema';
 import { CreateDeviceDto, UpdateDeviceDto } from './devices.dto';
+import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
 import { FarmsService } from '../farms/farms.service';
 import { MESSAGES } from '../../common/messages';
 
@@ -10,6 +11,8 @@ import { MESSAGES } from '../../common/messages';
 export class DevicesService {
   constructor(
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
+    @InjectModel(Assignment.name)
+    private assignmentModel: Model<AssignmentDocument>,
     private farmsService: FarmsService,
   ) {}
 
@@ -39,6 +42,7 @@ export class DevicesService {
     return this.deviceModel.create({
       ...dto,
       farmId: new Types.ObjectId(dto.farmId),
+      status: dto.status ?? DeviceStatus.OFFLINE,
     });
   }
 
@@ -56,6 +60,13 @@ export class DevicesService {
 
   async remove(id: string, userId: string) {
     await this.findOne(id, userId);
+    const hasActiveAssignment = await this.assignmentModel.exists({
+      deviceId: new Types.ObjectId(id),
+      endDate: null,
+    });
+    if (hasActiveAssignment) {
+      throw new BadRequestException(MESSAGES.devices.error.hasActiveAssignment);
+    }
     await this.deviceModel.findByIdAndDelete(id);
   }
 
