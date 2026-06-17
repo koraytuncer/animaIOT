@@ -1,1 +1,33 @@
-{}
+{
+  "farms": {
+    "label": "Granjas",
+    "badge": "{{count}} registradas",
+    "footer": "Todas sus granjas",
+    "detail": "Puede cambiar la granja activa desde la barra lateral."
+  },
+  "animals": {
+    "label": "Animales",
+    "badge": "{{count}} activos",
+    "sickFooter": "{{count}} animales enfermos",
+    "footer": "Rebaño en la granja activa",
+    "detailActive": "Según la granja seleccionada",
+    "detailNone": "Seleccione una granja"
+  },
+  "devices": {
+    "label": "Dispositivos",
+    "badge": "{{count}} en línea",
+    "footer": "Dispositivos de rastreo",
+    "detail": "Dispositivos de la granja activa"
+  },
+  "assignments": {
+    "label": "Asignaciones",
+    "badge": "Activas",
+    "footer": "Emparejamientos dispositivo-animal",
+    "detail": "Animales actualmente rastreados"
+  },
+  "health": {
+    "title": "Estado de Salud Animal",
+    "description": "Distribución de estado de {{count}} animales en total",
+    "empty": "No hay animales en la granja activa."
+  }
+}

@@ -1,1 +1,47 @@
-{}
+{
+  "title": "Fermalar",
+  "description": "Fermalarınızı əlavə edin və idarə edin.",
+  "new": "Yeni Ferma",
+  "editTitle": "Fermanı Redaktə et",
+  "newTitle": "Yeni Ferma",
+  "name": "Ferma Adı",
+  "namePlaceholder": "Ferma adını daxil edin",
+  "city": "Şəhər",
+  "cityPlaceholder": "Şəhər seçin",
+  "citySearch": "Şəhər axtar...",
+  "cityEmpty": "Şəhər tapılmadı",
+  "cityLoading": "Şəhər siyahısı yüklənir…",
+  "cityError": "Şəhər siyahısı yüklənmədi",
+  "district": "Rayon",
+  "districtPlaceholder": "Rayon seçin (istəyə bağlı)",
+  "districtSearch": "Rayon axtar...",
+  "districtEmpty": "Rayon tapılmadı",
+  "location": "Məkan",
+  "empty": "Hələ ferma yoxdur",
+  "deleteTitle": "Fermanı sil",
+  "deleteDescription": "Bu fermanı silmək istədiyinizə əminsiniz?",
+  "switcher": {
+    "label": "Fermalar",
+    "loading": "Fermalar gətirilir",
+    "none": "Ferma seçilməyib",
+    "add": "Ferma Əlavə et",
+    "addFirst": "Əvvəlcə bir ferma əlavə edin",
+    "switchLoading": "Ferma yüklənir",
+    "switchPreparing": "Məlumatlar hazırlanır..."
+  },
+  "onboarding": {
+    "title": "İlk Fermanızı Yaradın",
+    "description": "Heyvanlarınızı və cihazlarınızı idarə etməyə başlamaq üçün bir ferma əlavə etməlisiniz. Ferma məlumatlarınızı daxil edərək dərhal başlayın.",
+    "submit": "Ferma Yarat və Başla",
+    "submitting": "Yaradılır…",
+    "creating": "Fermanız yaradılır…",
+    "cleaning": "Ətraf düzənlənir…",
+    "ready": "Hər şey hazırdır!",
+    "success": "Ferma yaradıldı!"
+  },
+  "selectFarm": "Siyahılamaq üçün yan paneldən bir ferma seçin.",
+  "validation": {
+    "nameRequired": "Ferma adı tələb olunur",
+    "cityRequired": "Şəhər seçimi tələb olunur"
+  }
+}

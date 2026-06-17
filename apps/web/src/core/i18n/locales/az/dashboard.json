@@ -1,1 +1,33 @@
-{}
+{
+  "farms": {
+    "label": "Fermalar",
+    "badge": "{{count}} qeydiyyatlı",
+    "footer": "Bütün fermalarınız",
+    "detail": "Yan panel üzərindən aktiv fermanı dəyişə bilərsiniz."
+  },
+  "animals": {
+    "label": "Heyvanlar",
+    "badge": "{{count}} aktiv",
+    "sickFooter": "{{count}} xəstə heyvan",
+    "footer": "Aktiv fermadakı sürü",
+    "detailActive": "Seçilmiş fermaya görə",
+    "detailNone": "Ferma seçin"
+  },
+  "devices": {
+    "label": "Cihazlar",
+    "badge": "{{count}} onlayn",
+    "footer": "İzləmə cihazları",
+    "detail": "Aktiv ferma cihazları"
+  },
+  "assignments": {
+    "label": "Təyinatlar",
+    "badge": "Aktiv",
+    "footer": "Cihaz-heyvan uyğunlaşmaları",
+    "detail": "Hal-hazırda izlənən heyvanlar"
+  },
+  "health": {
+    "title": "Heyvan Sağlamlıq Vəziyyəti",
+    "description": "Cəmi {{count}} heyvanın vəziyyət paylanması",
+    "empty": "Aktiv fermada heyvan yoxdur."
+  }
+}

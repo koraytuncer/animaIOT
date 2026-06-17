@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   flexRender,
   getCoreRowModel,
@@ -27,8 +28,9 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
-  emptyMessage = 'Kayıt bulunamadı',
+  emptyMessage,
 }: DataTableProps<TData, TValue>) {
+  const { t } = useTranslation();
   const table = useReactTable({
     data,
     columns,
@@ -71,7 +73,7 @@ export function DataTable<TData, TValue>({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className="text-center text-neutral-500">
-                {emptyMessage}
+                {emptyMessage ?? t('status.noRecords')}
               </TableCell>
             </TableRow>
           )}

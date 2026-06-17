@@ -1,1 +1,38 @@
-{}
+{
+  "title": "Устройства",
+  "description": "Управляйте своими устройствами.",
+  "new": "Новое Устройство",
+  "editTitle": "Редактировать Устройство",
+  "newTitle": "Новое Устройство",
+  "device": "Устройство",
+  "devicePlaceholder": "Выберите устройство",
+  "deviceCode": "Код Устройства",
+  "farm": "Ферма",
+  "assignedAnimal": "Назначенное Животное",
+  "unassigned": "Не назначено",
+  "firmware": "Прошивка",
+  "statusLabel": "Статус",
+  "statusPlaceholder": "Выберите статус",
+  "lastSeen": "Последнее Подключение",
+  "empty": "На этой ферме пока нет устройств",
+  "deleteTitle": "Удалить устройство",
+  "deleteDescription": "Вы уверены, что хотите удалить это устройство?",
+  "assignTitle": "Назначить Устройство Животному",
+  "assignAnimal": "Животное",
+  "assignAnimalPlaceholder": "Выберите животное",
+  "status": {
+    "online": "Онлайн",
+    "offline": "Офлайн",
+    "unknown": "Неизвестно"
+  },
+  "validation": {
+    "deviceRequired": "Выберите устройство",
+    "animalRequired": "Выберите животное"
+  },
+  "battery": "Батарея",
+  "cover": "Крышка",
+  "coverClosed": "Закрыта",
+  "coverOpen": "Открыта",
+  "lastCommunication": "Последняя Связь",
+  "deviceInfo": "Информация об Устройстве"
+}

@@ -74,6 +74,37 @@ Renkler `apps/web/src/index.css` icinde CSS custom property olarak tanimli.
 - HTTP client: Axios
 - API proxy: `/api` prefix i kullanilir
 
-### Dil
-- Kod ve degisken isimleri Ingilizce
-- UI metinleri ve kullanici mesajlari Turkce
+### Dil ve Kodlama Stili
+- Kod ve degisken isimleri **Ingilizce**
+- Yorum satirlari **Turkce**
+- Kullaniciya gorunen tum metinler **i18n uzerinden** gelir, asla hardcoded string yazilmaz
+
+## i18n (Coklu Dil) - KRITIK KURAL
+
+**Her yeni ozellik, modul veya degisiklikte ceviri dosyalari MUTLAKA guncellenir.**
+Kod tamamlanmadan once asagidaki kontrol listesi uygulanir:
+
+### Frontend (react-i18next)
+- Konum: `apps/web/src/core/i18n/locales/<dil>/<namespace>.json`
+- Desteklenen diller: tr, en, az, es, ru
+- Namespace'ler: common, auth, farms, animals, devices, dashboard
+- Kullaniciya gorunen HER metin `t('key')` ile gelir (useTranslation hook)
+- Hook disindaki dosyalarda (schema, util) `i18n.t('namespace:key')` kullanilir
+- Tarih formatlari `getDateLocale()` ile dinamik locale alir (`@/core/i18n/dateLocale`)
+- Yeni dil eklemek: `locales/<kod>/` klasoru olustur + `config.ts`'e ekle + bayrak `public/flags/` altina koy
+
+### Backend (nestjs-i18n)
+- Konum: `apps/api/src/i18n/<dil>/<namespace>.json`
+- Desteklenen diller: tr, en, az, es, ru
+- Namespace'ler: common, auth, farms, animals, devices, assignments, validation
+- Kullaniciya donen tum mesajlar `MESSAGES` uzerinden i18n key olarak gider
+- Gercek ceviri `AllExceptionsFilter` ve `TransformInterceptor` tarafindan yapilir
+- Frontend her istekte `x-lang` header'i gonderir, backend buna gore ceviri yapar
+- Yeni dil eklemek: `i18n/<kod>/` klasoru olustur, JSON'lari cevir — kod degisikligi gerekmez
+
+### Kontrol Listesi (her PR/commit oncesi)
+1. Yeni kullaniciya gorunen string var mi? → i18n key'i olustur
+2. Tum 5 dil dosyasina eklendi mi? (en bos birakilamaz, en azindan Ingilizce olmali)
+3. Backend'e yeni hata/basari mesaji eklendi mi? → `messages.ts`'e key ekle + 5 dil JSON'a yaz
+4. `npx tsc --noEmit` her iki tarafta da gecti mi?
+5. Hardcoded Turkce string kalmadi mi? (grep ile kontrol et)

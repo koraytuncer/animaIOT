@@ -1,1 +1,38 @@
-{}
+{
+  "title": "Cihazlar",
+  "description": "Cihazlarınızı idarə edin.",
+  "new": "Yeni Cihaz",
+  "editTitle": "Cihazı Redaktə et",
+  "newTitle": "Yeni Cihaz",
+  "device": "Cihaz",
+  "devicePlaceholder": "Cihaz seçin",
+  "deviceCode": "Cihaz Kodu",
+  "farm": "Ferma",
+  "assignedAnimal": "Təyin Edilmiş Heyvan",
+  "unassigned": "Təyin Edilməyib",
+  "firmware": "Firmware",
+  "statusLabel": "Vəziyyət",
+  "statusPlaceholder": "Vəziyyət seçin",
+  "lastSeen": "Son Görünmə",
+  "empty": "Bu fermada hələ cihaz yoxdur",
+  "deleteTitle": "Cihazı sil",
+  "deleteDescription": "Bu cihazı silmək istədiyinizə əminsiniz?",
+  "assignTitle": "Cihazı Heyvana Təyin et",
+  "assignAnimal": "Heyvan",
+  "assignAnimalPlaceholder": "Heyvan seçin",
+  "status": {
+    "online": "Onlayn",
+    "offline": "Oflayn",
+    "unknown": "Bilinmir"
+  },
+  "validation": {
+    "deviceRequired": "Cihaz seçin",
+    "animalRequired": "Heyvan seçin"
+  },
+  "battery": "Batareya",
+  "cover": "Qapaq",
+  "coverClosed": "Bağlı",
+  "coverOpen": "Açıq",
+  "lastCommunication": "Son Əlaqə",
+  "deviceInfo": "Cihaz Məlumatları"
+}

@@ -1,1 +1,47 @@
-{}
+{
+  "title": "Granjas",
+  "description": "Agregue y administre sus granjas.",
+  "new": "Nueva Granja",
+  "editTitle": "Editar Granja",
+  "newTitle": "Nueva Granja",
+  "name": "Nombre de la Granja",
+  "namePlaceholder": "Ingrese el nombre de la granja",
+  "city": "Ciudad",
+  "cityPlaceholder": "Seleccione una ciudad",
+  "citySearch": "Buscar ciudad...",
+  "cityEmpty": "No se encontró la ciudad",
+  "cityLoading": "Cargando lista de ciudades…",
+  "cityError": "No se pudo cargar la lista de ciudades",
+  "district": "Distrito",
+  "districtPlaceholder": "Seleccione un distrito (opcional)",
+  "districtSearch": "Buscar distrito...",
+  "districtEmpty": "No se encontró el distrito",
+  "location": "Ubicación",
+  "empty": "Aún no hay granjas",
+  "deleteTitle": "Eliminar granja",
+  "deleteDescription": "¿Está seguro de que desea eliminar esta granja?",
+  "switcher": {
+    "label": "Granjas",
+    "loading": "Cargando granjas",
+    "none": "No se seleccionó ninguna granja",
+    "add": "Agregar Granja",
+    "addFirst": "Primero agregue una granja",
+    "switchLoading": "Cargando granja",
+    "switchPreparing": "Preparando datos..."
+  },
+  "onboarding": {
+    "title": "Cree su Primera Granja",
+    "description": "Para comenzar a administrar sus animales y dispositivos, necesita agregar una granja. Ingrese la información de su granja y comience de inmediato.",
+    "submit": "Crear Granja y Comenzar",
+    "submitting": "Creando…",
+    "creating": "Creando su granja…",
+    "cleaning": "Preparando el entorno…",
+    "ready": "¡Todo listo!",
+    "success": "¡Granja creada!"
+  },
+  "selectFarm": "Seleccione una granja desde la barra lateral para listar.",
+  "validation": {
+    "nameRequired": "El nombre de la granja es obligatorio",
+    "cityRequired": "La selección de ciudad es obligatoria"
+  }
+}

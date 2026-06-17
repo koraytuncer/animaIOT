@@ -1,1 +1,38 @@
-{}
+{
+  "title": "Dispositivos",
+  "description": "Administre sus dispositivos.",
+  "new": "Nuevo Dispositivo",
+  "editTitle": "Editar Dispositivo",
+  "newTitle": "Nuevo Dispositivo",
+  "device": "Dispositivo",
+  "devicePlaceholder": "Seleccione un dispositivo",
+  "deviceCode": "Código de Dispositivo",
+  "farm": "Granja",
+  "assignedAnimal": "Animal Asignado",
+  "unassigned": "Sin Asignar",
+  "firmware": "Firmware",
+  "statusLabel": "Estado",
+  "statusPlaceholder": "Seleccione el estado",
+  "lastSeen": "Última Conexión",
+  "empty": "Aún no hay dispositivos en esta granja",
+  "deleteTitle": "Eliminar dispositivo",
+  "deleteDescription": "¿Está seguro de que desea eliminar este dispositivo?",
+  "assignTitle": "Asignar Dispositivo al Animal",
+  "assignAnimal": "Animal",
+  "assignAnimalPlaceholder": "Seleccione un animal",
+  "status": {
+    "online": "En línea",
+    "offline": "Fuera de línea",
+    "unknown": "Desconocido"
+  },
+  "validation": {
+    "deviceRequired": "Seleccione un dispositivo",
+    "animalRequired": "Seleccione un animal"
+  },
+  "battery": "Batería",
+  "cover": "Tapa",
+  "coverClosed": "Cerrada",
+  "coverOpen": "Abierta",
+  "lastCommunication": "Última Comunicación",
+  "deviceInfo": "Información del Dispositivo"
+}

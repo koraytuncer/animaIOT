@@ -1,1 +1,64 @@
-{}
+{
+  "appName": "AnimalOT",
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "update": "Actualizar",
+    "detail": "Detalle",
+    "back": "Volver",
+    "logout": "Cerrar sesión",
+    "assign": "Asignar",
+    "unassign": "Desasignar",
+    "confirm": "Confirmar",
+    "dismiss": "Descartar",
+    "upload": "Subir"
+  },
+  "language": {
+    "label": "Seleccionar idioma",
+    "tr": "Turco",
+    "en": "Inglés"
+  },
+  "status": {
+    "loading": "Cargando...",
+    "noRecords": "No se encontraron registros",
+    "noResults": "No se encontraron resultados",
+    "unexpectedError": "Ocurrió un error inesperado"
+  },
+  "table": {
+    "actions": "Acciones",
+    "rows": "Filas",
+    "page": "Página",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "search": {
+    "placeholder": "Buscar..."
+  },
+  "tooltip": {
+    "detail": "Abrir página de detalle",
+    "edit": "Editar registro",
+    "delete": "Eliminar registro",
+    "assign": "Asignar dispositivo al animal",
+    "unassign": "Finalizar asignación de dispositivo al animal"
+  },
+  "nav": {
+    "menu": "Menú",
+    "home": "Inicio",
+    "farms": "Granjas",
+    "animals": "Animales",
+    "devices": "Dispositivos"
+  },
+  "sidebar": {
+    "mobileDescription": "Barra lateral móvil",
+    "toggle": "Abrir/cerrar barra lateral"
+  },
+  "time": {
+    "justNow": "Justo ahora",
+    "minutesAgo": "Hace {{count}} min",
+    "hoursAgo": "Hace {{count}} horas",
+    "daysAgo": "Hace {{count}} días"
+  }
+}

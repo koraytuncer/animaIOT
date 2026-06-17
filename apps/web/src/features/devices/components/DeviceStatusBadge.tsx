@@ -1,15 +1,17 @@
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import type { DeviceStatus } from '../types/deviceTypes';
-import { DEVICE_STATUS_LABELS } from '../types/deviceTypes';
 
 interface DeviceStatusBadgeProps {
   status: DeviceStatus;
 }
 
 export function DeviceStatusBadge({ status }: DeviceStatusBadgeProps) {
+  const { t } = useTranslation('devices');
+
   return (
     <Badge variant={status === 'online' ? 'default' : 'secondary'}>
-      {DEVICE_STATUS_LABELS[status]}
+      {t(`status.${status}`)}
     </Badge>
   );
 }

@@ -28,7 +28,7 @@ export function NavMain() {
   const { t } = useTranslation();
 
   return (
-    <SidebarGroup>
+    <SidebarGroup className="mt-8">
       <SidebarGroupLabel>{t('nav.menu')}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {

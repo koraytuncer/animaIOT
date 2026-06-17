@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,12 +38,15 @@ export function SearchableSelect({
   onValueChange,
   options,
   placeholder,
-  searchPlaceholder = 'Ara...',
-  emptyMessage = 'Sonuç bulunamadı',
+  searchPlaceholder,
+  emptyMessage,
   disabled,
   className,
 }: SearchableSelectProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const resolvedSearchPlaceholder = searchPlaceholder ?? t('search.placeholder');
+  const resolvedEmptyMessage = emptyMessage ?? t('status.noResults');
   const selected = options.find((option) => option.code === value);
 
   return (
@@ -74,12 +78,12 @@ export function SearchableSelect({
             normalizeSearch(itemValue).includes(normalizeSearch(search)) ? 1 : 0
           }
         >
-          <CommandInput placeholder={searchPlaceholder} />
+          <CommandInput placeholder={resolvedSearchPlaceholder} />
           <CommandList
             className="max-h-[min(300px,var(--radix-popover-content-available-height))] overscroll-contain"
             onWheel={(event) => event.stopPropagation()}
           >
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+            <CommandEmpty>{resolvedEmptyMessage}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
