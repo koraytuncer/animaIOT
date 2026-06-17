@@ -67,7 +67,13 @@ function presetRange(days: number): { from: string; to: string } {
   return { from: toApiDate(from), to: toApiDate(to) };
 }
 
-export function TelemetryHistoryChart({ animalId }: { animalId: string }) {
+export function TelemetryHistoryChart({
+  animalId,
+  className,
+}: {
+  animalId: string;
+  className?: string;
+}) {
   const [metric, setMetric] = useState<MetricSelection>('all');
   const [preset, setPreset] = useState<string>('30');
   const [range, setRange] = useState<DateRange | undefined>();
@@ -97,7 +103,7 @@ export function TelemetryHistoryChart({ animalId }: { animalId: string }) {
       : 'Tarih Aralığı';
 
   return (
-    <Card>
+    <Card className={cn('flex flex-col', className)}>
       <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <CardTitle className="text-base">Sağlık Grafiği</CardTitle>
 
@@ -169,11 +175,14 @@ export function TelemetryHistoryChart({ animalId }: { animalId: string }) {
         </div>
       </CardHeader>
 
-      <CardContent className="px-2 sm:px-6">
+      <CardContent className="flex-1 px-2 sm:px-6">
         {isLoading ? (
-          <Skeleton className="h-[300px] w-full" />
+          <Skeleton className="h-full min-h-[300px] w-full" />
         ) : (
-          <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
+          <ChartContainer
+            config={chartConfig}
+            className="aspect-auto h-full min-h-[300px] w-full"
+          >
             <AreaChart data={history}>
               <defs>
                 {shownMetrics.map((key) => (

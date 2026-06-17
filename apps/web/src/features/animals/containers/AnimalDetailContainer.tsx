@@ -1,269 +1,48 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Activity,
-  Heart,
-  Thermometer,
-  Droplets,
-  Zap,
-  Cpu,
-  BatteryMedium,
-  ImagePlus,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAnimalDetail } from '../hooks/useAnimals';
 import { useLiveTelemetry } from '../hooks/useLiveTelemetry';
+import { AnimalInfoCard } from '../components/AnimalInfoCard';
+import { DeviceCard } from '../components/DeviceCard';
+import { TelemetryGrid } from '../components/TelemetryGrid';
 import { TelemetryHistoryChart } from '../components/TelemetryHistoryChart';
-import type {
-  AnimalTelemetry,
-  AnimalDevice,
-} from '../types/animalDetailTypes';
-import type { Animal } from '../types/animalTypes';
 
-const ANIMAL_TYPE_LABELS: Record<string, string> = {
-  buyukbas: 'Büyükbaş',
-  kucukbas: 'Küçükbaş',
+const EMPTY_TELEMETRY = {
+  animalActivity: 0,
+  breedingActivity: 0,
+  bodyTemperature: 0,
+  heartRate: 0,
+  bloodOxygen: 0,
+  updatedAt: new Date().toISOString(),
 };
 
-const GENDER_LABELS: Record<string, string> = {
-  male: 'Erkek',
-  female: 'Dişi',
-};
-
-function timeAgo(isoDate: string): string {
-  const diff = Date.now() - new Date(isoDate).getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'Az önce';
-  if (minutes < 60) return `${minutes} dk önce`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} saat önce`;
-  return `${Math.floor(hours / 24)} gün önce`;
-}
-
-/* ---------------- Ortak ---------------- */
-
-function InfoRow({
-  label,
-  value,
-  children,
-}: {
-  label: string;
-  value?: string;
-  children?: React.ReactNode;
-}) {
+function DetailSkeleton() {
   return (
-    <div className="flex items-center justify-between gap-4 py-3">
-      <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      {children ?? <span className="text-sm font-semibold">{value}</span>}
+    <div className="p-6 lg:p-8">
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <Skeleton className="h-[480px] w-full lg:w-80" />
+        <div className="flex-1 space-y-6">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
+          </div>
+          <Skeleton className="h-[360px]" />
+        </div>
+      </div>
     </div>
   );
 }
-
-const STATUS_BADGE: Record<
-  string,
-  { label: string; className: string }
-> = {
-  active: { label: 'Aktif', className: 'bg-green-500 text-white' },
-  sick: { label: 'Hasta', className: 'bg-destructive text-white' },
-  sold: { label: 'Satıldı', className: 'bg-muted text-muted-foreground' },
-  dead: { label: 'Öldü', className: 'bg-muted text-muted-foreground' },
-};
-
-function StatusBadge({ status }: { status: string }) {
-  const meta = STATUS_BADGE[status] ?? STATUS_BADGE.sold;
-  return (
-    <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${meta.className}`}
-    >
-      {meta.label}
-    </span>
-  );
-}
-
-/* ---------------- Sol: Resim + Hayvan Bilgileri ---------------- */
-
-function AnimalInfoCard({ animal }: { animal: Animal }) {
-  const infoRows = [
-    { label: 'Küpe No', value: animal.earTag },
-    { label: 'İsim', value: animal.name || '—' },
-    {
-      label: 'Tip',
-      value: ANIMAL_TYPE_LABELS[animal.animalType] ?? animal.animalType,
-    },
-    { label: 'Irk', value: animal.breed },
-    { label: 'Cinsiyet', value: GENDER_LABELS[animal.gender] ?? animal.gender },
-    {
-      label: 'Doğum Tarihi',
-      value: animal.birthDate
-        ? new Date(animal.birthDate).toLocaleDateString('tr-TR')
-        : '—',
-    },
-  ];
-
-  return (
-    <Card className="gap-0 overflow-hidden py-0 bg-gradient-to-t from-primary/1 to-card">
-      {/* Resim yükleme */}
-      <div className="p-5">
-        <button
-          type="button"
-          className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-ring hover:bg-accent/40"
-        >
-          <ImagePlus className="h-8 w-8" />
-          <span className="text-sm font-medium">Resim Yükle</span>
-        </button>
-      </div>
-
-      {/* Hayvan bilgileri */}
-      <div className="divide-y divide-border/60 px-5 pb-5">
-        {infoRows.map((row) => (
-          <InfoRow key={row.label} label={row.label} value={row.value} />
-        ))}
-        <InfoRow label="Durum">
-          <StatusBadge status={animal.status} />
-        </InfoRow>
-      </div>
-    </Card>
-  );
-}
-
-/* ---------------- Cihaz Bilgileri (chart yanı) ---------------- */
-
-function batteryStyle(battery: number) {
-  if (battery <= 20) return { bar: 'bg-destructive', text: 'text-destructive' };
-  if (battery <= 50) return { bar: 'bg-yellow-500', text: 'text-yellow-600' };
-  return { bar: 'bg-green-500', text: 'text-green-600' };
-}
-
-function DeviceCard({ data }: { data: AnimalDevice }) {
-  const battery = batteryStyle(data.battery);
-  const rows = [
-    { label: 'Cihaz Kodu', value: data.deviceCode, icon: Cpu },
-    {
-      label: 'Kapak',
-      value: data.coverStatus === 'closed' ? 'Kapalı' : 'Açık',
-    },
-    {
-      label: 'Son İletişim',
-      value: timeAgo(data.lastCommunication),
-    },
-  ];
-
-  return (
-    <Card className="gap-0 bg-gradient-to-t from-primary/1 to-card">
-      <CardHeader className="flex items-start justify-between pb-3">
-        <CardTitle className="text-base">Cihaz Bilgileri</CardTitle>
-        {/* Batarya sağ üst köşe */}
-        <div className={`flex items-center gap-1.5 ${battery.text}`}>
-          <BatteryMedium className="h-5 w-5" />
-          <span className="text-xl font-bold tabular-nums leading-none">
-            %{data.battery}
-          </span>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {/* Diğer bilgiler — kompakt */}
-        <div className="divide-y divide-border/60">
-          {rows.map((row) => (
-            <div
-              key={row.label}
-              className="flex items-center justify-between gap-2 py-2.5"
-            >
-              <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                {row.label}
-              </span>
-              <span className="truncate text-sm font-semibold">{row.value}</span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-/* ---------------- Sağ İçerik ---------------- */
-
-interface MetricCard {
-  label: string;
-  value: string;
-  icon: typeof Activity;
-}
-
-function TelemetryGrid({ data }: { data: AnimalTelemetry }) {
-  const cards: MetricCard[] = [
-    { label: 'Hayvan Aktivitesi', value: `${data.animalActivity}`, icon: Activity },
-    { label: 'Vücut Sıcaklığı', value: `${data.bodyTemperature}°`, icon: Thermometer },
-    { label: 'Nabız', value: `${data.heartRate}`, icon: Heart },
-    { label: 'Kan Oksijen', value: `%${data.bloodOxygen}`, icon: Droplets },
-    { label: 'Aşım Aktivitesi', value: `%${data.breedingActivity}`, icon: Zap },
-  ];
-
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
-      {cards.map((card) => (
-        <Card
-          key={card.label}
-          className="bg-gradient-to-t from-primary/3 to-card py-0 dark:bg-card"
-        >
-          <CardContent className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-5">
-            {/* İkon sağ üst */}
-            <div className="flex justify-end">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted sm:h-10 sm:w-10">
-                <card.icon className="h-4 w-4 text-foreground sm:h-5 sm:w-5" />
-              </div>
-            </div>
-            {/* Değer + açıklama sol */}
-            <div className="text-left">
-              <p className="text-2xl font-bold tabular-nums tracking-tight transition-all duration-500 sm:text-4xl">
-                {card.value}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                {card.label}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-/* ---------------- Sayfa ---------------- */
 
 export function AnimalDetailContainer() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data, isLoading } = useAnimalDetail(id);
-  const live = useLiveTelemetry(
-    data?.telemetry ?? {
-      animalActivity: 0,
-      breedingActivity: 0,
-      bodyTemperature: 0,
-      heartRate: 0,
-      bloodOxygen: 0,
-      updatedAt: new Date().toISOString(),
-    },
-  );
+  const live = useLiveTelemetry(data?.telemetry ?? EMPTY_TELEMETRY);
 
-  if (isLoading) {
-    return (
-      <div className="p-6 lg:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row">
-          <Skeleton className="h-[480px] w-full lg:w-80" />
-          <div className="flex-1 space-y-6">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-32" />
-              ))}
-            </div>
-            <Skeleton className="h-[360px]" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  if (isLoading) return <DetailSkeleton />;
   if (!data) return null;
 
   const { animal, device } = data;
@@ -286,9 +65,9 @@ export function AnimalDetailContainer() {
         </aside>
 
         {/* Sağ içerik */}
-        <main className="flex-1 space-y-6">
+        <main className="flex flex-1 flex-col gap-6">
           <TelemetryGrid data={live} />
-          {id && <TelemetryHistoryChart animalId={id} />}
+          {id && <TelemetryHistoryChart animalId={id} className="flex-1" />}
         </main>
       </div>
     </div>
