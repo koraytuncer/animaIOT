@@ -9,6 +9,7 @@ import { AssignmentsModule } from './modules/assignments/assignments.module';
 import { TelemetryModule } from './modules/telemetry/telemetry.module';
 import { OtaModule } from './modules/ota/ota.module';
 import { CitiesModule } from './modules/cities/cities.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CitiesModule } from './modules/cities/cities.module';
     AssignmentsModule,
     TelemetryModule,
     OtaModule,
+    DashboardModule,
   ],
 })
 export class AppModule {}

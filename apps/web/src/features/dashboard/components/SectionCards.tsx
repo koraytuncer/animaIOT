@@ -8,61 +8,45 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import type { Animal } from '@/features/animals/types/animalTypes';
-import type { Device } from '@/features/devices/types/deviceTypes';
-import type { Farm } from '@/features/farms/types/farmTypes';
-
-interface AssignmentRow {
-  _id: string;
-}
+import type { DashboardSummary } from '../types/dashboardTypes';
 
 interface SectionCardsProps {
-  farms: Farm[];
-  animals: Animal[];
-  devices: Device[];
-  assignments: AssignmentRow[];
+  summary: DashboardSummary;
   hasActiveFarm: boolean;
 }
 
-export function SectionCards({
-  farms,
-  animals,
-  devices,
-  assignments,
-  hasActiveFarm,
-}: SectionCardsProps) {
-  const activeAnimals = animals.filter((animal) => animal.status === 'active').length;
-  const sickAnimals = animals.filter((animal) => animal.status === 'sick').length;
-  const onlineDevices = devices.filter((device) => device.status === 'online').length;
-
+export function SectionCards({ summary, hasActiveFarm }: SectionCardsProps) {
   const cards = [
     {
       label: 'Çiftlikler',
-      value: farms.length,
-      badge: `${farms.length} kayıtlı`,
+      value: summary.farms.total,
+      badge: `${summary.farms.total} kayıtlı`,
       footer: 'Tüm çiftlikleriniz',
       detail: 'Sidebar üzerinden aktif çiftliği değiştirebilirsiniz.',
       icon: Warehouse,
     },
     {
       label: 'Hayvanlar',
-      value: animals.length,
-      badge: `${activeAnimals} aktif`,
-      footer: sickAnimals > 0 ? `${sickAnimals} hasta hayvan` : 'Aktif çiftlikteki sürü',
+      value: summary.animals.total,
+      badge: `${summary.animals.active} aktif`,
+      footer:
+        summary.animals.sick > 0
+          ? `${summary.animals.sick} hasta hayvan`
+          : 'Aktif çiftlikteki sürü',
       detail: hasActiveFarm ? 'Seçili çiftliğe göre' : 'Çiftlik seçin',
       icon: Beef,
     },
     {
       label: 'Cihazlar',
-      value: devices.length,
-      badge: `${onlineDevices} çevrimiçi`,
+      value: summary.devices.total,
+      badge: `${summary.devices.online} çevrimiçi`,
       footer: 'Takip cihazları',
       detail: 'Aktif çiftlik cihazları',
       icon: Cpu,
     },
     {
       label: 'Atamalar',
-      value: assignments.length,
+      value: summary.assignments.active,
       badge: 'Aktif',
       footer: 'Cihaz-hayvan eşleşmeleri',
       detail: 'Şu an takip edilen hayvanlar',

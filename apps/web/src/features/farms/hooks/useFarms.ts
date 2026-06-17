@@ -8,6 +8,7 @@ export function useFarms() {
   return useQuery({
     queryKey: FARMS_KEY,
     queryFn: farmsService.getAll,
+    staleTime: Infinity,
   });
 }
 

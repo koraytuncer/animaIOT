@@ -7,6 +7,6 @@ export function useCities() {
   return useQuery({
     queryKey: CITIES_KEY,
     queryFn: citiesService.getTaxonomy,
-    staleTime: 1000 * 60 * 60,
+    staleTime: Infinity,
   });
 }

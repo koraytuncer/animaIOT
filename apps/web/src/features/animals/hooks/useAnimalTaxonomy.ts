@@ -7,6 +7,6 @@ export function useAnimalTaxonomy() {
   return useQuery({
     queryKey: TAXONOMY_KEY,
     queryFn: animalTaxonomyService.getTaxonomy,
-    staleTime: 1000 * 60 * 30,
+    staleTime: Infinity,
   });
 }
