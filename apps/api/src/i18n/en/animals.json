@@ -1,1 +1,14 @@
-{}
+{
+  "success": {
+    "created": "Animal created",
+    "updated": "Animal updated",
+    "deleted": "Animal deleted"
+  },
+  "error": {
+    "notFound": "Animal not found",
+    "invalidGender": "Invalid gender",
+    "invalidAnimalType": "Invalid animal type",
+    "invalidBreed": "Selected breed does not match animal type",
+    "invalidTaxonomy": "Invalid animal classification"
+  }
+}

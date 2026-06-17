@@ -1,1 +1,13 @@
-{}
+{
+  "success": {
+    "created": "Farm created",
+    "updated": "Farm updated",
+    "deleted": "Farm deleted"
+  },
+  "error": {
+    "notFound": "Farm not found",
+    "invalidCity": "Invalid city selection",
+    "invalidDistrict": "Selected district does not match the city",
+    "invalidLocation": "Invalid location information"
+  }
+}

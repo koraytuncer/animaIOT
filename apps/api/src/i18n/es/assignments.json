@@ -1,1 +1,12 @@
-{}
+{
+  "success": {
+    "created": "Dispositivo asignado al animal",
+    "ended": "Asignación finalizada"
+  },
+  "error": {
+    "notFound": "Asignación no encontrada",
+    "deviceBusy": "El dispositivo está asignado a otro animal; finalice la asignación actual primero",
+    "alreadyAssigned": "El dispositivo ya está asignado a este animal",
+    "differentFarm": "El dispositivo y el animal deben estar en la misma granja"
+  }
+}

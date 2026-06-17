@@ -1,1 +1,11 @@
-{}
+{
+  "success": {
+    "created": "Device created",
+    "updated": "Device updated",
+    "deleted": "Device deleted"
+  },
+  "error": {
+    "notFound": "Device not found",
+    "hasActiveAssignment": "Cannot delete device with active assignment; remove the assignment first"
+  }
+}

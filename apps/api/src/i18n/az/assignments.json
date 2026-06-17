@@ -1,1 +1,12 @@
-{}
+{
+  "success": {
+    "created": "Cihaz heyvana təyin edildi",
+    "ended": "Təyinat sona çatdı"
+  },
+  "error": {
+    "notFound": "Təyinat tapılmadı",
+    "deviceBusy": "Cihaz başqa heyvana təyin edilib; əvvəlcə cari təyinatı sonlandırın",
+    "alreadyAssigned": "Cihaz artıq bu heyvana təyin edilib",
+    "differentFarm": "Cihaz və heyvan eyni fermada olmalıdır"
+  }
+}

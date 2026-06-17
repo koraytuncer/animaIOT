@@ -1,1 +1,13 @@
-{}
+{
+  "success": {
+    "created": "Ferma yaradıldı",
+    "updated": "Ferma yeniləndi",
+    "deleted": "Ferma silindi"
+  },
+  "error": {
+    "notFound": "Ferma tapılmadı",
+    "invalidCity": "Yanlış şəhər seçimi",
+    "invalidDistrict": "Seçilmiş rayon şəhərə uyğun deyil",
+    "invalidLocation": "Yanlış məkan məlumatı"
+  }
+}

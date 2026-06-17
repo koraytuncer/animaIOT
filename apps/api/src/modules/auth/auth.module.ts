@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from '../../common/guards/jwt.strategy';
 
+
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
@@ -17,7 +18,7 @@ import { JwtStrategy } from '../../common/guards/jwt.strategy';
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>('JWT_SECRET')!,
         signOptions: {
-          expiresIn: config.get<string>('JWT_EXPIRES_IN', '7d') as any,
+          expiresIn: config.get('JWT_EXPIRES_IN', '7d'),
         },
       }),
     }),

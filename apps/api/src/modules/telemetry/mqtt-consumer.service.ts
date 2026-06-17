@@ -45,7 +45,7 @@ export class MqttConsumerService implements OnModuleInit {
 
     let payload: RawTelemetryPayload;
     try {
-      payload = JSON.parse(message.toString());
+      payload = JSON.parse(message.toString()) as RawTelemetryPayload;
     } catch {
       this.logger.warn(`Invalid JSON on topic ${topic}`);
       return;

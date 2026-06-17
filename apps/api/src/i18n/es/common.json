@@ -1,1 +1,11 @@
-{}
+{
+  "unexpectedError": "Ocurrió un error inesperado",
+  "invalidId": "ID de registro no válido",
+  "forbidden": "No tiene acceso a este registro",
+  "duplicate": "Este registro ya existe",
+  "duplicateField": {
+    "earTag": "Este número de etiqueta ya está registrado",
+    "deviceCode": "Este código de dispositivo ya está registrado",
+    "email": "Esta dirección de correo ya está en uso"
+  }
+}

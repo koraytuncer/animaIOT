@@ -2,6 +2,7 @@ import { Controller, Get, Query, Request, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { DashboardService } from './dashboard.service';
 import type { DashboardSummary } from './dashboard.types';
+import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
 @UseGuards(JwtAuthGuard)
 @Controller('dashboard')
@@ -10,7 +11,7 @@ export class DashboardController {
 
   @Get('summary')
   getSummary(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('farmId') farmId?: string,
   ): Promise<DashboardSummary> {
     return this.dashboardService.getSummary(req.user.userId, farmId);

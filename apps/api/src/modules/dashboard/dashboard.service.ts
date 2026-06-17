@@ -7,6 +7,11 @@ import { Assignment, AssignmentDocument } from '../assignments/assignment.schema
 import { FarmsService } from '../farms/farms.service';
 import type { DashboardSummary } from './dashboard.types';
 
+interface StatusCount {
+  _id: string;
+  count: number;
+}
+
 @Injectable()
 export class DashboardService {
   constructor(
@@ -23,53 +28,39 @@ export class DashboardService {
 
     const farmFilter = { farmId: { $in: farmIds } };
 
-    const [
-      farmCount,
-      animalCounts,
-      deviceCounts,
-      activeAssignments,
-    ] = await Promise.all([
-      farmIds.length,
-      this.animalModel.aggregate([
-        { $match: farmFilter },
-        {
-          $group: {
-            _id: '$status',
-            count: { $sum: 1 },
-          },
-        },
-      ]),
-      this.deviceModel.aggregate([
-        { $match: farmFilter },
-        {
-          $group: {
-            _id: '$status',
-            count: { $sum: 1 },
-          },
-        },
-      ]),
-      this.assignmentModel.countDocuments({
-        deviceId: {
-          $in: await this.deviceModel
-            .find(farmFilter)
-            .distinct('_id'),
-        },
-        endDate: null,
-      }),
+    const farmDeviceIds = await this.deviceModel
+      .find(farmFilter)
+      .distinct('_id');
+
+    const farmCount = farmIds.length;
+
+    const animalCounts: StatusCount[] = await this.animalModel.aggregate<StatusCount>([
+      { $match: farmFilter },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
+
+    const deviceCounts: StatusCount[] = await this.deviceModel.aggregate<StatusCount>([
+      { $match: farmFilter },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]);
+
+    const activeAssignments = await this.assignmentModel.countDocuments({
+      deviceId: { $in: farmDeviceIds },
+      endDate: null,
+    });
 
     const statusMap: Record<string, number> = {};
     let totalAnimals = 0;
-    for (const { _id, count } of animalCounts) {
-      statusMap[_id] = count;
-      totalAnimals += count;
+    for (const row of animalCounts) {
+      statusMap[row._id] = row.count;
+      totalAnimals += row.count;
     }
 
     let totalDevices = 0;
     let onlineDevices = 0;
-    for (const { _id, count } of deviceCounts) {
-      totalDevices += count;
-      if (_id === 'online') onlineDevices = count;
+    for (const row of deviceCounts) {
+      totalDevices += row.count;
+      if (row._id === 'online') onlineDevices = row.count;
     }
 
     return {

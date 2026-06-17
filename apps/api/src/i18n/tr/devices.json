@@ -5,6 +5,7 @@
     "deleted": "Cihaz silindi"
   },
   "error": {
-    "notFound": "Cihaz bulunamadı"
+    "notFound": "Cihaz bulunamadı",
+    "hasActiveAssignment": "Ataması olan cihaz silinemez; önce atamayı kaldırın"
   }
 }

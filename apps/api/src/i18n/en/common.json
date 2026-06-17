@@ -1,1 +1,11 @@
-{}
+{
+  "unexpectedError": "An unexpected error occurred",
+  "invalidId": "Invalid record ID",
+  "forbidden": "You do not have access to this record",
+  "duplicate": "This record already exists",
+  "duplicateField": {
+    "earTag": "This ear tag number is already registered",
+    "deviceCode": "This device code is already registered",
+    "email": "This email address is already in use"
+  }
+}

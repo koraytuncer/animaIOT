@@ -1,1 +1,13 @@
-{}
+{
+  "success": {
+    "created": "Granja creada",
+    "updated": "Granja actualizada",
+    "deleted": "Granja eliminada"
+  },
+  "error": {
+    "notFound": "Granja no encontrada",
+    "invalidCity": "Selección de ciudad no válida",
+    "invalidDistrict": "El distrito seleccionado no coincide con la ciudad",
+    "invalidLocation": "Información de ubicación no válida"
+  }
+}

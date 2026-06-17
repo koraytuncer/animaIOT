@@ -1,1 +1,12 @@
-{}
+{
+  "success": {
+    "created": "Device assigned to animal",
+    "ended": "Assignment ended"
+  },
+  "error": {
+    "notFound": "Assignment not found",
+    "deviceBusy": "Device is assigned to another animal; end the current assignment first",
+    "alreadyAssigned": "Device is already assigned to this animal",
+    "differentFarm": "Device and animal must be in the same farm"
+  }
+}

@@ -1,1 +1,11 @@
-{}
+{
+  "unexpectedError": "Gözlənilməz xəta baş verdi",
+  "invalidId": "Yanlış qeyd kimliyi",
+  "forbidden": "Bu qeydə giriş icazəniz yoxdur",
+  "duplicate": "Bu qeyd artıq mövcuddur",
+  "duplicateField": {
+    "earTag": "Bu qulaq nömrəsi artıq qeydiyyatdadır",
+    "deviceCode": "Bu cihaz kodu artıq qeydiyyatdadır",
+    "email": "Bu e-poçt ünvanı artıq istifadə olunur"
+  }
+}

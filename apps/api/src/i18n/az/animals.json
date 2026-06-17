@@ -1,1 +1,14 @@
-{}
+{
+  "success": {
+    "created": "Heyvan yaradıldı",
+    "updated": "Heyvan yeniləndi",
+    "deleted": "Heyvan silindi"
+  },
+  "error": {
+    "notFound": "Heyvan tapılmadı",
+    "invalidGender": "Yanlış cins",
+    "invalidAnimalType": "Yanlış heyvan növü",
+    "invalidBreed": "Seçilmiş cins heyvan növünə uyğun deyil",
+    "invalidTaxonomy": "Yanlış heyvan təsnifatı"
+  }
+}

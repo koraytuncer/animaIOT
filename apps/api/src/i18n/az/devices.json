@@ -1,1 +1,11 @@
-{}
+{
+  "success": {
+    "created": "Cihaz yaradıldı",
+    "updated": "Cihaz yeniləndi",
+    "deleted": "Cihaz silindi"
+  },
+  "error": {
+    "notFound": "Cihaz tapılmadı",
+    "hasActiveAssignment": "Təyinatı olan cihaz silinə bilməz; əvvəlcə təyinatı ləğv edin"
+  }
+}
