@@ -10,6 +10,14 @@ import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSc
 
 export const ANIMALS_KEY = ['animals'] as const;
 
+export function useAnimalDetail(id: string | undefined) {
+  return useQuery({
+    queryKey: [...ANIMALS_KEY, 'detail', id],
+    queryFn: () => animalsService.getDetail(id!),
+    enabled: !!id,
+  });
+}
+
 export function animalsQueryKey(farmId?: string) {
   return [...ANIMALS_KEY, farmId ?? 'all'] as const;
 }

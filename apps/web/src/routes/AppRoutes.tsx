@@ -8,6 +8,7 @@ import { RegisterContainer } from '@/features/auth/containers/RegisterContainer'
 import { OnboardingContainer } from '@/features/farms/containers/OnboardingContainer';
 import { FarmsContainer } from '@/features/farms/containers/FarmsContainer';
 import { AnimalsContainer } from '@/features/animals/containers/AnimalsContainer';
+import { AnimalDetailContainer } from '@/features/animals/containers/AnimalDetailContainer';
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
 import { TelemetryContainer } from '@/features/telemetry/containers/TelemetryContainer';
 import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
@@ -47,6 +48,7 @@ export function AppRoutes() {
         <Route path={ROUTES.home} element={<DashboardContainer />} />
         <Route path={ROUTES.farms} element={<FarmsContainer />} />
         <Route path={ROUTES.animals} element={<AnimalsContainer />} />
+        <Route path={ROUTES.animalDetail} element={<AnimalDetailContainer />} />
         <Route path={ROUTES.devices} element={<DevicesContainer />} />
         <Route path={ROUTES.telemetry} element={<TelemetryContainer />} />
       </Route>

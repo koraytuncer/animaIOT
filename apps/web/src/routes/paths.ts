@@ -5,6 +5,7 @@ export const ROUTES = {
   home: '/',
   farms: '/farms',
   animals: '/animals',
+  animalDetail: '/animals/:id',
   devices: '/devices',
   telemetry: '/telemetry',
 } as const;

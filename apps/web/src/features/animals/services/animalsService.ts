@@ -1,5 +1,6 @@
 import { http } from '@/core/api/http';
 import type { Animal } from '../types/animalTypes';
+import type { AnimalDetail } from '../types/animalDetailTypes';
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export const animalsService = {
@@ -8,6 +9,11 @@ export const animalsService = {
       params: farmId ? { farmId } : undefined,
       signal,
     });
+    return data;
+  },
+
+  getDetail: async (id: string): Promise<AnimalDetail> => {
+    const { data } = await http.get<AnimalDetail>(`/animals/${id}/detail`);
     return data;
   },
 

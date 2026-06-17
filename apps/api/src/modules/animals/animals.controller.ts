@@ -47,6 +47,11 @@ export class AnimalsController {
     return this.animalsService.findOne(id, req.user.userId);
   }
 
+  @Get(':id/detail')
+  getDetail(@Param('id', ParseObjectIdPipe) id: string, @Request() req) {
+    return this.animalsService.getDetail(id, req.user.userId);
+  }
+
   @Post()
   @ResponseMessage(MESSAGES.animals.success.created)
   create(@Request() req, @Body() dto: CreateAnimalDto) {

@@ -66,6 +66,49 @@ export class AnimalsService {
     return { exists: Boolean(exists) };
   }
 
+  async getDetail(id: string, userId: string) {
+    const animal = await this.findOne(id, userId);
+
+    // Mock telemetri verisi — gerçek cihaz entegrasyonunda değişecek
+    const now = new Date();
+    const telemetry = {
+      animalActivity: 72,
+      breedingActivity: 15,
+      bodyTemperature: 38.6,
+      heartRate: 68,
+      bloodOxygen: 97,
+      updatedAt: now.toISOString(),
+    };
+
+    const device = {
+      deviceCode: 'ESP32-SENSOR-001',
+      battery: 84,
+      coverStatus: 'closed' as const,
+      lastCommunication: new Date(
+        now.getTime() - 12 * 60 * 1000,
+      ).toISOString(),
+    };
+
+    // Son 30 günlük mock chart verisi
+    const history = Array.from({ length: 30 }, (_, i) => {
+      const date = new Date(now);
+      date.setDate(date.getDate() - (29 - i));
+      return {
+        date: date.toISOString().slice(0, 10),
+        bodyTemperature: +(38.2 + Math.random() * 0.8).toFixed(1),
+        heartRate: Math.round(60 + Math.random() * 20),
+        animalActivity: Math.round(40 + Math.random() * 50),
+      };
+    });
+
+    return {
+      animal,
+      telemetry,
+      device,
+      history,
+    };
+  }
+
   async create(userId: string, dto: CreateAnimalDto) {
     await this.farmsService.findOne(dto.farmId, userId);
     await this.assertTaxonomy(dto);

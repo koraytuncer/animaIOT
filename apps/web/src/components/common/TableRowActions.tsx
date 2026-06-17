@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Link2, Pencil, Trash2, Unlink } from 'lucide-react';
+import { Eye, Link2, Pencil, Trash2, Unlink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface TableRowActionsProps {
+  onDetail?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
   onAssign?: () => void;
@@ -45,9 +46,17 @@ function ActionButton({
   );
 }
 
-export function TableRowActions({ onEdit, onDelete, onAssign, onUnassign }: TableRowActionsProps) {
+export function TableRowActions({ onDetail, onEdit, onDelete, onAssign, onUnassign }: TableRowActionsProps) {
   return (
     <div className="flex justify-end gap-2">
+      {onDetail && (
+        <ActionButton
+          label="Detay"
+          tooltip="Detay sayfasını aç"
+          onClick={onDetail}
+          icon={<Eye className="h-4 w-4" />}
+        />
+      )}
       {onAssign && (
         <ActionButton
           label="Ata"

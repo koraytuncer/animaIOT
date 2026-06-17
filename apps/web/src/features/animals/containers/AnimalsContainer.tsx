@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PAGE_META } from '@/components/common/pageMeta';
 import { DataTable } from '@/components/common/DataTable';
@@ -19,6 +20,7 @@ import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export function AnimalsContainer() {
+  const navigate = useNavigate();
   const { activeFarmId, farmId, queryOptions, hydrated } = useActiveFarmScope();
   const { data: taxonomy } = useAnimalTaxonomy();
   const { data: animals = [] } = useAnimals(farmId, queryOptions);
@@ -64,6 +66,7 @@ export function AnimalsContainer() {
     ? createAnimalColumns({
         taxonomy,
         farmName,
+        onDetail: (id) => navigate(`/animals/${id}`),
         onEdit: (animal) => {
           setEditAnimal(animal);
           setFormOpen(true);

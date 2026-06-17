@@ -8,6 +8,7 @@ import type { Animal } from '../types/animalTypes';
 interface AnimalColumnsDeps {
   taxonomy: AnimalTaxonomy;
   farmName: (farmId: string) => string;
+  onDetail: (id: string) => void;
   onEdit: (animal: Animal) => void;
   onDelete: (id: string) => void;
 }
@@ -15,6 +16,7 @@ interface AnimalColumnsDeps {
 export function createAnimalColumns({
   taxonomy,
   farmName,
+  onDetail,
   onEdit,
   onDelete,
 }: AnimalColumnsDeps): ColumnDef<Animal>[] {
@@ -63,6 +65,7 @@ export function createAnimalColumns({
       meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => (
         <TableRowActions
+          onDetail={() => onDetail(row.original._id)}
           onEdit={() => onEdit(row.original)}
           onDelete={() => onDelete(row.original._id)}
         />
