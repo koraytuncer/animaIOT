@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus } from 'lucide-react';
@@ -52,6 +53,7 @@ export function FarmFormDialog({
   onCreate,
   onUpdate,
 }: FarmFormDialogProps) {
+  const { t } = useTranslation('farms');
   const isEdit = Boolean(farm);
   const { data: cityTaxonomy, isLoading: citiesLoading } = useCities();
 
@@ -99,12 +101,12 @@ export function FarmFormDialog({
             onOpenChange(true);
           }}
         >
-          <Plus className="h-4 w-4" /> Yeni Çiftlik
+          <Plus className="h-4 w-4" /> {t('new')}
         </Button>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Çiftliği Düzenle' : 'Yeni Çiftlik'}</DialogTitle>
+          <DialogTitle>{isEdit ? t('editTitle') : t('newTitle')}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
@@ -113,9 +115,9 @@ export function FarmFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Çiftlik Adı</FormLabel>
+                  <FormLabel>{t('name')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Çiftlik adını girin" {...field} />
+                    <Input placeholder={t('namePlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -130,12 +132,12 @@ export function FarmFormDialog({
               />
             ) : (
               <p className="text-sm text-muted-foreground">
-                {citiesLoading ? 'İl listesi yükleniyor…' : 'İl listesi yüklenemedi'}
+                {citiesLoading ? t('cityLoading') : t('cityError')}
               </p>
             )}
             <DialogFooter>
               <Button type="submit" disabled={formDisabled}>
-                {isEdit ? 'Güncelle' : 'Kaydet'}
+                {isEdit ? t('common:actions.update') : t('common:actions.save')}
               </Button>
             </DialogFooter>
           </form>

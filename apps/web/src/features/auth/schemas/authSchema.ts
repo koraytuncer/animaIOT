@@ -1,16 +1,17 @@
 import { z } from 'zod';
+import i18n from '@/core/i18n';
 
 export const loginSchema = z.object({
-  email: z.string().email('Geçerli bir e-posta girin'),
-  password: z.string().min(1, 'Şifre zorunlu'),
+  email: z.string().email(i18n.t('auth:validation.validEmail')),
+  password: z.string().min(1, i18n.t('auth:validation.passwordRequired')),
 });
 
 export const registerSchema = z.object({
-  firstName: z.string().min(1, 'Ad zorunlu'),
-  lastName: z.string().min(1, 'Soyad zorunlu'),
-  email: z.string().email('Geçerli bir e-posta girin'),
+  firstName: z.string().min(1, i18n.t('auth:validation.firstNameRequired')),
+  lastName: z.string().min(1, i18n.t('auth:validation.lastNameRequired')),
+  email: z.string().email(i18n.t('auth:validation.validEmail')),
   phone: z.string().optional(),
-  password: z.string().min(6, 'Şifre en az 6 karakter olmalı'),
+  password: z.string().min(6, i18n.t('auth:validation.minPassword')),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,12 +39,7 @@ import type { Animal, AnimalStatus } from '../types/animalTypes';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { AnimalTaxonomyFields } from './AnimalTaxonomyFields';
 
-const STATUS_OPTIONS: { value: AnimalStatus; label: string }[] = [
-  { value: 'active', label: 'Aktif' },
-  { value: 'sick', label: 'Hasta' },
-  { value: 'sold', label: 'Satıldı' },
-  { value: 'dead', label: 'Öldü' },
-];
+const STATUS_KEYS: AnimalStatus[] = ['active', 'sick', 'sold', 'dead'];
 
 interface AnimalFormDialogProps {
   open: boolean;
@@ -68,6 +64,7 @@ export function AnimalFormDialog({
   onCreate,
   onUpdate,
 }: AnimalFormDialogProps) {
+  const { t } = useTranslation('animals');
   const isEdit = Boolean(animal);
 
   const createForm = useForm<AnimalCreateValues>({
@@ -140,12 +137,12 @@ export function AnimalFormDialog({
             onOpenChange(true);
           }}
         >
-          <Plus className="h-4 w-4" /> Yeni Hayvan
+          <Plus className="h-4 w-4" /> {t('new')}
         </Button>
       )}
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Hayvanı Düzenle' : 'Yeni Hayvan'}</DialogTitle>
+          <DialogTitle>{isEdit ? t('editTitle') : t('new')}</DialogTitle>
         </DialogHeader>
 
         {isEdit && animal ? (
@@ -156,7 +153,7 @@ export function AnimalFormDialog({
                 name="earTag"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Küpe No</FormLabel>
+                    <FormLabel>{t('earTag')}</FormLabel>
                     <FormControl>
                       <EarTagInput
                         value={field.value}
@@ -174,9 +171,9 @@ export function AnimalFormDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>İsim</FormLabel>
+                    <FormLabel>{t('name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Hayvan adını girin" {...field} />
+                      <Input placeholder={t('namePlaceholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -194,7 +191,7 @@ export function AnimalFormDialog({
                   name="birthDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Doğum Tarihi</FormLabel>
+                      <FormLabel>{t('birthDate')}</FormLabel>
                       <FormControl>
                         <DatePicker value={field.value} onChange={field.onChange} />
                       </FormControl>
@@ -207,17 +204,17 @@ export function AnimalFormDialog({
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Durum</FormLabel>
+                      <FormLabel>{t('statusLabel')}</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Durum seçin" />
+                            <SelectValue placeholder={t('statusPlaceholder')} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {STATUS_OPTIONS.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
-                              {s.label}
+                          {STATUS_KEYS.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {t(`status.${s}`)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -229,7 +226,7 @@ export function AnimalFormDialog({
               </div>
               <DialogFooter>
                 <Button type="submit" disabled={loading}>
-                  Güncelle
+                  {t('common:actions.update')}
                 </Button>
               </DialogFooter>
             </form>
@@ -242,7 +239,7 @@ export function AnimalFormDialog({
                 name="earTag"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Küpe No</FormLabel>
+                    <FormLabel>{t('earTag')}</FormLabel>
                     <FormControl>
                       <EarTagInput
                         value={field.value}
@@ -259,9 +256,9 @@ export function AnimalFormDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>İsim</FormLabel>
+                    <FormLabel>{t('name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Hayvan adını girin" {...field} />
+                      <Input placeholder={t('namePlaceholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -279,7 +276,7 @@ export function AnimalFormDialog({
                   name="birthDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Doğum Tarihi</FormLabel>
+                      <FormLabel>{t('birthDate')}</FormLabel>
                       <FormControl>
                         <DatePicker value={field.value} onChange={field.onChange} />
                       </FormControl>
@@ -292,17 +289,17 @@ export function AnimalFormDialog({
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Durum</FormLabel>
+                      <FormLabel>{t('statusLabel')}</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Durum seçin" />
+                            <SelectValue placeholder={t('statusPlaceholder')} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {STATUS_OPTIONS.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
-                              {s.label}
+                          {STATUS_KEYS.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {t(`status.${s}`)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -314,7 +311,7 @@ export function AnimalFormDialog({
               </div>
               <DialogFooter>
                 <Button type="submit" disabled={loading}>
-                  Kaydet
+                  {t('common:actions.save')}
                 </Button>
               </DialogFooter>
             </form>

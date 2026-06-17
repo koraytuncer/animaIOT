@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Eye, Link2, Pencil, Trash2, Unlink } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -47,44 +48,46 @@ function ActionButton({
 }
 
 export function TableRowActions({ onDetail, onEdit, onDelete, onAssign, onUnassign }: TableRowActionsProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex justify-end gap-2">
       {onDetail && (
         <ActionButton
-          label="Detay"
-          tooltip="Detay sayfasını aç"
+          label={t('actions.detail')}
+          tooltip={t('tooltip.detail')}
           onClick={onDetail}
           icon={<Eye className="h-4 w-4" />}
         />
       )}
       {onAssign && (
         <ActionButton
-          label="Ata"
-          tooltip="Hayvana cihaz ata"
+          label={t('actions.assign')}
+          tooltip={t('tooltip.assign')}
           onClick={onAssign}
           icon={<Link2 className="h-4 w-4" />}
         />
       )}
       {onUnassign && (
         <ActionButton
-          label="Kaldır"
-          tooltip="Cihazın hayvan atamasını sonlandır"
+          label={t('actions.unassign')}
+          tooltip={t('tooltip.unassign')}
           onClick={onUnassign}
           icon={<Unlink className="h-4 w-4" />}
         />
       )}
       {onEdit && (
         <ActionButton
-          label="Düzenle"
-          tooltip="Kaydı düzenle"
+          label={t('actions.edit')}
+          tooltip={t('tooltip.edit')}
           onClick={onEdit}
           icon={<Pencil className="h-4 w-4" />}
         />
       )}
       {onDelete && (
         <ActionButton
-          label="Sil"
-          tooltip="Kaydı sil"
+          label={t('actions.delete')}
+          tooltip={t('tooltip.delete')}
           onClick={onDelete}
           destructive
           icon={<Trash2 className="h-4 w-4" />}

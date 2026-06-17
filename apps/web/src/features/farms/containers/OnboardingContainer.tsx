@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Beef, Warehouse, LoaderCircle } from 'lucide-react';
@@ -28,21 +29,21 @@ const EMPTY_VALUES: FarmFormValues = {
   districtId: '',
 };
 
-const TRANSITION_MESSAGES = [
-  'Çiftliğiniz oluşturuluyor…',
-  'Otlar temizleniyor…',
-  'Çevre düzenleniyor…',
-  'Her şey hazır!',
-];
+const TRANSITION_MESSAGE_KEYS = [
+  'onboarding.creating',
+  'onboarding.cleaning',
+  'onboarding.ready',
+] as const;
 
 const MESSAGE_INTERVAL = 1400;
 
 function TransitionScreen() {
+  const { t } = useTranslation('farms');
   const [index, setIndex] = useState(0);
   const [fade, setFade] = useState(true);
 
   useEffect(() => {
-    if (index >= TRANSITION_MESSAGES.length - 1) return;
+    if (index >= TRANSITION_MESSAGE_KEYS.length - 1) return;
 
     const fadeOutTimer = setTimeout(() => setFade(false), MESSAGE_INTERVAL - 300);
     const nextTimer = setTimeout(() => {
@@ -64,7 +65,7 @@ function TransitionScreen() {
           className="text-lg font-medium text-foreground transition-opacity duration-300"
           style={{ opacity: fade ? 1 : 0 }}
         >
-          {TRANSITION_MESSAGES[index]}
+          {t(TRANSITION_MESSAGE_KEYS[index])}
         </p>
       </div>
     </div>
@@ -72,6 +73,7 @@ function TransitionScreen() {
 }
 
 export function OnboardingContainer() {
+  const { t } = useTranslation('farms');
   const navigate = useNavigate();
   const { data: cityTaxonomy, isLoading: citiesLoading } = useCities();
   const createFarm = useCreateFarm();
@@ -84,13 +86,13 @@ export function OnboardingContainer() {
   });
 
   const goToDashboard = useCallback(() => {
-    toast.success('Çiftlik oluşturuldu!');
+    toast.success(t('onboarding.success'));
     navigate(ROUTES.home, { replace: true });
   }, [navigate]);
 
   useEffect(() => {
     if (!showTransition) return;
-    const totalDuration = TRANSITION_MESSAGES.length * MESSAGE_INTERVAL + 400;
+    const totalDuration = TRANSITION_MESSAGE_KEYS.length * MESSAGE_INTERVAL + 400;
     const timer = setTimeout(goToDashboard, totalDuration);
     return () => clearTimeout(timer);
   }, [showTransition, goToDashboard]);
@@ -129,11 +131,10 @@ export function OnboardingContainer() {
               <span className="text-lg font-semibold">AnimalOT</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight">
-              İlk Çiftliğinizi Oluşturun
+              {t('onboarding.title')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Hayvanlarınızı ve cihazlarınızı yönetmeye başlamak için bir çiftlik
-              eklemeniz gerekiyor. Çiftlik bilgilerinizi girerek hemen başlayın.
+              {t('onboarding.description')}
             </p>
           </div>
         </CardHeader>
@@ -148,9 +149,9 @@ export function OnboardingContainer() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Çiftlik Adı</FormLabel>
+                    <FormLabel>{t('name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Çiftlik adını girin" {...field} />
+                      <Input placeholder={t('namePlaceholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -166,8 +167,8 @@ export function OnboardingContainer() {
               ) : (
                 <p className="text-sm text-muted-foreground">
                   {citiesLoading
-                    ? 'İl listesi yükleniyor…'
-                    : 'İl listesi yüklenemedi'}
+                    ? t('cityLoading')
+                    : t('cityError')}
                 </p>
               )}
               <Button
@@ -176,8 +177,8 @@ export function OnboardingContainer() {
                 disabled={formDisabled}
               >
                 {createFarm.isPending
-                  ? 'Oluşturuluyor…'
-                  : 'Çiftliği Oluştur ve Başla'}
+                  ? t('onboarding.submitting')
+                  : t('onboarding.submit')}
               </Button>
             </form>
           </Form>

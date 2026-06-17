@@ -1,1 +1,47 @@
-{}
+{
+  "title": "Farms",
+  "description": "Add and manage your farms.",
+  "new": "New Farm",
+  "editTitle": "Edit Farm",
+  "newTitle": "New Farm",
+  "name": "Farm Name",
+  "namePlaceholder": "Enter farm name",
+  "city": "City",
+  "cityPlaceholder": "Select city",
+  "citySearch": "Search city...",
+  "cityEmpty": "No city found",
+  "cityLoading": "Loading cities…",
+  "cityError": "Failed to load cities",
+  "district": "District",
+  "districtPlaceholder": "Select district (optional)",
+  "districtSearch": "Search district...",
+  "districtEmpty": "No district found",
+  "location": "Location",
+  "empty": "No farms yet",
+  "deleteTitle": "Delete farm",
+  "deleteDescription": "Are you sure you want to delete this farm?",
+  "switcher": {
+    "label": "Farms",
+    "loading": "Loading farms",
+    "none": "No farm selected",
+    "add": "Add Farm",
+    "addFirst": "Add a farm first",
+    "switchLoading": "Loading farm",
+    "switchPreparing": "Preparing data..."
+  },
+  "onboarding": {
+    "title": "Create Your First Farm",
+    "description": "You need to add a farm to start managing your animals and devices. Enter your farm details to get started.",
+    "submit": "Create Farm & Start",
+    "submitting": "Creating…",
+    "creating": "Creating your farm…",
+    "cleaning": "Setting things up…",
+    "ready": "All set!",
+    "success": "Farm created!"
+  },
+  "selectFarm": "Select a farm from the sidebar to list.",
+  "validation": {
+    "nameRequired": "Farm name is required",
+    "cityRequired": "City selection is required"
+  }
+}

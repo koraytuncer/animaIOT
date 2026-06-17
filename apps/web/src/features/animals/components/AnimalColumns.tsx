@@ -1,11 +1,14 @@
+import type { TFunction } from 'i18next';
 import type { ColumnDef } from '@tanstack/react-table';
 import { TableRowActions } from '@/components/common/TableRowActions';
 import { AnimalStatusBadge } from './AnimalStatusBadge';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { findLabel, formatTypeLabel } from '../types/animalTaxonomyTypes';
 import type { Animal } from '../types/animalTypes';
+import { getAnimalTypeLabel, getGenderLabel } from '../utils/labels';
 
 interface AnimalColumnsDeps {
+  t: TFunction;
   taxonomy: AnimalTaxonomy;
   farmName: (farmId: string) => string;
   onDetail: (id: string) => void;
@@ -14,6 +17,7 @@ interface AnimalColumnsDeps {
 }
 
 export function createAnimalColumns({
+  t,
   taxonomy,
   farmName,
   onDetail,
@@ -23,27 +27,27 @@ export function createAnimalColumns({
   return [
     {
       accessorKey: 'earTag',
-      header: 'Küpe No',
+      header: t('earTag'),
       cell: ({ row }) => <span className="font-medium">{row.original.earTag}</span>,
     },
     {
       accessorKey: 'name',
-      header: 'İsim',
+      header: t('name'),
       cell: ({ row }) => row.original.name || '-',
     },
     {
       id: 'farm',
-      header: 'Çiftlik',
+      header: t('farm'),
       cell: ({ row }) => farmName(row.original.farmId),
     },
     {
       id: 'type',
-      header: 'Tip',
-      cell: ({ row }) => formatTypeLabel(taxonomy, row.original.animalType),
+      header: t('animalType'),
+      cell: ({ row }) => getAnimalTypeLabel(row.original.animalType),
     },
     {
       id: 'breed',
-      header: 'Irk',
+      header: t('breed'),
       cell: ({ row }) => {
         const breeds = taxonomy.types.flatMap((t) => t.breeds);
         return findLabel(breeds, row.original.breed);
@@ -51,17 +55,17 @@ export function createAnimalColumns({
     },
     {
       id: 'gender',
-      header: 'Cinsiyet',
-      cell: ({ row }) => findLabel(taxonomy.genders, row.original.gender),
+      header: t('gender'),
+      cell: ({ row }) => getGenderLabel(row.original.gender),
     },
     {
       accessorKey: 'status',
-      header: 'Durum',
+      header: t('statusLabel'),
       cell: ({ row }) => <AnimalStatusBadge status={row.original.status} />,
     },
     {
       id: 'actions',
-      header: 'İşlemler',
+      header: t('common:table.actions'),
       meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => (
         <TableRowActions

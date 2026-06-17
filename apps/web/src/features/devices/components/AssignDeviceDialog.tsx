@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,6 +42,7 @@ interface AssignDeviceDialogProps {
 }
 
 export function AssignDeviceDialog({ open, onOpenChange, animals, loading, onSubmit }: AssignDeviceDialogProps) {
+  const { t } = useTranslation('devices');
   const form = useForm<AssignmentFormValues>({
     resolver: zodResolver(assignmentSchema),
     defaultValues: { animalId: '' },
@@ -55,7 +57,7 @@ export function AssignDeviceDialog({ open, onOpenChange, animals, loading, onSub
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cihazı Hayvana Ata</DialogTitle>
+          <DialogTitle>{t('assignTitle')}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -64,11 +66,11 @@ export function AssignDeviceDialog({ open, onOpenChange, animals, loading, onSub
               name="animalId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Hayvan</FormLabel>
+                  <FormLabel>{t('assignAnimal')}</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Hayvan seçin" />
+                        <SelectValue placeholder={t('assignAnimalPlaceholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -85,7 +87,7 @@ export function AssignDeviceDialog({ open, onOpenChange, animals, loading, onSub
             />
             <DialogFooter>
               <Button type="submit" disabled={loading}>
-                Ata
+                {t('common:actions.assign')}
               </Button>
             </DialogFooter>
           </form>

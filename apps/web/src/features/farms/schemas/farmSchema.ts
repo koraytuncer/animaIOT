@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import i18n from '@/core/i18n';
 
 export const farmSchema = z.object({
-  name: z.string().min(1, 'Çiftlik adı zorunlu'),
-  cityId: z.string().min(1, 'İl seçimi zorunlu'),
+  name: z.string().min(1, i18n.t('farms:validation.nameRequired')),
+  cityId: z.string().min(1, i18n.t('farms:validation.cityRequired')),
   districtId: z.string().optional(),
 });
 

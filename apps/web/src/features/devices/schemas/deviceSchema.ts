@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import i18n from '@/core/i18n';
 
 export const deviceStatuses = ['online', 'offline', 'unknown'] as const;
 
 export const deviceCreateSchema = z.object({
-  deviceCode: z.string().min(1, 'Cihaz seçin'),
+  deviceCode: z.string().min(1, i18n.t('devices:validation.deviceRequired')),
 });
 
 export const deviceUpdateSchema = z.object({
@@ -11,7 +12,7 @@ export const deviceUpdateSchema = z.object({
 });
 
 export const assignmentSchema = z.object({
-  animalId: z.string().min(1, 'Hayvan seçin'),
+  animalId: z.string().min(1, i18n.t('devices:validation.animalRequired')),
 });
 
 export type DeviceCreateValues = z.infer<typeof deviceCreateSchema>;

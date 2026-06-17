@@ -1,17 +1,20 @@
-export const ANIMAL_TYPE_LABELS: Record<string, string> = {
-  buyukbas: 'Büyükbaş',
-  kucukbas: 'Küçükbaş',
-};
+import i18n from '@/core/i18n';
 
-export const GENDER_LABELS: Record<string, string> = {
-  male: 'Erkek',
-  female: 'Dişi',
-};
+export function getAnimalTypeLabel(key: string): string {
+  return i18n.t(`animals:type.${key}`, { defaultValue: key });
+}
 
-export const STATUS_BADGE: Record<string, { label: string; className: string }> =
-  {
-    active: { label: 'Aktif', className: 'bg-green-500 text-white' },
-    sick: { label: 'Hasta', className: 'bg-destructive text-white' },
-    sold: { label: 'Satıldı', className: 'bg-muted text-muted-foreground' },
-    dead: { label: 'Öldü', className: 'bg-muted text-muted-foreground' },
-  };
+export function getGenderLabel(key: string): string {
+  return i18n.t(`animals:genderLabel.${key}`, { defaultValue: key });
+}
+
+export function getStatusLabel(key: string): string {
+  return i18n.t(`animals:status.${key}`, { defaultValue: key });
+}
+
+export const STATUS_BADGE: Record<string, { className: string }> = {
+  active: { className: 'bg-green-500 text-white' },
+  sick: { className: 'bg-destructive text-white' },
+  sold: { className: 'bg-muted text-muted-foreground' },
+  dead: { className: 'bg-muted text-muted-foreground' },
+};

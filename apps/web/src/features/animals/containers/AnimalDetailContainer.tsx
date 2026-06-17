@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAnimalDetail } from '../hooks/useAnimals';
@@ -39,6 +40,7 @@ function DetailSkeleton() {
 export function AnimalDetailContainer() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation('animals');
   const { data, isLoading } = useAnimalDetail(id);
   const live = useLiveTelemetry(data?.telemetry ?? EMPTY_TELEMETRY);
 
@@ -54,7 +56,7 @@ export function AnimalDetailContainer() {
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <h1 className="text-xl font-semibold">Hayvan Detayı</h1>
+        <h1 className="text-xl font-semibold">{t('detailTitle')}</h1>
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row">

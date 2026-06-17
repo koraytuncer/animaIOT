@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { useTranslation } from 'react-i18next';
 import {
   Card,
   CardContent,
@@ -15,19 +16,12 @@ import {
 } from '@/components/ui/chart';
 import type { DashboardSummary } from '../types/dashboardTypes';
 
-const STATUS_LABELS: Record<string, string> = {
-  active: 'Aktif',
-  sick: 'Hasta',
-  sold: 'Satıldı',
-  dead: 'Öldü',
+const STATUS_KEYS: Record<string, string> = {
+  active: 'animals:status.active',
+  sick: 'animals:status.sick',
+  sold: 'animals:status.sold',
+  dead: 'animals:status.dead',
 };
-
-const chartConfig = {
-  count: {
-    label: 'Hayvan',
-    color: 'var(--chart-1)',
-  },
-} satisfies ChartConfig;
 
 interface HealthChartProps {
   distribution: DashboardSummary['healthDistribution'];
@@ -35,27 +29,36 @@ interface HealthChartProps {
 }
 
 export function HealthChart({ distribution, total }: HealthChartProps) {
+  const { t } = useTranslation(['dashboard', 'animals']);
+
+  const chartConfig = {
+    count: {
+      label: t('animals:title'),
+      color: 'var(--chart-1)',
+    },
+  } satisfies ChartConfig;
+
   const chartData = useMemo(
     () =>
       distribution.map((item) => ({
-        status: STATUS_LABELS[item.status] ?? item.status,
+        status: t(STATUS_KEYS[item.status] as never) ?? item.status,
         count: item.count,
       })),
-    [distribution],
+    [distribution, t],
   );
 
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>Hayvan Sağlık Durumu</CardTitle>
+        <CardTitle>{t('dashboard:health.title')}</CardTitle>
         <CardDescription>
-          Toplam {total} hayvanın durum dağılımı
+          {t('dashboard:health.description', { count: total })}
         </CardDescription>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         {total === 0 ? (
           <div className="flex aspect-auto h-[250px] w-full items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-            Aktif çiftlikte hayvan yok.
+            {t('dashboard:health.empty')}
           </div>
         ) : (
           <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">

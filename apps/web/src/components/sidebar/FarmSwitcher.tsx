@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronsUpDown, Plus, Warehouse } from 'lucide-react';
 import {
   DropdownMenu,
@@ -30,6 +31,7 @@ import { useFarmStore } from '@/store/farmStore';
  * Aktif çiftlik farmStore'da tutulur; "Çiftlik Ekle" mevcut FarmFormDialog'u açar.
  */
 export function FarmSwitcher() {
+  const { t } = useTranslation('farms');
   const queryClient = useQueryClient();
   const { isMobile } = useSidebar();
   const hydrated = usePersistHydrated();
@@ -44,17 +46,17 @@ export function FarmSwitcher() {
   const activeFarm = farms.find((farm) => farm._id === activeFarmId) ?? farms[0];
   const switcherLoading = !hydrated || farmsLoading;
   const farmTitle = switcherLoading
-    ? 'Yükleniyor...'
-    : (activeFarm?.name ?? 'Çiftlik seçilmedi');
+    ? t('common:status.loading')
+    : (activeFarm?.name ?? t('switcher.none'));
   const farmSubtitle = switcherLoading
-    ? 'Çiftlikler getiriliyor'
+    ? t('switcher.loading')
     : activeFarm
       ? formatFarmLocation(
           cityTaxonomy,
           activeFarm.cityId,
           activeFarm.districtId,
         )
-      : 'Önce bir çiftlik ekleyin';
+      : t('switcher.addFirst');
 
   // Store'daki id silinmiş/başka kullanıcıya ait bir çiftliği gösteriyorsa ilk çiftliğe düş.
   useEffect(() => {
@@ -107,7 +109,7 @@ export function FarmSwitcher() {
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Çiftlikler
+              {t('switcher.label')}
             </DropdownMenuLabel>
             {farms.map((farm) => (
               <DropdownMenuItem
@@ -127,7 +129,7 @@ export function FarmSwitcher() {
               <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                 <Plus className="size-4" />
               </div>
-              <div className="font-medium text-muted-foreground">Çiftlik Ekle</div>
+              <div className="font-medium text-muted-foreground">{t('switcher.add')}</div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

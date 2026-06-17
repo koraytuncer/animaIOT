@@ -1,1 +1,38 @@
-{}
+{
+  "title": "Cihazlar",
+  "description": "Cihazlarınızı yönetin.",
+  "new": "Yeni Cihaz",
+  "editTitle": "Cihazı Düzenle",
+  "newTitle": "Yeni Cihaz",
+  "device": "Cihaz",
+  "devicePlaceholder": "Cihaz seçin",
+  "deviceCode": "Cihaz Kodu",
+  "farm": "Çiftlik",
+  "assignedAnimal": "Atanan Hayvan",
+  "unassigned": "Atanmamış",
+  "firmware": "Firmware",
+  "statusLabel": "Durum",
+  "statusPlaceholder": "Durum seçin",
+  "lastSeen": "Son Görülme",
+  "empty": "Bu çiftlikte henüz cihaz yok",
+  "deleteTitle": "Cihazı sil",
+  "deleteDescription": "Bu cihazı silmek istediğinize emin misiniz?",
+  "assignTitle": "Cihazı Hayvana Ata",
+  "assignAnimal": "Hayvan",
+  "assignAnimalPlaceholder": "Hayvan seçin",
+  "status": {
+    "online": "Çevrimiçi",
+    "offline": "Çevrimdışı",
+    "unknown": "Bilinmiyor"
+  },
+  "validation": {
+    "deviceRequired": "Cihaz seçin",
+    "animalRequired": "Hayvan seçin"
+  },
+  "battery": "Batarya",
+  "cover": "Kapak",
+  "coverClosed": "Kapalı",
+  "coverOpen": "Açık",
+  "lastCommunication": "Son İletişim",
+  "deviceInfo": "Cihaz Bilgileri"
+}

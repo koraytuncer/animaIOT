@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { ColumnDef } from '@tanstack/react-table';
 import { TableRowActions } from '@/components/common/TableRowActions';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +11,7 @@ export interface DeviceAssignmentInfo {
 }
 
 interface DeviceColumnsDeps {
+  t: TFunction;
   farmName: (farmId: string) => string;
   activeAssignment: (deviceId: string) => DeviceAssignmentInfo | null;
   onAssign: (deviceId: string) => void;
@@ -23,6 +25,7 @@ const actionsMeta = {
 } as const;
 
 export function createDeviceColumns({
+  t,
   farmName,
   activeAssignment,
   onAssign,
@@ -32,39 +35,39 @@ export function createDeviceColumns({
   return [
     {
       accessorKey: 'deviceCode',
-      header: 'Cihaz Kodu',
+      header: t('deviceCode'),
       cell: ({ row }) => <span className="font-medium">{row.original.deviceCode}</span>,
     },
     {
       accessorKey: 'farmId',
-      header: 'Çiftlik',
+      header: t('farm'),
       cell: ({ row }) => farmName(row.original.farmId),
     },
     {
       id: 'assignment',
-      header: 'Atanan Hayvan',
+      header: t('assignedAnimal'),
       cell: ({ row }) => {
         const assignment = activeAssignment(row.original._id);
         return assignment ? (
           <Badge>{assignment.animalLabel}</Badge>
         ) : (
-          <Badge variant="outline">Atanmamış</Badge>
+          <Badge variant="outline">{t('unassigned')}</Badge>
         );
       },
     },
     {
       accessorKey: 'firmwareVersion',
-      header: 'Firmware',
+      header: t('firmware'),
       cell: ({ row }) => row.original.firmwareVersion || '-',
     },
     {
       accessorKey: 'status',
-      header: 'Durum',
+      header: t('statusLabel'),
       cell: ({ row }) => <DeviceStatusBadge status={row.original.status} />,
     },
     {
       accessorKey: 'lastSeenAt',
-      header: 'Son Görülme',
+      header: t('lastSeen'),
       cell: ({ row }) =>
         row.original.lastSeenAt
           ? new Date(row.original.lastSeenAt).toLocaleString('tr-TR')
@@ -72,7 +75,7 @@ export function createDeviceColumns({
     },
     {
       id: 'actions',
-      header: 'İşlemler',
+      header: t('common:table.actions'),
       meta: actionsMeta,
       cell: ({ row }) => {
         const assignment = activeAssignment(row.original._id);

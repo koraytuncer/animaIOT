@@ -1,5 +1,6 @@
 import type { Control, FieldPath, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FormControl,
   FormField,
@@ -29,6 +30,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   watch,
   setValue,
 }: FarmLocationFieldsProps<T>) {
+  const { t } = useTranslation('farms');
   const cityId = watch('cityId' as FieldPath<T>) as string | undefined;
   const districtId = watch('districtId' as FieldPath<T>) as string | undefined;
   const districts = getDistrictsFromTaxonomy(taxonomy, cityId);
@@ -60,7 +62,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
         name={'cityId' as FieldPath<T>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>İl</FormLabel>
+            <FormLabel>{t('city')}</FormLabel>
             <FormControl>
               <SearchableSelect
                 value={field.value as string}
@@ -69,9 +71,9 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
                   setValue('districtId' as FieldPath<T>, '' as never);
                 }}
                 options={cityOptions}
-                placeholder="İl seçin"
-                searchPlaceholder="İl ara..."
-                emptyMessage="İl bulunamadı"
+                placeholder={t('cityPlaceholder')}
+                searchPlaceholder={t('citySearch')}
+                emptyMessage={t('cityEmpty')}
               />
             </FormControl>
             <FormMessage />
@@ -83,15 +85,15 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
         name={'districtId' as FieldPath<T>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>İlçe</FormLabel>
+            <FormLabel>{t('district')}</FormLabel>
             <FormControl>
               <SearchableSelect
                 value={(field.value as string) || undefined}
                 onValueChange={field.onChange}
                 options={districtOptions}
-                placeholder="İlçe seçin (opsiyonel)"
-                searchPlaceholder="İlçe ara..."
-                emptyMessage="İlçe bulunamadı"
+                placeholder={t('districtPlaceholder')}
+                searchPlaceholder={t('districtSearch')}
+                emptyMessage={t('districtEmpty')}
                 disabled={districtOptions.length === 0}
               />
             </FormControl>

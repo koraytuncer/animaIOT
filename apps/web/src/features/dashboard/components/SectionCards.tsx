@@ -1,4 +1,5 @@
 import { Beef, Cpu, HeartPulse, Warehouse } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -16,40 +17,42 @@ interface SectionCardsProps {
 }
 
 export function SectionCards({ summary, hasActiveFarm }: SectionCardsProps) {
+  const { t } = useTranslation('dashboard');
+
   const cards = [
     {
-      label: 'Çiftlikler',
+      label: t('farms.label'),
       value: summary.farms.total,
-      badge: `${summary.farms.total} kayıtlı`,
-      footer: 'Tüm çiftlikleriniz',
-      detail: 'Sidebar üzerinden aktif çiftliği değiştirebilirsiniz.',
+      badge: t('farms.badge', { count: summary.farms.total }),
+      footer: t('farms.footer'),
+      detail: t('farms.detail'),
       icon: Warehouse,
     },
     {
-      label: 'Hayvanlar',
+      label: t('animals.label'),
       value: summary.animals.total,
-      badge: `${summary.animals.active} aktif`,
+      badge: t('animals.badge', { count: summary.animals.active }),
       footer:
         summary.animals.sick > 0
-          ? `${summary.animals.sick} hasta hayvan`
-          : 'Aktif çiftlikteki sürü',
-      detail: hasActiveFarm ? 'Seçili çiftliğe göre' : 'Çiftlik seçin',
+          ? t('animals.sickFooter', { count: summary.animals.sick })
+          : t('animals.footer'),
+      detail: hasActiveFarm ? t('animals.detailActive') : t('animals.detailNone'),
       icon: Beef,
     },
     {
-      label: 'Cihazlar',
+      label: t('devices.label'),
       value: summary.devices.total,
-      badge: `${summary.devices.online} çevrimiçi`,
-      footer: 'Takip cihazları',
-      detail: 'Aktif çiftlik cihazları',
+      badge: t('devices.badge', { count: summary.devices.online }),
+      footer: t('devices.footer'),
+      detail: t('devices.detail'),
       icon: Cpu,
     },
     {
-      label: 'Atamalar',
+      label: t('assignments.label'),
       value: summary.assignments.active,
-      badge: 'Aktif',
-      footer: 'Cihaz-hayvan eşleşmeleri',
-      detail: 'Şu an takip edilen hayvanlar',
+      badge: t('assignments.badge'),
+      footer: t('assignments.footer'),
+      detail: t('assignments.detail'),
       icon: HeartPulse,
     },
   ] as const;

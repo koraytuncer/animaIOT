@@ -9,11 +9,56 @@
     "update": "Güncelle",
     "detail": "Detay",
     "back": "Geri",
-    "logout": "Çıkış"
+    "logout": "Çıkış",
+    "assign": "Ata",
+    "unassign": "Kaldır",
+    "confirm": "Onayla",
+    "dismiss": "Vazgeç",
+    "upload": "Yükle"
   },
   "language": {
     "label": "Dil Seç",
     "tr": "Türkçe",
     "en": "İngilizce"
+  },
+  "status": {
+    "loading": "Yükleniyor...",
+    "noRecords": "Kayıt bulunamadı",
+    "noResults": "Sonuç bulunamadı",
+    "unexpectedError": "Beklenmeyen bir hata oluştu"
+  },
+  "table": {
+    "actions": "İşlemler",
+    "rows": "Satır",
+    "page": "Sayfa",
+    "previous": "Önceki",
+    "next": "Sonraki"
+  },
+  "search": {
+    "placeholder": "Ara..."
+  },
+  "tooltip": {
+    "detail": "Detay sayfasını aç",
+    "edit": "Kaydı düzenle",
+    "delete": "Kaydı sil",
+    "assign": "Hayvana cihaz ata",
+    "unassign": "Cihazın hayvan atamasını sonlandır"
+  },
+  "nav": {
+    "menu": "Menü",
+    "home": "Ana Sayfa",
+    "farms": "Çiftlikler",
+    "animals": "Hayvanlar",
+    "devices": "Cihazlar"
+  },
+  "sidebar": {
+    "mobileDescription": "Mobil kenar çubuğu",
+    "toggle": "Kenar çubuğunu aç/kapat"
+  },
+  "time": {
+    "justNow": "Az önce",
+    "minutesAgo": "{{count}} dk önce",
+    "hoursAgo": "{{count}} saat önce",
+    "daysAgo": "{{count}} gün önce"
   }
 }

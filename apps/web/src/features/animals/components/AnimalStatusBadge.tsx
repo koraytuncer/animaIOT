@@ -1,14 +1,14 @@
 import { Badge } from '@/components/ui/badge';
 import type { AnimalStatus } from '../types/animalTypes';
+import { getStatusLabel } from '../utils/labels';
 
-const STATUS_META: Record<AnimalStatus, { label: string; variant: 'default' | 'destructive' | 'secondary' }> = {
-  active: { label: 'Aktif', variant: 'default' },
-  sick: { label: 'Hasta', variant: 'destructive' },
-  sold: { label: 'Satıldı', variant: 'secondary' },
-  dead: { label: 'Öldü', variant: 'secondary' },
+const STATUS_VARIANT: Record<AnimalStatus, 'default' | 'destructive' | 'secondary'> = {
+  active: 'default',
+  sick: 'destructive',
+  sold: 'secondary',
+  dead: 'secondary',
 };
 
 export function AnimalStatusBadge({ status }: { status: AnimalStatus }) {
-  const meta = STATUS_META[status];
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={STATUS_VARIANT[status]}>{getStatusLabel(status)}</Badge>;
 }

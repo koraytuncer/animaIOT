@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ export function DeviceFormDialog({
   showTrigger = true,
   onCreate,
 }: DeviceFormDialogProps) {
+  const { t } = useTranslation('devices');
   const form = useForm<DeviceCreateValues>({
     resolver: zodResolver(deviceCreateSchema),
     defaultValues: { deviceCode: '' },
@@ -67,12 +69,12 @@ export function DeviceFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {showTrigger && (
         <Button type="button" onClick={() => onOpenChange(true)}>
-          <Plus className="h-4 w-4" /> Yeni Cihaz
+          <Plus className="h-4 w-4" /> {t('new')}
         </Button>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Yeni Cihaz</DialogTitle>
+          <DialogTitle>{t('newTitle')}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
@@ -81,11 +83,11 @@ export function DeviceFormDialog({
               name="deviceCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cihaz</FormLabel>
+                  <FormLabel>{t('device')}</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Cihaz seçin" />
+                        <SelectValue placeholder={t('devicePlaceholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -102,7 +104,7 @@ export function DeviceFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={loading}>
-                Kaydet
+                {t('common:actions.save')}
               </Button>
             </DialogFooter>
           </form>

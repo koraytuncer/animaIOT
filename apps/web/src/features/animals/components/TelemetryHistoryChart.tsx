@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { CalendarIcon } from 'lucide-react';
-import { tr } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
+import { getDateLocale } from '@/core/i18n/dateLocale';
 import type { DateRange } from 'react-day-picker';
 import {
   Card,
@@ -39,21 +40,29 @@ type MetricSelection = MetricKey | 'all';
 
 const GREEN = '#16a34a';
 
-const METRICS: Record<MetricKey, { label: string; color: string }> = {
-  animalActivity: { label: 'Hayvan Aktivitesi', color: GREEN },
-  bodyTemperature: { label: 'Vücut Sıcaklığı', color: '#ea580c' },
-  heartRate: { label: 'Nabız', color: '#dc2626' },
-  bloodOxygen: { label: 'Kan Oksijen', color: '#2563eb' },
-  breedingActivity: { label: 'Aşım Aktivitesi', color: '#9333ea' },
+const METRIC_COLORS: Record<MetricKey, string> = {
+  animalActivity: GREEN,
+  bodyTemperature: '#ea580c',
+  heartRate: '#dc2626',
+  bloodOxygen: '#2563eb',
+  breedingActivity: '#9333ea',
 };
 
-const METRIC_KEYS = Object.keys(METRICS) as MetricKey[];
+const METRIC_LABEL_KEYS: Record<MetricKey, string> = {
+  animalActivity: 'telemetry.animalActivity',
+  bodyTemperature: 'telemetry.bodyTemperature',
+  heartRate: 'telemetry.heartRate',
+  bloodOxygen: 'telemetry.bloodOxygen',
+  breedingActivity: 'telemetry.breedingActivity',
+};
 
-const PRESETS = [
-  { value: '7', label: '7 Gün' },
-  { value: '30', label: '30 Gün' },
-  { value: '90', label: '3 Ay' },
-  { value: '365', label: '1 Yıl' },
+const METRIC_KEYS = Object.keys(METRIC_COLORS) as MetricKey[];
+
+const PRESET_ITEMS = [
+  { value: '7', key: 'telemetry.7d' },
+  { value: '30', key: 'telemetry.30d' },
+  { value: '90', key: 'telemetry.90d' },
+  { value: '365', key: 'telemetry.365d' },
 ] as const;
 
 function toApiDate(date: Date): string {
@@ -74,11 +83,11 @@ export function TelemetryHistoryChart({
   animalId: string;
   className?: string;
 }) {
+  const { t } = useTranslation('animals');
   const [metric, setMetric] = useState<MetricSelection>('all');
   const [preset, setPreset] = useState<string>('30');
   const [range, setRange] = useState<DateRange | undefined>();
 
-  // Aktif tarih aralığı: özel aralık seçiliyse o, değilse preset
   const { from, to } = useMemo(() => {
     if (range?.from && range?.to) {
       return { from: toApiDate(range.from), to: toApiDate(range.to) };
@@ -93,22 +102,21 @@ export function TelemetryHistoryChart({
   const chartConfig = Object.fromEntries(
     shownMetrics.map((key) => [
       key,
-      { label: METRICS[key].label, color: METRICS[key].color },
+      { label: t(METRIC_LABEL_KEYS[key]), color: METRIC_COLORS[key] },
     ]),
   ) satisfies ChartConfig;
 
   const rangeLabel =
     range?.from && range?.to
-      ? `${format(range.from, 'd MMM', { locale: tr })} - ${format(range.to, 'd MMM', { locale: tr })}`
-      : 'Tarih Aralığı';
+      ? `${format(range.from, 'd MMM', { locale: getDateLocale() })} - ${format(range.to, 'd MMM', { locale: getDateLocale() })}`
+      : t('telemetry.dateRange');
 
   return (
     <Card className={cn('flex flex-col', className)}>
       <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <CardTitle className="text-base">Sağlık Grafiği</CardTitle>
+        <CardTitle className="text-base">{t('telemetry.chartTitle')}</CardTitle>
 
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-          {/* Metrik seçici */}
           <Select
             value={metric}
             onValueChange={(v) => setMetric(v as MetricSelection)}
@@ -117,16 +125,15 @@ export function TelemetryHistoryChart({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tümü</SelectItem>
+              <SelectItem value="all">{t('telemetry.all')}</SelectItem>
               {METRIC_KEYS.map((key) => (
                 <SelectItem key={key} value={key}>
-                  {METRICS[key].label}
+                  {t(METRIC_LABEL_KEYS[key])}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
-          {/* Tarih preset bar */}
           <ToggleGroup
             type="single"
             value={range?.from ? '' : preset}
@@ -139,14 +146,13 @@ export function TelemetryHistoryChart({
             variant="outline"
             size="sm"
           >
-            {PRESETS.map((p) => (
+            {PRESET_ITEMS.map((p) => (
               <ToggleGroupItem key={p.value} value={p.value} className="px-3">
-                {p.label}
+                {t(p.key)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
 
-          {/* Özel tarih aralığı */}
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -164,7 +170,7 @@ export function TelemetryHistoryChart({
             <PopoverContent className="w-auto p-0" align="end">
               <Calendar
                 mode="range"
-                locale={tr}
+                locale={getDateLocale()}
                 numberOfMonths={2}
                 selected={range}
                 onSelect={setRange}
@@ -194,8 +200,8 @@ export function TelemetryHistoryChart({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="5%" stopColor={METRICS[key].color} stopOpacity={0.4} />
-                    <stop offset="95%" stopColor={METRICS[key].color} stopOpacity={0.05} />
+                    <stop offset="5%" stopColor={METRIC_COLORS[key]} stopOpacity={0.4} />
+                    <stop offset="95%" stopColor={METRIC_COLORS[key]} stopOpacity={0.05} />
                   </linearGradient>
                 ))}
               </defs>
@@ -237,7 +243,7 @@ export function TelemetryHistoryChart({
                   type="monotone"
                   fill={`url(#fill-${key})`}
                   fillOpacity={metric === 'all' ? 0.1 : 1}
-                  stroke={METRICS[key].color}
+                  stroke={METRIC_COLORS[key]}
                   strokeWidth={1.5}
                 />
               ))}

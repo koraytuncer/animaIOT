@@ -1,5 +1,5 @@
 import { CalendarIcon } from 'lucide-react';
-import { tr } from 'date-fns/locale';
+import { getDateLocale } from '@/core/i18n/dateLocale';
 
 import { cn } from '@/lib/utils';
 import {
@@ -53,7 +53,7 @@ export function DatePicker({
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
-          locale={tr}
+          locale={getDateLocale()}
           selected={selected}
           onSelect={(date) => onChange(toApiDate(date))}
           defaultMonth={selected}

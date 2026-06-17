@@ -1,25 +1,29 @@
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { ROUTES } from '@/routes/paths';
 
-const PAGE_TITLES: Record<string, string> = {
-  [ROUTES.home]: 'Ana Sayfa',
-  [ROUTES.farms]: 'Çiftlikler',
-  [ROUTES.animals]: 'Hayvanlar',
-  [ROUTES.devices]: 'Cihazlar',
+// i18n key'leri ile route eşleştirmesi
+const PAGE_TITLE_KEYS: Record<string, string> = {
+  [ROUTES.home]: 'nav.home',
+  [ROUTES.farms]: 'nav.farms',
+  [ROUTES.animals]: 'nav.animals',
+  [ROUTES.devices]: 'nav.devices',
 };
 
-function resolveTitle(pathname: string) {
-  if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
-
-  const match = Object.entries(PAGE_TITLES).find(([path]) => path !== ROUTES.home && pathname.startsWith(path));
-  return match?.[1] ?? 'AnimalOT';
+function resolveTitleKey(pathname: string): string {
+  if (PAGE_TITLE_KEYS[pathname]) return PAGE_TITLE_KEYS[pathname];
+  const match = Object.entries(PAGE_TITLE_KEYS).find(
+    ([path]) => path !== ROUTES.home && pathname.startsWith(path),
+  );
+  return match?.[1] ?? 'appName';
 }
 
 export function SiteHeader() {
   const { pathname } = useLocation();
-  const title = resolveTitle(pathname);
+  const { t } = useTranslation();
+  const title = t(resolveTitleKey(pathname) as never);
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

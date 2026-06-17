@@ -1,10 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useRegister } from '../hooks/useAuthMutations';
 import { RegisterForm } from '../components/RegisterForm';
 import type { RegisterInput } from '../schemas/authSchema';
 import { ROUTES } from '@/routes/paths';
 
 export function RegisterContainer() {
+  const { t } = useTranslation('auth');
   const navigate = useNavigate();
   const { mutate, isPending } = useRegister();
 
@@ -19,9 +21,9 @@ export function RegisterContainer() {
     <>
       <RegisterForm loading={isPending} onSubmit={handleSubmit} />
       <p className="mt-4 text-center text-sm text-neutral-600">
-        Zaten hesabın var mı?{' '}
+        {t('register.hasAccount')}{' '}
         <Link to={ROUTES.login} className="font-medium underline">
-          Giriş yap
+          {t('register.login')}
         </Link>
       </p>
     </>

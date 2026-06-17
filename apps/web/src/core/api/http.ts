@@ -59,7 +59,7 @@ http.interceptors.response.use(
     }
 
     const message =
-      error.response?.data?.message ?? 'Beklenmeyen bir hata oluştu';
+      error.response?.data?.message ?? i18n.t('common:status.unexpectedError');
     toast.error(message);
 
     return Promise.reject(error);

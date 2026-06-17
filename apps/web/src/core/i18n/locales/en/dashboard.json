@@ -1,1 +1,33 @@
-{}
+{
+  "farms": {
+    "label": "Farms",
+    "badge": "{{count}} registered",
+    "footer": "All your farms",
+    "detail": "Switch active farm from the sidebar."
+  },
+  "animals": {
+    "label": "Animals",
+    "badge": "{{count}} active",
+    "sickFooter": "{{count}} sick animal(s)",
+    "footer": "Herd in active farm",
+    "detailActive": "Based on selected farm",
+    "detailNone": "Select a farm"
+  },
+  "devices": {
+    "label": "Devices",
+    "badge": "{{count}} online",
+    "footer": "Tracking devices",
+    "detail": "Active farm devices"
+  },
+  "assignments": {
+    "label": "Assignments",
+    "badge": "Active",
+    "footer": "Device-animal pairings",
+    "detail": "Currently tracked animals"
+  },
+  "health": {
+    "title": "Animal Health Status",
+    "description": "Status distribution of {{count}} total animals",
+    "empty": "No animals in active farm."
+  }
+}

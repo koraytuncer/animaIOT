@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { useIsFetching } from '@tanstack/react-query';
 import { animalsQueryKey } from '@/features/animals/hooks/useAnimals';
@@ -12,6 +13,7 @@ const MAX_SWITCH_MS = 8_000;
 
 /** Çiftlik değişiminde tüm uygulama üzerinde (sidebar + header dahil) loading katmanı. */
 export function FarmSwitchOverlay() {
+  const { t } = useTranslation('farms');
   const isFarmSwitching = useFarmStore((s) => s.isFarmSwitching);
   const farmSwitchStartedAt = useFarmStore((s) => s.farmSwitchStartedAt);
   const finishFarmSwitch = useFarmStore((s) => s.finishFarmSwitch);
@@ -56,9 +58,9 @@ export function FarmSwitchOverlay() {
     >
       <Loader2 className="size-10 animate-spin text-primary" />
       <div className="text-center">
-        <p className="text-base font-medium">Çiftlik yükleniyor</p>
+        <p className="text-base font-medium">{t('switcher.switchLoading')}</p>
         <p className="text-sm text-muted-foreground">
-          {activeFarm ? activeFarm.name : 'Veriler hazırlanıyor...'}
+          {activeFarm ? activeFarm.name : t('switcher.switchPreparing')}
         </p>
       </div>
     </div>

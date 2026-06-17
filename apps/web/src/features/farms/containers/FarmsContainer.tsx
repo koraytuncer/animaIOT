@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
-import { PAGE_META } from '@/components/common/pageMeta';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useFarms, useCreateFarm, useUpdateFarm, useDeleteFarm } from '../hooks/useFarms';
@@ -11,6 +11,7 @@ import type { Farm } from '../types/farmTypes';
 import type { FarmFormValues } from '../schemas/farmSchema';
 
 export function FarmsContainer() {
+  const { t } = useTranslation('farms');
   const { data: farms = [] } = useFarms();
   const { data: cityTaxonomy } = useCities();
   const createFarm = useCreateFarm();
@@ -56,8 +57,8 @@ export function FarmsContainer() {
   return (
     <div className="p-8">
       <PageHeader
-        title={PAGE_META.farms.title}
-        description={PAGE_META.farms.description}
+        title={t('title')}
+        description={t('description')}
         action={
           <FarmFormDialog
             open={formOpen}
@@ -70,14 +71,14 @@ export function FarmsContainer() {
           />
         }
       />
-      <DataTable columns={columns} data={farms} emptyMessage="Henüz çiftlik yok" />
+      <DataTable columns={columns} data={farms} emptyMessage={t('empty')} />
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}
-        title="Çiftliği sil"
-        description="Bu çiftliği silmek istediğinize emin misiniz?"
+        title={t('deleteTitle')}
+        description={t('deleteDescription')}
         destructive
-        confirmLabel="Sil"
+        confirmLabel={t('common:actions.delete')}
         onConfirm={handleConfirmDelete}
       />
     </div>

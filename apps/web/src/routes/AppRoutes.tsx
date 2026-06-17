@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { RequireFarm } from '@/components/common/RequireFarm';
 import { AuthLayout } from '@/core/layouts/AuthLayout';
@@ -14,13 +15,15 @@ import { DashboardContainer } from '@/features/dashboard/containers/DashboardCon
 import { ROUTES } from './paths';
 
 export function AppRoutes() {
+  const { t } = useTranslation('auth');
+
   return (
     <Routes>
       {/* Auth */}
-      <Route element={<AuthLayout title="Giriş Yap" />}>
+      <Route element={<AuthLayout title={t('login.title')} />}>
         <Route path={ROUTES.login} element={<LoginContainer />} />
       </Route>
-      <Route element={<AuthLayout title="Kayıt Ol" />}>
+      <Route element={<AuthLayout title={t('register.title')} />}>
         <Route path={ROUTES.register} element={<RegisterContainer />} />
       </Route>
 

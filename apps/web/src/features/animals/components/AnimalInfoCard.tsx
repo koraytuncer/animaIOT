@@ -1,7 +1,8 @@
 import { ImagePlus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/card';
 import type { Animal } from '../types/animalTypes';
-import { ANIMAL_TYPE_LABELS, GENDER_LABELS, STATUS_BADGE } from '../utils/labels';
+import { getAnimalTypeLabel, getGenderLabel, getStatusLabel, STATUS_BADGE } from '../utils/labels';
 
 function InfoRow({
   label,
@@ -26,23 +27,22 @@ function StatusBadge({ status }: { status: string }) {
     <span
       className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${meta.className}`}
     >
-      {meta.label}
+      {getStatusLabel(status)}
     </span>
   );
 }
 
 export function AnimalInfoCard({ animal }: { animal: Animal }) {
+  const { t } = useTranslation('animals');
+
   const infoRows = [
-    { label: 'Küpe No', value: animal.earTag },
-    { label: 'İsim', value: animal.name || '—' },
+    { label: t('earTag'), value: animal.earTag },
+    { label: t('name'), value: animal.name || '—' },
+    { label: t('animalType'), value: getAnimalTypeLabel(animal.animalType) },
+    { label: t('breed'), value: animal.breed },
+    { label: t('gender'), value: getGenderLabel(animal.gender) },
     {
-      label: 'Tip',
-      value: ANIMAL_TYPE_LABELS[animal.animalType] ?? animal.animalType,
-    },
-    { label: 'Irk', value: animal.breed },
-    { label: 'Cinsiyet', value: GENDER_LABELS[animal.gender] ?? animal.gender },
-    {
-      label: 'Doğum Tarihi',
+      label: t('birthDate'),
       value: animal.birthDate
         ? new Date(animal.birthDate).toLocaleDateString('tr-TR')
         : '—',
@@ -51,23 +51,21 @@ export function AnimalInfoCard({ animal }: { animal: Animal }) {
 
   return (
     <Card className="gap-0 overflow-hidden bg-gradient-to-t from-primary/1 to-card py-0">
-      {/* Resim yükleme */}
       <div className="p-5">
         <button
           type="button"
           className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-ring hover:bg-accent/40"
         >
           <ImagePlus className="h-8 w-8" />
-          <span className="text-sm font-medium">Resim Yükle</span>
+          <span className="text-sm font-medium">{t('uploadImage')}</span>
         </button>
       </div>
 
-      {/* Hayvan bilgileri */}
       <div className="divide-y divide-border/60 px-5 pb-5">
         {infoRows.map((row) => (
           <InfoRow key={row.label} label={row.label} value={row.value} />
         ))}
-        <InfoRow label="Durum">
+        <InfoRow label={t('statusLabel')}>
           <StatusBadge status={animal.status} />
         </InfoRow>
       </div>

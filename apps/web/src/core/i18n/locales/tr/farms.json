@@ -1,1 +1,47 @@
-{}
+{
+  "title": "Çiftlikler",
+  "description": "Çiftliklerinizi ekleyin ve yönetin.",
+  "new": "Yeni Çiftlik",
+  "editTitle": "Çiftliği Düzenle",
+  "newTitle": "Yeni Çiftlik",
+  "name": "Çiftlik Adı",
+  "namePlaceholder": "Çiftlik adını girin",
+  "city": "İl",
+  "cityPlaceholder": "İl seçin",
+  "citySearch": "İl ara...",
+  "cityEmpty": "İl bulunamadı",
+  "cityLoading": "İl listesi yükleniyor…",
+  "cityError": "İl listesi yüklenemedi",
+  "district": "İlçe",
+  "districtPlaceholder": "İlçe seçin (opsiyonel)",
+  "districtSearch": "İlçe ara...",
+  "districtEmpty": "İlçe bulunamadı",
+  "location": "Konum",
+  "empty": "Henüz çiftlik yok",
+  "deleteTitle": "Çiftliği sil",
+  "deleteDescription": "Bu çiftliği silmek istediğinize emin misiniz?",
+  "switcher": {
+    "label": "Çiftlikler",
+    "loading": "Çiftlikler getiriliyor",
+    "none": "Çiftlik seçilmedi",
+    "add": "Çiftlik Ekle",
+    "addFirst": "Önce bir çiftlik ekleyin",
+    "switchLoading": "Çiftlik yükleniyor",
+    "switchPreparing": "Veriler hazırlanıyor..."
+  },
+  "onboarding": {
+    "title": "İlk Çiftliğinizi Oluşturun",
+    "description": "Hayvanlarınızı ve cihazlarınızı yönetmeye başlamak için bir çiftlik eklemeniz gerekiyor. Çiftlik bilgilerinizi girerek hemen başlayın.",
+    "submit": "Çiftliği Oluştur ve Başla",
+    "submitting": "Oluşturuluyor…",
+    "creating": "Çiftliğiniz oluşturuluyor…",
+    "cleaning": "Çevre düzenleniyor…",
+    "ready": "Her şey hazır!",
+    "success": "Çiftlik oluşturuldu!"
+  },
+  "selectFarm": "Listelemek için sidebar'dan bir çiftlik seçin.",
+  "validation": {
+    "nameRequired": "Çiftlik adı zorunlu",
+    "cityRequired": "İl seçimi zorunlu"
+  }
+}

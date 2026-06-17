@@ -1,5 +1,6 @@
 import type { Control, FieldPath, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FormControl,
   FormField,
@@ -36,6 +37,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
   watch,
   setValue,
 }: AnimalTaxonomyFieldsProps<T>) {
+  const { t } = useTranslation('animals');
   const animalType = watch('animalType' as FieldPath<T>) as string | undefined;
   const breed = watch('breed' as FieldPath<T>) as string | undefined;
   const breeds = getBreedsFromTaxonomy(taxonomy, animalType);
@@ -54,7 +56,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
           name={'animalType' as FieldPath<T>}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Hayvan Tipi</FormLabel>
+              <FormLabel>{t('animalType')}</FormLabel>
               <Select
                 value={field.value as string}
                 onValueChange={(value) => {
@@ -64,7 +66,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Tip seçin" />
+                    <SelectValue placeholder={t('animalTypePlaceholder')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -84,11 +86,11 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
           name={'gender' as FieldPath<T>}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Cinsiyet</FormLabel>
+              <FormLabel>{t('gender')}</FormLabel>
               <Select value={field.value as string} onValueChange={field.onChange}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Cinsiyet seçin" />
+                    <SelectValue placeholder={t('genderPlaceholder')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -110,7 +112,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
         name={'breed' as FieldPath<T>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Irk</FormLabel>
+            <FormLabel>{t('breed')}</FormLabel>
             <Select
               value={field.value as string}
               onValueChange={field.onChange}
@@ -118,7 +120,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
             >
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="Irk seçin" />
+                  <SelectValue placeholder={t('breedPlaceholder')} />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>

@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +19,7 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ loading, onSubmit }: LoginFormProps) {
+  const { t } = useTranslation('auth');
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -31,7 +33,7 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>E-posta</FormLabel>
+              <FormLabel>{t('login.email')}</FormLabel>
               <FormControl>
                 <Input type="email" {...field} />
               </FormControl>
@@ -44,7 +46,7 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Şifre</FormLabel>
+              <FormLabel>{t('login.password')}</FormLabel>
               <FormControl>
                 <Input type="password" {...field} />
               </FormControl>
@@ -53,7 +55,7 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
           )}
         />
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
+          {loading ? t('login.submitting') : t('login.submit')}
         </Button>
       </form>
     </Form>

@@ -1,40 +1,18 @@
 import { Activity, Heart, Thermometer, Droplets, Zap } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { AnimalTelemetry } from '../types/animalDetailTypes';
 import { getTelemetryAlert } from '../utils/telemetryThresholds';
 import { TelemetryCard } from './TelemetryCard';
 
 export function TelemetryGrid({ data }: { data: AnimalTelemetry }) {
+  const { t } = useTranslation('animals');
+
   const cards = [
-    {
-      key: 'animalActivity' as const,
-      label: 'Hayvan Aktivitesi',
-      value: `${data.animalActivity}`,
-      icon: Activity,
-    },
-    {
-      key: 'bodyTemperature' as const,
-      label: 'Vücut Sıcaklığı',
-      value: `${data.bodyTemperature}°`,
-      icon: Thermometer,
-    },
-    {
-      key: 'heartRate' as const,
-      label: 'Nabız',
-      value: `${data.heartRate}`,
-      icon: Heart,
-    },
-    {
-      key: 'bloodOxygen' as const,
-      label: 'Kan Oksijen',
-      value: `%${data.bloodOxygen}`,
-      icon: Droplets,
-    },
-    {
-      key: 'breedingActivity' as const,
-      label: 'Aşım Aktivitesi',
-      value: `%${data.breedingActivity}`,
-      icon: Zap,
-    },
+    { key: 'animalActivity' as const, label: t('telemetry.animalActivity'), value: `${data.animalActivity}`, icon: Activity },
+    { key: 'bodyTemperature' as const, label: t('telemetry.bodyTemperature'), value: `${data.bodyTemperature}°`, icon: Thermometer },
+    { key: 'heartRate' as const, label: t('telemetry.heartRate'), value: `${data.heartRate}`, icon: Heart },
+    { key: 'bloodOxygen' as const, label: t('telemetry.bloodOxygen'), value: `%${data.bloodOxygen}`, icon: Droplets },
+    { key: 'breedingActivity' as const, label: t('telemetry.breedingActivity'), value: `%${data.breedingActivity}`, icon: Zap },
   ];
 
   return (

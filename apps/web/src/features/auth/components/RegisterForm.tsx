@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +19,7 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
+  const { t } = useTranslation('auth');
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { firstName: '', lastName: '', email: '', phone: '', password: '' },
@@ -32,7 +34,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
             name="firstName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Ad</FormLabel>
+                <FormLabel>{t('register.firstName')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -45,7 +47,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
             name="lastName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Soyad</FormLabel>
+                <FormLabel>{t('register.lastName')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -59,7 +61,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>E-posta</FormLabel>
+              <FormLabel>{t('register.email')}</FormLabel>
               <FormControl>
                 <Input type="email" {...field} />
               </FormControl>
@@ -72,7 +74,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
           name="phone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Telefon</FormLabel>
+              <FormLabel>{t('register.phone')}</FormLabel>
               <FormControl>
                 <Input {...field} />
               </FormControl>
@@ -85,7 +87,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Şifre</FormLabel>
+              <FormLabel>{t('register.password')}</FormLabel>
               <FormControl>
                 <Input type="password" {...field} />
               </FormControl>
@@ -94,7 +96,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
           )}
         />
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? 'Kaydediliyor...' : 'Kayıt Ol'}
+          {loading ? t('register.submitting') : t('register.submit')}
         </Button>
       </form>
     </Form>

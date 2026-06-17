@@ -1,10 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useLogin } from '../hooks/useAuthMutations';
 import { LoginForm } from '../components/LoginForm';
 import type { LoginInput } from '../schemas/authSchema';
 import { ROUTES } from '@/routes/paths';
 
 export function LoginContainer() {
+  const { t } = useTranslation('auth');
   const navigate = useNavigate();
   const { mutate, isPending } = useLogin();
 
@@ -19,9 +21,9 @@ export function LoginContainer() {
     <>
       <LoginForm loading={isPending} onSubmit={handleSubmit} />
       <p className="mt-4 text-center text-sm text-neutral-600">
-        Hesabın yok mu?{' '}
+        {t('login.noAccount')}{' '}
         <Link to={ROUTES.register} className="font-medium underline">
-          Kayıt ol
+          {t('login.register')}
         </Link>
       </p>
     </>

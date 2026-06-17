@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PAGE_META } from '@/components/common/pageMeta';
 import { DataTable } from '@/components/common/DataTable';
@@ -21,6 +22,7 @@ import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSc
 
 export function AnimalsContainer() {
   const navigate = useNavigate();
+  const { t } = useTranslation('animals');
   const { activeFarmId, farmId, queryOptions, hydrated } = useActiveFarmScope();
   const { data: taxonomy } = useAnimalTaxonomy();
   const { data: animals = [] } = useAnimals(farmId, queryOptions);
@@ -64,6 +66,7 @@ export function AnimalsContainer() {
 
   const columns = taxonomy
     ? createAnimalColumns({
+        t,
         taxonomy,
         farmName,
         onDetail: (id) => navigate(`/animals/${id}`),
@@ -82,7 +85,7 @@ export function AnimalsContainer() {
           title={PAGE_META.animals.title}
           description={PAGE_META.animals.description}
         />
-        <p className="text-muted-foreground">Hayvan tipleri yükleniyor...</p>
+        <p className="text-muted-foreground">{t('taxonomyLoading')}</p>
       </div>
     );
   }
@@ -109,19 +112,19 @@ export function AnimalsContainer() {
         }
       />
       {!hydrated ? (
-        <p className="text-muted-foreground">Yükleniyor...</p>
+        <p className="text-muted-foreground">{t('common:status.loading')}</p>
       ) : !activeFarmId ? (
-        <p className="text-muted-foreground">Listelemek için sidebar&apos;dan bir çiftlik seçin.</p>
+        <p className="text-muted-foreground">{t('farms:selectFarm')}</p>
       ) : (
-        <DataTable columns={columns} data={animals} emptyMessage="Bu çiftlikte henüz hayvan yok" />
+        <DataTable columns={columns} data={animals} emptyMessage={t('empty')} />
       )}
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}
-        title="Hayvanı sil"
-        description="Bu hayvanı silmek istediğinize emin misiniz?"
+        title={t('deleteTitle')}
+        description={t('deleteDescription')}
         destructive
-        confirmLabel="Sil"
+        confirmLabel={t('common:actions.delete')}
         onConfirm={handleConfirmDelete}
       />
     </div>

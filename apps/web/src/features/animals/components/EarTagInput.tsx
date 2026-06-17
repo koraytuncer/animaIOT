@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import { LoaderCircle, Check, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import i18n from '@/core/i18n';
 import { animalsService } from '../services/animalsService';
 
 type Status = 'idle' | 'checking' | 'available' | 'taken';
@@ -21,7 +22,7 @@ export function EarTagInput({
   onBlur,
   excludeId,
   disabled,
-  placeholder = 'Küpe numarasını girin',
+  placeholder = i18n.t('animals:earTagPlaceholder'),
 }: EarTagInputProps) {
   const [status, setStatus] = useState<Status>('idle');
   const lastChecked = useRef('');
@@ -85,7 +86,7 @@ export function EarTagInput({
       </div>
       {status === 'taken' && (
         <p className="text-sm text-destructive">
-          Bu küpe numarası zaten kayıtlı
+          {i18n.t('animals:earTagExists')}
         </p>
       )}
     </div>

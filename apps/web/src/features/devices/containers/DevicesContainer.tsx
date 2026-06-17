@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PAGE_META } from '@/components/common/pageMeta';
 import { DataTable } from '@/components/common/DataTable';
@@ -23,6 +24,7 @@ import type {
 import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 
 export function DevicesContainer() {
+  const { t } = useTranslation('devices');
   const { activeFarmId, farmId, queryOptions, hydrated } = useActiveFarmScope();
   const { data: devices = [] } = useDevices(farmId, queryOptions);
   const { data: animals = [] } = useAnimals(farmId, queryOptions);
@@ -77,6 +79,7 @@ export function DevicesContainer() {
   }
 
   const columns = createDeviceColumns({
+    t,
     farmName,
     activeAssignment,
     onAssign: setAssignDeviceId,
@@ -102,11 +105,11 @@ export function DevicesContainer() {
         }
       />
       {!hydrated ? (
-        <p className="text-muted-foreground">Yükleniyor...</p>
+        <p className="text-muted-foreground">{t('common:status.loading')}</p>
       ) : !activeFarmId ? (
-        <p className="text-muted-foreground">Listelemek için sidebar&apos;dan bir çiftlik seçin.</p>
+        <p className="text-muted-foreground">{t('farms:selectFarm')}</p>
       ) : (
-        <DataTable columns={columns} data={devices} emptyMessage="Bu çiftlikte henüz cihaz yok" />
+        <DataTable columns={columns} data={devices} emptyMessage={t('empty')} />
       )}
       <AssignDeviceDialog
         open={assignDeviceId !== null}
@@ -118,10 +121,10 @@ export function DevicesContainer() {
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}
-        title="Cihazı sil"
-        description="Bu cihazı silmek istediğinize emin misiniz?"
+        title={t('deleteTitle')}
+        description={t('deleteDescription')}
         destructive
-        confirmLabel="Sil"
+        confirmLabel={t('common:actions.delete')}
         onConfirm={handleConfirmDelete}
       />
     </div>
