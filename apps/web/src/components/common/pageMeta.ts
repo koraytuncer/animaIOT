@@ -11,8 +11,4 @@ export const PAGE_META = {
     title: 'Cihazlar',
     description: 'Cihazlarınızı yönetin.',
   },
-  telemetry: {
-    title: 'Telemetri',
-    description: 'Canlı sağlık verilerini izleyin.',
-  },
 } as const;

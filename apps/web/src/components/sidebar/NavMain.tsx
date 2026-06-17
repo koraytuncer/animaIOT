@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Warehouse, Beef, Cpu, LineChart, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, Warehouse, Beef, Cpu, type LucideIcon } from 'lucide-react';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -20,7 +20,6 @@ const items: NavItem[] = [
   { title: 'Çiftlikler', url: ROUTES.farms, icon: Warehouse },
   { title: 'Hayvanlar', url: ROUTES.animals, icon: Beef },
   { title: 'Cihazlar', url: ROUTES.devices, icon: Cpu },
-  { title: 'Telemetri', url: ROUTES.telemetry, icon: LineChart },
 ];
 
 export function NavMain() {

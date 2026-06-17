@@ -8,7 +8,6 @@ const PAGE_TITLES: Record<string, string> = {
   [ROUTES.farms]: 'Çiftlikler',
   [ROUTES.animals]: 'Hayvanlar',
   [ROUTES.devices]: 'Cihazlar',
-  [ROUTES.telemetry]: 'Telemetri',
 };
 
 function resolveTitle(pathname: string) {

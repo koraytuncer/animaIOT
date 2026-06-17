@@ -11,7 +11,7 @@ interface LiveConfig {
 /** Hangi metrik ne kadar oynak — gerçekçi fizyolojik sınırlar. */
 const LIVE_CONFIG: Record<string, LiveConfig> = {
   heartRate: { min: 60, max: 80, step: 2, decimals: 0 },
-  bodyTemperature: { min: 38.2, max: 39.2, step: 0.1, decimals: 1 },
+  bodyTemperature: { min: 39.6, max: 40.4, step: 0.1, decimals: 1 },
   animalActivity: { min: 45, max: 95, step: 4, decimals: 0 },
 };
 
@@ -31,11 +31,13 @@ export function useLiveTelemetry(
   initial: AnimalTelemetry,
   intervalMs = 2000,
 ): AnimalTelemetry {
+  const [prevInitial, setPrevInitial] = useState(initial);
   const [live, setLive] = useState(initial);
 
-  useEffect(() => {
+  if (prevInitial !== initial) {
+    setPrevInitial(initial);
     setLive(initial);
-  }, [initial]);
+  }
 
   useEffect(() => {
     const timer = setInterval(() => {

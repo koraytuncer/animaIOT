@@ -10,7 +10,6 @@ import { FarmsContainer } from '@/features/farms/containers/FarmsContainer';
 import { AnimalsContainer } from '@/features/animals/containers/AnimalsContainer';
 import { AnimalDetailContainer } from '@/features/animals/containers/AnimalDetailContainer';
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
-import { TelemetryContainer } from '@/features/telemetry/containers/TelemetryContainer';
 import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
 import { ROUTES } from './paths';
 
@@ -50,7 +49,6 @@ export function AppRoutes() {
         <Route path={ROUTES.animals} element={<AnimalsContainer />} />
         <Route path={ROUTES.animalDetail} element={<AnimalDetailContainer />} />
         <Route path={ROUTES.devices} element={<DevicesContainer />} />
-        <Route path={ROUTES.telemetry} element={<TelemetryContainer />} />
       </Route>
 
       <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
