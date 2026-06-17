@@ -1,0 +1,14 @@
+{
+  "success": {
+    "created": "Hayvan oluşturuldu",
+    "updated": "Hayvan güncellendi",
+    "deleted": "Hayvan silindi"
+  },
+  "error": {
+    "notFound": "Hayvan bulunamadı",
+    "invalidGender": "Geçersiz cinsiyet",
+    "invalidAnimalType": "Geçersiz hayvan tipi",
+    "invalidBreed": "Seçilen ırk hayvan tipi ile uyumlu değil",
+    "invalidTaxonomy": "Geçersiz hayvan sınıflandırması"
+  }
+}

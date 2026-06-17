@@ -1,0 +1,12 @@
+{
+  "success": {
+    "created": "Cihaz hayvana atandı",
+    "ended": "Atama sonlandırıldı"
+  },
+  "error": {
+    "notFound": "Atama bulunamadı",
+    "deviceBusy": "Cihaz başka bir hayvana atanmış durumda; önce mevcut atamayı sonlandırın",
+    "alreadyAssigned": "Cihaz zaten bu hayvana atanmış",
+    "differentFarm": "Cihaz ve hayvan aynı çiftlikte olmalı"
+  }
+}

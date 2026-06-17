@@ -1,6 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import {
+  I18nModule,
+  AcceptLanguageResolver,
+  HeaderResolver,
+  QueryResolver,
+} from 'nestjs-i18n';
+import * as path from 'path';
 import { AuthModule } from './modules/auth/auth.module';
 import { FarmsModule } from './modules/farms/farms.module';
 import { AnimalsModule } from './modules/animals/animals.module';
@@ -14,6 +21,20 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    I18nModule.forRoot({
+      fallbackLanguage: 'tr',
+      loaderOptions: {
+        path: path.join(__dirname, '/i18n/'),
+        watch: true,
+      },
+      // Dil tespit sırası: frontend'in gönderdiği x-lang header önceliklidir,
+      // sonra ?lang= query, son olarak tarayıcının Accept-Language başlığı.
+      resolvers: [
+        new HeaderResolver(['x-lang']),
+        new QueryResolver(['lang']),
+        AcceptLanguageResolver,
+      ],
+    }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

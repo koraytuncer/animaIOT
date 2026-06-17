@@ -1,0 +1,19 @@
+{
+  "appName": "AnimalOT",
+  "actions": {
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "create": "Oluştur",
+    "update": "Güncelle",
+    "detail": "Detay",
+    "back": "Geri",
+    "logout": "Çıkış"
+  },
+  "language": {
+    "label": "Dil Seç",
+    "tr": "Türkçe",
+    "en": "İngilizce"
+  }
+}

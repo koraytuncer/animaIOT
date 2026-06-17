@@ -1,7 +1,9 @@
-import { ChevronsUpDown, LogOut } from 'lucide-react';
+import { Check, ChevronsUpDown, Globe, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarmStore } from '@/store/farmStore';
+import { useLanguage } from '@/core/i18n/useLanguage';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -9,6 +11,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -32,6 +37,8 @@ export function NavUser() {
   const { user, logout } = useAuth();
   const clearActiveFarm = useFarmStore((s) => s.clear);
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { current, languages, changeLanguage } = useLanguage();
 
   if (!user) return null;
 
@@ -81,9 +88,34 @@ export function NavUser() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Globe />
+                {t('language.label')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {languages.map((lang) => (
+                  <DropdownMenuItem
+                    key={lang.code}
+                    onClick={() => changeLanguage(lang.code)}
+                  >
+                    <img
+                      src={lang.flag}
+                      alt=""
+                      className="size-4 rounded-sm object-cover"
+                    />
+                    {lang.label}
+                    {current === lang.code && (
+                      <Check className="ml-auto size-4" />
+                    )}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut />
-              Çıkış
+              {t('actions.logout')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

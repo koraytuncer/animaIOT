@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
+import i18n from '@/core/i18n';
 import type { ApiResponse } from '@/core/types/apiTypes';
 import { useAuthStore } from '@/store/authStore';
 
@@ -23,6 +24,8 @@ http.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // Backend (nestjs-i18n) bu header'a göre yanıt mesajlarını çevirir.
+  config.headers['x-lang'] = i18n.resolvedLanguage ?? i18n.language;
   return config;
 });
 

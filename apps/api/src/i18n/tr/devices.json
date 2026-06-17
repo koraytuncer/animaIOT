@@ -1,0 +1,10 @@
+{
+  "success": {
+    "created": "Cihaz oluşturuldu",
+    "updated": "Cihaz güncellendi",
+    "deleted": "Cihaz silindi"
+  },
+  "error": {
+    "notFound": "Cihaz bulunamadı"
+  }
+}

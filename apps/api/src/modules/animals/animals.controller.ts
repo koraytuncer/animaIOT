@@ -18,6 +18,7 @@ import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
 @UseGuards(JwtAuthGuard)
 @Controller('animals')
@@ -38,24 +39,24 @@ export class AnimalsController {
   }
 
   @Get()
-  findAll(@Request() req, @Query('farmId', ParseObjectIdPipe) farmId?: string) {
+  findAll(@Request() req: AuthenticatedRequest, @Query('farmId', ParseObjectIdPipe) farmId?: string) {
     return this.animalsService.findAll(req.user.userId, farmId);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseObjectIdPipe) id: string, @Request() req) {
+  findOne(@Param('id', ParseObjectIdPipe) id: string, @Request() req: AuthenticatedRequest) {
     return this.animalsService.findOne(id, req.user.userId);
   }
 
   @Get(':id/detail')
-  getDetail(@Param('id', ParseObjectIdPipe) id: string, @Request() req) {
+  getDetail(@Param('id', ParseObjectIdPipe) id: string, @Request() req: AuthenticatedRequest) {
     return this.animalsService.getDetail(id, req.user.userId);
   }
 
   @Get(':id/history')
   getHistory(
     @Param('id', ParseObjectIdPipe) id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('from') from?: string,
     @Query('to') to?: string,
   ) {
@@ -64,7 +65,7 @@ export class AnimalsController {
 
   @Post()
   @ResponseMessage(MESSAGES.animals.success.created)
-  create(@Request() req, @Body() dto: CreateAnimalDto) {
+  create(@Request() req: AuthenticatedRequest, @Body() dto: CreateAnimalDto) {
     return this.animalsService.create(req.user.userId, dto);
   }
 
@@ -72,7 +73,7 @@ export class AnimalsController {
   @ResponseMessage(MESSAGES.animals.success.updated)
   update(
     @Param('id', ParseObjectIdPipe) id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() dto: UpdateAnimalDto,
   ) {
     return this.animalsService.update(id, req.user.userId, dto);
@@ -80,7 +81,7 @@ export class AnimalsController {
 
   @Delete(':id')
   @ResponseMessage(MESSAGES.animals.success.deleted)
-  remove(@Param('id', ParseObjectIdPipe) id: string, @Request() req) {
+  remove(@Param('id', ParseObjectIdPipe) id: string, @Request() req: AuthenticatedRequest) {
     return this.animalsService.remove(id, req.user.userId);
   }
 }

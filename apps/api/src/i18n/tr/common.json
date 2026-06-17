@@ -1,0 +1,11 @@
+{
+  "unexpectedError": "Beklenmeyen bir hata oluştu",
+  "invalidId": "Geçersiz kayıt kimliği",
+  "forbidden": "Bu kayda erişim yetkiniz yok",
+  "duplicate": "Bu kayıt zaten mevcut",
+  "duplicateField": {
+    "earTag": "Bu kulak küpesi numarası zaten kayıtlı",
+    "deviceCode": "Bu cihaz kodu zaten kayıtlı",
+    "email": "Bu e-posta adresi zaten kullanılıyor"
+  }
+}
