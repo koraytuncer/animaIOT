@@ -37,7 +37,8 @@ export function prefetchAnimals(queryClient: QueryClient, farmId: string) {
 export function useCreateAnimal() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: AnimalCreateValues) => animalsService.create(input),
+    mutationFn: (input: AnimalCreateValues & { farmId: string }) =>
+      animalsService.create(input),
     onSuccess: () => qc.invalidateQueries({ queryKey: ANIMALS_KEY }),
   });
 }

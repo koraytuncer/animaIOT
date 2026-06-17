@@ -24,8 +24,8 @@ import { ROUTES } from '@/routes/paths';
 
 const EMPTY_VALUES: FarmFormValues = {
   name: '',
-  cityCode: '',
-  districtCode: '',
+  cityId: '',
+  districtId: '',
 };
 
 const TRANSITION_MESSAGES = [
@@ -98,7 +98,7 @@ export function OnboardingContainer() {
   function handleSubmit(values: FarmFormValues) {
     const payload: FarmFormValues = {
       ...values,
-      districtCode: values.districtCode || undefined,
+      districtId: values.districtId || undefined,
     };
 
     createFarm.mutate(payload, {

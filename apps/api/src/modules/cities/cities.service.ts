@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { City, CityDocument } from './city.schema';
 import type { CityTaxonomy } from './city-taxonomy.types';
 
@@ -19,27 +19,29 @@ export class CitiesService {
       .lean();
 
     return {
-      cities: cities.map(({ code, label, districts }) => ({
-        code,
-        label,
-        districts: districts.map(({ code: districtCode, label: districtLabel }) => ({
-          code: districtCode,
-          label: districtLabel,
+      cities: cities.map((city) => ({
+        _id: city._id.toString(),
+        code: city.code,
+        label: city.label,
+        districts: city.districts.map((d) => ({
+          _id: d._id.toString(),
+          code: d.code,
+          label: d.label,
         })),
       })),
     };
   }
 
-  async assertLocation(input: { cityCode: string; districtCode?: string }) {
+  async assertLocation(input: { cityId: string; districtId?: string }) {
     const city = await this.cityModel
-      .findOne({ code: input.cityCode, active: true })
+      .findOne({ _id: new Types.ObjectId(input.cityId), active: true })
       .lean();
     if (!city) throw new Error('INVALID_CITY');
 
-    if (!input.districtCode) return;
+    if (!input.districtId) return;
 
     const validDistrict = city.districts.some(
-      (district) => district.code === input.districtCode,
+      (d) => d._id.toString() === input.districtId,
     );
     if (!validDistrict) throw new Error('INVALID_DISTRICT');
   }

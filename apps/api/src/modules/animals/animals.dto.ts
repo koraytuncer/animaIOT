@@ -40,6 +40,10 @@ export class CreateAnimalDto {
 export class UpdateAnimalDto {
   @IsOptional()
   @IsString()
+  earTag?: string;
+
+  @IsOptional()
+  @IsString()
   name?: string;
 
   @IsOptional()

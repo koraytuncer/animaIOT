@@ -11,7 +11,7 @@ export const devicesService = {
     return data;
   },
 
-  create: async (input: DeviceCreateValues): Promise<Device> => {
+  create: async (input: DeviceCreateValues & { farmId: string }): Promise<Device> => {
     const { data } = await http.post<Device>('/devices', input);
     return data;
   },

@@ -1,4 +1,5 @@
 export interface TaxonomyOption {
+  _id: string;
   code: string;
   label: string;
 }
@@ -9,23 +10,23 @@ export interface CityTaxonomy {
 
 export function getDistrictsFromTaxonomy(
   taxonomy: CityTaxonomy,
-  cityCode?: string,
+  cityId?: string,
 ): TaxonomyOption[] {
-  if (!cityCode) return [];
-  return taxonomy.cities.find((city) => city.code === cityCode)?.districts ?? [];
+  if (!cityId) return [];
+  return taxonomy.cities.find((city) => city._id === cityId)?.districts ?? [];
 }
 
 export function formatFarmLocation(
   taxonomy: CityTaxonomy | undefined,
-  cityCode?: string,
-  districtCode?: string,
+  cityId?: string,
+  districtId?: string,
 ): string {
-  if (!taxonomy || !cityCode) return '-';
+  if (!taxonomy || !cityId) return '-';
 
-  const city = taxonomy.cities.find((entry) => entry.code === cityCode);
+  const city = taxonomy.cities.find((entry) => entry._id === cityId);
   if (!city) return '-';
-  if (!districtCode) return city.label;
+  if (!districtId) return city.label;
 
-  const district = city.districts.find((entry) => entry.code === districtCode);
+  const district = city.districts.find((entry) => entry._id === districtId);
   return district ? `${city.label} / ${district.label}` : city.label;
 }

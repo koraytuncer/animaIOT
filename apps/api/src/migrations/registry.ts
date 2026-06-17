@@ -5,6 +5,8 @@ import { deviceFarmBackfill } from './scripts/20260612090000-device-farm-backfil
 import { uniqueAnimalEarTag } from './scripts/20260612090100-unique-animal-eartag';
 import { seedCities } from './scripts/20260617100000-seed-cities';
 import { migrateFarmLocationCodes } from './scripts/20260617110000-farm-location-codes';
+import { addDistrictIds } from './scripts/20260617115000-add-district-ids';
+import { farmLocationToObjectId } from './scripts/20260617120000-farm-location-to-objectid';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -14,4 +16,6 @@ export const migrations: Migration[] = [
   uniqueAnimalEarTag,
   seedCities,
   migrateFarmLocationCodes,
+  addDistrictIds,
+  farmLocationToObjectId,
 ];

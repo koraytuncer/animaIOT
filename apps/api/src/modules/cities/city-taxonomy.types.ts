@@ -1,4 +1,5 @@
 export interface TaxonomyOption {
+  _id: string;
   code: string;
   label: string;
 }

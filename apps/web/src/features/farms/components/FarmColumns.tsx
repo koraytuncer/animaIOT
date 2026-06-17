@@ -27,8 +27,8 @@ export function createFarmColumns({
       cell: ({ row }) =>
         formatFarmLocation(
           cityTaxonomy,
-          row.original.cityCode,
-          row.original.districtCode,
+          row.original.cityId,
+          row.original.districtId,
         ),
     },
     {

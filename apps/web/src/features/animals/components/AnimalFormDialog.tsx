@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
+import { EarTagInput } from './EarTagInput';
 import {
   Form,
   FormControl,
@@ -45,16 +46,9 @@ const STATUS_OPTIONS: { value: AnimalStatus; label: string }[] = [
   { value: 'dead', label: 'Öldü' },
 ];
 
-interface FarmOption {
-  _id: string;
-  name: string;
-}
-
 interface AnimalFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  farms: FarmOption[];
-  defaultFarmId?: string;
   taxonomy: AnimalTaxonomy;
   animal?: Animal | null;
   loading?: boolean;
@@ -65,8 +59,6 @@ interface AnimalFormDialogProps {
 export function AnimalFormDialog({
   open,
   onOpenChange,
-  farms,
-  defaultFarmId,
   taxonomy,
   animal,
   loading,
@@ -78,7 +70,6 @@ export function AnimalFormDialog({
   const createForm = useForm<AnimalCreateValues>({
     resolver: zodResolver(animalCreateSchema),
     defaultValues: {
-      farmId: '',
       earTag: '',
       name: '',
       gender: 'female',
@@ -92,6 +83,7 @@ export function AnimalFormDialog({
   const updateForm = useForm<AnimalUpdateValues>({
     resolver: zodResolver(animalUpdateSchema),
     defaultValues: {
+      earTag: '',
       name: '',
       gender: 'female',
       animalType: 'buyukbas',
@@ -105,6 +97,7 @@ export function AnimalFormDialog({
     if (!open) return;
     if (animal) {
       updateForm.reset({
+        earTag: animal.earTag,
         name: animal.name ?? '',
         gender: animal.gender,
         animalType: animal.animalType,
@@ -114,7 +107,6 @@ export function AnimalFormDialog({
       });
     } else {
       createForm.reset({
-        farmId: defaultFarmId ?? '',
         earTag: '',
         name: '',
         gender: 'female',
@@ -124,7 +116,7 @@ export function AnimalFormDialog({
         status: 'active',
       });
     }
-  }, [open, animal, defaultFarmId, createForm, updateForm]);
+  }, [open, animal, createForm, updateForm]);
 
   function handleCreateSubmit(values: AnimalCreateValues) {
     onCreate(values);
@@ -152,18 +144,24 @@ export function AnimalFormDialog({
         {isEdit && animal ? (
           <Form {...updateForm}>
             <form onSubmit={updateForm.handleSubmit(handleUpdateSubmit)} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 rounded-md border bg-muted/40 p-3 text-sm">
-                <div>
-                  <p className="text-muted-foreground">Küpe No</p>
-                  <p className="font-medium">{animal.earTag}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Çiftlik</p>
-                  <p className="font-medium">
-                    {farms.find((f) => f._id === animal.farmId)?.name ?? '-'}
-                  </p>
-                </div>
-              </div>
+              <FormField
+                control={updateForm.control}
+                name="earTag"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Küpe No</FormLabel>
+                    <FormControl>
+                      <EarTagInput
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        excludeId={animal._id}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={updateForm.control}
                 name="name"
@@ -234,36 +232,16 @@ export function AnimalFormDialog({
             <form onSubmit={createForm.handleSubmit(handleCreateSubmit)} className="space-y-4">
               <FormField
                 control={createForm.control}
-                name="farmId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Çiftlik</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Çiftlik seçin" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {farms.map((f) => (
-                          <SelectItem key={f._id} value={f._id}>
-                            {f.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={createForm.control}
                 name="earTag"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Küpe No</FormLabel>
                     <FormControl>
-                      <Input placeholder="Küpe numarasını girin" {...field} />
+                      <EarTagInput
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -3,15 +3,10 @@ import { z } from 'zod';
 export const deviceStatuses = ['online', 'offline', 'unknown'] as const;
 
 export const deviceCreateSchema = z.object({
-  farmId: z.string().min(1, 'Çiftlik seçin'),
-  deviceCode: z.string().min(1, 'Cihaz kodu zorunlu'),
-  firmwareVersion: z.string().optional(),
-  status: z.enum(deviceStatuses).optional(),
+  deviceCode: z.string().min(1, 'Cihaz seçin'),
 });
 
 export const deviceUpdateSchema = z.object({
-  farmId: z.string().min(1, 'Çiftlik seçin'),
-  firmwareVersion: z.string().optional(),
   status: z.enum(deviceStatuses).optional(),
 });
 

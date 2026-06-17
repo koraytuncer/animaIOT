@@ -9,7 +9,6 @@ const taxonomyFields = {
 };
 
 export const animalCreateSchema = z.object({
-  farmId: z.string().min(1, 'Çiftlik seçin'),
   earTag: z.string().min(1, 'Küpe no zorunlu'),
   name: z.string().optional(),
   ...taxonomyFields,
@@ -18,6 +17,7 @@ export const animalCreateSchema = z.object({
 });
 
 export const animalUpdateSchema = z.object({
+  earTag: z.string().min(1, 'Küpe no zorunlu'),
   name: z.string().optional(),
   ...taxonomyFields,
   birthDate: z.string().optional(),

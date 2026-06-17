@@ -57,6 +57,15 @@ export class AnimalsService {
     return animal;
   }
 
+  async checkEarTag(earTag: string, excludeId?: string) {
+    const query: Record<string, unknown> = { earTag };
+    if (excludeId) {
+      query._id = { $ne: new Types.ObjectId(excludeId) };
+    }
+    const exists = await this.animalModel.exists(query);
+    return { exists: Boolean(exists) };
+  }
+
   async create(userId: string, dto: CreateAnimalDto) {
     await this.farmsService.findOne(dto.farmId, userId);
     await this.assertTaxonomy(dto);

@@ -43,7 +43,7 @@ export function DevicesContainer() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const isSaving = createDevice.isPending || updateDevice.isPending;
-  const farmName = (farmId: string) => farms.find((f) => f._id === farmId)?.name ?? '-';
+  const farmName = (fId: string) => farms.find((f) => f._id === fId)?.name ?? '-';
 
   const animalLabel = (animalId: string) => {
     const animal = animals.find((a) => a._id === animalId);
@@ -68,7 +68,11 @@ export function DevicesContainer() {
   }
 
   function handleCreate(values: DeviceCreateValues) {
-    createDevice.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+    if (!activeFarmId) return;
+    createDevice.mutate(
+      { ...values, farmId: activeFarmId },
+      { onSuccess: () => handleFormOpenChange(false) },
+    );
   }
 
   function handleUpdate(values: DeviceUpdateValues) {
@@ -114,8 +118,6 @@ export function DevicesContainer() {
             <DeviceFormDialog
               open={formOpen}
               onOpenChange={handleFormOpenChange}
-              farms={farms}
-              defaultFarmId={activeFarmId}
               device={editDevice}
               loading={isSaving}
               onCreate={handleCreate}

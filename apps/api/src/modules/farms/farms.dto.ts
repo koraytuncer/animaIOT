@@ -1,15 +1,16 @@
-import { IsString, IsOptional } from 'class-validator';
+import { IsString, IsOptional, IsMongoId } from 'class-validator';
+import { MESSAGES } from '../../common/messages';
 
 export class CreateFarmDto {
   @IsString()
   name: string;
 
-  @IsString()
-  cityCode: string;
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  cityId: string;
 
   @IsOptional()
-  @IsString()
-  districtCode?: string;
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  districtId?: string;
 }
 
 export class UpdateFarmDto {
@@ -18,10 +19,10 @@ export class UpdateFarmDto {
   name?: string;
 
   @IsOptional()
-  @IsString()
-  cityCode?: string;
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  cityId?: string;
 
   @IsOptional()
-  @IsString()
-  districtCode?: string;
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  districtId?: string;
 }

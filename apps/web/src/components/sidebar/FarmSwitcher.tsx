@@ -51,8 +51,8 @@ export function FarmSwitcher() {
     : activeFarm
       ? formatFarmLocation(
           cityTaxonomy,
-          activeFarm.cityCode,
-          activeFarm.districtCode,
+          activeFarm.cityId,
+          activeFarm.districtId,
         )
       : 'Önce bir çiftlik ekleyin';
 

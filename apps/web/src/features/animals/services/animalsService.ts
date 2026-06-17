@@ -11,7 +11,14 @@ export const animalsService = {
     return data;
   },
 
-  create: async (input: AnimalCreateValues): Promise<Animal> => {
+  checkEarTag: async (earTag: string, excludeId?: string): Promise<{ exists: boolean }> => {
+    const params: Record<string, string> = { earTag };
+    if (excludeId) params.excludeId = excludeId;
+    const { data } = await http.get<{ exists: boolean }>('/animals/check-ear-tag', { params });
+    return data;
+  },
+
+  create: async (input: AnimalCreateValues & { farmId: string }): Promise<Animal> => {
     const { data } = await http.post<Animal>('/animals', input);
     return data;
   },

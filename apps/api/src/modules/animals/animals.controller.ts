@@ -32,6 +32,11 @@ export class AnimalsController {
     return this.animalTypesService.getTaxonomy();
   }
 
+  @Get('check-ear-tag')
+  checkEarTag(@Query('earTag') earTag: string, @Query('excludeId') excludeId?: string) {
+    return this.animalsService.checkEarTag(earTag, excludeId);
+  }
+
   @Get()
   findAll(@Request() req, @Query('farmId', ParseObjectIdPipe) farmId?: string) {
     return this.animalsService.findAll(req.user.userId, farmId);

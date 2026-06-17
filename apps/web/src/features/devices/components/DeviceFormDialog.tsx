@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Form,
   FormControl,
@@ -34,7 +33,11 @@ import {
   type DeviceUpdateValues,
 } from '../schemas/deviceSchema';
 import type { Device, DeviceStatus } from '../types/deviceTypes';
-import type { Farm } from '@/features/farms/types/farmTypes';
+
+const MOCK_DEVICES = [
+  { code: 'ESP32-SENSOR-001', label: 'ESP32 Sensör Modülü #1' },
+  { code: 'ESP32-SENSOR-002', label: 'ESP32 Sensör Modülü #2' },
+];
 
 const STATUS_OPTIONS: { value: DeviceStatus; label: string }[] = [
   { value: 'online', label: 'Çevrimiçi' },
@@ -45,8 +48,6 @@ const STATUS_OPTIONS: { value: DeviceStatus; label: string }[] = [
 interface DeviceFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  farms: Farm[];
-  defaultFarmId?: string;
   device?: Device | null;
   loading?: boolean;
   onCreate: (values: DeviceCreateValues) => void;
@@ -56,8 +57,6 @@ interface DeviceFormDialogProps {
 export function DeviceFormDialog({
   open,
   onOpenChange,
-  farms,
-  defaultFarmId,
   device,
   loading,
   onCreate,
@@ -67,31 +66,22 @@ export function DeviceFormDialog({
 
   const createForm = useForm<DeviceCreateValues>({
     resolver: zodResolver(deviceCreateSchema),
-    defaultValues: { farmId: '', deviceCode: '', firmwareVersion: '', status: 'unknown' },
+    defaultValues: { deviceCode: '' },
   });
 
   const updateForm = useForm<DeviceUpdateValues>({
     resolver: zodResolver(deviceUpdateSchema),
-    defaultValues: { farmId: '', firmwareVersion: '', status: 'unknown' },
+    defaultValues: { status: 'unknown' },
   });
 
   useEffect(() => {
     if (!open) return;
     if (device) {
-      updateForm.reset({
-        farmId: device.farmId,
-        firmwareVersion: device.firmwareVersion ?? '',
-        status: device.status,
-      });
+      updateForm.reset({ status: device.status });
     } else {
-      createForm.reset({
-        farmId: defaultFarmId ?? '',
-        deviceCode: '',
-        firmwareVersion: '',
-        status: 'unknown',
-      });
+      createForm.reset({ deviceCode: '' });
     }
-  }, [open, device, defaultFarmId, createForm, updateForm]);
+  }, [open, device, createForm, updateForm]);
 
   function handleCreateSubmit(values: DeviceCreateValues) {
     onCreate(values);
@@ -123,43 +113,6 @@ export function DeviceFormDialog({
                 <p className="text-muted-foreground">Cihaz Kodu</p>
                 <p className="font-medium">{device.deviceCode}</p>
               </div>
-              <FormField
-                control={updateForm.control}
-                name="farmId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Çiftlik</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Çiftlik seçin" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {farms.map((farm) => (
-                          <SelectItem key={farm._id} value={farm._id}>
-                            {farm.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={updateForm.control}
-                name="firmwareVersion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Firmware Sürümü</FormLabel>
-                    <FormControl>
-                      <Input placeholder="1.0.0" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <FormField
                 control={updateForm.control}
                 name="status"
@@ -196,70 +149,20 @@ export function DeviceFormDialog({
             <form onSubmit={createForm.handleSubmit(handleCreateSubmit)} className="space-y-4">
               <FormField
                 control={createForm.control}
-                name="farmId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Çiftlik</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Çiftlik seçin" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {farms.map((farm) => (
-                          <SelectItem key={farm._id} value={farm._id}>
-                            {farm.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={createForm.control}
                 name="deviceCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Cihaz Kodu</FormLabel>
-                    <FormControl>
-                      <Input placeholder="ESP8266-001" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={createForm.control}
-                name="firmwareVersion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Firmware Sürümü</FormLabel>
-                    <FormControl>
-                      <Input placeholder="1.0.0" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={createForm.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Durum</FormLabel>
+                    <FormLabel>Cihaz</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Durum seçin" />
+                          <SelectValue placeholder="Cihaz seçin" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {STATUS_OPTIONS.map((s) => (
-                          <SelectItem key={s.value} value={s.value}>
-                            {s.label}
+                        {MOCK_DEVICES.map((d) => (
+                          <SelectItem key={d.code} value={d.code}>
+                            {d.label}
                           </SelectItem>
                         ))}
                       </SelectContent>

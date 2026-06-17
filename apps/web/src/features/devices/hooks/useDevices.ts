@@ -39,7 +39,8 @@ export function prefetchDevices(queryClient: QueryClient, farmId: string) {
 export function useCreateDevice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: DeviceCreateValues) => devicesService.create(input),
+    mutationFn: (input: DeviceCreateValues & { farmId: string }) =>
+      devicesService.create(input),
     onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
   });
 }

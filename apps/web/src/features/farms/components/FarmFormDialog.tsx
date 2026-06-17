@@ -38,8 +38,8 @@ interface FarmFormDialogProps {
 
 const EMPTY_VALUES: FarmFormValues = {
   name: '',
-  cityCode: '',
-  districtCode: '',
+  cityId: '',
+  districtId: '',
 };
 
 export function FarmFormDialog({
@@ -64,8 +64,8 @@ export function FarmFormDialog({
     if (farm) {
       form.reset({
         name: farm.name,
-        cityCode: farm.cityCode,
-        districtCode: farm.districtCode ?? '',
+        cityId: farm.cityId,
+        districtId: farm.districtId ?? '',
       });
     } else {
       form.reset(EMPTY_VALUES);
@@ -75,7 +75,7 @@ export function FarmFormDialog({
   function handleSubmit(values: FarmFormValues) {
     const payload: FarmFormValues = {
       ...values,
-      districtCode: values.districtCode || undefined,
+      districtId: values.districtId || undefined,
     };
 
     if (isEdit) {

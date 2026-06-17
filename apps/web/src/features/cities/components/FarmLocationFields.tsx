@@ -12,8 +12,8 @@ import type { CityTaxonomy } from '../types/cityTaxonomyTypes';
 import { getDistrictsFromTaxonomy } from '../types/cityTaxonomyTypes';
 
 export type FarmLocationFormValues = {
-  cityCode: string;
-  districtCode?: string;
+  cityId: string;
+  districtId?: string;
 };
 
 interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
@@ -29,25 +29,35 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   watch,
   setValue,
 }: FarmLocationFieldsProps<T>) {
-  const cityCode = watch('cityCode' as FieldPath<T>) as string | undefined;
-  const districtCode = watch('districtCode' as FieldPath<T>) as string | undefined;
-  const districts = getDistrictsFromTaxonomy(taxonomy, cityCode);
+  const cityId = watch('cityId' as FieldPath<T>) as string | undefined;
+  const districtId = watch('districtId' as FieldPath<T>) as string | undefined;
+  const districts = getDistrictsFromTaxonomy(taxonomy, cityId);
 
   useEffect(() => {
     if (
-      districtCode &&
+      districtId &&
       districts.length > 0 &&
-      !districts.some((district) => district.code === districtCode)
+      !districts.some((district) => district._id === districtId)
     ) {
-      setValue('districtCode' as FieldPath<T>, '' as never);
+      setValue('districtId' as FieldPath<T>, '' as never);
     }
-  }, [cityCode, districtCode, districts, setValue]);
+  }, [cityId, districtId, districts, setValue]);
+
+  const cityOptions = taxonomy.cities.map((c) => ({
+    code: c._id,
+    label: c.label,
+  }));
+
+  const districtOptions = districts.map((d) => ({
+    code: d._id,
+    label: d.label,
+  }));
 
   return (
     <div className="grid grid-cols-2 gap-2">
       <FormField
         control={control}
-        name={'cityCode' as FieldPath<T>}
+        name={'cityId' as FieldPath<T>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>İl</FormLabel>
@@ -56,9 +66,9 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
                 value={field.value as string}
                 onValueChange={(value) => {
                   field.onChange(value);
-                  setValue('districtCode' as FieldPath<T>, '' as never);
+                  setValue('districtId' as FieldPath<T>, '' as never);
                 }}
-                options={taxonomy.cities}
+                options={cityOptions}
                 placeholder="İl seçin"
                 searchPlaceholder="İl ara..."
                 emptyMessage="İl bulunamadı"
@@ -70,7 +80,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
       />
       <FormField
         control={control}
-        name={'districtCode' as FieldPath<T>}
+        name={'districtId' as FieldPath<T>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>İlçe</FormLabel>
@@ -78,11 +88,11 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
               <SearchableSelect
                 value={(field.value as string) || undefined}
                 onValueChange={field.onChange}
-                options={districts}
+                options={districtOptions}
                 placeholder="İlçe seçin (opsiyonel)"
                 searchPlaceholder="İlçe ara..."
                 emptyMessage="İlçe bulunamadı"
-                disabled={districts.length === 0}
+                disabled={districtOptions.length === 0}
               />
             </FormControl>
             <FormMessage />

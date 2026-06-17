@@ -39,7 +39,11 @@ export function AnimalsContainer() {
   }
 
   function handleCreate(values: AnimalCreateValues) {
-    createAnimal.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+    if (!activeFarmId) return;
+    createAnimal.mutate(
+      { ...values, farmId: activeFarmId },
+      { onSuccess: () => handleFormOpenChange(false) },
+    );
   }
 
   function handleUpdate(values: AnimalUpdateValues) {
@@ -86,8 +90,6 @@ export function AnimalsContainer() {
             <AnimalFormDialog
               open={formOpen}
               onOpenChange={handleFormOpenChange}
-              farms={farms}
-              defaultFarmId={activeFarmId}
               taxonomy={taxonomy}
               animal={editAnimal}
               loading={isSaving}

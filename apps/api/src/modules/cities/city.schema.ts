@@ -1,10 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export type CityDocument = City & Document;
 
-@Schema({ _id: false })
+@Schema()
 export class DistrictOption {
+  _id: Types.ObjectId;
+
   @Prop({ required: true })
   code: string;
 
@@ -12,7 +14,8 @@ export class DistrictOption {
   label: string;
 }
 
-export const DistrictOptionSchema = SchemaFactory.createForClass(DistrictOption);
+export const DistrictOptionSchema =
+  SchemaFactory.createForClass(DistrictOption);
 
 @Schema({ collection: 'cities', timestamps: true })
 export class City {

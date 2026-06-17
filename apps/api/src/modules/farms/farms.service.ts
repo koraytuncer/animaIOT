@@ -19,8 +19,8 @@ export class FarmsService {
   ) {}
 
   private async assertLocation(input: {
-    cityCode: string;
-    districtCode?: string;
+    cityId: string;
+    districtId?: string;
   }) {
     try {
       await this.citiesService.assertLocation(input);
@@ -40,7 +40,6 @@ export class FarmsService {
     return this.farmModel.find({ userId: new Types.ObjectId(userId) });
   }
 
-  /** Sahiplik doğrulamasının tek kapısı: çiftlik yoksa 404, başkasınınsa 403. */
   async findOne(id: string, userId: string) {
     const farm = await this.farmModel.findById(id);
     if (!farm) throw new NotFoundException(MESSAGES.farms.error.notFound);
@@ -49,7 +48,6 @@ export class FarmsService {
     return farm;
   }
 
-  /** Diğer modüllerin tenant filtrelerinde kullandığı çiftlik id listesi. */
   async getUserFarmIds(userId: string): Promise<Types.ObjectId[]> {
     const farms = await this.farmModel
       .find({ userId: new Types.ObjectId(userId) })
@@ -61,21 +59,36 @@ export class FarmsService {
     await this.assertLocation(dto);
     return this.farmModel.create({
       userId: new Types.ObjectId(userId),
-      ...dto,
+      name: dto.name,
+      cityId: new Types.ObjectId(dto.cityId),
+      districtId: dto.districtId
+        ? new Types.ObjectId(dto.districtId)
+        : undefined,
     });
   }
 
   async update(id: string, userId: string, dto: UpdateFarmDto) {
     const farm = await this.findOne(id, userId);
-    const cityCode = dto.cityCode ?? farm.cityCode;
-    const districtCode =
-      dto.districtCode !== undefined ? dto.districtCode : farm.districtCode;
+    const cityId = dto.cityId ?? farm.cityId.toString();
+    const districtId =
+      dto.districtId !== undefined
+        ? dto.districtId
+        : farm.districtId?.toString();
 
-    if (dto.cityCode !== undefined || dto.districtCode !== undefined) {
-      await this.assertLocation({ cityCode, districtCode });
+    if (dto.cityId !== undefined || dto.districtId !== undefined) {
+      await this.assertLocation({ cityId, districtId });
     }
 
-    return this.farmModel.findByIdAndUpdate(id, dto, { new: true });
+    const update: Record<string, unknown> = {};
+    if (dto.name !== undefined) update.name = dto.name;
+    if (dto.cityId !== undefined) update.cityId = new Types.ObjectId(dto.cityId);
+    if (dto.districtId !== undefined) {
+      update.districtId = dto.districtId
+        ? new Types.ObjectId(dto.districtId)
+        : undefined;
+    }
+
+    return this.farmModel.findByIdAndUpdate(id, update, { new: true });
   }
 
   async remove(id: string, userId: string) {
