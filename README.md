@@ -33,8 +33,9 @@ packages/
 # kökten
 npm install
 
-# api ortam değişkenleri
-cp .env.example apps/api/.env   # değerleri kontrol et
+# ortam değişkenleri (app başına)
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
 ```
 
 ## Çalıştırma
