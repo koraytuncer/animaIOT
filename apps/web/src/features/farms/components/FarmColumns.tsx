@@ -1,13 +1,20 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { TableRowActions } from '@/components/common/TableRowActions';
+import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
+import type { CityTaxonomy } from '@/features/cities/types/cityTaxonomyTypes';
 import type { Farm } from '../types/farmTypes';
 
 interface FarmColumnsDeps {
+  cityTaxonomy?: CityTaxonomy;
   onEdit: (farm: Farm) => void;
   onDelete: (id: string) => void;
 }
 
-export function createFarmColumns({ onEdit, onDelete }: FarmColumnsDeps): ColumnDef<Farm>[] {
+export function createFarmColumns({
+  cityTaxonomy,
+  onEdit,
+  onDelete,
+}: FarmColumnsDeps): ColumnDef<Farm>[] {
   return [
     {
       accessorKey: 'name',
@@ -15,9 +22,14 @@ export function createFarmColumns({ onEdit, onDelete }: FarmColumnsDeps): Column
       cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
     },
     {
-      accessorKey: 'city',
-      header: 'Şehir',
-      cell: ({ row }) => row.original.city || '-',
+      id: 'location',
+      header: 'Konum',
+      cell: ({ row }) =>
+        formatFarmLocation(
+          cityTaxonomy,
+          row.original.cityCode,
+          row.original.districtCode,
+        ),
     },
     {
       id: 'actions',

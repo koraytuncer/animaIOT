@@ -4,9 +4,12 @@ export class CreateFarmDto {
   @IsString()
   name: string;
 
+  @IsString()
+  cityCode: string;
+
   @IsOptional()
   @IsString()
-  city?: string;
+  districtCode?: string;
 }
 
 export class UpdateFarmDto {
@@ -16,5 +19,9 @@ export class UpdateFarmDto {
 
   @IsOptional()
   @IsString()
-  city?: string;
+  cityCode?: string;
+
+  @IsOptional()
+  @IsString()
+  districtCode?: string;
 }

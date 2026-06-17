@@ -18,6 +18,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { prefetchAnimals } from '@/features/animals/hooks/useAnimals';
 import { prefetchDevices } from '@/features/devices/hooks/useDevices';
 import { useFarms, useCreateFarm } from '@/features/farms/hooks/useFarms';
+import { useCities } from '@/features/cities/hooks/useCities';
+import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
 import { FarmFormDialog } from '@/features/farms/components/FarmFormDialog';
 import type { FarmFormValues } from '@/features/farms/schemas/farmSchema';
 import { usePersistHydrated } from '@/hooks/usePersistHydrated';
@@ -32,6 +34,7 @@ export function FarmSwitcher() {
   const { isMobile } = useSidebar();
   const hydrated = usePersistHydrated();
   const { data: farms = [], isLoading: farmsLoading } = useFarms();
+  const { data: cityTaxonomy } = useCities();
   const createFarm = useCreateFarm();
   const activeFarmId = useFarmStore((s) => s.activeFarmId);
   const setActiveFarm = useFarmStore((s) => s.setActiveFarm);
@@ -45,7 +48,13 @@ export function FarmSwitcher() {
     : (activeFarm?.name ?? 'Çiftlik seçilmedi');
   const farmSubtitle = switcherLoading
     ? 'Çiftlikler getiriliyor'
-    : (activeFarm?.city ?? 'Önce bir çiftlik ekleyin');
+    : activeFarm
+      ? formatFarmLocation(
+          cityTaxonomy,
+          activeFarm.cityCode,
+          activeFarm.districtCode,
+        )
+      : 'Önce bir çiftlik ekleyin';
 
   // Store'daki id silinmiş/başka kullanıcıya ait bir çiftliği gösteriyorsa ilk çiftliğe düş.
   useEffect(() => {

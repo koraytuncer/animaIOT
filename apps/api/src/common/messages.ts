@@ -31,6 +31,9 @@ export const MESSAGES = {
     },
     error: {
       notFound: 'Çiftlik bulunamadı',
+      invalidCity: 'Geçersiz il seçimi',
+      invalidDistrict: 'Seçilen ilçe ile il uyumlu değil',
+      invalidLocation: 'Geçersiz konum bilgisi',
     },
   },
   animals: {

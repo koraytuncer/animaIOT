@@ -3,6 +3,8 @@ import { seedAnimalTypes } from './scripts/20260611200000-seed-animal-types';
 import { dropAnimalGenders } from './scripts/20260611210000-drop-animal-genders';
 import { deviceFarmBackfill } from './scripts/20260612090000-device-farm-backfill';
 import { uniqueAnimalEarTag } from './scripts/20260612090100-unique-animal-eartag';
+import { seedCities } from './scripts/20260617100000-seed-cities';
+import { migrateFarmLocationCodes } from './scripts/20260617110000-farm-location-codes';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -10,4 +12,6 @@ export const migrations: Migration[] = [
   dropAnimalGenders,
   deviceFarmBackfill,
   uniqueAnimalEarTag,
+  seedCities,
+  migrateFarmLocationCodes,
 ];

@@ -20,6 +20,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
+import { useCities } from '@/features/cities/hooks/useCities';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
 import type { Farm } from '../types/farmTypes';
 
@@ -34,6 +36,12 @@ interface FarmFormDialogProps {
   onUpdate: (values: FarmFormValues) => void;
 }
 
+const EMPTY_VALUES: FarmFormValues = {
+  name: '',
+  cityCode: '',
+  districtCode: '',
+};
+
 export function FarmFormDialog({
   open,
   onOpenChange,
@@ -44,29 +52,41 @@ export function FarmFormDialog({
   onUpdate,
 }: FarmFormDialogProps) {
   const isEdit = Boolean(farm);
+  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities();
 
   const form = useForm<FarmFormValues>({
     resolver: zodResolver(farmSchema),
-    defaultValues: { name: '', city: '' },
+    defaultValues: EMPTY_VALUES,
   });
 
   useEffect(() => {
     if (!open) return;
     if (farm) {
-      form.reset({ name: farm.name, city: farm.city ?? '' });
+      form.reset({
+        name: farm.name,
+        cityCode: farm.cityCode,
+        districtCode: farm.districtCode ?? '',
+      });
     } else {
-      form.reset({ name: '', city: '' });
+      form.reset(EMPTY_VALUES);
     }
   }, [open, farm, form]);
 
   function handleSubmit(values: FarmFormValues) {
+    const payload: FarmFormValues = {
+      ...values,
+      districtCode: values.districtCode || undefined,
+    };
+
     if (isEdit) {
-      onUpdate(values);
+      onUpdate(payload);
     } else {
-      onCreate(values);
-      form.reset();
+      onCreate(payload);
+      form.reset(EMPTY_VALUES);
     }
   }
+
+  const formDisabled = loading || citiesLoading || !cityTaxonomy;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -96,21 +116,20 @@ export function FarmFormDialog({
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="city"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Şehir</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Şehir girin" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {cityTaxonomy ? (
+              <FarmLocationFields
+                taxonomy={cityTaxonomy}
+                control={form.control}
+                watch={form.watch}
+                setValue={form.setValue}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {citiesLoading ? 'İl listesi yükleniyor…' : 'İl listesi yüklenemedi'}
+              </p>
+            )}
             <DialogFooter>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" disabled={formDisabled}>
                 {isEdit ? 'Güncelle' : 'Kaydet'}
               </Button>
             </DialogFooter>

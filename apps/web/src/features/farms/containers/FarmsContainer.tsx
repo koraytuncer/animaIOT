@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useFarms, useCreateFarm, useUpdateFarm, useDeleteFarm } from '../hooks/useFarms';
+import { useCities } from '@/features/cities/hooks/useCities';
 import { createFarmColumns } from '../components/FarmColumns';
 import { FarmFormDialog } from '../components/FarmFormDialog';
 import type { Farm } from '../types/farmTypes';
@@ -10,6 +11,7 @@ import type { FarmFormValues } from '../schemas/farmSchema';
 
 export function FarmsContainer() {
   const { data: farms = [] } = useFarms();
+  const { data: cityTaxonomy } = useCities();
   const createFarm = useCreateFarm();
   const updateFarm = useUpdateFarm();
   const deleteFarm = useDeleteFarm();
@@ -42,6 +44,7 @@ export function FarmsContainer() {
   }
 
   const columns = createFarmColumns({
+    cityTaxonomy,
     onEdit: (farm) => {
       setEditFarm(farm);
       setFormOpen(true);

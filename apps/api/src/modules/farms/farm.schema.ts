@@ -11,8 +11,11 @@ export class Farm {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ required: true })
+  cityCode: string;
+
   @Prop()
-  city: string;
+  districtCode?: string;
 }
 
 export const FarmSchema = SchemaFactory.createForClass(Farm);

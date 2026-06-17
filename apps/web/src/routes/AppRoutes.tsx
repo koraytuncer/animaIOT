@@ -1,9 +1,11 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
+import { RequireFarm } from '@/components/common/RequireFarm';
 import { AuthLayout } from '@/core/layouts/AuthLayout';
 import { MainLayout } from '@/core/layouts/MainLayout';
 import { LoginContainer } from '@/features/auth/containers/LoginContainer';
 import { RegisterContainer } from '@/features/auth/containers/RegisterContainer';
+import { OnboardingContainer } from '@/features/farms/containers/OnboardingContainer';
 import { FarmsContainer } from '@/features/farms/containers/FarmsContainer';
 import { AnimalsContainer } from '@/features/animals/containers/AnimalsContainer';
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
@@ -22,11 +24,23 @@ export function AppRoutes() {
         <Route path={ROUTES.register} element={<RegisterContainer />} />
       </Route>
 
-      {/* Dashboard */}
+      {/* Onboarding — çiftliği olmayan kullanıcılar buraya yönlendirilir */}
+      <Route
+        path={ROUTES.onboarding}
+        element={
+          <ProtectedRoute>
+            <OnboardingContainer />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Dashboard — çiftlik yoksa onboarding'e yönlendirir */}
       <Route
         element={
           <ProtectedRoute>
-            <MainLayout />
+            <RequireFarm>
+              <MainLayout />
+            </RequireFarm>
           </ProtectedRoute>
         }
       >
