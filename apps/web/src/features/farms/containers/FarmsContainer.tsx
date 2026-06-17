@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PAGE_META } from '@/components/common/pageMeta';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useFarms, useCreateFarm, useUpdateFarm, useDeleteFarm } from '../hooks/useFarms';
@@ -55,13 +56,15 @@ export function FarmsContainer() {
   return (
     <div className="p-8">
       <PageHeader
-        title="Çiftlikler"
+        title={PAGE_META.farms.title}
+        description={PAGE_META.farms.description}
         action={
           <FarmFormDialog
             open={formOpen}
             onOpenChange={handleFormOpenChange}
             farm={editFarm}
             loading={isSaving}
+            onCreateOpen={() => setEditFarm(null)}
             onCreate={handleCreate}
             onUpdate={handleUpdate}
           />

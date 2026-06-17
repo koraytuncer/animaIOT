@@ -27,7 +27,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import {
   animalCreateSchema,
@@ -52,6 +51,8 @@ interface AnimalFormDialogProps {
   taxonomy: AnimalTaxonomy;
   animal?: Animal | null;
   loading?: boolean;
+  showTrigger?: boolean;
+  onCreateOpen?: () => void;
   onCreate: (values: AnimalCreateValues) => void;
   onUpdate: (values: AnimalUpdateValues) => void;
 }
@@ -62,6 +63,8 @@ export function AnimalFormDialog({
   taxonomy,
   animal,
   loading,
+  showTrigger = true,
+  onCreateOpen,
   onCreate,
   onUpdate,
 }: AnimalFormDialogProps) {
@@ -129,12 +132,16 @@ export function AnimalFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {!isEdit && (
-        <DialogTrigger asChild>
-          <Button>
-            <Plus className="h-4 w-4" /> Yeni Hayvan
-          </Button>
-        </DialogTrigger>
+      {showTrigger && (
+        <Button
+          type="button"
+          onClick={() => {
+            onCreateOpen?.();
+            onOpenChange(true);
+          }}
+        >
+          <Plus className="h-4 w-4" /> Yeni Hayvan
+        </Button>
       )}
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>

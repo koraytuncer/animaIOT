@@ -24,7 +24,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import {
   deviceCreateSchema,
@@ -50,6 +49,8 @@ interface DeviceFormDialogProps {
   onOpenChange: (open: boolean) => void;
   device?: Device | null;
   loading?: boolean;
+  showTrigger?: boolean;
+  onCreateOpen?: () => void;
   onCreate: (values: DeviceCreateValues) => void;
   onUpdate: (values: DeviceUpdateValues) => void;
 }
@@ -59,6 +60,8 @@ export function DeviceFormDialog({
   onOpenChange,
   device,
   loading,
+  showTrigger = true,
+  onCreateOpen,
   onCreate,
   onUpdate,
 }: DeviceFormDialogProps) {
@@ -94,12 +97,16 @@ export function DeviceFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {!isEdit && (
-        <DialogTrigger asChild>
-          <Button>
-            <Plus className="h-4 w-4" /> Yeni Cihaz
-          </Button>
-        </DialogTrigger>
+      {showTrigger && (
+        <Button
+          type="button"
+          onClick={() => {
+            onCreateOpen?.();
+            onOpenChange(true);
+          }}
+        >
+          <Plus className="h-4 w-4" /> Yeni Cihaz
+        </Button>
       )}
       <DialogContent>
         <DialogHeader>

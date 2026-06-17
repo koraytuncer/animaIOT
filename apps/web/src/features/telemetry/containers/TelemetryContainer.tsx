@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Activity, Heart, Thermometer, Battery } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PAGE_META } from '@/components/common/pageMeta';
 import {
   Select,
   SelectContent,
@@ -22,7 +23,8 @@ export function TelemetryContainer() {
   return (
     <div className="p-8">
       <PageHeader
-        title="Telemetri"
+        title={PAGE_META.telemetry.title}
+        description={PAGE_META.telemetry.description}
         action={
           <Select value={animalId ?? ''} onValueChange={setAnimalId}>
             <SelectTrigger className="w-64">

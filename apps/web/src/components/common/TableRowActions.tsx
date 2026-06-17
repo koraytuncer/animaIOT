@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link2, Pencil, Trash2, Unlink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface TableRowActionsProps {
@@ -29,9 +30,11 @@ function ActionButton({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           onClick={onClick}
-          className={destructive ? 'text-destructive hover:text-destructive' : undefined}
+          className={cn(
+            'h-10 min-w-[5.75rem] justify-center gap-1.5 px-3',
+            destructive && 'text-destructive hover:text-destructive',
+          )}
         >
           {icon}
           {label}
@@ -55,7 +58,7 @@ export function TableRowActions({ onEdit, onDelete, onAssign, onUnassign }: Tabl
       )}
       {onUnassign && (
         <ActionButton
-          label="Atamayı Kaldır"
+          label="Kaldır"
           tooltip="Cihazın hayvan atamasını sonlandır"
           onClick={onUnassign}
           icon={<Unlink className="h-4 w-4" />}

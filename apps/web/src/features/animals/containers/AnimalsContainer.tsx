@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PAGE_META } from '@/components/common/pageMeta';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useFarms } from '@/features/farms/hooks/useFarms';
@@ -74,7 +75,10 @@ export function AnimalsContainer() {
   if (!taxonomy) {
     return (
       <div className="p-8">
-        <PageHeader title="Hayvanlar" />
+        <PageHeader
+          title={PAGE_META.animals.title}
+          description={PAGE_META.animals.description}
+        />
         <p className="text-muted-foreground">Hayvan tipleri yükleniyor...</p>
       </div>
     );
@@ -83,8 +87,9 @@ export function AnimalsContainer() {
   return (
     <div className="p-8">
       <PageHeader
-        title="Hayvanlar"
-        description={activeFarm ? activeFarm.name : undefined}
+        title={PAGE_META.animals.title}
+        subtitle={activeFarm?.name}
+        description={PAGE_META.animals.description}
         action={
           activeFarmId ? (
             <AnimalFormDialog
@@ -93,6 +98,7 @@ export function AnimalsContainer() {
               taxonomy={taxonomy}
               animal={editAnimal}
               loading={isSaving}
+              onCreateOpen={() => setEditAnimal(null)}
               onCreate={handleCreate}
               onUpdate={handleUpdate}
             />

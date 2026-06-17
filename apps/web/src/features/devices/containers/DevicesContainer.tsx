@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PAGE_META } from '@/components/common/pageMeta';
 import { DataTable } from '@/components/common/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
@@ -111,8 +112,9 @@ export function DevicesContainer() {
   return (
     <div className="p-8">
       <PageHeader
-        title="Cihazlar"
-        description={activeFarm ? activeFarm.name : undefined}
+        title={PAGE_META.devices.title}
+        subtitle={activeFarm?.name}
+        description={PAGE_META.devices.description}
         action={
           activeFarmId ? (
             <DeviceFormDialog
@@ -120,6 +122,7 @@ export function DevicesContainer() {
               onOpenChange={handleFormOpenChange}
               device={editDevice}
               loading={isSaving}
+              onCreateOpen={() => setEditDevice(null)}
               onCreate={handleCreate}
               onUpdate={handleUpdate}
             />

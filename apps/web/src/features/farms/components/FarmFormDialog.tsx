@@ -18,7 +18,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
 import { useCities } from '@/features/cities/hooks/useCities';
@@ -32,6 +31,7 @@ interface FarmFormDialogProps {
   loading?: boolean;
   /** false verilirse "Yeni Çiftlik" trigger butonu render edilmez (dışarıdan açılır, örn. sidebar). */
   showTrigger?: boolean;
+  onCreateOpen?: () => void;
   onCreate: (values: FarmFormValues) => void;
   onUpdate: (values: FarmFormValues) => void;
 }
@@ -48,6 +48,7 @@ export function FarmFormDialog({
   farm,
   loading,
   showTrigger = true,
+  onCreateOpen,
   onCreate,
   onUpdate,
 }: FarmFormDialogProps) {
@@ -90,12 +91,16 @@ export function FarmFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {!isEdit && showTrigger && (
-        <DialogTrigger asChild>
-          <Button>
-            <Plus className="h-4 w-4" /> Yeni Çiftlik
-          </Button>
-        </DialogTrigger>
+      {showTrigger && (
+        <Button
+          type="button"
+          onClick={() => {
+            onCreateOpen?.();
+            onOpenChange(true);
+          }}
+        >
+          <Plus className="h-4 w-4" /> Yeni Çiftlik
+        </Button>
       )}
       <DialogContent>
         <DialogHeader>
