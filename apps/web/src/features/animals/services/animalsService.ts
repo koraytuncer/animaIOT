@@ -1,6 +1,6 @@
 import { http } from '@/core/api/http';
 import type { Animal } from '../types/animalTypes';
-import type { AnimalDetail } from '../types/animalDetailTypes';
+import type { AnimalDetail, AnimalHistoryPoint } from '../types/animalDetailTypes';
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export const animalsService = {
@@ -14,6 +14,21 @@ export const animalsService = {
 
   getDetail: async (id: string): Promise<AnimalDetail> => {
     const { data } = await http.get<AnimalDetail>(`/animals/${id}/detail`);
+    return data;
+  },
+
+  getHistory: async (
+    id: string,
+    from?: string,
+    to?: string,
+  ): Promise<AnimalHistoryPoint[]> => {
+    const params: Record<string, string> = {};
+    if (from) params.from = from;
+    if (to) params.to = to;
+    const { data } = await http.get<AnimalHistoryPoint[]>(
+      `/animals/${id}/history`,
+      { params },
+    );
     return data;
   },
 

@@ -89,24 +89,60 @@ export class AnimalsService {
       ).toISOString(),
     };
 
-    // Son 30 günlük mock chart verisi
-    const history = Array.from({ length: 30 }, (_, i) => {
-      const date = new Date(now);
-      date.setDate(date.getDate() - (29 - i));
-      return {
-        date: date.toISOString().slice(0, 10),
-        bodyTemperature: +(38.2 + Math.random() * 0.8).toFixed(1),
-        heartRate: Math.round(60 + Math.random() * 20),
-        animalActivity: Math.round(40 + Math.random() * 50),
-      };
-    });
-
     return {
       animal,
       telemetry,
       device,
-      history,
     };
+  }
+
+  /**
+   * Belirtilen tarih aralığı için günlük telemetri geçmişi.
+   * from/to verilmezse son 30 gün döner. Mock veri deterministiktir
+   * (aynı gün her zaman aynı değer) — gerçek cihaz entegrasyonunda
+   * bu metot zaman serisi koleksiyonundan okuyacak.
+   */
+  async getHistory(id: string, userId: string, from?: string, to?: string) {
+    await this.findOne(id, userId);
+
+    const end = to ? new Date(to) : new Date();
+    const start = from
+      ? new Date(from)
+      : (() => {
+          const d = new Date(end);
+          d.setDate(d.getDate() - 29);
+          return d;
+        })();
+
+    // Geçersiz / ters aralık koruması
+    if (start > end) return [];
+
+    // Aşırı geniş aralıkları sınırla (max ~366 gün)
+    const dayMs = 24 * 60 * 60 * 1000;
+    const totalDays = Math.min(
+      Math.floor((end.getTime() - start.getTime()) / dayMs) + 1,
+      366,
+    );
+
+    // Deterministik pseudo-random: gün damgasına bağlı
+    const seeded = (seed: number) => {
+      const x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    };
+
+    return Array.from({ length: totalDays }, (_, i) => {
+      const date = new Date(start);
+      date.setDate(date.getDate() + i);
+      const daySeed = Math.floor(date.getTime() / dayMs);
+      return {
+        date: date.toISOString().slice(0, 10),
+        animalActivity: Math.round(40 + seeded(daySeed) * 50),
+        bodyTemperature: +(38.2 + seeded(daySeed + 1) * 0.8).toFixed(1),
+        heartRate: Math.round(60 + seeded(daySeed + 2) * 20),
+        bloodOxygen: Math.round(94 + seeded(daySeed + 3) * 5),
+        breedingActivity: Math.round(5 + seeded(daySeed + 4) * 25),
+      };
+    });
   }
 
   async create(userId: string, dto: CreateAnimalDto) {

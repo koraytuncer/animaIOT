@@ -52,6 +52,16 @@ export class AnimalsController {
     return this.animalsService.getDetail(id, req.user.userId);
   }
 
+  @Get(':id/history')
+  getHistory(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Request() req,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.animalsService.getHistory(id, req.user.userId, from, to);
+  }
+
   @Post()
   @ResponseMessage(MESSAGES.animals.success.created)
   create(@Request() req, @Body() dto: CreateAnimalDto) {

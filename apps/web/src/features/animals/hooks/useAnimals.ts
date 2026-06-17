@@ -18,6 +18,18 @@ export function useAnimalDetail(id: string | undefined) {
   });
 }
 
+export function useAnimalHistory(
+  id: string | undefined,
+  from?: string,
+  to?: string,
+) {
+  return useQuery({
+    queryKey: [...ANIMALS_KEY, 'history', id, from ?? '', to ?? ''],
+    queryFn: () => animalsService.getHistory(id!, from, to),
+    enabled: !!id,
+  });
+}
+
 export function animalsQueryKey(farmId?: string) {
   return [...ANIMALS_KEY, farmId ?? 'all'] as const;
 }

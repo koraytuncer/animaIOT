@@ -18,14 +18,15 @@ export interface AnimalDevice {
 
 export interface AnimalHistoryPoint {
   date: string;
+  animalActivity: number;
   bodyTemperature: number;
   heartRate: number;
-  animalActivity: number;
+  bloodOxygen: number;
+  breedingActivity: number;
 }
 
 export interface AnimalDetail {
   animal: Animal;
   telemetry: AnimalTelemetry;
   device: AnimalDevice;
-  history: AnimalHistoryPoint[];
 }

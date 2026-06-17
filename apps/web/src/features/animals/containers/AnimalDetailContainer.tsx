@@ -10,22 +10,15 @@ import {
   BatteryMedium,
   ImagePlus,
 } from 'lucide-react';
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
 import { useAnimalDetail } from '../hooks/useAnimals';
 import { useLiveTelemetry } from '../hooks/useLiveTelemetry';
+import { TelemetryHistoryChart } from '../components/TelemetryHistoryChart';
 import type {
   AnimalTelemetry,
   AnimalDevice,
-  AnimalHistoryPoint,
 } from '../types/animalDetailTypes';
 import type { Animal } from '../types/animalTypes';
 
@@ -38,12 +31,6 @@ const GENDER_LABELS: Record<string, string> = {
   male: 'Erkek',
   female: 'Dişi',
 };
-
-const chartConfig = {
-  bodyTemperature: { label: 'Sıcaklık (°C)', color: 'var(--chart-1)' },
-  heartRate: { label: 'Nabız (bpm)', color: 'var(--chart-2)' },
-  animalActivity: { label: 'Aktivite', color: 'var(--chart-3)' },
-} satisfies ChartConfig;
 
 function timeAgo(isoDate: string): string {
   const diff = Date.now() - new Date(isoDate).getTime();
@@ -68,7 +55,7 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3">
-      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
       {children ?? <span className="text-sm font-semibold">{value}</span>}
     </div>
   );
@@ -116,7 +103,7 @@ function AnimalInfoCard({ animal }: { animal: Animal }) {
   ];
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden py-0 bg-gradient-to-t from-primary/1 to-card">
       {/* Resim yükleme */}
       <div className="p-5">
         <button
@@ -129,7 +116,7 @@ function AnimalInfoCard({ animal }: { animal: Animal }) {
       </div>
 
       {/* Hayvan bilgileri */}
-      <div className="divide-y px-5 pb-5">
+      <div className="divide-y divide-border/60 px-5 pb-5">
         {infoRows.map((row) => (
           <InfoRow key={row.label} label={row.label} value={row.value} />
         ))}
@@ -164,7 +151,7 @@ function DeviceCard({ data }: { data: AnimalDevice }) {
   ];
 
   return (
-    <Card className="gap-0">
+    <Card className="gap-0 bg-gradient-to-t from-primary/1 to-card">
       <CardHeader className="flex items-start justify-between pb-3">
         <CardTitle className="text-base">Cihaz Bilgileri</CardTitle>
         {/* Batarya sağ üst köşe */}
@@ -177,13 +164,13 @@ function DeviceCard({ data }: { data: AnimalDevice }) {
       </CardHeader>
       <CardContent>
         {/* Diğer bilgiler — kompakt */}
-        <div className="divide-y divide-border">
+        <div className="divide-y divide-border/60">
           {rows.map((row) => (
             <div
               key={row.label}
               className="flex items-center justify-between gap-2 py-2.5"
             >
-              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                 {row.label}
               </span>
               <span className="truncate text-sm font-semibold">{row.value}</span>
@@ -215,7 +202,10 @@ function TelemetryGrid({ data }: { data: AnimalTelemetry }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
       {cards.map((card) => (
-        <Card key={card.label} className="py-0">
+        <Card
+          key={card.label}
+          className="bg-gradient-to-t from-primary/3 to-card py-0 dark:bg-card"
+        >
           <CardContent className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-5">
             {/* İkon sağ üst */}
             <div className="flex justify-end">
@@ -236,62 +226,6 @@ function TelemetryGrid({ data }: { data: AnimalTelemetry }) {
         </Card>
       ))}
     </div>
-  );
-}
-
-function HistoryChart({ data }: { data: AnimalHistoryPoint[] }) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Son 30 Gün</CardTitle>
-      </CardHeader>
-      <CardContent className="px-2 sm:px-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
-          <AreaChart data={data}>
-            <defs>
-              <linearGradient id="fillTemp" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="fillHeart" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="fillActivity" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--chart-3)" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="var(--chart-3)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={32}
-              tickFormatter={(v) =>
-                new Date(v).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
-              }
-            />
-            <YAxis tickLine={false} axisLine={false} width={32} />
-            <ChartTooltip
-              cursor={false}
-              content={
-                <ChartTooltipContent
-                  labelFormatter={(v) =>
-                    new Date(v).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })
-                  }
-                  indicator="dot"
-                />
-              }
-            />
-            <Area dataKey="animalActivity" type="monotone" fill="url(#fillActivity)" stroke="var(--chart-3)" strokeWidth={1.5} />
-            <Area dataKey="heartRate" type="monotone" fill="url(#fillHeart)" stroke="var(--chart-2)" strokeWidth={1.5} />
-            <Area dataKey="bodyTemperature" type="monotone" fill="url(#fillTemp)" stroke="var(--chart-1)" strokeWidth={1.5} />
-          </AreaChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -332,7 +266,7 @@ export function AnimalDetailContainer() {
 
   if (!data) return null;
 
-  const { animal, device, history } = data;
+  const { animal, device } = data;
 
   return (
     <div className="p-6 lg:p-8">
@@ -354,7 +288,7 @@ export function AnimalDetailContainer() {
         {/* Sağ içerik */}
         <main className="flex-1 space-y-6">
           <TelemetryGrid data={live} />
-          <HistoryChart data={history} />
+          {id && <TelemetryHistoryChart animalId={id} />}
         </main>
       </div>
     </div>
