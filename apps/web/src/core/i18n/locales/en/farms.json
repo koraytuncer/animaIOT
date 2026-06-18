@@ -6,6 +6,19 @@
   "newTitle": "New Farm",
   "name": "Farm Name",
   "namePlaceholder": "Enter farm name",
+  "country": "Country",
+  "countryPlaceholder": "Select country",
+  "regionLabel": {
+    "city": "City",
+    "community": "Community",
+    "oblast": "Oblast",
+    "state": "State"
+  },
+  "subregionLabel": {
+    "district": "District",
+    "rayon": "Rayon",
+    "province": "Province"
+  },
   "city": "City",
   "cityPlaceholder": "Select city",
   "citySearch": "Search city...",
@@ -42,6 +55,7 @@
   "selectFarm": "Select a farm from the sidebar to list.",
   "validation": {
     "nameRequired": "Farm name is required",
+    "countryRequired": "Country selection is required",
     "cityRequired": "City selection is required"
   }
 }

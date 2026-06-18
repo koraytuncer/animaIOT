@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 import { useDashboardSummary } from '../hooks/useDashboard';
 import { HealthChart } from '../components/HealthChart';
@@ -6,7 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function DashboardContainer() {
   const { farmId, queryOptions, hydrated } = useActiveFarmScope();
-  const { data: summary, isLoading } = useDashboardSummary(
+  const { t } = useTranslation();
+  const { data: summary, isLoading, isError } = useDashboardSummary(
     farmId,
     queryOptions.enabled,
   );
@@ -20,6 +22,14 @@ export function DashboardContainer() {
           ))}
         </div>
         <Skeleton className="h-[300px]" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-8">
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
       </div>
     );
   }

@@ -16,6 +16,15 @@
     "dismiss": "Verwerfen",
     "upload": "Hochladen"
   },
+  "country": "Land",
+  "countryPlaceholder": "Land auswählen",
+  "countries": {
+    "TR": "Türkei",
+    "AZ": "Aserbaidschan",
+    "ES": "Spanien",
+    "RU": "Russland",
+    "DE": "Deutschland"
+  },
   "language": {
     "label": "Sprache auswählen",
     "tr": "Türkisch",
@@ -36,6 +45,10 @@
   },
   "search": {
     "placeholder": "Suchen..."
+  },
+  "password": {
+    "show": "Passwort anzeigen",
+    "hide": "Passwort verbergen"
   },
   "tooltip": {
     "detail": "Detailseite öffnen",

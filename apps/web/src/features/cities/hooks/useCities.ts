@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { citiesService } from '../services/citiesService';
 
-const CITIES_KEY = ['cities'] as const;
-
-export function useCities() {
+/**
+ * countryCode verilirse o ülkenin şehirlerini çeker (form modu).
+ * Verilmezse tüm şehirleri çeker (tablo/görüntüleme modu).
+ */
+export function useCities(countryCode?: string) {
   return useQuery({
-    queryKey: CITIES_KEY,
-    queryFn: citiesService.getTaxonomy,
+    queryKey: ['cities', countryCode ?? 'all'],
+    queryFn: () => citiesService.getTaxonomy(countryCode),
     staleTime: Infinity,
   });
 }

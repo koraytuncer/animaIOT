@@ -16,6 +16,15 @@
     "dismiss": "Cancel",
     "upload": "Upload"
   },
+  "country": "Country",
+  "countryPlaceholder": "Select country",
+  "countries": {
+    "TR": "Turkey",
+    "AZ": "Azerbaijan",
+    "ES": "Spain",
+    "RU": "Russia",
+    "DE": "Germany"
+  },
   "language": {
     "label": "Select Language",
     "tr": "Turkish",
@@ -36,6 +45,10 @@
   },
   "search": {
     "placeholder": "Search..."
+  },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
   },
   "tooltip": {
     "detail": "Open detail page",

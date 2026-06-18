@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 export function AuthLayout({ title }: { title: string }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-4">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-md">
         <CardHeader className="space-y-3">
           <div className="flex items-center gap-2">
             <Beef className="h-6 w-6" />

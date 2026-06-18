@@ -12,9 +12,12 @@ export class CitiesService {
     @InjectModel(City.name) private cityModel: Model<CityDocument>,
   ) {}
 
-  async getTaxonomy(): Promise<CityTaxonomy> {
+  async getTaxonomy(countryCode?: string): Promise<CityTaxonomy> {
+    const filter: Record<string, unknown> = { active: true };
+    if (countryCode) filter.countryCode = countryCode;
+
     const cities = await this.cityModel
-      .find({ active: true })
+      .find(filter)
       .sort({ label: 1 })
       .lean();
 
@@ -44,5 +47,13 @@ export class CitiesService {
       (d) => d._id.toString() === input.districtId,
     );
     if (!validDistrict) throw new Error('INVALID_DISTRICT');
+  }
+
+  async getCountryCodeByCityId(cityId: string): Promise<string | null> {
+    const city = await this.cityModel
+      .findOne({ _id: new Types.ObjectId(cityId) })
+      .select('countryCode')
+      .lean();
+    return city?.countryCode ?? null;
   }
 }

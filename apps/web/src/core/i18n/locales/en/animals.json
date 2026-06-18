@@ -63,6 +63,8 @@
     "temperature": "Body temperature is above normal range (>39.5°C). The animal may have fever or infection; inspection is recommended.",
     "temperatureLink": "About cattle fever",
     "heartRate": "Heart rate is outside normal range (48–84 bpm). May indicate stress, pain, or circulatory issues.",
-    "bloodOxygen": "Blood oxygen level is low (<90%). Should be evaluated for respiratory issues."
+    "bloodOxygen": "Blood oxygen level is low (<90%). Should be evaluated for respiratory issues.",
+    "alertTitle": "Warning",
+    "alertInfo": "Alert information"
   }
 }

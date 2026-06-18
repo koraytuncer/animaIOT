@@ -3,6 +3,7 @@ import i18n from '@/core/i18n';
 
 export const farmSchema = z.object({
   name: z.string().min(1, i18n.t('farms:validation.nameRequired')),
+  countryCode: z.string().min(1, i18n.t('farms:validation.countryRequired')),
   cityId: z.string().min(1, i18n.t('farms:validation.cityRequired')),
   districtId: z.string().optional(),
 });

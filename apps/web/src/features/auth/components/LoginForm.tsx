@@ -11,6 +11,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { PasswordInput } from '@/components/common/PasswordInput';
 import { loginSchema, type LoginInput } from '../schemas/authSchema';
 
 interface LoginFormProps {
@@ -35,7 +36,7 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
             <FormItem>
               <FormLabel>{t('login.email')}</FormLabel>
               <FormControl>
-                <Input type="email" {...field} />
+                <Input type="email" placeholder={t('login.emailPlaceholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -48,7 +49,7 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
             <FormItem>
               <FormLabel>{t('login.password')}</FormLabel>
               <FormControl>
-                <Input type="password" {...field} />
+                <PasswordInput placeholder={t('login.passwordPlaceholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

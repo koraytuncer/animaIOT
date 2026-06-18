@@ -46,16 +46,6 @@ export class AssignmentsService {
     return assignment;
   }
 
-  async getActiveDeviceForAnimal(
-    animalId: string,
-  ): Promise<Types.ObjectId | null> {
-    const assignment = await this.assignmentModel.findOne({
-      animalId: new Types.ObjectId(animalId),
-      endDate: null,
-    });
-    return assignment?.deviceId ?? null;
-  }
-
   async create(userId: string, dto: CreateAssignmentDto) {
     const animal = await this.animalsService.findOne(dto.animalId, userId);
     const device = await this.devicesService.findOne(dto.deviceId, userId);

@@ -36,6 +36,15 @@ export class FarmsService {
     }
   }
 
+  private async resolveCountryCode(cityId: string): Promise<string> {
+    const countryCode =
+      await this.citiesService.getCountryCodeByCityId(cityId);
+    if (!countryCode) {
+      throw new BadRequestException(MESSAGES.farms.error.invalidCountry);
+    }
+    return countryCode;
+  }
+
   async findAll(userId: string) {
     return this.farmModel.find({ userId: new Types.ObjectId(userId) });
   }
@@ -57,9 +66,11 @@ export class FarmsService {
 
   async create(userId: string, dto: CreateFarmDto) {
     await this.assertLocation(dto);
+    const countryCode = await this.resolveCountryCode(dto.cityId);
     return this.farmModel.create({
       userId: new Types.ObjectId(userId),
       name: dto.name,
+      countryCode,
       cityId: new Types.ObjectId(dto.cityId),
       districtId: dto.districtId
         ? new Types.ObjectId(dto.districtId)
@@ -81,7 +92,10 @@ export class FarmsService {
 
     const update: Record<string, unknown> = {};
     if (dto.name !== undefined) update.name = dto.name;
-    if (dto.cityId !== undefined) update.cityId = new Types.ObjectId(dto.cityId);
+    if (dto.cityId !== undefined) {
+      update.cityId = new Types.ObjectId(dto.cityId);
+      update.countryCode = await this.resolveCountryCode(dto.cityId);
+    }
     if (dto.districtId !== undefined) {
       update.districtId = dto.districtId
         ? new Types.ObjectId(dto.districtId)

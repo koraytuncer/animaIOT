@@ -17,7 +17,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
-import { useCities } from '@/features/cities/hooks/useCities';
 import { useCreateFarm } from '../hooks/useFarms';
 import { useFarmStore } from '@/store/farmStore';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
@@ -25,6 +24,7 @@ import { ROUTES } from '@/routes/paths';
 
 const EMPTY_VALUES: FarmFormValues = {
   name: '',
+  countryCode: 'TR',
   cityId: '',
   districtId: '',
 };
@@ -75,7 +75,6 @@ function TransitionScreen() {
 export function OnboardingContainer() {
   const { t } = useTranslation('farms');
   const navigate = useNavigate();
-  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities();
   const createFarm = useCreateFarm();
   const setActiveFarm = useFarmStore((s) => s.setActiveFarm);
   const [showTransition, setShowTransition] = useState(false);
@@ -110,9 +109,6 @@ export function OnboardingContainer() {
       },
     });
   }
-
-  const formDisabled =
-    createFarm.isPending || citiesLoading || !cityTaxonomy;
 
   if (showTransition) {
     return <TransitionScreen />;
@@ -157,24 +153,15 @@ export function OnboardingContainer() {
                   </FormItem>
                 )}
               />
-              {cityTaxonomy ? (
-                <FarmLocationFields
-                  taxonomy={cityTaxonomy}
-                  control={form.control}
-                  watch={form.watch}
-                  setValue={form.setValue}
-                />
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {citiesLoading
-                    ? t('cityLoading')
-                    : t('cityError')}
-                </p>
-              )}
+              <FarmLocationFields
+                control={form.control}
+                watch={form.watch}
+                setValue={form.setValue}
+              />
               <Button
                 type="submit"
                 className="w-full"
-                disabled={formDisabled}
+                disabled={createFarm.isPending}
               >
                 {createFarm.isPending
                   ? t('onboarding.submitting')

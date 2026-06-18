@@ -63,6 +63,8 @@
     "temperature": "La temperatura corporal está por encima del rango normal (>39.5°C). El animal puede tener fiebre o infección, se recomienda revisarlo.",
     "temperatureLink": "Información sobre fiebre en ganado bovino",
     "heartRate": "La frecuencia cardíaca está fuera del rango normal (48–84 bpm). Puede ser señal de estrés, dolor o problemas circulatorios.",
-    "bloodOxygen": "El nivel de oxígeno en sangre es bajo (<%90). Debe evaluarse por posibles problemas respiratorios."
+    "bloodOxygen": "El nivel de oxígeno en sangre es bajo (<%90). Debe evaluarse por posibles problemas respiratorios.",
+    "alertTitle": "Advertencia",
+    "alertInfo": "Información de alerta"
   }
 }

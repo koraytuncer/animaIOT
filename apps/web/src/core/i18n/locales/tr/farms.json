@@ -6,6 +6,19 @@
   "newTitle": "Yeni Çiftlik",
   "name": "Çiftlik Adı",
   "namePlaceholder": "Çiftlik adını girin",
+  "country": "Ülke",
+  "countryPlaceholder": "Ülke seçin",
+  "regionLabel": {
+    "city": "İl",
+    "community": "Topluluk",
+    "oblast": "Bölge",
+    "state": "Eyalet"
+  },
+  "subregionLabel": {
+    "district": "İlçe",
+    "rayon": "Rayon",
+    "province": "Vilayet"
+  },
   "city": "İl",
   "cityPlaceholder": "İl seçin",
   "citySearch": "İl ara...",
@@ -42,6 +55,7 @@
   "selectFarm": "Listelemek için sidebar'dan bir çiftlik seçin.",
   "validation": {
     "nameRequired": "Çiftlik adı zorunlu",
+    "countryRequired": "Ülke seçimi zorunlu",
     "cityRequired": "İl seçimi zorunlu"
   }
 }

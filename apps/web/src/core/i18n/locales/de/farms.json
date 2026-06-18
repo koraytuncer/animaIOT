@@ -6,6 +6,19 @@
   "newTitle": "Neuer Betrieb",
   "name": "Betriebsname",
   "namePlaceholder": "Betriebsnamen eingeben",
+  "country": "Land",
+  "countryPlaceholder": "Land auswählen",
+  "regionLabel": {
+    "city": "Stadt",
+    "community": "Gemeinschaft",
+    "oblast": "Oblast",
+    "state": "Bundesland"
+  },
+  "subregionLabel": {
+    "district": "Bezirk",
+    "rayon": "Rajon",
+    "province": "Provinz"
+  },
   "city": "Stadt",
   "cityPlaceholder": "Stadt auswählen",
   "citySearch": "Stadt suchen...",
@@ -42,6 +55,7 @@
   "selectFarm": "Wählen Sie einen Betrieb aus der Seitenleiste aus, um die Liste anzuzeigen.",
   "validation": {
     "nameRequired": "Betriebsname ist erforderlich",
+    "countryRequired": "Länderauswahl ist erforderlich",
     "cityRequired": "Stadtauswahl ist erforderlich"
   }
 }

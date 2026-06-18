@@ -9,31 +9,39 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
-import type { CityTaxonomy } from '../types/cityTaxonomyTypes';
+import { COUNTRIES, getCountryByCode } from '@/core/constants/countries';
+import { useCities } from '../hooks/useCities';
 import { getDistrictsFromTaxonomy } from '../types/cityTaxonomyTypes';
 
 export type FarmLocationFormValues = {
+  countryCode: string;
   cityId: string;
   districtId?: string;
 };
 
 interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
-  taxonomy: CityTaxonomy;
   control: Control<T>;
   watch: UseFormWatch<T>;
   setValue: UseFormSetValue<T>;
 }
 
 export function FarmLocationFields<T extends FarmLocationFormValues>({
-  taxonomy,
   control,
   watch,
   setValue,
 }: FarmLocationFieldsProps<T>) {
   const { t } = useTranslation('farms');
+  const countryCode = watch('countryCode' as FieldPath<T>) as string | undefined;
   const cityId = watch('cityId' as FieldPath<T>) as string | undefined;
   const districtId = watch('districtId' as FieldPath<T>) as string | undefined;
-  const districts = getDistrictsFromTaxonomy(taxonomy, cityId);
+
+  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities(countryCode);
+  const taxonomy = cityTaxonomy;
+  const districts = taxonomy ? getDistrictsFromTaxonomy(taxonomy, cityId) : [];
+
+  const country = countryCode ? getCountryByCode(countryCode) : undefined;
+  const regionLabel = country ? t(`regionLabel.${country.regionType}`) : t('city');
+  const subregionLabel = country ? t(`subregionLabel.${country.subregionType}`) : t('district');
 
   useEffect(() => {
     if (
@@ -45,10 +53,14 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
     }
   }, [cityId, districtId, districts, setValue]);
 
-  const cityOptions = taxonomy.cities.map((c) => ({
-    code: c._id,
-    label: c.label,
+  const countryOptions = COUNTRIES.map((c) => ({
+    code: c.code,
+    label: t(`common:countries.${c.code}`),
   }));
+
+  const cityOptions = taxonomy
+    ? taxonomy.cities.map((c) => ({ code: c._id, label: c.label }))
+    : [];
 
   const districtOptions = districts.map((d) => ({
     code: d._id,
@@ -56,51 +68,78 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   }));
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="space-y-2">
       <FormField
         control={control}
-        name={'cityId' as FieldPath<T>}
+        name={'countryCode' as FieldPath<T>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>{t('city')}</FormLabel>
+            <FormLabel>{t('country')}</FormLabel>
             <FormControl>
               <SearchableSelect
                 value={field.value as string}
                 onValueChange={(value) => {
                   field.onChange(value);
+                  setValue('cityId' as FieldPath<T>, '' as never);
                   setValue('districtId' as FieldPath<T>, '' as never);
                 }}
-                options={cityOptions}
-                placeholder={t('cityPlaceholder')}
-                searchPlaceholder={t('citySearch')}
-                emptyMessage={t('cityEmpty')}
+                options={countryOptions}
+                placeholder={t('countryPlaceholder')}
               />
             </FormControl>
             <FormMessage />
           </FormItem>
         )}
       />
-      <FormField
-        control={control}
-        name={'districtId' as FieldPath<T>}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t('district')}</FormLabel>
-            <FormControl>
-              <SearchableSelect
-                value={(field.value as string) || undefined}
-                onValueChange={field.onChange}
-                options={districtOptions}
-                placeholder={t('districtPlaceholder')}
-                searchPlaceholder={t('districtSearch')}
-                emptyMessage={t('districtEmpty')}
-                disabled={districtOptions.length === 0}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      {countryCode && (
+        <div className="grid grid-cols-2 gap-2">
+          <FormField
+            control={control}
+            name={'cityId' as FieldPath<T>}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{regionLabel}</FormLabel>
+                <FormControl>
+                  <SearchableSelect
+                    value={field.value as string}
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      setValue('districtId' as FieldPath<T>, '' as never);
+                    }}
+                    options={cityOptions}
+                    placeholder={t('cityPlaceholder')}
+                    searchPlaceholder={t('citySearch')}
+                    emptyMessage={t('cityEmpty')}
+                    disabled={citiesLoading || !taxonomy}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={'districtId' as FieldPath<T>}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{subregionLabel}</FormLabel>
+                <FormControl>
+                  <SearchableSelect
+                    value={(field.value as string) || undefined}
+                    onValueChange={field.onChange}
+                    options={districtOptions}
+                    placeholder={t('districtPlaceholder')}
+                    searchPlaceholder={t('districtSearch')}
+                    emptyMessage={t('districtEmpty')}
+                    disabled={districtOptions.length === 0}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -3,6 +3,8 @@ export interface AuthUser {
   firstName: string;
   lastName: string;
   email: string;
+  country?: string;
+  language?: string;
 }
 
 export interface AuthResult {

@@ -63,6 +63,8 @@
     "temperature": "Körpertemperatur über dem Normalbereich (>39,5 °C). Möglicherweise Fieber oder Infektion beim Tier – eine Überprüfung wird empfohlen.",
     "temperatureLink": "Informationen zu Fieber bei Rindern",
     "heartRate": "Herzfrequenz außerhalb des Normalbereichs (48–84 bpm). Kann ein Zeichen für Stress, Schmerz oder Kreislaufprobleme sein.",
-    "bloodOxygen": "Blutsauerstoffgehalt niedrig (<%90). Sollte im Hinblick auf Atemprobleme bewertet werden."
+    "bloodOxygen": "Blutsauerstoffgehalt niedrig (<%90). Sollte im Hinblick auf Atemprobleme bewertet werden.",
+    "alertTitle": "Warnung",
+    "alertInfo": "Warnungsinformation"
   }
 }

@@ -8,6 +8,7 @@
     "notFound": "Ferma tapılmadı",
     "invalidCity": "Yanlış şəhər seçimi",
     "invalidDistrict": "Seçilmiş rayon şəhərə uyğun deyil",
-    "invalidLocation": "Yanlış məkan məlumatı"
+    "invalidLocation": "Yanlış məkan məlumatı",
+    "invalidCountry": "Yanlış ölkə seçimi"
   }
 }

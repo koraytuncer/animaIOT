@@ -12,6 +12,8 @@ export const registerSchema = z.object({
   email: z.string().email(i18n.t('auth:validation.validEmail')),
   phone: z.string().optional(),
   password: z.string().min(6, i18n.t('auth:validation.minPassword')),
+  country: z.string().optional(),
+  language: z.string().optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

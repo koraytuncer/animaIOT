@@ -21,7 +21,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
-import { useCities } from '@/features/cities/hooks/useCities';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
 import type { Farm } from '../types/farmTypes';
 
@@ -39,6 +38,7 @@ interface FarmFormDialogProps {
 
 const EMPTY_VALUES: FarmFormValues = {
   name: '',
+  countryCode: 'TR',
   cityId: '',
   districtId: '',
 };
@@ -55,7 +55,6 @@ export function FarmFormDialog({
 }: FarmFormDialogProps) {
   const { t } = useTranslation('farms');
   const isEdit = Boolean(farm);
-  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities();
 
   const form = useForm<FarmFormValues>({
     resolver: zodResolver(farmSchema),
@@ -67,6 +66,7 @@ export function FarmFormDialog({
     if (farm) {
       form.reset({
         name: farm.name,
+        countryCode: farm.countryCode ?? 'TR',
         cityId: farm.cityId,
         districtId: farm.districtId ?? '',
       });
@@ -88,8 +88,6 @@ export function FarmFormDialog({
       form.reset(EMPTY_VALUES);
     }
   }
-
-  const formDisabled = loading || citiesLoading || !cityTaxonomy;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -123,20 +121,13 @@ export function FarmFormDialog({
                 </FormItem>
               )}
             />
-            {cityTaxonomy ? (
-              <FarmLocationFields
-                taxonomy={cityTaxonomy}
-                control={form.control}
-                watch={form.watch}
-                setValue={form.setValue}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {citiesLoading ? t('cityLoading') : t('cityError')}
-              </p>
-            )}
+            <FarmLocationFields
+              control={form.control}
+              watch={form.watch}
+              setValue={form.setValue}
+            />
             <DialogFooter>
-              <Button type="submit" disabled={formDisabled}>
+              <Button type="submit" disabled={loading}>
                 {isEdit ? t('common:actions.update') : t('common:actions.save')}
               </Button>
             </DialogFooter>

@@ -16,6 +16,15 @@
     "dismiss": "İmtina et",
     "upload": "Yüklə"
   },
+  "country": "Ölkə",
+  "countryPlaceholder": "Ölkə seçin",
+  "countries": {
+    "TR": "Türkiyə",
+    "AZ": "Azərbaycan",
+    "ES": "İspaniya",
+    "RU": "Rusiya",
+    "DE": "Almaniya"
+  },
   "language": {
     "label": "Dil Seçin",
     "tr": "Türkcə",
@@ -36,6 +45,10 @@
   },
   "search": {
     "placeholder": "Axtar..."
+  },
+  "password": {
+    "show": "Şifrəni göstər",
+    "hide": "Şifrəni gizlə"
   },
   "tooltip": {
     "detail": "Ətraflı səhifəni aç",

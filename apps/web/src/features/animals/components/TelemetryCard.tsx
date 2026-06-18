@@ -1,4 +1,5 @@
 import { Info, type LucideIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Popover,
@@ -25,6 +26,8 @@ export function TelemetryCard({
   icon: Icon,
   alert,
 }: TelemetryCardProps) {
+  const { t } = useTranslation('animals');
+
   return (
     <Card
       className={cn(
@@ -73,7 +76,7 @@ export function TelemetryCard({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label="Uyarı bilgisi"
+                aria-label={t('alerts.alertInfo')}
                 className="absolute right-3 bottom-3 flex h-6 w-6 items-center justify-center"
               >
                 <span className="absolute inline-flex h-4 w-4 animate-ping rounded-full bg-destructive/40" />
@@ -81,7 +84,7 @@ export function TelemetryCard({
               </button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 text-sm">
-              <p className="font-semibold text-destructive">Uyarı</p>
+              <p className="font-semibold text-destructive">{t('alerts.alertTitle')}</p>
               <p className="mt-1.5 text-muted-foreground">{alert.message}</p>
               {alert.link && (
                 <a

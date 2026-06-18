@@ -63,6 +63,8 @@
     "temperature": "Bədən istiliyi normal aralığın üstündədir (>39.5°C). Heyvanda qızdırma və ya infeksiya ola bilər, yoxlamaq tövsiyə olunur.",
     "temperatureLink": "Qaramalda qızdırma haqqında məlumat",
     "heartRate": "Nəbz normal aralığın xaricindədir (48–84 bpm). Stress, ağrı və ya qan dövranı problemi əlaməti ola bilər.",
-    "bloodOxygen": "Qan oksigen səviyyəsi aşağıdır (<%90). Tənəffüs problemi baxımından qiymətləndirilməlidir."
+    "bloodOxygen": "Qan oksigen səviyyəsi aşağıdır (<%90). Tənəffüs problemi baxımından qiymətləndirilməlidir.",
+    "alertTitle": "Xəbərdarlıq",
+    "alertInfo": "Xəbərdarlıq məlumatı"
   }
 }

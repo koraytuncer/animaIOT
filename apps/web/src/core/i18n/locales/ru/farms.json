@@ -6,6 +6,19 @@
   "newTitle": "Новая Ферма",
   "name": "Название Фермы",
   "namePlaceholder": "Введите название фермы",
+  "country": "Страна",
+  "countryPlaceholder": "Выберите страну",
+  "regionLabel": {
+    "city": "Город",
+    "community": "Сообщество",
+    "oblast": "Область",
+    "state": "Земля"
+  },
+  "subregionLabel": {
+    "district": "Район",
+    "rayon": "Район",
+    "province": "Провинция"
+  },
   "city": "Город",
   "cityPlaceholder": "Выберите город",
   "citySearch": "Поиск города...",
@@ -42,6 +55,7 @@
   "selectFarm": "Выберите ферму в боковой панели для просмотра списка.",
   "validation": {
     "nameRequired": "Название фермы обязательно",
+    "countryRequired": "Выбор страны обязателен",
     "cityRequired": "Выбор города обязателен"
   }
 }

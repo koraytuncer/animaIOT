@@ -12,7 +12,7 @@ import type { FarmFormValues } from '../schemas/farmSchema';
 
 export function FarmsContainer() {
   const { t } = useTranslation('farms');
-  const { data: farms = [] } = useFarms();
+  const { data: farms = [], isError } = useFarms();
   const { data: cityTaxonomy } = useCities();
   const createFarm = useCreateFarm();
   const updateFarm = useUpdateFarm();
@@ -71,7 +71,11 @@ export function FarmsContainer() {
           />
         }
       />
-      <DataTable columns={columns} data={farms} emptyMessage={t('empty')} />
+      {isError ? (
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
+      ) : (
+        <DataTable columns={columns} data={farms} emptyMessage={t('empty')} />
+      )}
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}

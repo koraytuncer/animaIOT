@@ -26,7 +26,7 @@ import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 export function DevicesContainer() {
   const { t } = useTranslation('devices');
   const { activeFarmId, farmId, queryOptions, hydrated } = useActiveFarmScope();
-  const { data: devices = [] } = useDevices(farmId, queryOptions);
+  const { data: devices = [], isError } = useDevices(farmId, queryOptions);
   const { data: animals = [] } = useAnimals(farmId, queryOptions);
   const { data: farms = [] } = useFarms();
   const activeFarm = farms.find((farm) => farm._id === activeFarmId);
@@ -106,6 +106,8 @@ export function DevicesContainer() {
       />
       {!hydrated ? (
         <p className="text-muted-foreground">{t('common:status.loading')}</p>
+      ) : isError ? (
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
       ) : !activeFarmId ? (
         <p className="text-muted-foreground">{t('farms:selectFarm')}</p>
       ) : (

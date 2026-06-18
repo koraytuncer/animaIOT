@@ -6,6 +6,19 @@
   "newTitle": "Nueva Granja",
   "name": "Nombre de la Granja",
   "namePlaceholder": "Ingrese el nombre de la granja",
+  "country": "País",
+  "countryPlaceholder": "Seleccionar país",
+  "regionLabel": {
+    "city": "Ciudad",
+    "community": "Comunidad",
+    "oblast": "Óblast",
+    "state": "Estado"
+  },
+  "subregionLabel": {
+    "district": "Distrito",
+    "rayon": "Rayón",
+    "province": "Provincia"
+  },
   "city": "Ciudad",
   "cityPlaceholder": "Seleccione una ciudad",
   "citySearch": "Buscar ciudad...",
@@ -42,6 +55,7 @@
   "selectFarm": "Seleccione una granja desde la barra lateral para listar.",
   "validation": {
     "nameRequired": "El nombre de la granja es obligatorio",
+    "countryRequired": "La selección de país es obligatoria",
     "cityRequired": "La selección de ciudad es obligatoria"
   }
 }

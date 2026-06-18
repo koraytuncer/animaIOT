@@ -8,6 +8,7 @@
     "notFound": "Farm not found",
     "invalidCity": "Invalid city selection",
     "invalidDistrict": "Selected district does not match the city",
-    "invalidLocation": "Invalid location information"
+    "invalidLocation": "Invalid location information",
+    "invalidCountry": "Invalid country selection"
   }
 }

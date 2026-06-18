@@ -23,11 +23,15 @@ export class AuthService {
     if (existing) throw new ConflictException(MESSAGES.auth.error.emailInUse);
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
+    const country = String(dto.country ?? 'TR');
+    const language = String(dto.language ?? 'tr');
     const user = await this.userModel.create({
       firstName: dto.firstName,
       lastName: dto.lastName,
       email: dto.email,
       phone: dto.phone,
+      country,
+      language,
       passwordHash,
     });
 
@@ -55,6 +59,8 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
+        country: user.country,
+        language: user.language,
       },
     };
   }

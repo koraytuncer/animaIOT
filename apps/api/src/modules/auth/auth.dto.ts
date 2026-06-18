@@ -1,4 +1,5 @@
-import { IsEmail, IsString, MinLength, IsOptional } from 'class-validator';
+import { IsEmail, IsString, MinLength, IsOptional, IsIn } from 'class-validator';
+import { COUNTRY_CODES } from '../../common/countries';
 
 export class RegisterDto {
   @IsString()
@@ -17,6 +18,14 @@ export class RegisterDto {
   @IsString()
   @MinLength(6)
   password: string;
+
+  @IsOptional()
+  @IsIn(COUNTRY_CODES)
+  country?: string;
+
+  @IsOptional()
+  @IsString()
+  language?: string;
 }
 
 export class LoginDto {

@@ -17,9 +17,12 @@ export class DistrictOption {
 export const DistrictOptionSchema =
   SchemaFactory.createForClass(DistrictOption);
 
-@Schema({ collection: 'cities', timestamps: true })
+@Schema({ collection: 'cities', timestamps: true, autoIndex: false })
 export class City {
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true })
+  countryCode: string;
+
+  @Prop({ required: true })
   code: string;
 
   @Prop({ required: true })
@@ -33,3 +36,4 @@ export class City {
 }
 
 export const CitySchema = SchemaFactory.createForClass(City);
+CitySchema.index({ countryCode: 1, code: 1 }, { unique: true });

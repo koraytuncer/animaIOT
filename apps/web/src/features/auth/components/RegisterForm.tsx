@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, ChevronsUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -11,6 +13,16 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { PasswordInput } from '@/components/common/PasswordInput';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { COUNTRIES, getCountryByCode } from '@/core/constants/countries';
+import { LANGUAGES } from '@/core/i18n/config';
+import { cn } from '@/lib/utils';
 import { registerSchema, type RegisterInput } from '../schemas/authSchema';
 
 interface RegisterFormProps {
@@ -22,12 +34,41 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
   const { t } = useTranslation('auth');
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { firstName: '', lastName: '', email: '', phone: '', password: '' },
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      password: '',
+      country: 'TR',
+      language: 'tr',
+    },
   });
+
+  const [phoneCountry, setPhoneCountry] = useState('TR');
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const phoneCountryData = getCountryByCode(phoneCountry) ?? COUNTRIES[0];
+
+  function handleSubmit(values: RegisterInput) {
+    const code = phoneCountryData.phoneCode;
+    const localNumber = values.phone?.replace(/\s+/g, '') ?? '';
+    const phone = localNumber ? `${code}${localNumber}` : '';
+    onSubmit({ ...values, phone });
+  }
+
+  const countryOptions = COUNTRIES.map((c) => ({
+    code: c.code,
+    label: t(`common:countries.${c.code}`),
+  }));
+
+  const languageOptions = LANGUAGES.map((lang) => ({
+    code: lang.code,
+    label: lang.label,
+  }));
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
         <div className="grid grid-cols-2 gap-2">
           <FormField
             control={form.control}
@@ -36,7 +77,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
               <FormItem>
                 <FormLabel>{t('register.firstName')}</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input placeholder={t('register.firstNamePlaceholder')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -49,7 +90,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
               <FormItem>
                 <FormLabel>{t('register.lastName')}</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input placeholder={t('register.lastNamePlaceholder')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -63,7 +104,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
             <FormItem>
               <FormLabel>{t('register.email')}</FormLabel>
               <FormControl>
-                <Input type="email" {...field} />
+                <Input type="email" placeholder={t('register.emailPlaceholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -75,9 +116,76 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('register.phone')}</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
+              <div className="flex">
+                <Popover open={phoneOpen} onOpenChange={setPhoneOpen} modal={false}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={phoneOpen}
+                      className="h-11 w-[100px] shrink-0 justify-between rounded-r-none border-r-0 px-2.5 font-normal"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <img
+                          src={phoneCountryData.flag}
+                          alt=""
+                          className="h-3.5 w-5 rounded-sm object-cover"
+                        />
+                        <span className="text-sm">
+                          {phoneCountryData.phoneCode}
+                        </span>
+                      </span>
+                      <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    portalled={false}
+                    className="w-[240px] p-1"
+                    align="start"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <button
+                        key={c.code}
+                        type="button"
+                        onClick={() => {
+                          setPhoneCountry(c.code);
+                          setPhoneOpen(false);
+                        }}
+                        className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
+                      >
+                        <Check
+                          className={cn(
+                            'size-4 shrink-0',
+                            phoneCountry === c.code ? 'opacity-100' : 'opacity-0',
+                          )}
+                        />
+                        <img
+                          src={c.flag}
+                          alt=""
+                          className="h-3.5 w-5 rounded-sm object-cover"
+                        />
+                        <span>{c.phoneCode}</span>
+                        <span className="truncate text-muted-foreground">
+                          {t(`common:countries.${c.code}`)}
+                        </span>
+                      </button>
+                    ))}
+                  </PopoverContent>
+                </Popover>
+                <FormControl>
+                  <Input
+                    {...field}
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    placeholder={t('register.phonePlaceholder')}
+                    className="rounded-l-none"
+                    onChange={(e) =>
+                      field.onChange(e.target.value.replace(/\D/g, ''))
+                    }
+                  />
+                </FormControl>
+              </div>
               <FormMessage />
             </FormItem>
           )}
@@ -89,12 +197,50 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
             <FormItem>
               <FormLabel>{t('register.password')}</FormLabel>
               <FormControl>
-                <Input type="password" {...field} />
+                <PasswordInput placeholder={t('register.passwordPlaceholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+        <div className="grid grid-cols-2 gap-2">
+          <FormField
+            control={form.control}
+            name="country"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('common:country')}</FormLabel>
+                <FormControl>
+                  <SearchableSelect
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    options={countryOptions}
+                    placeholder={t('common:countryPlaceholder')}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="language"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('common:language.label')}</FormLabel>
+                <FormControl>
+                  <SearchableSelect
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    options={languageOptions}
+                    placeholder={t('common:language.label')}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? t('register.submitting') : t('register.submit')}
         </Button>

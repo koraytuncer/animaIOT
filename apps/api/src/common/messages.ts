@@ -36,6 +36,7 @@ export const MESSAGES = {
       invalidCity: 'farms.error.invalidCity',
       invalidDistrict: 'farms.error.invalidDistrict',
       invalidLocation: 'farms.error.invalidLocation',
+      invalidCountry: 'farms.error.invalidCountry',
     },
   },
   animals: {

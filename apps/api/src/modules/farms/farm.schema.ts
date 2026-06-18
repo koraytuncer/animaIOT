@@ -11,6 +11,9 @@ export class Farm {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ required: true, default: 'TR' })
+  countryCode: string;
+
   @Prop({ type: Types.ObjectId, required: true, ref: 'City' })
   cityId: Types.ObjectId;
 

@@ -8,6 +8,7 @@
     "notFound": "Granja no encontrada",
     "invalidCity": "Selección de ciudad no válida",
     "invalidDistrict": "El distrito seleccionado no coincide con la ciudad",
-    "invalidLocation": "Información de ubicación no válida"
+    "invalidLocation": "Información de ubicación no válida",
+    "invalidCountry": "Selección de país no válida"
   }
 }

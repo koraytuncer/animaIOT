@@ -25,7 +25,7 @@ export function AnimalsContainer() {
   const { t } = useTranslation('animals');
   const { activeFarmId, farmId, queryOptions, hydrated } = useActiveFarmScope();
   const { data: taxonomy } = useAnimalTaxonomy();
-  const { data: animals = [] } = useAnimals(farmId, queryOptions);
+  const { data: animals = [], isError } = useAnimals(farmId, queryOptions);
   const { data: farms = [] } = useFarms();
   const activeFarm = farms.find((farm) => farm._id === activeFarmId);
   const createAnimal = useCreateAnimal();
@@ -113,6 +113,8 @@ export function AnimalsContainer() {
       />
       {!hydrated ? (
         <p className="text-muted-foreground">{t('common:status.loading')}</p>
+      ) : isError ? (
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
       ) : !activeFarmId ? (
         <p className="text-muted-foreground">{t('farms:selectFarm')}</p>
       ) : (

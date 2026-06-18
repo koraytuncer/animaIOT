@@ -18,18 +18,28 @@ export interface DistrictSeed {
 }
 
 export interface CitySeed {
+  countryCode: string;
   code: string;
   label: string;
   districts: DistrictSeed[];
 }
 
-function loadRawCities(): RawCity[] {
-  const filePath = path.join(__dirname, 'cities.json');
+const SOURCES = [
+  { file: 'cities.json', countryCode: 'TR' },
+  { file: 'cities-AZ.json', countryCode: 'AZ' },
+  { file: 'cities-ES.json', countryCode: 'ES' },
+  { file: 'cities-RU.json', countryCode: 'RU' },
+  { file: 'cities-DE.json', countryCode: 'DE' },
+];
+
+function loadRawCities(fileName: string): RawCity[] {
+  const filePath = path.join(__dirname, fileName);
   return JSON.parse(fs.readFileSync(filePath, 'utf8')) as RawCity[];
 }
 
-function toCitySeed(raw: RawCity): CitySeed {
+function toCitySeed(raw: RawCity, countryCode: string): CitySeed {
   return {
+    countryCode,
     code: String(raw.value).padStart(2, '0'),
     label: raw.text,
     districts: raw.districts.map((district) => ({
@@ -39,4 +49,17 @@ function toCitySeed(raw: RawCity): CitySeed {
   };
 }
 
-export const CITY_SEED: CitySeed[] = loadRawCities().map(toCitySeed);
+function loadAllCities(): CitySeed[] {
+  const all: CitySeed[] = [];
+  for (const source of SOURCES) {
+    const raw = loadRawCities(source.file);
+    all.push(...raw.map((city) => toCitySeed(city, source.countryCode)));
+  }
+  return all;
+}
+
+export const CITY_SEED: CitySeed[] = loadAllCities();
+
+export function getCitySeedByCountry(countryCode: string): CitySeed[] {
+  return CITY_SEED.filter((c) => c.countryCode === countryCode);
+}

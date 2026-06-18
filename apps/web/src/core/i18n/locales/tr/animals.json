@@ -63,6 +63,8 @@
     "temperature": "Vücut sıcaklığı normal aralığın üzerinde (>39.5°C). Hayvanda ateş ya da enfeksiyon olabilir, kontrol etmeniz önerilir.",
     "temperatureLink": "Sığırlarda ateş hakkında bilgi",
     "heartRate": "Nabız normal aralığın dışında (48–84 bpm). Stres, ağrı veya dolaşım sorunu işareti olabilir.",
-    "bloodOxygen": "Kan oksijen seviyesi düşük (<%90). Solunum problemi açısından değerlendirilmelidir."
+    "bloodOxygen": "Kan oksijen seviyesi düşük (<%90). Solunum problemi açısından değerlendirilmelidir.",
+    "alertTitle": "Uyarı",
+    "alertInfo": "Uyarı bilgisi"
   }
 }
