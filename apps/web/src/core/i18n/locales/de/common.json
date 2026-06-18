@@ -1,0 +1,64 @@
+{
+  "appName": "AnimalOT",
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "create": "Erstellen",
+    "update": "Aktualisieren",
+    "detail": "Detail",
+    "back": "Zurück",
+    "logout": "Abmelden",
+    "assign": "Zuweisen",
+    "unassign": "Entfernen",
+    "confirm": "Bestätigen",
+    "dismiss": "Verwerfen",
+    "upload": "Hochladen"
+  },
+  "language": {
+    "label": "Sprache auswählen",
+    "tr": "Türkisch",
+    "en": "Englisch"
+  },
+  "status": {
+    "loading": "Wird geladen...",
+    "noRecords": "Keine Datensätze gefunden",
+    "noResults": "Keine Ergebnisse gefunden",
+    "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten"
+  },
+  "table": {
+    "actions": "Aktionen",
+    "rows": "Zeilen",
+    "page": "Seite",
+    "previous": "Zurück",
+    "next": "Weiter"
+  },
+  "search": {
+    "placeholder": "Suchen..."
+  },
+  "tooltip": {
+    "detail": "Detailseite öffnen",
+    "edit": "Datensatz bearbeiten",
+    "delete": "Datensatz löschen",
+    "assign": "Gerät dem Tier zuweisen",
+    "unassign": "Gerätezuweisung des Tieres beenden"
+  },
+  "nav": {
+    "menu": "Menü",
+    "home": "Startseite",
+    "farms": "Betriebe",
+    "animals": "Tiere",
+    "devices": "Geräte"
+  },
+  "sidebar": {
+    "mobileDescription": "Mobile Seitenleiste",
+    "toggle": "Seitenleiste ein-/ausblenden"
+  },
+  "time": {
+    "justNow": "Gerade eben",
+    "minutesAgo": "Vor {{count}} Min.",
+    "hoursAgo": "Vor {{count}} Std.",
+    "daysAgo": "Vor {{count}} Tagen"
+  }
+}

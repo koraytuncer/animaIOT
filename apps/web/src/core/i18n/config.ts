@@ -10,6 +10,7 @@ export const LANGUAGES = [
   { code: 'az', label: 'Azərbaycan', flag: '/flags/az.svg' },
   { code: 'es', label: 'Español', flag: '/flags/es.svg' },
   { code: 'ru', label: 'Русский', flag: '/flags/ru.svg' },
+  { code: 'de', label: 'Deutsch', flag: '/flags/de.svg' },
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];

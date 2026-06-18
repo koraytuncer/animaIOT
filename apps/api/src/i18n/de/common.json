@@ -1,0 +1,11 @@
+{
+  "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten",
+  "invalidId": "Ungültige Datensatz-ID",
+  "forbidden": "Sie haben keine Berechtigung, auf diesen Datensatz zuzugreifen",
+  "duplicate": "Dieser Datensatz existiert bereits",
+  "duplicateField": {
+    "earTag": "Diese Ohrmarkennummer ist bereits registriert",
+    "deviceCode": "Dieser Gerätecode ist bereits registriert",
+    "email": "Diese E-Mail-Adresse wird bereits verwendet"
+  }
+}

@@ -1,0 +1,18 @@
+[
+  { "value": 1, "text": "Baden-Württemberg", "districts": [] },
+  { "value": 2, "text": "Bayern", "districts": [] },
+  { "value": 3, "text": "Berlin", "districts": [] },
+  { "value": 4, "text": "Brandenburg", "districts": [] },
+  { "value": 5, "text": "Bremen", "districts": [] },
+  { "value": 6, "text": "Hamburg", "districts": [] },
+  { "value": 7, "text": "Hessen", "districts": [] },
+  { "value": 8, "text": "Mecklenburg-Vorpommern", "districts": [] },
+  { "value": 9, "text": "Niedersachsen", "districts": [] },
+  { "value": 10, "text": "Nordrhein-Westfalen", "districts": [] },
+  { "value": 11, "text": "Rheinland-Pfalz", "districts": [] },
+  { "value": 12, "text": "Saarland", "districts": [] },
+  { "value": 13, "text": "Sachsen", "districts": [] },
+  { "value": 14, "text": "Sachsen-Anhalt", "districts": [] },
+  { "value": 15, "text": "Schleswig-Holstein", "districts": [] },
+  { "value": 16, "text": "Thüringen", "districts": [] }
+]

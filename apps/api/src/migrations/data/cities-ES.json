@@ -1,0 +1,164 @@
+[
+  {
+    "value": 1,
+    "text": "Andalucía",
+    "districts": [
+      { "value": 101, "text": "Almería" },
+      { "value": 102, "text": "Cádiz" },
+      { "value": 103, "text": "Córdoba" },
+      { "value": 104, "text": "Granada" },
+      { "value": 105, "text": "Huelva" },
+      { "value": 106, "text": "Jaén" },
+      { "value": 107, "text": "Málaga" },
+      { "value": 108, "text": "Sevilla" }
+    ]
+  },
+  {
+    "value": 2,
+    "text": "Aragón",
+    "districts": [
+      { "value": 201, "text": "Huesca" },
+      { "value": 202, "text": "Teruel" },
+      { "value": 203, "text": "Zaragoza" }
+    ]
+  },
+  {
+    "value": 3,
+    "text": "Asturias",
+    "districts": [
+      { "value": 301, "text": "Asturias" }
+    ]
+  },
+  {
+    "value": 4,
+    "text": "Cantabria",
+    "districts": [
+      { "value": 401, "text": "Cantabria" }
+    ]
+  },
+  {
+    "value": 5,
+    "text": "Castilla y León",
+    "districts": [
+      { "value": 501, "text": "Ávila" },
+      { "value": 502, "text": "Burgos" },
+      { "value": 503, "text": "León" },
+      { "value": 504, "text": "Palencia" },
+      { "value": 505, "text": "Salamanca" },
+      { "value": 506, "text": "Segovia" },
+      { "value": 507, "text": "Soria" },
+      { "value": 508, "text": "Valladolid" },
+      { "value": 509, "text": "Zamora" }
+    ]
+  },
+  {
+    "value": 6,
+    "text": "Castilla-La Mancha",
+    "districts": [
+      { "value": 601, "text": "Albacete" },
+      { "value": 602, "text": "Ciudad Real" },
+      { "value": 603, "text": "Cuenca" },
+      { "value": 604, "text": "Guadalajara" },
+      { "value": 605, "text": "Toledo" }
+    ]
+  },
+  {
+    "value": 7,
+    "text": "Canarias",
+    "districts": [
+      { "value": 701, "text": "Las Palmas" },
+      { "value": 702, "text": "Santa Cruz de Tenerife" }
+    ]
+  },
+  {
+    "value": 8,
+    "text": "Catalunya",
+    "districts": [
+      { "value": 801, "text": "Barcelona" },
+      { "value": 802, "text": "Girona" },
+      { "value": 803, "text": "Lleida" },
+      { "value": 804, "text": "Tarragona" }
+    ]
+  },
+  {
+    "value": 9,
+    "text": "Ceuta",
+    "districts": []
+  },
+  {
+    "value": 10,
+    "text": "Extremadura",
+    "districts": [
+      { "value": 1001, "text": "Badajoz" },
+      { "value": 1002, "text": "Cáceres" }
+    ]
+  },
+  {
+    "value": 11,
+    "text": "Galicia",
+    "districts": [
+      { "value": 1101, "text": "A Coruña" },
+      { "value": 1102, "text": "Lugo" },
+      { "value": 1103, "text": "Ourense" },
+      { "value": 1104, "text": "Pontevedra" }
+    ]
+  },
+  {
+    "value": 12,
+    "text": "Islas Baleares",
+    "districts": [
+      { "value": 1201, "text": "Baleares" }
+    ]
+  },
+  {
+    "value": 13,
+    "text": "Región de Murcia",
+    "districts": [
+      { "value": 1301, "text": "Murcia" }
+    ]
+  },
+  {
+    "value": 14,
+    "text": "Comunidad de Madrid",
+    "districts": [
+      { "value": 1401, "text": "Madrid" }
+    ]
+  },
+  {
+    "value": 15,
+    "text": "Melilla",
+    "districts": []
+  },
+  {
+    "value": 16,
+    "text": "Navarra",
+    "districts": [
+      { "value": 1601, "text": "Navarra" }
+    ]
+  },
+  {
+    "value": 17,
+    "text": "País Vasco",
+    "districts": [
+      { "value": 1701, "text": "Álava" },
+      { "value": 1702, "text": "Guipúzcoa" },
+      { "value": 1703, "text": "Vizcaya" }
+    ]
+  },
+  {
+    "value": 18,
+    "text": "La Rioja",
+    "districts": [
+      { "value": 1801, "text": "La Rioja" }
+    ]
+  },
+  {
+    "value": 19,
+    "text": "Comunidad Valenciana",
+    "districts": [
+      { "value": 1901, "text": "Alicante" },
+      { "value": 1902, "text": "Castellón" },
+      { "value": 1903, "text": "Valencia" }
+    ]
+  }
+]

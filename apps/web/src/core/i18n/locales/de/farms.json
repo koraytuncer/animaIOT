@@ -1,0 +1,47 @@
+{
+  "title": "Betriebe",
+  "description": "Fügen Sie Ihre Betriebe hinzu und verwalten Sie sie.",
+  "new": "Neuer Betrieb",
+  "editTitle": "Betrieb bearbeiten",
+  "newTitle": "Neuer Betrieb",
+  "name": "Betriebsname",
+  "namePlaceholder": "Betriebsnamen eingeben",
+  "city": "Stadt",
+  "cityPlaceholder": "Stadt auswählen",
+  "citySearch": "Stadt suchen...",
+  "cityEmpty": "Keine Stadt gefunden",
+  "cityLoading": "Stadtliste wird geladen…",
+  "cityError": "Stadtliste konnte nicht geladen werden",
+  "district": "Bezirk",
+  "districtPlaceholder": "Bezirk auswählen (optional)",
+  "districtSearch": "Bezirk suchen...",
+  "districtEmpty": "Kein Bezirk gefunden",
+  "location": "Standort",
+  "empty": "Noch keine Betriebe vorhanden",
+  "deleteTitle": "Betrieb löschen",
+  "deleteDescription": "Sind Sie sicher, dass Sie diesen Betrieb löschen möchten?",
+  "switcher": {
+    "label": "Betriebe",
+    "loading": "Betriebe werden geladen",
+    "none": "Kein Betrieb ausgewählt",
+    "add": "Betrieb hinzufügen",
+    "addFirst": "Fügen Sie zuerst einen Betrieb hinzu",
+    "switchLoading": "Betrieb wird geladen",
+    "switchPreparing": "Daten werden vorbereitet..."
+  },
+  "onboarding": {
+    "title": "Erstellen Sie Ihren ersten Betrieb",
+    "description": "Um Ihre Tiere und Geräte zu verwalten, müssen Sie einen Betrieb hinzufügen. Geben Sie Ihre Betriebsdaten ein und legen Sie sofort los.",
+    "submit": "Betrieb erstellen und starten",
+    "submitting": "Wird erstellt…",
+    "creating": "Ihr Betrieb wird erstellt…",
+    "cleaning": "Umgebung wird vorbereitet…",
+    "ready": "Alles bereit!",
+    "success": "Betrieb erstellt!"
+  },
+  "selectFarm": "Wählen Sie einen Betrieb aus der Seitenleiste aus, um die Liste anzuzeigen.",
+  "validation": {
+    "nameRequired": "Betriebsname ist erforderlich",
+    "cityRequired": "Stadtauswahl ist erforderlich"
+  }
+}

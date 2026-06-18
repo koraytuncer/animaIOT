@@ -1,0 +1,12 @@
+{
+  "success": {
+    "created": "Gerät dem Tier zugewiesen",
+    "ended": "Zuweisung beendet"
+  },
+  "error": {
+    "notFound": "Zuweisung nicht gefunden",
+    "deviceBusy": "Das Gerät ist bereits einem anderen Tier zugewiesen; beenden Sie zunächst die aktuelle Zuweisung",
+    "alreadyAssigned": "Das Gerät ist diesem Tier bereits zugewiesen",
+    "differentFarm": "Gerät und Tier müssen zum selben Betrieb gehören"
+  }
+}

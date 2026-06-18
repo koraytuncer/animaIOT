@@ -1,0 +1,33 @@
+{
+  "farms": {
+    "label": "Betriebe",
+    "badge": "{{count}} registriert",
+    "footer": "Alle Ihre Betriebe",
+    "detail": "Sie können den aktiven Betrieb über die Seitenleiste wechseln."
+  },
+  "animals": {
+    "label": "Tiere",
+    "badge": "{{count}} aktiv",
+    "sickFooter": "{{count}} krankes Tier",
+    "footer": "Herde im aktiven Betrieb",
+    "detailActive": "Nach ausgewähltem Betrieb",
+    "detailNone": "Betrieb auswählen"
+  },
+  "devices": {
+    "label": "Geräte",
+    "badge": "{{count}} online",
+    "footer": "Tracking-Geräte",
+    "detail": "Geräte des aktiven Betriebs"
+  },
+  "assignments": {
+    "label": "Zuweisungen",
+    "badge": "Aktiv",
+    "footer": "Gerät-Tier-Zuordnungen",
+    "detail": "Derzeit verfolgte Tiere"
+  },
+  "health": {
+    "title": "Tiergesundheitsstatus",
+    "description": "Statusverteilung von insgesamt {{count}} Tieren",
+    "empty": "Keine Tiere im aktiven Betrieb."
+  }
+}

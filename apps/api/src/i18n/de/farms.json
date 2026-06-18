@@ -1,0 +1,13 @@
+{
+  "success": {
+    "created": "Betrieb erstellt",
+    "updated": "Betrieb aktualisiert",
+    "deleted": "Betrieb gelöscht"
+  },
+  "error": {
+    "notFound": "Betrieb nicht gefunden",
+    "invalidCity": "Ungültige Stadtauswahl",
+    "invalidDistrict": "Der ausgewählte Bezirk stimmt nicht mit der Stadt überein",
+    "invalidLocation": "Ungültige Standortinformationen"
+  }
+}

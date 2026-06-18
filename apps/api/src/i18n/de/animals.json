@@ -1,0 +1,14 @@
+{
+  "success": {
+    "created": "Tier erstellt",
+    "updated": "Tier aktualisiert",
+    "deleted": "Tier gelöscht"
+  },
+  "error": {
+    "notFound": "Tier nicht gefunden",
+    "invalidGender": "Ungültiges Geschlecht",
+    "invalidAnimalType": "Ungültiger Tiertyp",
+    "invalidBreed": "Die ausgewählte Rasse ist nicht mit dem Tiertyp kompatibel",
+    "invalidTaxonomy": "Ungültige Tierklassifizierung"
+  }
+}
