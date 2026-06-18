@@ -72,8 +72,8 @@ export function AnimalFormDialog({
     defaultValues: {
       earTag: '',
       name: '',
-      gender: 'female',
-      animalType: 'buyukbas',
+      gender: '',
+      animalType: '',
       breed: '',
       birthDate: '',
       status: 'active',
@@ -85,8 +85,8 @@ export function AnimalFormDialog({
     defaultValues: {
       earTag: '',
       name: '',
-      gender: 'female',
-      animalType: 'buyukbas',
+      gender: '',
+      animalType: '',
       breed: '',
       birthDate: '',
       status: 'active',
@@ -109,8 +109,8 @@ export function AnimalFormDialog({
       createForm.reset({
         earTag: '',
         name: '',
-        gender: 'female',
-        animalType: 'buyukbas',
+        gender: '',
+        animalType: '',
         breed: '',
         birthDate: '',
         status: 'active',

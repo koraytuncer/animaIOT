@@ -17,6 +17,8 @@
   "genderPlaceholder": "Geschlecht auswählen",
   "breed": "Rasse",
   "breedPlaceholder": "Rasse auswählen",
+  "breedSearch": "Rasse suchen...",
+  "breedEmpty": "Keine Rasse gefunden",
   "birthDate": "Geburtsdatum",
   "statusLabel": "Status",
   "statusPlaceholder": "Status auswählen",
@@ -32,8 +34,9 @@
     "dead": "Gestorben"
   },
   "type": {
-    "buyukbas": "Großvieh",
-    "kucukbas": "Kleinvieh"
+    "sigirlar": "Rinder",
+    "koyun": "Schafe",
+    "keci": "Ziegen"
   },
   "genderLabel": {
     "male": "Männlich",

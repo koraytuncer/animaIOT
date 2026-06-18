@@ -17,6 +17,8 @@
   "genderPlaceholder": "Выберите пол",
   "breed": "Порода",
   "breedPlaceholder": "Выберите породу",
+  "breedSearch": "Найти породу...",
+  "breedEmpty": "Порода не найдена",
   "birthDate": "Дата Рождения",
   "statusLabel": "Статус",
   "statusPlaceholder": "Выберите статус",
@@ -32,8 +34,9 @@
     "dead": "Погиб"
   },
   "type": {
-    "buyukbas": "Крупный рогатый скот",
-    "kucukbas": "Мелкий рогатый скот"
+    "sigirlar": "Крупный рогатый скот",
+    "koyun": "Овцы",
+    "keci": "Козы"
   },
   "genderLabel": {
     "male": "Самец",

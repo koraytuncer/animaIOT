@@ -17,6 +17,8 @@
   "genderPlaceholder": "Select gender",
   "breed": "Breed",
   "breedPlaceholder": "Select breed",
+  "breedSearch": "Search breed...",
+  "breedEmpty": "No breed found",
   "birthDate": "Birth Date",
   "statusLabel": "Status",
   "statusPlaceholder": "Select status",
@@ -32,8 +34,9 @@
     "dead": "Dead"
   },
   "type": {
-    "buyukbas": "Cattle",
-    "kucukbas": "Small Ruminant"
+    "sigirlar": "Cattle",
+    "koyun": "Sheep",
+    "keci": "Goats"
   },
   "genderLabel": {
     "male": "Male",

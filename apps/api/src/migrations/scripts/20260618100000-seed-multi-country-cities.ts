@@ -16,7 +16,23 @@ export const seedMultiCountryCities: Migration = {
     );
     console.log(`  → TR backfill: ${backfill.modifiedCount} kayıt güncellendi`);
 
-    // 2) Yeni ülkelerin şehirlerini ekle (varsa atla)
+    // 2) Eski code_1 unique index'i kaldır, bileşik index oluştur.
+    //    Yeni ülkeler eklenmeden ÖNCE yapılmalı; aksi halde farklı ülkelerin
+    //    aynı kodlu (ör. "01") şehirleri global code unique index'ine takılır.
+    try {
+      await cities.dropIndex('code_1');
+      console.log('  → Eski code_1 unique index kaldırıldı');
+    } catch {
+      console.log('  → code_1 index bulunamadı, atlanıyor');
+    }
+
+    await cities.createIndex(
+      { countryCode: 1, code: 1 },
+      { unique: true },
+    );
+    console.log('  → Yeni { countryCode, code } bileşik unique index oluşturuldu');
+
+    // 3) Yeni ülkelerin şehirlerini ekle (varsa atla)
     const now = new Date();
     for (const country of NON_TR_COUNTRIES) {
       const existing = await cities.countDocuments({ countryCode: country });
@@ -48,20 +64,6 @@ export const seedMultiCountryCities: Migration = {
         `  → ${country}: ${seed.length} şehir, ${districtCount} ilçe eklendi`,
       );
     }
-
-    // 3) Eski code_1 unique index'i kaldır, bileşik index oluştur
-    try {
-      await cities.dropIndex('code_1');
-      console.log('  → Eski code_1 unique index kaldırıldı');
-    } catch {
-      console.log('  → code_1 index bulunamadı, atlanıyor');
-    }
-
-    await cities.createIndex(
-      { countryCode: 1, code: 1 },
-      { unique: true },
-    );
-    console.log('  → Yeni { countryCode, code } bileşik unique index oluşturuldu');
 
     // 4) Farm'lara countryCode backfill (mevcut tüm farm'lar TR)
     const farms = db.collection('farms');

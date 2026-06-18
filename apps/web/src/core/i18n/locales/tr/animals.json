@@ -17,6 +17,8 @@
   "genderPlaceholder": "Cinsiyet seçin",
   "breed": "Irk",
   "breedPlaceholder": "Irk seçin",
+  "breedSearch": "Irk ara...",
+  "breedEmpty": "Irk bulunamadı",
   "birthDate": "Doğum Tarihi",
   "statusLabel": "Durum",
   "statusPlaceholder": "Durum seçin",
@@ -32,8 +34,9 @@
     "dead": "Öldü"
   },
   "type": {
-    "buyukbas": "Büyükbaş",
-    "kucukbas": "Küçükbaş"
+    "sigirlar": "Sığırlar",
+    "koyun": "Koyunlar",
+    "keci": "Keçiler"
   },
   "genderLabel": {
     "male": "Erkek",

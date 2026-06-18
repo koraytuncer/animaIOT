@@ -17,6 +17,8 @@
   "genderPlaceholder": "Cins seçin",
   "breed": "Cins (irq)",
   "breedPlaceholder": "Cins seçin",
+  "breedSearch": "Cins axtar...",
+  "breedEmpty": "Cins tapılmadı",
   "birthDate": "Doğum Tarixi",
   "statusLabel": "Vəziyyət",
   "statusPlaceholder": "Vəziyyət seçin",
@@ -32,8 +34,9 @@
     "dead": "Öldü"
   },
   "type": {
-    "buyukbas": "İribaş",
-    "kucukbas": "Xırdabaş"
+    "sigirlar": "Qaramal",
+    "koyun": "Qoyunlar",
+    "keci": "Keçilər"
   },
   "genderLabel": {
     "male": "Erkək",

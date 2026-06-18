@@ -5,15 +5,15 @@ function normalizeAnimalType(doc: Record<string, unknown>): string {
   if (animalType === 'kucukbas') {
     return livestockKind === 'keci' ? 'keci' : 'koyun';
   }
-  if (animalType === 'buyukbas') return 'buyukbas';
+  if (animalType === 'sigirlar') return 'sigirlar';
   if (
     animalType === 'koyun' ||
     animalType === 'keci' ||
-    animalType === 'buyukbas'
+    animalType === 'sigirlar'
   ) {
     return animalType;
   }
-  return 'buyukbas';
+  return 'sigirlar';
 }
 
 export async function normalizeAnimals(db: import('mongoose').mongo.Db) {

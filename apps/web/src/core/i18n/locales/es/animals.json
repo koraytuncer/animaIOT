@@ -17,6 +17,8 @@
   "genderPlaceholder": "Seleccione el sexo",
   "breed": "Raza",
   "breedPlaceholder": "Seleccione la raza",
+  "breedSearch": "Buscar raza...",
+  "breedEmpty": "No se encontró raza",
   "birthDate": "Fecha de Nacimiento",
   "statusLabel": "Estado",
   "statusPlaceholder": "Seleccione el estado",
@@ -32,8 +34,9 @@
     "dead": "Muerto"
   },
   "type": {
-    "buyukbas": "Ganado Mayor",
-    "kucukbas": "Ganado Menor"
+    "sigirlar": "Bovinos",
+    "koyun": "Ovejas",
+    "keci": "Cabras"
   },
   "genderLabel": {
     "male": "Macho",

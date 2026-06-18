@@ -50,7 +50,7 @@ export function SearchableSelect({
   const selected = options.find((option) => option.code === value);
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={false}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -69,7 +69,6 @@ export function SearchableSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        portalled={false}
         className="w-[var(--radix-popover-trigger-width)] p-0"
         align="start"
       >

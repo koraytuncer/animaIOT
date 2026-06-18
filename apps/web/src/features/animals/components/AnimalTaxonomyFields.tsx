@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { getBreedsFromTaxonomy } from '../types/animalTaxonomyTypes';
 
@@ -48,6 +49,8 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
     }
   }, [animalType, breed, breeds, setValue]);
 
+  const breedOptions = breeds.map((b) => ({ code: b.code, label: b.label }));
+
   return (
     <>
       <div className="grid grid-cols-2 gap-2">
@@ -58,7 +61,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
             <FormItem>
               <FormLabel>{t('animalType')}</FormLabel>
               <Select
-                value={field.value as string}
+                value={(field.value as string) || undefined}
                 onValueChange={(value) => {
                   field.onChange(value);
                   setValue('breed' as FieldPath<T>, '' as never);
@@ -72,7 +75,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
                 <SelectContent>
                   {taxonomy.types.map((type) => (
                     <SelectItem key={type.code} value={type.code}>
-                      {type.label}
+                      {t(`type.${type.code}`, type.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -87,7 +90,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('gender')}</FormLabel>
-              <Select value={field.value as string} onValueChange={field.onChange}>
+              <Select value={(field.value as string) || undefined} onValueChange={field.onChange}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder={t('genderPlaceholder')} />
@@ -96,7 +99,7 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
                 <SelectContent>
                   {taxonomy.genders.map((g) => (
                     <SelectItem key={g.code} value={g.code}>
-                      {g.label}
+                      {t(`genderLabel.${g.code}`, g.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -113,24 +116,17 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
         render={({ field }) => (
           <FormItem>
             <FormLabel>{t('breed')}</FormLabel>
-            <Select
-              value={field.value as string}
-              onValueChange={field.onChange}
-              disabled={breeds.length === 0}
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('breedPlaceholder')} />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                {breeds.map((b) => (
-                  <SelectItem key={b.code} value={b.code}>
-                    {b.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <SearchableSelect
+                value={field.value as string}
+                onValueChange={field.onChange}
+                options={breedOptions}
+                placeholder={t('breedPlaceholder')}
+                searchPlaceholder={t('breedSearch')}
+                emptyMessage={t('breedEmpty')}
+                disabled={breeds.length === 0}
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         )}
