@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Beef, Warehouse, LoaderCircle } from 'lucide-react';
+import { Warehouse, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -122,10 +122,6 @@ export function OnboardingContainer() {
             <Warehouse className="h-7 w-7 text-primary" />
           </div>
           <div className="space-y-2">
-            <div className="flex items-center justify-center gap-2">
-              <Beef className="h-5 w-5" />
-              <span className="text-lg font-semibold">AnimalOT</span>
-            </div>
             <h1 className="text-2xl font-bold tracking-tight">
               {t('onboarding.title')}
             </h1>
