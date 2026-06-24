@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Beef } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui';
 import { AuthLottie } from '@/components/common/AuthLottie';
 
 export function AuthLayout({ title }: { title: string }) {

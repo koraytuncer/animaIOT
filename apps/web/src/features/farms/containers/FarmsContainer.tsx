@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/common/PageHeader';
-import { DataTable } from '@/components/common/DataTable';
-import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { PageHeader, DataTable, ConfirmDialog } from '@repo/ui';
 import { useFarms, useCreateFarm, useUpdateFarm, useDeleteFarm } from '../hooks/useFarms';
 import { useCities } from '@/features/cities/hooks/useCities';
 import { createFarmColumns } from '../components/FarmColumns';

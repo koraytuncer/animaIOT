@@ -1,14 +1,14 @@
 import { Beef, Cpu, HeartPulse, Warehouse } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
 import {
+  Badge,
   Card,
   CardAction,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from '@repo/ui';
 import type { DashboardSummary } from '../types/dashboardTypes';
 
 interface SectionCardsProps {

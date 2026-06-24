@@ -3,7 +3,7 @@ import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 import { useDashboardSummary } from '../hooks/useDashboard';
 import { HealthChart } from '../components/HealthChart';
 import { SectionCards } from '../components/SectionCards';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@repo/ui';
 
 export function DashboardContainer() {
   const { farmId, queryOptions, hydrated } = useActiveFarmScope();

@@ -1,7 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Separator } from '@/components/ui/separator';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Separator, SidebarTrigger } from '@repo/ui';
 import { ROUTES } from '@/routes/paths';
 
 // i18n key'leri ile route eşleştirmesi

@@ -7,7 +7,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@/components/ui/sidebar';
+} from '@repo/ui';
 import { ROUTES } from '@/routes/paths';
 
 interface NavItem {

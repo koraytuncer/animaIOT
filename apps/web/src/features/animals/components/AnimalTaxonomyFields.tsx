@@ -7,15 +7,13 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { SearchableSelect } from '@/components/common/SearchableSelect';
+  SearchableSelect,
+} from '@repo/ui';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { getBreedsFromTaxonomy } from '../types/animalTaxonomyTypes';
 

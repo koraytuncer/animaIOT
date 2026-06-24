@@ -7,13 +7,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@/components/ui/chart';
+} from '@repo/ui';
 import type { DashboardSummary } from '../types/dashboardTypes';
 
 const STATUS_KEYS: Record<string, string> = {

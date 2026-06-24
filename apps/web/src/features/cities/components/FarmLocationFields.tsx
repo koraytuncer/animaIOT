@@ -7,8 +7,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { SearchableSelect } from '@/components/common/SearchableSelect';
+  SearchableSelect,
+} from '@repo/ui';
 import { COUNTRIES, getCountryByCode } from '@/core/constants/countries';
 import { useCities } from '../hooks/useCities';
 import { getDistrictsFromTaxonomy } from '../types/cityTaxonomyTypes';

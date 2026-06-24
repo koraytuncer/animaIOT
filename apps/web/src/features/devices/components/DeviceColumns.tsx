@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { ColumnDef } from '@tanstack/react-table';
-import { TableRowActions } from '@/components/common/TableRowActions';
-import { Badge } from '@/components/ui/badge';
+import { TableRowActions, Badge } from '@repo/ui';
 import { DeviceStatusBadge } from './DeviceStatusBadge';
 import type { Device } from '../types/deviceTypes';
 

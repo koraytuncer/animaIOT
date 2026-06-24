@@ -1,6 +1,6 @@
 import { ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/ui/card';
+import { Card } from '@repo/ui';
 import type { Animal } from '../types/animalTypes';
 import { getAnimalTypeLabel, getGenderLabel, getStatusLabel, STATUS_BADGE } from '../utils/labels';
 

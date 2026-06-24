@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/common/PageHeader';
+import { PageHeader, DataTable, ConfirmDialog } from '@repo/ui';
 import { PAGE_META } from '@/components/common/pageMeta';
-import { DataTable } from '@/components/common/DataTable';
-import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 import {
   useAnimals,

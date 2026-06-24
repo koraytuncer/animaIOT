@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@repo/ui';
 import type { AnimalStatus } from '../types/animalTypes';
 import { getStatusLabel } from '../utils/labels';
 

@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 import { ROUTES } from '@/routes/paths';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@repo/ui';
 
 export function RequireFarm({ children }: { children: React.ReactNode }) {
   const { data: farms, isLoading } = useFarms();

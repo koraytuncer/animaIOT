@@ -1,6 +1,5 @@
 import { AppRoutes } from '@/routes/AppRoutes';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Toaster, TooltipProvider } from '@repo/ui';
 
 function App() {
   return (

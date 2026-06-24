@@ -1,17 +1,17 @@
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
+  Button,
+  Input,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { PasswordInput } from '@/components/common/PasswordInput';
+  PasswordInput,
+} from '@repo/ui';
 import { loginSchema, type LoginInput } from '../schemas/authSchema';
 
 interface LoginFormProps {

@@ -1,7 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import { LoaderCircle, Check, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { Input, cn } from '@repo/ui';
 import i18n from '@/core/i18n';
 import { animalsService } from '../services/animalsService';
 

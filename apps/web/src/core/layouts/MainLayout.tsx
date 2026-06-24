@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { FarmSwitchOverlay } from '@/components/common/FarmSwitchOverlay';
 import { AppSidebar } from '@/components/sidebar/AppSidebar';
 import { SiteHeader } from '@/components/sidebar/SiteHeader';
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@repo/ui';
 
 export function MainLayout() {
   return (

@@ -8,13 +8,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from '@/components/ui/sidebar';
+} from '@repo/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { prefetchAnimals } from '@/features/animals/hooks/useAnimals';
 import { prefetchDevices } from '@/features/devices/hooks/useDevices';

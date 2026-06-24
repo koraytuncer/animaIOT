@@ -5,7 +5,7 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-} from '@/components/ui/sidebar';
+} from '@repo/ui';
 import { NavUser } from '@/components/common/NavUser';
 import { FarmSwitcher } from './FarmSwitcher';
 import { NavMain } from './NavMain';

@@ -3,26 +3,24 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, ChevronsUpDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
+  Button,
+  Input,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { PasswordInput } from '@/components/common/PasswordInput';
-import { SearchableSelect } from '@/components/common/SearchableSelect';
+  PasswordInput,
+  SearchableSelect,
+  cn,
+} from '@repo/ui';
 import { COUNTRIES, getCountryByCode } from '@/core/constants/countries';
 import { LANGUAGES } from '@/core/i18n/config';
-import { cn } from '@/lib/utils';
 import { registerSchema, type RegisterInput } from '../schemas/authSchema';
 
 interface RegisterFormProps {

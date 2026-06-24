@@ -1,6 +1,6 @@
 import { BatteryMedium } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui';
 import type { AnimalDevice } from '../types/animalDetailTypes';
 import { timeAgo, batteryStyle } from '../utils/format';
 

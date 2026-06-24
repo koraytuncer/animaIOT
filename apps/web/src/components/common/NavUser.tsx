@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarmStore } from '@/store/farmStore';
 import { useLanguage } from '@/core/i18n/useLanguage';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
+  Avatar,
+  AvatarFallback,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -15,13 +16,11 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from '@/components/ui/sidebar';
+} from '@repo/ui';
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);

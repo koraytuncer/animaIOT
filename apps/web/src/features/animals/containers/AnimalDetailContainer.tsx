@@ -1,8 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button, Skeleton } from '@repo/ui';
 import { useAnimalDetail } from '../hooks/useAnimals';
 import { useLiveTelemetry } from '../hooks/useLiveTelemetry';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';

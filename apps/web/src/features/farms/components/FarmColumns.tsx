@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { TableRowActions } from '@/components/common/TableRowActions';
+import { TableRowActions } from '@repo/ui';
 import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
 import type { CityTaxonomy } from '@/features/cities/types/cityTaxonomyTypes';
 import type { Farm } from '../types/farmTypes';

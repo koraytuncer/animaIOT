@@ -1,12 +1,13 @@
 import { Info, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent } from '@/components/ui/card';
 import {
+  Card,
+  CardContent,
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
+  cn,
+} from '@repo/ui';
 
 export interface TelemetryAlert {
   message: string;
