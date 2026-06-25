@@ -1,0 +1,9 @@
+{
+  "success": {
+    "created": "Dəstək sorğusu yaradıldı",
+    "updated": "Dəstək sorğusu yeniləndi"
+  },
+  "error": {
+    "notFound": "Dəstək sorğusu tapılmadı"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "success": {
+    "registered": "Firmenregistrierung erhalten; Anmeldung nach Admin-Freigabe möglich",
+    "settingsUpdated": "Einstellungen aktualisiert",
+    "approved": "Firma genehmigt",
+    "updated": "Firma aktualisiert",
+    "apiKeyRegenerated": "API-Schlüssel neu generiert",
+    "devicesAssigned": "Geräte der Firma zugewiesen"
+  },
+  "error": {
+    "notFound": "Firma nicht gefunden",
+    "pendingApproval": "Ihr Firmenkonto ist noch nicht freigegeben",
+    "suspended": "Ihr Firmenkonto ist gesperrt"
+  }
+}

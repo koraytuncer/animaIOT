@@ -1,0 +1,9 @@
+{
+  "success": {
+    "created": "Destek talebi oluşturuldu",
+    "updated": "Destek talebi güncellendi"
+  },
+  "error": {
+    "notFound": "Destek talebi bulunamadı"
+  }
+}

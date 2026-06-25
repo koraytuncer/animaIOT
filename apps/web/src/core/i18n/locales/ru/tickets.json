@@ -1,0 +1,32 @@
+{
+  "title": "Заявки в поддержку",
+  "subtitle": "Заявки по вашим устройствам",
+  "new": "Новая заявка",
+  "noTickets": "Заявок пока нет",
+  "subject": "Тема",
+  "subjectPlaceholder": "Краткая тема",
+  "message": "Сообщение",
+  "messagePlaceholder": "Опишите проблему",
+  "device": "Устройство",
+  "deviceNone": "Устройство не выбрано",
+  "priority": {
+    "low": "Низкий",
+    "normal": "Обычный",
+    "high": "Высокий"
+  },
+  "statusLabel": "Статус",
+  "createdAt": "Дата",
+  "adminResponse": "Ответ администратора",
+  "noResponse": "Ответа пока нет",
+  "create": "Создать заявку",
+  "creating": "Создание…",
+  "cancel": "Отмена",
+  "status": {
+    "open": "Открыта",
+    "in_progress": "В работе",
+    "resolved": "Решена",
+    "closed": "Закрыта"
+  },
+  "subjectRequired": "Требуется тема",
+  "messageRequired": "Требуется сообщение"
+}

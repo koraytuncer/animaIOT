@@ -1,0 +1,194 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { randomBytes } from 'crypto';
+import { FirmaStatus } from '@repo/types';
+import { Firma, FirmaDocument } from '../firms/firma.schema';
+import { Device, DeviceDocument } from '../devices/device.schema';
+import { Animal, AnimalDocument } from '../animals/animal.schema';
+import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
+import {
+  UpdateFirmDto,
+  AssignDevicesDto,
+  AdminCreateDeviceDto,
+  AdminUpdateDeviceDto,
+  DeviceConfigDto,
+  FirmwareUpdateDto,
+  UnassignDeviceDto,
+} from './admin.dto';
+import { MESSAGES } from '../../common/messages';
+
+@Injectable()
+export class AdminService {
+  constructor(
+    @InjectModel(Firma.name) private firmaModel: Model<FirmaDocument>,
+    @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
+    @InjectModel(Animal.name) private animalModel: Model<AnimalDocument>,
+    @InjectModel(Assignment.name)
+    private assignmentModel: Model<AssignmentDocument>,
+  ) {}
+
+  // --- Firmalar ---
+
+  async listFirms() {
+    const firmas = await this.firmaModel.find().sort({ createdAt: -1 });
+    return Promise.all(
+      firmas.map(async (f) => ({
+        ...f.toObject(),
+        deviceCount: await this.deviceModel.countDocuments({
+          assignedToFirmId: f._id,
+        }),
+      })),
+    );
+  }
+
+  async getFirm(id: string) {
+    const firma = await this.firmaModel.findById(id);
+    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+    const devices = await this.deviceModel
+      .find({ assignedToFirmId: firma._id })
+      .sort({ createdAt: -1 });
+    return { firma: firma.toObject(), devices };
+  }
+
+  async approveFirm(id: string) {
+    const firma = await this.firmaModel.findByIdAndUpdate(
+      id,
+      { status: FirmaStatus.Active },
+      { new: true },
+    );
+    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+    return firma;
+  }
+
+  async updateFirm(id: string, dto: UpdateFirmDto) {
+    const firma = await this.firmaModel.findByIdAndUpdate(id, dto, {
+      new: true,
+    });
+    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+    return firma;
+  }
+
+  async regenerateApiKey(id: string) {
+    const firma = await this.firmaModel.findByIdAndUpdate(
+      id,
+      {
+        apiKey: `ak_${randomBytes(24).toString('hex')}`,
+        webhookSecret: `whsec_${randomBytes(24).toString('hex')}`,
+      },
+      { new: true },
+    );
+    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+    return { apiKey: firma.apiKey, webhookSecret: firma.webhookSecret };
+  }
+
+  async assignDevices(firmaId: string, dto: AssignDevicesDto) {
+    const firma = await this.firmaModel.findById(firmaId);
+    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+    await this.deviceModel.updateMany(
+      { _id: { $in: dto.deviceIds.map((d) => new Types.ObjectId(d)) } },
+      {
+        $set: { assignedToFirmId: firma._id },
+        $unset: { unassignReason: '', unassignedAt: '' },
+      },
+    );
+    return { assigned: dto.deviceIds.length };
+  }
+
+  async unassignDevice(deviceId: string, dto: UnassignDeviceDto) {
+    const device = await this.deviceModel.findById(deviceId);
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    if (!device.assignedToFirmId) {
+      throw new NotFoundException(MESSAGES.devices.error.notAssignedToFirm);
+    }
+
+    device.assignedToFirmId = undefined;
+    device.unassignReason = dto.reason;
+    device.unassignedAt = new Date();
+    await device.save();
+
+    return device;
+  }
+
+  // --- Cihazlar ---
+
+  async listDevices() {
+    return this.deviceModel
+      .find()
+      .sort({ createdAt: -1 })
+      .populate('assignedToFirmId', 'name');
+  }
+
+  async createDevice(dto: AdminCreateDeviceDto) {
+    return this.deviceModel.create({
+      deviceCode: dto.deviceCode,
+      firmwareVersion: dto.firmwareVersion,
+      status: dto.status,
+      assignedToFirmId: dto.assignedToFirmId
+        ? new Types.ObjectId(dto.assignedToFirmId)
+        : undefined,
+      protocol: dto.protocol,
+      targetType: dto.targetType,
+      targetEndpoint: dto.targetEndpoint,
+      firmwareMode: dto.firmwareMode,
+      otaEnabled: dto.otaEnabled,
+      intervalSec: dto.intervalSec,
+      lora: dto.lora,
+    });
+  }
+
+  async getDevice(id: string) {
+    const device = await this.deviceModel
+      .findById(id)
+      .populate('assignedToFirmId', 'name email');
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+
+    // Bağlı hayvan (aktif atama üzerinden)
+    const activeAssignment = await this.assignmentModel.findOne({
+      deviceId: device._id,
+      endDate: null,
+    });
+    let animal: { earTag: string; name?: string } | null = null;
+    if (activeAssignment) {
+      const a = await this.animalModel.findById(activeAssignment.animalId);
+      if (a) animal = { earTag: a.earTag, name: a.name };
+    }
+
+    return { device, animal };
+  }
+
+  async updateDevice(id: string, dto: AdminUpdateDeviceDto) {
+    const updates: Record<string, unknown> = { ...dto };
+    if (dto.assignedToFirmId) {
+      updates.assignedToFirmId = new Types.ObjectId(dto.assignedToFirmId);
+    }
+    const device = await this.deviceModel.findByIdAndUpdate(id, updates, {
+      new: true,
+    });
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    return device;
+  }
+
+  async removeDevice(id: string) {
+    const device = await this.deviceModel.findByIdAndDelete(id);
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+  }
+
+  async updateConfig(id: string, dto: DeviceConfigDto) {
+    const device = await this.deviceModel.findByIdAndUpdate(id, dto, {
+      new: true,
+    });
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    return device;
+  }
+
+  async updateFirmware(id: string, dto: FirmwareUpdateDto) {
+    const device = await this.deviceModel.findByIdAndUpdate(
+      id,
+      { firmwareVersion: dto.firmwareVersion },
+      { new: true },
+    );
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    return device;
+  }
+}

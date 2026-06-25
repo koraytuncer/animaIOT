@@ -1,0 +1,32 @@
+{
+  "title": "Support-Tickets",
+  "subtitle": "Anfragen zu Ihren Geräten",
+  "new": "Neues Ticket",
+  "noTickets": "Noch keine Tickets",
+  "subject": "Betreff",
+  "subjectPlaceholder": "Kurzer Betreff",
+  "message": "Nachricht",
+  "messagePlaceholder": "Beschreiben Sie Ihr Problem",
+  "device": "Gerät",
+  "deviceNone": "Kein Gerät ausgewählt",
+  "priority": {
+    "low": "Niedrig",
+    "normal": "Normal",
+    "high": "Hoch"
+  },
+  "statusLabel": "Status",
+  "createdAt": "Datum",
+  "adminResponse": "Admin-Antwort",
+  "noResponse": "Noch keine Antwort",
+  "create": "Ticket erstellen",
+  "creating": "Erstellen…",
+  "cancel": "Abbrechen",
+  "status": {
+    "open": "Offen",
+    "in_progress": "In Bearbeitung",
+    "resolved": "Gelöst",
+    "closed": "Geschlossen"
+  },
+  "subjectRequired": "Betreff erforderlich",
+  "messageRequired": "Nachricht erforderlich"
+}

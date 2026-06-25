@@ -7,8 +7,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
+import { AccountType } from '@repo/types';
 import { User, UserDocument } from './user.schema';
-import { RegisterDto, LoginDto } from './auth.dto';
+import { RegisterDto, LoginDto, UpdateProfileDto } from './auth.dto';
 import { MESSAGES } from '../../common/messages';
 
 @Injectable()
@@ -50,18 +51,45 @@ export class AuthService {
     return this.signToken(user);
   }
 
+  async getProfile(userId: string) {
+    const user = await this.userModel.findById(userId);
+    if (!user) throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
+    return this.toProfile(user);
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const user = await this.userModel.findByIdAndUpdate(userId, dto, { new: true });
+    if (!user) throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
+    return this.toProfile(user);
+  }
+
+  private toProfile(user: UserDocument) {
+    const accountType = user.accountType ?? AccountType.Individual;
+    return {
+      id: user._id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      phone: user.phone,
+      country: user.country,
+      language: user.language,
+      accountType,
+      firmaId: user.firmaId?.toString(),
+    };
+  }
+
   private signToken(user: UserDocument) {
-    const payload = { sub: user._id.toString(), email: user.email };
+    const accountType = user.accountType ?? AccountType.Individual;
+    const firmaId = user.firmaId?.toString();
+    const payload = {
+      sub: user._id.toString(),
+      email: user.email,
+      accountType,
+      firmaId,
+    };
     return {
       access_token: this.jwtService.sign(payload),
-      user: {
-        id: user._id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
-        country: user.country,
-        language: user.language,
-      },
+      user: this.toProfile(user),
     };
   }
 }

@@ -1,0 +1,15 @@
+{
+  "success": {
+    "registered": "Firma kaydınız alındı, yönetici onayından sonra giriş yapabilirsiniz",
+    "settingsUpdated": "Ayarlar güncellendi",
+    "approved": "Firma onaylandı",
+    "updated": "Firma güncellendi",
+    "apiKeyRegenerated": "API anahtarı yenilendi",
+    "devicesAssigned": "Cihazlar firmaya atandı"
+  },
+  "error": {
+    "notFound": "Firma bulunamadı",
+    "pendingApproval": "Firma hesabınız henüz onaylanmadı",
+    "suspended": "Firma hesabınız askıya alındı"
+  }
+}

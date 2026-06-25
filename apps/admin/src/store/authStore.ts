@@ -17,6 +17,6 @@ export const useAuthStore = create<AuthState>()(
       setSession: (result) => set({ token: result.access_token, user: result.user }),
       clear: () => set({ token: null, user: null }),
     }),
-    { name: 'animalot-admin-auth' },
+    { name: 'heyeio-admin-auth' },
   ),
 );

@@ -1,0 +1,110 @@
+{
+  "appName": "HeyeIO Şirkət",
+  "nav": {
+    "menu": "Menyu",
+    "devices": "Cihazlar",
+    "tickets": "Dəstək Sorğuları",
+    "account": "Hesabım",
+    "settings": "Hesabım"
+  },
+  "actions": {
+    "logout": "Çıxış"
+  },
+  "auth": {
+    "loginTitle": "Şirkət Girişi",
+    "registerTitle": "Şirkət Qeydiyyatı",
+    "email": "E-poçt",
+    "emailPlaceholder": "numune@sirket.com",
+    "password": "Şifrə",
+    "passwordPlaceholder": "••••••••",
+    "name": "Şirkət Adı",
+    "namePlaceholder": "Şirkət adı",
+    "phone": "Telefon",
+    "phonePlaceholder": "+994 xx xxx xx xx",
+    "loginSubmit": "Daxil ol",
+    "loginSubmitting": "Daxil olunur…",
+    "registerSubmit": "Qeydiyyat",
+    "registerSubmitting": "Saxlanılır…",
+    "noAccount": "Şirkət hesabınız yoxdur?",
+    "registerLink": "Qeydiyyatdan keçin",
+    "haveAccount": "Artıq hesabınız var?",
+    "loginLink": "Daxil olun",
+    "validation": {
+      "validEmail": "Düzgün e-poçt daxil edin",
+      "passwordRequired": "Şifrə tələb olunur",
+      "minPassword": "Şifrə ən az 6 simvol olmalıdır",
+      "nameRequired": "Şirkət adı tələb olunur",
+      "phoneRequired": "Telefon tələb olunur"
+    },
+    "pendingTitle": "Qeydiyyat Qəbul Edildi",
+    "pendingMessage": "Şirkət hesabınız admin təsdiqini gözləyir. Təsdiqləndikdən sonra daxil ola bilərsiniz.",
+    "backToLogin": "Girişə qayıt"
+  },
+  "devices": {
+    "title": "Cihazlar",
+    "subtitle": "Şirkətinizə təyin edilmiş cihazlar",
+    "deviceCode": "Cihaz Kodu",
+    "status": "Status",
+    "lastSeen": "Son Görünmə",
+    "firmware": "Proqram",
+    "protocol": "Protokol",
+    "noDevices": "Hələ təyin edilmiş cihaz yoxdur",
+    "detailTitle": "Cihaz Təfərrüatı",
+    "back": "Geri",
+    "openTicket": "Dəstək Sorğusu Aç"
+  },
+  "deviceStatus": {
+    "online": "Onlayn",
+    "offline": "Oflayn",
+    "unknown": "Naməlum"
+  },
+  "telemetry": {
+    "bodyTemperature": "Bədən Temperaturu",
+    "heartRate": "Nəbz",
+    "bloodOxygen": "Qan Oksigeni",
+    "activity": "Aktivlik",
+    "rumination": "Gövşəmə",
+    "stepCount": "Addım",
+    "battery": "Batareya",
+    "signal": "Siqnal",
+    "updatedAt": "Son yenilənmə",
+    "chartTitle": "Telemetriya Tarixçəsi (24 saat)",
+    "noData": "Məlumat yoxdur",
+    "all": "Hamısı"
+  },
+  "settings": {
+    "title": "Hesabım",
+    "subtitle": "Şirkət profilinizi tamamlayın və inteqrasiya məlumatlarınızı idarə edin.",
+    "incompleteHint": "Qeydiyyat zamanı yalnız əsas məlumatlar alındı. Zəhmət olmasa vergi, məsul şəxs və faktura ünvanı sahələrini doldurun.",
+    "profileSection": "Şirkət Məlumatı",
+    "name": "Şirkət Adı",
+    "phone": "Telefon",
+    "taxNumber": "Vergi Nömrəsi",
+    "taxOffice": "Vergi İdarəsi",
+    "billingAddress": "Hesab Ünvanı",
+    "contactName": "Əlaqədar Şəxs",
+    "country": "Ölkə",
+    "city": "Şəhər",
+    "website": "Veb Sayt",
+    "logoUrl": "Loqo URL",
+    "webhookUrl": "Webhook URL",
+    "save": "Yadda saxla",
+    "saving": "Saxlanılır…",
+    "integrationSection": "İnteqrasiya",
+    "apiKey": "API Açarı",
+    "webhookSecret": "Webhook Secret",
+    "endpointsSection": "API Uc Nöqtələri",
+    "telemetryEndpoint": "Telemetriya Endpoint",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "readonlyNote": "Bu məlumatlar sistem tərəfindən yaradılır və yalnız oxunur."
+  },
+  "onboarding": {
+    "title": "Şirkət Məlumatlarını Tamamlayın",
+    "description": "Sistemi istifadə etmək üçün aşağıdakı məlumatları doldurun.",
+    "submit": "Məlumatları Saxla",
+    "saving": "Saxlanılır…",
+    "preparingDevices": "Cihazlar hazırlanır…",
+    "ready": "Hazır!"
+  }
+}

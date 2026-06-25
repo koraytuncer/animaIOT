@@ -50,7 +50,7 @@ export class AssignmentsService {
     const animal = await this.animalsService.findOne(dto.animalId, userId);
     const device = await this.devicesService.findOne(dto.deviceId, userId);
 
-    if (!device.farmId.equals(animal.farmId)) {
+    if (!device.farmId || !device.farmId.equals(animal.farmId)) {
       throw new BadRequestException(MESSAGES.assignments.error.differentFarm);
     }
 

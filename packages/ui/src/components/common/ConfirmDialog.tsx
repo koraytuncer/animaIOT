@@ -35,7 +35,9 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const confirm = confirmLabel ?? t('actions.confirm');
-  const cancel = cancelLabel ?? t('actions.dismiss');
+  const cancel =
+    cancelLabel ??
+    t('actions.dismiss', { defaultValue: t('actions.cancel', { defaultValue: 'Cancel' }) });
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>

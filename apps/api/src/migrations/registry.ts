@@ -9,6 +9,8 @@ import { addDistrictIds } from './scripts/20260617115000-add-district-ids';
 import { farmLocationToObjectId } from './scripts/20260617120000-farm-location-to-objectid';
 import { seedMultiCountryCities } from './scripts/20260618100000-seed-multi-country-cities';
 import { updateAnimalBreeds } from './scripts/20260618110000-update-animal-breeds';
+import { seedFirmsAdmin } from './scripts/20260625120000-seed-firms-admin';
+import { dropFirmaSector } from './scripts/20260625130000-drop-firma-sector';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -22,4 +24,6 @@ export const migrations: Migration[] = [
   farmLocationToObjectId,
   seedMultiCountryCities,
   updateAnimalBreeds,
+  seedFirmsAdmin,
+  dropFirmaSector,
 ];

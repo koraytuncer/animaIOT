@@ -1,0 +1,15 @@
+{
+  "success": {
+    "registered": "Registro de empresa recibido; podrá iniciar sesión tras la aprobación del administrador",
+    "settingsUpdated": "Configuración actualizada",
+    "approved": "Empresa aprobada",
+    "updated": "Empresa actualizada",
+    "apiKeyRegenerated": "Clave API regenerada",
+    "devicesAssigned": "Dispositivos asignados a la empresa"
+  },
+  "error": {
+    "notFound": "Empresa no encontrada",
+    "pendingApproval": "Su cuenta de empresa aún no está aprobada",
+    "suspended": "Su cuenta de empresa está suspendida"
+  }
+}

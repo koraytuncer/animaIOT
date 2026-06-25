@@ -1,0 +1,110 @@
+{
+  "appName": "HeyeIO Компания",
+  "nav": {
+    "menu": "Меню",
+    "devices": "Устройства",
+    "tickets": "Заявки в поддержку",
+    "account": "Мой аккаунт",
+    "settings": "Мой аккаунт"
+  },
+  "actions": {
+    "logout": "Выйти"
+  },
+  "auth": {
+    "loginTitle": "Вход для компании",
+    "registerTitle": "Регистрация компании",
+    "email": "Эл. почта",
+    "emailPlaceholder": "primer@company.com",
+    "password": "Пароль",
+    "passwordPlaceholder": "••••••••",
+    "name": "Название компании",
+    "namePlaceholder": "Название компании",
+    "phone": "Телефон",
+    "phonePlaceholder": "+7 xxx xxx xx xx",
+    "loginSubmit": "Войти",
+    "loginSubmitting": "Вход…",
+    "registerSubmit": "Регистрация",
+    "registerSubmitting": "Сохранение…",
+    "noAccount": "Нет аккаунта компании?",
+    "registerLink": "Зарегистрироваться",
+    "haveAccount": "Уже есть аккаунт?",
+    "loginLink": "Войти",
+    "validation": {
+      "validEmail": "Введите корректный email",
+      "passwordRequired": "Требуется пароль",
+      "minPassword": "Пароль должен быть не менее 6 символов",
+      "nameRequired": "Требуется название компании",
+      "phoneRequired": "Требуется телефон"
+    },
+    "pendingTitle": "Заявка принята",
+    "pendingMessage": "Аккаунт компании ожидает одобрения администратора. После одобрения вы сможете войти.",
+    "backToLogin": "Назад ко входу"
+  },
+  "devices": {
+    "title": "Устройства",
+    "subtitle": "Устройства, назначенные вашей компании",
+    "deviceCode": "Код устройства",
+    "status": "Статус",
+    "lastSeen": "Последняя активность",
+    "firmware": "Прошивка",
+    "protocol": "Протокол",
+    "noDevices": "Назначенных устройств пока нет",
+    "detailTitle": "Детали устройства",
+    "back": "Назад",
+    "openTicket": "Создать заявку"
+  },
+  "deviceStatus": {
+    "online": "В сети",
+    "offline": "Не в сети",
+    "unknown": "Неизвестно"
+  },
+  "telemetry": {
+    "bodyTemperature": "Температура тела",
+    "heartRate": "Пульс",
+    "bloodOxygen": "Кислород в крови",
+    "activity": "Активность",
+    "rumination": "Жвачка",
+    "stepCount": "Шаги",
+    "battery": "Батарея",
+    "signal": "Сигнал",
+    "updatedAt": "Последнее обновление",
+    "chartTitle": "История телеметрии (24ч)",
+    "noData": "Нет данных",
+    "all": "Все"
+  },
+  "settings": {
+    "title": "Мой аккаунт",
+    "subtitle": "Заполните профиль компании и управляйте интеграцией.",
+    "incompleteHint": "При регистрации были указаны только основные данные. Заполните ИНН, контактное лицо и адрес для счетов.",
+    "profileSection": "Данные компании",
+    "name": "Название компании",
+    "phone": "Телефон",
+    "taxNumber": "ИНН",
+    "taxOffice": "Налоговая",
+    "billingAddress": "Адрес для счетов",
+    "contactName": "Контактное лицо",
+    "country": "Страна",
+    "city": "Город",
+    "website": "Веб-сайт",
+    "logoUrl": "URL логотипа",
+    "webhookUrl": "URL вебхука",
+    "save": "Сохранить",
+    "saving": "Сохранение…",
+    "integrationSection": "Интеграция",
+    "apiKey": "API-ключ",
+    "webhookSecret": "Секрет вебхука",
+    "endpointsSection": "API эндпоинты",
+    "telemetryEndpoint": "Эндпоинт телеметрии",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "readonlyNote": "Эти значения создаются системой и доступны только для чтения."
+  },
+  "onboarding": {
+    "title": "Заполните Данные Компании",
+    "description": "Заполните информацию ниже, чтобы начать работу с системой.",
+    "submit": "Сохранить Данные",
+    "saving": "Сохранение…",
+    "preparingDevices": "Подготовка устройств…",
+    "ready": "Готово!"
+  }
+}

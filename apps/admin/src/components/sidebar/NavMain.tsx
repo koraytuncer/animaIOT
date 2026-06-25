@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, type LucideIcon } from 'lucide-react';
+import { Building2, Cpu, LayoutDashboard, LifeBuoy, type LucideIcon } from 'lucide-react';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -17,11 +17,18 @@ interface NavItem {
 
 const items: NavItem[] = [
   { title: 'Genel Bakış', url: ROUTES.home, icon: LayoutDashboard },
-  { title: 'Kullanıcılar', url: ROUTES.users, icon: Users },
+  { title: 'Cihazlar', url: ROUTES.devices, icon: Cpu },
+  { title: 'Firmalar', url: ROUTES.firms, icon: Building2 },
+  { title: 'Destek', url: ROUTES.tickets, icon: LifeBuoy },
 ];
 
 export function NavMain() {
   const { pathname } = useLocation();
+
+  function isActive(url: string) {
+    if (url === ROUTES.home) return pathname === ROUTES.home;
+    return pathname.startsWith(url);
+  }
 
   return (
     <SidebarGroup className="mt-8">
@@ -31,9 +38,7 @@ export function NavMain() {
           <SidebarMenuItem key={item.url}>
             <SidebarMenuButton
               asChild
-              isActive={
-                item.url === ROUTES.home ? pathname === ROUTES.home : pathname.startsWith(item.url)
-              }
+              isActive={isActive(item.url)}
               tooltip={item.title}
             >
               <NavLink to={item.url}>

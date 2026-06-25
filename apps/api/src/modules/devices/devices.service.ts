@@ -28,7 +28,9 @@ export class DevicesService {
   /** Sahiplik doğrulamalı tekil erişim — diğer modüller de bunu kullanır. */
   async findOne(id: string, userId: string) {
     const device = await this.deviceModel.findById(id);
-    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    if (!device || !device.farmId) {
+      throw new NotFoundException(MESSAGES.devices.error.notFound);
+    }
     await this.farmsService.findOne(device.farmId.toString(), userId);
     return device;
   }
@@ -42,7 +44,7 @@ export class DevicesService {
     return this.deviceModel.create({
       ...dto,
       farmId: new Types.ObjectId(dto.farmId),
-      status: dto.status ?? DeviceStatus.OFFLINE,
+      status: dto.status ?? DeviceStatus.Offline,
     });
   }
 

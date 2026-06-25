@@ -19,7 +19,7 @@ export const DEFAULT_LANGUAGE: LanguageCode = 'tr';
 export const FALLBACK_LANGUAGE: LanguageCode = 'tr';
 
 /** localStorage'da seçili dilin saklandığı anahtar. */
-export const LANGUAGE_STORAGE_KEY = 'animalot-language';
+export const LANGUAGE_STORAGE_KEY = 'heyeio-language';
 
 /**
  * Çeviri namespace'leri — her özellik kendi dosyasında.
@@ -32,6 +32,8 @@ export const NAMESPACES = [
   'animals',
   'devices',
   'dashboard',
+  'firma',
+  'tickets',
 ] as const;
 
 export const DEFAULT_NAMESPACE = 'common';

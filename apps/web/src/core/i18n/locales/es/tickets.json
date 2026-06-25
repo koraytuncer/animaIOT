@@ -1,0 +1,32 @@
+{
+  "title": "Tickets de Soporte",
+  "subtitle": "Solicitudes sobre sus dispositivos",
+  "new": "Nuevo Ticket",
+  "noTickets": "Aún no hay tickets",
+  "subject": "Asunto",
+  "subjectPlaceholder": "Asunto breve",
+  "message": "Mensaje",
+  "messagePlaceholder": "Describa su problema",
+  "device": "Dispositivo",
+  "deviceNone": "Ningún dispositivo seleccionado",
+  "priority": {
+    "low": "Baja",
+    "normal": "Normal",
+    "high": "Alta"
+  },
+  "statusLabel": "Estado",
+  "createdAt": "Fecha",
+  "adminResponse": "Respuesta del Administrador",
+  "noResponse": "Sin respuesta aún",
+  "create": "Crear Ticket",
+  "creating": "Creando…",
+  "cancel": "Cancelar",
+  "status": {
+    "open": "Abierto",
+    "in_progress": "En Progreso",
+    "resolved": "Resuelto",
+    "closed": "Cerrado"
+  },
+  "subjectRequired": "El asunto es obligatorio",
+  "messageRequired": "El mensaje es obligatorio"
+}

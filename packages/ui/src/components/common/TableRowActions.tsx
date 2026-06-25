@@ -33,10 +33,7 @@ function ActionButton({
           type="button"
           variant="outline"
           onClick={onClick}
-          className={cn(
-            'h-10 min-w-[5.75rem] justify-center gap-1.5 px-3',
-            destructive && 'text-destructive hover:text-destructive',
-          )}
+          className={cn(destructive && 'text-destructive hover:text-destructive')}
         >
           {icon}
           {label}
@@ -51,7 +48,7 @@ export function TableRowActions({ onDetail, onEdit, onDelete, onAssign, onUnassi
   const { t } = useTranslation();
 
   return (
-    <div className="flex justify-end gap-2">
+    <div className="flex justify-end gap-1.5">
       {onDetail && (
         <ActionButton
           label={t('actions.detail')}

@@ -1,4 +1,4 @@
-# AnimalOT
+# HeyeIO
 
 Büyükbaş hayvancılık (livestock) IoT yönetim platformu. NestJS REST API + Vite/React (shadcn/ui) arayüz, MongoDB veritabanı, MQTT ile cihaz telemetrisi.
 

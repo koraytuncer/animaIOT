@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { TableRowActions } from '@repo/ui';
 import { AnimalStatusBadge } from './AnimalStatusBadge';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
-import { findLabel, formatTypeLabel } from '../types/animalTaxonomyTypes';
+import { findLabel } from '../types/animalTaxonomyTypes';
 import type { Animal } from '../types/animalTypes';
 import { getAnimalTypeLabel, getGenderLabel } from '../utils/labels';
 

@@ -34,7 +34,7 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
             <FormItem>
               <FormLabel>E-posta</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="ornek@animalot.com" {...field} />
+                <Input type="email" placeholder="ornek@heyeio.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

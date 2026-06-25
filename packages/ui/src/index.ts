@@ -16,7 +16,7 @@ export { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 export { Avatar, AvatarFallback, AvatarImage } from './components/avatar';
 export { BackgroundBeams } from './components/background-beams';
 export { Badge, badgeVariants } from './components/badge';
-export { Button, buttonVariants } from './components/button';
+export { Button, ButtonDefaults, buttonVariants } from './components/button';
 export { Calendar, CalendarDayButton } from './components/calendar';
 export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent } from './components/card';
 export type { ChartConfig } from './components/chart';
@@ -32,7 +32,7 @@ export { Label } from './components/label';
 export { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from './components/popover';
 export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue, SelectScrollDownButton, SelectScrollUpButton } from './components/select';
 export { Separator } from './components/separator';
-export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './components/sheet';
+export { Sheet, SheetClose, SheetContent, SheetDescription, SheetBody, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './components/sheet';
 export { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar } from './components/sidebar';
 export { Skeleton } from './components/skeleton';
 export { Toaster } from './components/sonner';

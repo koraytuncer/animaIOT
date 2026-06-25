@@ -1,0 +1,15 @@
+{
+  "success": {
+    "registered": "Şirkət qeydiyyatınız qəbul edildi; admin təsdiqindən sonra daxil ola bilərsiniz",
+    "settingsUpdated": "Tənzimləmələr yeniləndi",
+    "approved": "Şirkət təsdiqləndi",
+    "updated": "Şirkət yeniləndi",
+    "apiKeyRegenerated": "API açarı yeniləndi",
+    "devicesAssigned": "Cihazlar şirkətə təyin edildi"
+  },
+  "error": {
+    "notFound": "Şirkət tapılmadı",
+    "pendingApproval": "Şirkət hesabınız hələ təsdiqlənməyib",
+    "suspended": "Şirkət hesabınız dayandırılıb"
+  }
+}

@@ -38,16 +38,34 @@ const buttonVariants = cva(
   }
 )
 
+type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>
+
+const ButtonDefaultsContext = React.createContext<ButtonSize | undefined>(undefined)
+
+function ButtonDefaults({
+  size,
+  children,
+}: {
+  size?: ButtonSize
+  children: React.ReactNode
+}) {
+  return (
+    <ButtonDefaultsContext.Provider value={size}>{children}</ButtonDefaultsContext.Provider>
+  )
+}
+
 function Button({
   className,
   variant = "default",
-  size = "default",
+  size: sizeProp,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
+  const defaultSize = React.useContext(ButtonDefaultsContext)
+  const size = sizeProp ?? defaultSize ?? "default"
   const Comp = asChild ? Slot.Root : "button"
 
   return (
@@ -61,4 +79,4 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+export { Button, ButtonDefaults, buttonVariants }

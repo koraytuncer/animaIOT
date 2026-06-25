@@ -17,6 +17,9 @@ import { TelemetryModule } from './modules/telemetry/telemetry.module';
 import { OtaModule } from './modules/ota/ota.module';
 import { CitiesModule } from './modules/cities/cities.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { FirmsModule } from './modules/firms/firms.module';
+import { TicketsModule } from './modules/tickets/tickets.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -50,6 +53,9 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     TelemetryModule,
     OtaModule,
     DashboardModule,
+    FirmsModule,
+    TicketsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

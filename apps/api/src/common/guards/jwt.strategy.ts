@@ -2,6 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
+import { AccountType } from '@repo/types';
+import type { AuthUser } from '../types/auth.types';
+
+interface JwtPayload {
+  sub: string;
+  email: string;
+  accountType?: AccountType;
+  firmaId?: string;
+}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -12,7 +21,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: { sub: string; email: string }) {
-    return { userId: payload.sub, email: payload.email };
+  validate(payload: JwtPayload): AuthUser {
+    return {
+      userId: payload.sub,
+      email: payload.email,
+      accountType: payload.accountType ?? AccountType.Individual,
+      firmaId: payload.firmaId,
+    };
   }
 }

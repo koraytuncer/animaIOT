@@ -19,6 +19,7 @@ export const MESSAGES = {
     success: {
       register: 'auth.success.register',
       login: 'auth.success.login',
+      profileUpdated: 'auth.success.profileUpdated',
     },
     error: {
       emailInUse: 'auth.error.emailInUse',
@@ -58,10 +59,12 @@ export const MESSAGES = {
       created: 'devices.success.created',
       updated: 'devices.success.updated',
       deleted: 'devices.success.deleted',
+      unassigned: 'devices.success.unassigned',
     },
     error: {
       notFound: 'devices.error.notFound',
       hasActiveAssignment: 'devices.error.hasActiveAssignment',
+      notAssignedToFirm: 'devices.error.notAssignedToFirm',
     },
   },
   assignments: {
@@ -79,6 +82,30 @@ export const MESSAGES = {
   ota: {
     success: {
       released: 'ota.success.released',
+    },
+  },
+  firms: {
+    success: {
+      registered: 'firms.success.registered',
+      settingsUpdated: 'firms.success.settingsUpdated',
+      approved: 'firms.success.approved',
+      updated: 'firms.success.updated',
+      apiKeyRegenerated: 'firms.success.apiKeyRegenerated',
+      devicesAssigned: 'firms.success.devicesAssigned',
+    },
+    error: {
+      notFound: 'firms.error.notFound',
+      pendingApproval: 'firms.error.pendingApproval',
+      suspended: 'firms.error.suspended',
+    },
+  },
+  tickets: {
+    success: {
+      created: 'tickets.success.created',
+      updated: 'tickets.success.updated',
+    },
+    error: {
+      notFound: 'tickets.error.notFound',
     },
   },
 } as const;

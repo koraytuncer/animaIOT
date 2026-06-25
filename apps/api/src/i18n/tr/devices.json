@@ -2,10 +2,12 @@
   "success": {
     "created": "Cihaz oluşturuldu",
     "updated": "Cihaz güncellendi",
-    "deleted": "Cihaz silindi"
+    "deleted": "Cihaz silindi",
+    "unassigned": "Cihaz ataması kaldırıldı"
   },
   "error": {
     "notFound": "Cihaz bulunamadı",
-    "hasActiveAssignment": "Ataması olan cihaz silinemez; önce atamayı kaldırın"
+    "hasActiveAssignment": "Ataması olan cihaz silinemez; önce atamayı kaldırın",
+    "notAssignedToFirm": "Cihaz bir firmaya atanmamış"
   }
 }

@@ -2,10 +2,12 @@
   "success": {
     "created": "Gerät erstellt",
     "updated": "Gerät aktualisiert",
-    "deleted": "Gerät gelöscht"
+    "deleted": "Gerät gelöscht",
+    "unassigned": "Gerätezuweisung aufgehoben"
   },
   "error": {
     "notFound": "Gerät nicht gefunden",
-    "hasActiveAssignment": "Ein zugewiesenes Gerät kann nicht gelöscht werden; entfernen Sie zunächst die Zuweisung"
+    "hasActiveAssignment": "Ein zugewiesenes Gerät kann nicht gelöscht werden; entfernen Sie zunächst die Zuweisung",
+    "notAssignedToFirm": "Gerät ist keiner Firma zugewiesen"
   }
 }

@@ -1,0 +1,32 @@
+{
+  "title": "Destek Talepleri",
+  "subtitle": "Cihazlarınızla ilgili talepler",
+  "new": "Yeni Talep",
+  "noTickets": "Henüz talep yok",
+  "subject": "Konu",
+  "subjectPlaceholder": "Kısa konu başlığı",
+  "message": "Mesaj",
+  "messagePlaceholder": "Sorununuzu açıklayın",
+  "device": "Cihaz",
+  "deviceNone": "Cihaz seçilmedi",
+  "priority": {
+    "low": "Düşük",
+    "normal": "Normal",
+    "high": "Yüksek"
+  },
+  "statusLabel": "Durum",
+  "createdAt": "Tarih",
+  "adminResponse": "Yönetici Yanıtı",
+  "noResponse": "Henüz yanıt yok",
+  "create": "Talep Oluştur",
+  "creating": "Oluşturuluyor…",
+  "cancel": "İptal",
+  "status": {
+    "open": "Açık",
+    "in_progress": "İşlemde",
+    "resolved": "Çözüldü",
+    "closed": "Kapandı"
+  },
+  "subjectRequired": "Konu gerekli",
+  "messageRequired": "Mesaj gerekli"
+}

@@ -1,0 +1,9 @@
+{
+  "success": {
+    "created": "Support ticket created",
+    "updated": "Support ticket updated"
+  },
+  "error": {
+    "notFound": "Support ticket not found"
+  }
+}

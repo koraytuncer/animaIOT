@@ -2,10 +2,12 @@
   "success": {
     "created": "Dispositivo creado",
     "updated": "Dispositivo actualizado",
-    "deleted": "Dispositivo eliminado"
+    "deleted": "Dispositivo eliminado",
+    "unassigned": "Asignación del dispositivo eliminada"
   },
   "error": {
     "notFound": "Dispositivo no encontrado",
-    "hasActiveAssignment": "No se puede eliminar un dispositivo con asignación activa; elimine la asignación primero"
+    "hasActiveAssignment": "No se puede eliminar un dispositivo con asignación activa; elimine la asignación primero",
+    "notAssignedToFirm": "El dispositivo no está asignado a una empresa"
   }
 }

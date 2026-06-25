@@ -2,10 +2,12 @@
   "success": {
     "created": "Device created",
     "updated": "Device updated",
-    "deleted": "Device deleted"
+    "deleted": "Device deleted",
+    "unassigned": "Device unassigned from company"
   },
   "error": {
     "notFound": "Device not found",
-    "hasActiveAssignment": "Cannot delete device with active assignment; remove the assignment first"
+    "hasActiveAssignment": "Cannot delete device with active assignment; remove the assignment first",
+    "notAssignedToFirm": "Device is not assigned to a company"
   }
 }

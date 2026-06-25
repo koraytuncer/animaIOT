@@ -1,12 +1,14 @@
 import { AppRoutes } from '@/routes/AppRoutes';
-import { Toaster, TooltipProvider } from '@repo/ui';
+import { ButtonDefaults, Toaster, TooltipProvider } from '@repo/ui';
 
 function App() {
   return (
-    <TooltipProvider>
-      <AppRoutes />
-      <Toaster />
-    </TooltipProvider>
+    <ButtonDefaults size="sm">
+      <TooltipProvider>
+        <AppRoutes />
+        <Toaster />
+      </TooltipProvider>
+    </ButtonDefaults>
   );
 }
 

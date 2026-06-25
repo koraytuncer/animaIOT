@@ -12,7 +12,7 @@ export function AuthLayout({ title }: { title: string }) {
           <CardHeader className="space-y-3">
             <div className="flex items-center gap-2">
               <Beef className="h-6 w-6" />
-              <span className="text-lg font-semibold">AnimalOT</span>
+              <span className="text-lg font-semibold">HeyeIO</span>
             </div>
             <CardTitle className="text-2xl">{title}</CardTitle>
           </CardHeader>

@@ -1,0 +1,32 @@
+{
+  "title": "Support Tickets",
+  "subtitle": "Requests about your devices",
+  "new": "New Ticket",
+  "noTickets": "No tickets yet",
+  "subject": "Subject",
+  "subjectPlaceholder": "Short subject",
+  "message": "Message",
+  "messagePlaceholder": "Describe your issue",
+  "device": "Device",
+  "deviceNone": "No device selected",
+  "priority": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High"
+  },
+  "statusLabel": "Status",
+  "createdAt": "Date",
+  "adminResponse": "Admin Response",
+  "noResponse": "No response yet",
+  "create": "Create Ticket",
+  "creating": "Creating…",
+  "cancel": "Cancel",
+  "status": {
+    "open": "Open",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "closed": "Closed"
+  },
+  "subjectRequired": "Subject is required",
+  "messageRequired": "Message is required"
+}

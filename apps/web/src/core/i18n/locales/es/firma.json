@@ -1,0 +1,110 @@
+{
+  "appName": "HeyeIO Empresa",
+  "nav": {
+    "menu": "Menú",
+    "devices": "Dispositivos",
+    "tickets": "Tickets de Soporte",
+    "account": "Mi cuenta",
+    "settings": "Mi cuenta"
+  },
+  "actions": {
+    "logout": "Cerrar sesión"
+  },
+  "auth": {
+    "loginTitle": "Acceso de Empresa",
+    "registerTitle": "Registro de Empresa",
+    "email": "Correo",
+    "emailPlaceholder": "ejemplo@empresa.com",
+    "password": "Contraseña",
+    "passwordPlaceholder": "••••••••",
+    "name": "Nombre de la Empresa",
+    "namePlaceholder": "Razón social",
+    "phone": "Teléfono",
+    "phonePlaceholder": "+34 xxx xxx xxx",
+    "loginSubmit": "Acceder",
+    "loginSubmitting": "Accediendo…",
+    "registerSubmit": "Registrarse",
+    "registerSubmitting": "Guardando…",
+    "noAccount": "¿No tiene cuenta de empresa?",
+    "registerLink": "Regístrese",
+    "haveAccount": "¿Ya tiene cuenta?",
+    "loginLink": "Acceder",
+    "validation": {
+      "validEmail": "Introduzca un correo válido",
+      "passwordRequired": "La contraseña es obligatoria",
+      "minPassword": "La contraseña debe tener al menos 6 caracteres",
+      "nameRequired": "El nombre de la empresa es obligatorio",
+      "phoneRequired": "El teléfono es obligatorio"
+    },
+    "pendingTitle": "Registro Recibido",
+    "pendingMessage": "Su cuenta de empresa espera la aprobación del administrador. Podrá acceder una vez aprobada.",
+    "backToLogin": "Volver al acceso"
+  },
+  "devices": {
+    "title": "Dispositivos",
+    "subtitle": "Dispositivos asignados a su empresa",
+    "deviceCode": "Código",
+    "status": "Estado",
+    "lastSeen": "Última conexión",
+    "firmware": "Firmware",
+    "protocol": "Protocolo",
+    "noDevices": "Aún no hay dispositivos asignados",
+    "detailTitle": "Detalle del Dispositivo",
+    "back": "Atrás",
+    "openTicket": "Abrir Ticket de Soporte"
+  },
+  "deviceStatus": {
+    "online": "En línea",
+    "offline": "Desconectado",
+    "unknown": "Desconocido"
+  },
+  "telemetry": {
+    "bodyTemperature": "Temperatura Corporal",
+    "heartRate": "Frecuencia Cardíaca",
+    "bloodOxygen": "Oxígeno en Sangre",
+    "activity": "Actividad",
+    "rumination": "Rumia",
+    "stepCount": "Pasos",
+    "battery": "Batería",
+    "signal": "Señal",
+    "updatedAt": "Última actualización",
+    "chartTitle": "Historial de Telemetría (24h)",
+    "noData": "Sin datos",
+    "all": "Todo"
+  },
+  "settings": {
+    "title": "Mi cuenta",
+    "subtitle": "Complete el perfil de su empresa y gestione la integración.",
+    "incompleteHint": "Durante el registro solo se recopilaron datos básicos. Complete el número fiscal, persona de contacto y dirección de facturación.",
+    "profileSection": "Información de Empresa",
+    "name": "Nombre de la Empresa",
+    "phone": "Teléfono",
+    "taxNumber": "Número Fiscal",
+    "taxOffice": "Oficina Fiscal",
+    "billingAddress": "Dirección de Facturación",
+    "contactName": "Persona de Contacto",
+    "country": "País",
+    "city": "Ciudad",
+    "website": "Sitio Web",
+    "logoUrl": "URL del Logo",
+    "webhookUrl": "URL de Webhook",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "integrationSection": "Integración",
+    "apiKey": "Clave API",
+    "webhookSecret": "Secreto de Webhook",
+    "endpointsSection": "Endpoints de API",
+    "telemetryEndpoint": "Endpoint de Telemetría",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "readonlyNote": "Estos valores los genera el sistema y son de solo lectura."
+  },
+  "onboarding": {
+    "title": "Complete la Información",
+    "description": "Complete la información para comenzar a usar el sistema.",
+    "submit": "Guardar Información",
+    "saving": "Guardando…",
+    "preparingDevices": "Preparando dispositivos…",
+    "ready": "¡Listo!"
+  }
+}

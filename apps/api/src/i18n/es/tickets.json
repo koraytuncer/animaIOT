@@ -1,0 +1,9 @@
+{
+  "success": {
+    "created": "Ticket de soporte creado",
+    "updated": "Ticket de soporte actualizado"
+  },
+  "error": {
+    "notFound": "Ticket de soporte no encontrado"
+  }
+}

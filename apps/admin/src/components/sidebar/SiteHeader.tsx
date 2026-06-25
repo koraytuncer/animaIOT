@@ -5,7 +5,10 @@ import { ROUTES } from '@/routes/paths';
 // Route → başlık eşleştirmesi
 const PAGE_TITLES: Record<string, string> = {
   [ROUTES.home]: 'Genel Bakış',
-  [ROUTES.users]: 'Kullanıcılar',
+  [ROUTES.firms]: 'Firmalar',
+  [ROUTES.devices]: 'Cihazlar',
+  [ROUTES.tickets]: 'Destek Talepleri',
+  [ROUTES.account]: 'Hesabım',
 };
 
 function resolveTitle(pathname: string): string {
@@ -13,7 +16,7 @@ function resolveTitle(pathname: string): string {
   const match = Object.entries(PAGE_TITLES).find(
     ([path]) => path !== ROUTES.home && pathname.startsWith(path),
   );
-  return match?.[1] ?? 'AnimalOT Admin';
+  return match?.[1] ?? 'HeyeIO Admin';
 }
 
 export function SiteHeader() {

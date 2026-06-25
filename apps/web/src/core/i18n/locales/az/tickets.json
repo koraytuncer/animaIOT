@@ -1,0 +1,32 @@
+{
+  "title": "Dəstək Sorğuları",
+  "subtitle": "Cihazlarınızla bağlı sorğular",
+  "new": "Yeni Sorğu",
+  "noTickets": "Hələ sorğu yoxdur",
+  "subject": "Mövzu",
+  "subjectPlaceholder": "Qısa mövzu",
+  "message": "Mesaj",
+  "messagePlaceholder": "Probleminizi izah edin",
+  "device": "Cihaz",
+  "deviceNone": "Cihaz seçilməyib",
+  "priority": {
+    "low": "Aşağı",
+    "normal": "Normal",
+    "high": "Yüksək"
+  },
+  "statusLabel": "Status",
+  "createdAt": "Tarix",
+  "adminResponse": "Admin Cavabı",
+  "noResponse": "Hələ cavab yoxdur",
+  "create": "Sorğu Yarat",
+  "creating": "Yaradılır…",
+  "cancel": "Ləğv et",
+  "status": {
+    "open": "Açıq",
+    "in_progress": "İcradadır",
+    "resolved": "Həll edildi",
+    "closed": "Bağlandı"
+  },
+  "subjectRequired": "Mövzu tələb olunur",
+  "messageRequired": "Mesaj tələb olunur"
+}

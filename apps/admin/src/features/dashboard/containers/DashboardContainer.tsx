@@ -1,14 +1,52 @@
-import { PageHeader } from '@repo/ui';
+import { Link } from 'react-router-dom';
+import { Building2, Cpu, LifeBuoy } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, PageHeader } from '@repo/ui';
+import { ROUTES } from '@/routes/paths';
+
+const modules = [
+  {
+    title: 'Firmalar',
+    description: 'Onay, API anahtarı ve cihaz atama',
+    icon: Building2,
+    to: ROUTES.firms,
+  },
+  {
+    title: 'Cihazlar',
+    description: 'Kütük, konfigürasyon ve firmware',
+    icon: Cpu,
+    to: ROUTES.devices,
+  },
+  {
+    title: 'Destek',
+    description: 'Firma destek talepleri',
+    icon: LifeBuoy,
+    to: ROUTES.tickets,
+  },
+];
 
 export function DashboardContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
         title="Genel Bakış"
-        description="Admin paneline hoş geldiniz. Buraya yönetim modüllerini ekleyebilirsiniz."
+        description="HeyeIO yönetim paneline hoş geldiniz."
       />
-      <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
-        Henüz içerik yok — ilk modülünüzü eklemeye hazır.
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {modules.map((mod) => (
+          <Link key={mod.to} to={mod.to}>
+            <Card className="transition-colors hover:bg-muted/50">
+              <CardHeader className="flex flex-row items-center gap-3 space-y-0">
+                <div className="flex size-10 items-center justify-center rounded-md bg-muted">
+                  <mod.icon className="size-5" />
+                </div>
+                <CardTitle className="text-base">{mod.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">{mod.description}</p>
+              </CardContent>
+            </Card>
+          </Link>
+        ))}
       </div>
     </div>
   );
