@@ -1,0 +1,158 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  Button,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  Input,
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  cn,
+} from '@repo/ui';
+import { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { firmwareUploadSchema, type FirmwareUploadInput } from '../schemas/firmwareSchema';
+
+interface FirmwareUploadSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  loading?: boolean;
+  onUpload: (values: FirmwareUploadInput, file: File) => void;
+}
+
+const DEFAULTS: FirmwareUploadInput = {
+  version: '',
+  hardwareType: '',
+  description: '',
+};
+
+export function FirmwareUploadSheet({
+  open,
+  onOpenChange,
+  loading,
+  onUpload,
+}: FirmwareUploadSheetProps) {
+  const form = useForm<FirmwareUploadInput>({
+    resolver: zodResolver(firmwareUploadSchema),
+    defaultValues: DEFAULTS,
+  });
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      form.reset(DEFAULTS);
+      setFile(null);
+    }
+  }, [open, form]);
+
+  function handleSubmit(values: FirmwareUploadInput) {
+    if (!file) return;
+    onUpload(values, file);
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="inset-y-3 right-3 h-auto gap-0 rounded-md p-0 sm:max-w-xl"
+      >
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="flex h-full flex-col">
+            <SheetHeader>
+              <SheetTitle>Yeni Firmware Yukle</SheetTitle>
+              <SheetDescription>
+                Firmware binary dosyasini yukleyin ve versiyon bilgilerini girin.
+              </SheetDescription>
+            </SheetHeader>
+
+            <SheetBody className="space-y-4 px-6 py-4">
+              <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="version"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Versiyon</FormLabel>
+                      <FormControl>
+                        <Input placeholder="1.0.0" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="hardwareType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Donanim Tipi</FormLabel>
+                      <FormControl>
+                        <Input placeholder="STM32F4" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Aciklama</FormLabel>
+                    <FormControl>
+                      <textarea
+                        placeholder="Bu guncelleme hakkinda kisa bir aciklama..."
+                        rows={3}
+                        {...field}
+                        value={field.value ?? ''}
+                        className={cn(
+                          'flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none',
+                          'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                          'disabled:opacity-50',
+                        )}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="space-y-2">
+                <FormLabel>Firmware Dosyasi</FormLabel>
+                <Input
+                  ref={fileRef}
+                  type="file"
+                  accept=".bin,.hex,.fw"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                />
+                {file && (
+                  <p className="text-xs text-muted-foreground">
+                    {file.name} ({(file.size / 1024).toFixed(1)} KB)
+                  </p>
+                )}
+              </div>
+            </SheetBody>
+
+            <SheetFooter className="flex-row justify-end">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Iptal
+              </Button>
+              <Button type="submit" disabled={loading || !file}>
+                {loading ? 'Yukleniyor...' : 'Yukle'}
+              </Button>
+            </SheetFooter>
+          </form>
+        </Form>
+      </SheetContent>
+    </Sheet>
+  );
+}

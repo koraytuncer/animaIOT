@@ -17,7 +17,7 @@ import {
 import { Building2, Cpu, Globe, Pencil, Radio } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDeviceDetail } from '../hooks/useDevices';
-import type { AdminDevice } from '../types/deviceTypes';
+import type { AdminDevice, DetailSection } from '../types/deviceTypes';
 import { DeviceStatusBadge } from './DeviceStatusBadge';
 
 interface DeviceDetailDialogProps {
@@ -43,7 +43,7 @@ export function DeviceDetailDialog({
   const firma = current?.assignedToFirmId ?? null;
 
   // JSON benzeri konfigürasyon yapısı. Düzenlemesi ve okunması çok kolay.
-  const sections = current
+  const sections: DetailSection[] = current
     ? [
         {
           title: 'Cihaz & Yazılım',

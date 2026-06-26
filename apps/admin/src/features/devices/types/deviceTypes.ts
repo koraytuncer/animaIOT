@@ -1,3 +1,4 @@
+import type { ReactNode, ComponentType } from 'react';
 import type {
   DeviceProtocol,
   DeviceStatus,
@@ -43,4 +44,19 @@ export interface DeviceAnimalInfo {
 export interface DeviceDetail {
   device: AdminDevice;
   animal: DeviceAnimalInfo | null;
+}
+
+export interface DetailField {
+  label: string;
+  value?: string;
+  children?: ReactNode;
+  full?: boolean;
+}
+
+export interface DetailSection {
+  title: string;
+  icon: ComponentType<{ className?: string }>;
+  iconClass?: string;
+  gridCols: string;
+  fields: DetailField[];
 }

@@ -1,10 +1,9 @@
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import { Button } from '@repo/ui';
+import { ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface DetailPageLayoutProps {
   title: string;
-  badge?: React.ReactNode;
   actions?: React.ReactNode;
   backTo: string;
   sidebar: React.ReactNode;
@@ -13,7 +12,6 @@ interface DetailPageLayoutProps {
 
 export function DetailPageLayout({
   title,
-  badge,
   actions,
   backTo,
   sidebar,
@@ -28,7 +26,6 @@ export function DetailPageLayout({
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-xl font-semibold">{title}</h1>
-        {badge}
         {actions && <div className="ml-auto flex flex-wrap gap-2">{actions}</div>}
       </div>
 

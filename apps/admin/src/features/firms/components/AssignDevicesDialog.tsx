@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Checkbox } from '@repo/ui';
 import {
   Button,
@@ -27,9 +27,14 @@ export function AssignDevicesDialog({
 }: AssignDevicesDialogProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    if (!open) setSelected(new Set());
-  }, [open]);
+  const [prevOpen, setPrevOpen] = useState(open);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open) {
+      setSelected(new Set());
+    }
+  }
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -41,7 +46,7 @@ export function AssignDevicesDialog({
   }
 
   function handleSubmit() {
-    onAssign([...selected]);
+    onAssign(Array.from(selected));
   }
 
   return (

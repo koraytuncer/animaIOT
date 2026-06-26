@@ -7,7 +7,21 @@ export const ROUTES = {
   devices: '/devices',
   tickets: '/tickets',
   ticketDetail: '/tickets/:id',
+  firmware: '/firmware',
+  firmwareDetail: '/firmware/:id',
+  auditLogs: '/audit-logs',
+  gateways: '/gateways',
+  gatewayDetail: '/gateways/:id',
+  adminUsers: '/admin-users',
+  adminUserDetail: '/admin-users/:id',
+  integrations: '/integrations',
+  integrationDetail: '/integrations/:id',
+  settings: '/settings',
 } as const;
 
 export const firmDetailPath = (id: string) => `/firms/${id}`;
 export const ticketDetailPath = (id: string) => `/tickets/${id}`;
+export const firmwareDetailPath = (id: string) => `/firmware/${id}`;
+export const gatewayDetailPath = (id: string) => `/gateways/${id}`;
+export const adminUserDetailPath = (id: string) => `/admin-users/${id}`;
+export const integrationDetailPath = (id: string) => `/integrations/${id}`;

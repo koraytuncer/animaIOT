@@ -10,6 +10,16 @@ import { DevicesContainer } from '@/features/devices/containers/DevicesContainer
 import { TicketsContainer } from '@/features/tickets/containers/TicketsContainer';
 import { TicketDetailContainer } from '@/features/tickets/containers/TicketDetailContainer';
 import { AccountContainer } from '@/features/account/containers/AccountContainer';
+import { FirmwareContainer } from '@/features/firmware/containers/FirmwareContainer';
+import { FirmwareDetailContainer } from '@/features/firmware/containers/FirmwareDetailContainer';
+import { AuditLogsContainer } from '@/features/audit-logs/containers/AuditLogsContainer';
+import { AdminUsersContainer } from '@/features/admin-users/containers/AdminUsersContainer';
+import { IntegrationsContainer } from '@/features/integrations/containers/IntegrationsContainer';
+import { IntegrationDetailContainer } from '@/features/integrations/containers/IntegrationDetailContainer';
+import { SettingsContainer } from '@/features/settings/containers/SettingsContainer';
+// TODO: Gateway modülü aktif edilecek
+// import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
+// import { GatewayDetailContainer } from '@/features/gateways/containers/GatewayDetailContainer';
 import { ROUTES } from './paths';
 
 export function AppRoutes() {
@@ -33,6 +43,16 @@ export function AppRoutes() {
         <Route path={ROUTES.tickets} element={<TicketsContainer />} />
         <Route path={ROUTES.ticketDetail} element={<TicketDetailContainer />} />
         <Route path={ROUTES.account} element={<AccountContainer />} />
+        <Route path={ROUTES.firmware} element={<FirmwareContainer />} />
+        <Route path={ROUTES.firmwareDetail} element={<FirmwareDetailContainer />} />
+        <Route path={ROUTES.auditLogs} element={<AuditLogsContainer />} />
+        <Route path={ROUTES.adminUsers} element={<AdminUsersContainer />} />
+        <Route path={ROUTES.integrations} element={<IntegrationsContainer />} />
+        <Route path={ROUTES.integrationDetail} element={<IntegrationDetailContainer />} />
+        <Route path={ROUTES.settings} element={<SettingsContainer />} />
+        {/* TODO: Gateway modülü aktif edilecek */}
+        {/* <Route path={ROUTES.gateways} element={<GatewaysContainer />} /> */}
+        {/* <Route path={ROUTES.gatewayDetail} element={<GatewayDetailContainer />} /> */}
       </Route>
 
       <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

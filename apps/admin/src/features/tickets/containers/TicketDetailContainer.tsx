@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Building2, Send, ShieldCheck } from 'lucide-react';
+import { DetailPageLayout } from '@/components/common/DetailPageLayout';
+import { InfoRow } from '@/components/common/InfoRow';
+import { TICKET_PRIORITY_LABEL, TICKET_STATUS_LABEL } from '@/lib/labels';
+import { ROUTES } from '@/routes/paths';
+import {
+  TICKET_PRIORITY_VALUES,
+  TICKET_STATUS_VALUES,
+  type TicketPriority,
+  type TicketStatus,
+} from '@repo/types';
 import {
   Button,
   Card,
-  cn,
   Label,
   Select,
   SelectContent,
@@ -12,30 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
   Skeleton,
+  cn,
 } from '@repo/ui';
-import {
-  TICKET_STATUS_VALUES,
-  TICKET_PRIORITY_VALUES,
-  type TicketPriority,
-  type TicketStatus,
-} from '@repo/types';
-import { DetailPageLayout } from '@/components/common/DetailPageLayout';
-import { TICKET_STATUS_LABEL, TICKET_PRIORITY_LABEL } from '@/lib/labels';
-import { InfoRow } from '@/components/common/InfoRow';
-import { ROUTES } from '@/routes/paths';
-import { TicketStatusBadge } from '../components/TicketStatusBadge';
+import { Building2, Send, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { useRespondTicket, useTickets } from '../hooks/useTickets';
-
-// Tarih + saat formatı
-function formatDateTime(value: string) {
-  return new Date(value).toLocaleString('tr-TR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
+import { formatDateTime } from '@/lib/date';
 
 export function TicketDetailContainer() {
   const { id = '' } = useParams<{ id: string }>();
@@ -45,10 +34,15 @@ export function TicketDetailContainer() {
   const ticket = tickets.find((t) => t._id === id) ?? null;
   const [reply, setReply] = useState('');
 
-  // Mevcut yanıt varsa düzenlenebilmesi için kutuya doldur
-  useEffect(() => {
-    setReply(ticket?.adminResponse ?? '');
-  }, [ticket?.adminResponse]);
+  // Track previous ID and response to adjust state during render
+  const [prevTicketId, setPrevTicketId] = useState<string | null>(null);
+  const [prevAdminResponse, setPrevAdminResponse] = useState<string | null | undefined>(undefined);
+
+  if (ticket && (ticket._id !== prevTicketId || ticket.adminResponse !== prevAdminResponse)) {
+    setPrevTicketId(ticket._id);
+    setPrevAdminResponse(ticket.adminResponse);
+    setReply(ticket.adminResponse ?? '');
+  }
 
   if (isLoading) {
     return (
@@ -87,7 +81,6 @@ export function TicketDetailContainer() {
     <DetailPageLayout
       title="Talep Detayı"
       backTo={ROUTES.tickets}
-      badge={<TicketStatusBadge status={ticket.status} />}
       sidebar={
         <Card className="gap-0 overflow-hidden p-0">
           <div className="divide-y divide-border/60 px-5 py-1">
@@ -95,6 +88,7 @@ export function TicketDetailContainer() {
             <InfoRow label="E-posta" value={ticket.firmaId?.email ?? '—'} />
             <InfoRow label="Cihaz" value={ticket.deviceId?.deviceCode ?? '—'} />
             <InfoRow label="Oluşturulma" value={formatDateTime(ticket.createdAt)} />
+            <InfoRow label="Durum" value={TICKET_STATUS_LABEL[ticket.status]} />
           </div>
           <div className="space-y-4 border-t border-border/60 p-5">
             <div className="space-y-2">

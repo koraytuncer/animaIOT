@@ -20,7 +20,6 @@ import {
 import { FirmaStatus } from '@repo/types';
 import { DetailPageLayout } from '@/components/common/DetailPageLayout';
 import { FirmConfigTemplateForm } from '../components/FirmConfigTemplateForm';
-import { FirmaStatusBadge } from '../components/FirmaStatusBadge';
 import { FirmInfoCard } from '../components/FirmInfoCard';
 import { AssignDevicesSheet } from '../components/AssignDevicesSheet';
 import { createDeviceColumns } from '@/features/devices/components/DeviceColumns';
@@ -79,7 +78,6 @@ export function FirmDetailContainer() {
     <DetailPageLayout
       title="Firma Detayı"
       backTo={ROUTES.firms}
-      badge={<FirmaStatusBadge status={firma.status} />}
       sidebar={
         <>
           <FirmInfoCard firma={firma} />

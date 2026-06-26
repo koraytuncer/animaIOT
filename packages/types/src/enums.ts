@@ -89,3 +89,57 @@ export const UnassignReason = {
 } as const;
 export type UnassignReason = (typeof UnassignReason)[keyof typeof UnassignReason];
 export const UNASSIGN_REASON_VALUES = Object.values(UnassignReason);
+
+// Firmware guncelleme durumu
+export const FirmwareUpdateStatus = {
+  Pending: 'pending',
+  InProgress: 'in_progress',
+  Success: 'success',
+  Failed: 'failed',
+  Cancelled: 'cancelled',
+} as const;
+export type FirmwareUpdateStatus = (typeof FirmwareUpdateStatus)[keyof typeof FirmwareUpdateStatus];
+export const FIRMWARE_UPDATE_STATUS_VALUES = Object.values(FirmwareUpdateStatus);
+
+// Gateway durumu
+export const GatewayStatus = {
+  Online: 'online',
+  Offline: 'offline',
+  Maintenance: 'maintenance',
+} as const;
+export type GatewayStatus = (typeof GatewayStatus)[keyof typeof GatewayStatus];
+export const GATEWAY_STATUS_VALUES = Object.values(GatewayStatus);
+
+// Admin kullanici rolu
+export const AdminRole = {
+  SuperAdmin: 'superadmin',
+  Admin: 'admin',
+  Support: 'support',
+  Observer: 'observer',
+} as const;
+export type AdminRole = (typeof AdminRole)[keyof typeof AdminRole];
+export const ADMIN_ROLE_VALUES = Object.values(AdminRole);
+
+// Denetim gunlugu aksiyon tipi
+export const AuditAction = {
+  FirmApproved: 'firm_approved',
+  FirmSuspended: 'firm_suspended',
+  DeviceAssigned: 'device_assigned',
+  DeviceUnassigned: 'device_unassigned',
+  ApiKeyRegenerated: 'apikey_regenerated',
+  FirmwareDeployed: 'firmware_deployed',
+  AdminCreated: 'admin_created',
+  AdminUpdated: 'admin_updated',
+  SettingsChanged: 'settings_changed',
+} as const;
+export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
+export const AUDIT_ACTION_VALUES = Object.values(AuditAction);
+
+// Webhook teslimat durumu
+export const WebhookDeliveryStatus = {
+  Success: 'success',
+  Failed: 'failed',
+  Pending: 'pending',
+} as const;
+export type WebhookDeliveryStatus = (typeof WebhookDeliveryStatus)[keyof typeof WebhookDeliveryStatus];
+export const WEBHOOK_DELIVERY_STATUS_VALUES = Object.values(WebhookDeliveryStatus);

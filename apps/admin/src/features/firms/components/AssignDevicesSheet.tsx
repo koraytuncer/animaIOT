@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Search } from 'lucide-react';
 import {
   Button,
@@ -34,12 +34,15 @@ export function AssignDevicesSheet({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(open);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (!open) {
       setSelected(new Set());
       setSearch('');
     }
-  }, [open]);
+  }
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -139,7 +142,7 @@ export function AssignDevicesSheet({
         <SheetFooter>
           <Button
             className="w-full"
-            onClick={() => onAssign([...selected])}
+            onClick={() => onAssign(Array.from(selected))}
             disabled={loading || selected.size === 0}
           >
             {loading ? 'Atanıyor…' : `Ata (${selected.size})`}

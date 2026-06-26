@@ -7,6 +7,11 @@ import {
   TicketStatus,
   TicketPriority,
   UnassignReason,
+  FirmwareUpdateStatus,
+  GatewayStatus,
+  AdminRole,
+  AuditAction,
+  WebhookDeliveryStatus,
 } from '@repo/types';
 
 // Admin paneli i18n kullanmaz — enum etiketleri burada düz Türkçe tutulur.
@@ -58,4 +63,43 @@ export const UNASSIGN_REASON_LABEL: Record<UnassignReason, string> = {
   [UnassignReason.AnimalDied]: 'Hayvan öldü',
   [UnassignReason.DeviceFaulty]: 'Cihaz arızalı',
   [UnassignReason.Other]: 'Diğer',
+};
+
+export const FIRMWARE_UPDATE_STATUS_LABEL: Record<FirmwareUpdateStatus, string> = {
+  [FirmwareUpdateStatus.Pending]: 'Bekliyor',
+  [FirmwareUpdateStatus.InProgress]: 'Güncelleniyor',
+  [FirmwareUpdateStatus.Success]: 'Başarılı',
+  [FirmwareUpdateStatus.Failed]: 'Başarısız',
+  [FirmwareUpdateStatus.Cancelled]: 'İptal Edildi',
+};
+
+export const GATEWAY_STATUS_LABEL: Record<GatewayStatus, string> = {
+  [GatewayStatus.Online]: 'Çevrimiçi',
+  [GatewayStatus.Offline]: 'Çevrimdışı',
+  [GatewayStatus.Maintenance]: 'Bakımda',
+};
+
+export const ADMIN_ROLE_LABEL: Record<AdminRole, string> = {
+  [AdminRole.SuperAdmin]: 'Süper Admin',
+  [AdminRole.Admin]: 'Yönetici',
+  [AdminRole.Support]: 'Destek',
+  [AdminRole.Observer]: 'Gözlemci',
+};
+
+export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
+  [AuditAction.FirmApproved]: 'Firma Onaylandı',
+  [AuditAction.FirmSuspended]: 'Firma Askıya Alındı',
+  [AuditAction.DeviceAssigned]: 'Cihaz Atandı',
+  [AuditAction.DeviceUnassigned]: 'Cihaz Ataması Kaldırıldı',
+  [AuditAction.ApiKeyRegenerated]: 'API Anahtarı Yenilendi',
+  [AuditAction.FirmwareDeployed]: 'Firmware Dağıtıldı',
+  [AuditAction.AdminCreated]: 'Yönetici Oluşturuldu',
+  [AuditAction.AdminUpdated]: 'Yönetici Güncellendi',
+  [AuditAction.SettingsChanged]: 'Ayarlar Değiştirildi',
+};
+
+export const WEBHOOK_DELIVERY_STATUS_LABEL: Record<WebhookDeliveryStatus, string> = {
+  [WebhookDeliveryStatus.Success]: 'Başarılı',
+  [WebhookDeliveryStatus.Failed]: 'Başarısız',
+  [WebhookDeliveryStatus.Pending]: 'Bekliyor',
 };

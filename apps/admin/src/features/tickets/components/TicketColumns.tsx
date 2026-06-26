@@ -3,6 +3,7 @@ import { TableRowActions } from '@repo/ui';
 import type { AdminTicket } from '../types/ticketTypes';
 import { TicketStatusBadge } from './TicketStatusBadge';
 import { TicketPriorityBadge } from './TicketPriorityBadge';
+import { formatDate } from '@/lib/date';
 
 interface TicketColumnsDeps {
   onDetail: (ticket: AdminTicket) => void;
@@ -42,7 +43,7 @@ export function createTicketColumns({
     {
       accessorKey: 'createdAt',
       header: 'Tarih',
-      cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString('tr-TR'),
+      cell: ({ row }) => formatDate(row.original.createdAt),
     },
     {
       id: 'actions',
