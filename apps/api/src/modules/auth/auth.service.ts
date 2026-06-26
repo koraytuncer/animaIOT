@@ -58,7 +58,7 @@ export class AuthService {
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
-    const user = await this.userModel.findByIdAndUpdate(userId, dto, { new: true });
+    const user = await this.userModel.findByIdAndUpdate(userId, dto, { returnDocument: 'after' });
     if (!user) throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
     return this.toProfile(user);
   }

@@ -108,6 +108,56 @@ export const MESSAGES = {
       notFound: 'tickets.error.notFound',
     },
   },
+  admin: {
+    firmware: {
+      success: {
+        uploaded: 'admin.firmware.success.uploaded',
+        deleted: 'admin.firmware.success.deleted',
+        rolloutCreated: 'admin.firmware.success.rolloutCreated',
+      },
+      error: {
+        notFound: 'admin.firmware.error.notFound',
+      },
+    },
+    users: {
+      success: {
+        created: 'admin.users.success.created',
+        updated: 'admin.users.success.updated',
+        deleted: 'admin.users.success.deleted',
+      },
+      error: {
+        notFound: 'admin.users.error.notFound',
+      },
+    },
+    webhooks: {
+      success: {
+        created: 'admin.webhooks.success.created',
+        updated: 'admin.webhooks.success.updated',
+        deleted: 'admin.webhooks.success.deleted',
+        tested: 'admin.webhooks.success.tested',
+      },
+      error: {
+        notFound: 'admin.webhooks.error.notFound',
+      },
+    },
+    settings: {
+      success: {
+        updated: 'admin.settings.success.updated',
+        smtpUpdated: 'admin.settings.success.smtpUpdated',
+        smtpTested: 'admin.settings.success.smtpTested',
+      },
+    },
+    gateways: {
+      success: {
+        created: 'admin.gateways.success.created',
+        updated: 'admin.gateways.success.updated',
+        deleted: 'admin.gateways.success.deleted',
+      },
+      error: {
+        notFound: 'admin.gateways.error.notFound',
+      },
+    },
+  },
 } as const;
 
 /**

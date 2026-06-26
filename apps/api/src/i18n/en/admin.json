@@ -1,0 +1,50 @@
+{
+  "firmware": {
+    "success": {
+      "uploaded": "Firmware uploaded",
+      "deleted": "Firmware deleted",
+      "rolloutCreated": "Rollout created"
+    },
+    "error": {
+      "notFound": "Firmware not found"
+    }
+  },
+  "users": {
+    "success": {
+      "created": "User created",
+      "updated": "User updated",
+      "deleted": "User deleted"
+    },
+    "error": {
+      "notFound": "User not found"
+    }
+  },
+  "webhooks": {
+    "success": {
+      "created": "Webhook created",
+      "updated": "Webhook updated",
+      "deleted": "Webhook deleted",
+      "tested": "Test request sent"
+    },
+    "error": {
+      "notFound": "Webhook not found"
+    }
+  },
+  "settings": {
+    "success": {
+      "updated": "Settings updated",
+      "smtpUpdated": "SMTP settings updated",
+      "smtpTested": "Test email sent"
+    }
+  },
+  "gateways": {
+    "success": {
+      "created": "Gateway created",
+      "updated": "Gateway updated",
+      "deleted": "Gateway deleted"
+    },
+    "error": {
+      "notFound": "Gateway not found"
+    }
+  }
+}

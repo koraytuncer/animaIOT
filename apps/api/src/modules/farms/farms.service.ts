@@ -102,7 +102,7 @@ export class FarmsService {
         : undefined;
     }
 
-    return this.farmModel.findByIdAndUpdate(id, update, { new: true });
+    return this.farmModel.findByIdAndUpdate(id, update, { returnDocument: 'after' });
   }
 
   async remove(id: string, userId: string) {

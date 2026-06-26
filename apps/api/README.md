@@ -64,6 +64,36 @@ API sunucusu, monorepo prensiplerine uygun olarak modüler bir şekilde tasarlan
 ### 2.10 ota (Firmware Güncelleme)
 *   Cihazların güncel firmware versiyonlarını sorgulayabileceği ve yeni binary dosyalarını çekebileceği OTA (Over-the-Air) altyapısı.
 
+### 2.11 admin (Genişletilmiş Yönetim Modülü)
+Mevcut firma, cihaz ve destek talebi yönetimine ek olarak aşağıdaki alt modüller eklenmiştir:
+
+#### OTA & Firmware Yönetimi (`/admin/firmware`)
+*   Firmware binary dosyalarının versiyonlanması, donanım tipine göre gruplanması ve SHA256 checksum hesaplanması.
+*   **Rollout (Kademeli Dağıtım)**: Belirli firmalara veya cihaz gruplarına zamanlanmış firmware dağıtımı oluşturma.
+*   Güncelleme geçmişi: cihaz bazında başarı/başarısızlık kaydı.
+
+#### Aktivite Logları (`/admin/audit-logs`)
+*   Yönetim panelinde yapılan tüm işlemlerin denetim günlüğü (firma onayı, cihaz ataması, API anahtarı yenileme, ayar değişikliği vb.).
+*   Aksiyon tipi, yönetici ve tarih aralığına göre filtreleme.
+
+#### Ekip & Yetkiler (`/admin/users`)
+*   Admin paneline erişimi olan sistem yöneticilerinin CRUD yönetimi.
+*   Rol tabanlı erişim: `superadmin`, `admin`, `support`, `observer`.
+*   Bcrypt ile şifre hash'leme, passwordHash alanı yanıtlardan çıkarılır.
+
+#### Entegrasyonlar & Webhook'lar (`/admin/webhooks`)
+*   Global webhook tanımları: URL, event listesi, otomatik `whsec_` secret üretimi.
+*   Webhook teslimat logları: HTTP durum kodu, süre, hata detayı.
+*   Test endpoint'i ile webhook bağlantısını doğrulama.
+
+#### Sistem Ayarları (`/admin/settings`)
+*   Platform genelinde geçerli parametreler: varsayılan gönderim aralığı (`intervalSec`), alarm eşik değerleri, bakım modu, firma başına maks cihaz.
+*   SMTP/E-posta ayarları: sunucu, port, kimlik bilgileri (şifre maskelenir), test e-postası.
+
+#### Gateway / Baz İstasyonu Yönetimi (`/admin/gateways`)
+*   LoRa gateway'lerin durum (online/offline/maintenance), sinyal kalitesi, konum ve frekans bilgileri.
+*   Gateway'e bağlı cihazları `lora.gateway` alanı üzerinden otomatik eşleştirme.
+
 ---
 
 ## 3. Sistem Veri Akışları (Data Flows)

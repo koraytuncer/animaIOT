@@ -42,7 +42,7 @@ export class TicketsService {
   /** Admin: talep durumu/yanıtı günceller. */
   async update(id: string, dto: UpdateTicketDto) {
     const ticket = await this.ticketModel.findByIdAndUpdate(id, dto, {
-      new: true,
+      returnDocument: 'after',
     });
     if (!ticket) throw new NotFoundException(MESSAGES.tickets.error.notFound);
     return ticket;

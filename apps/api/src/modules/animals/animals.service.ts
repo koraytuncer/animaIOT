@@ -162,7 +162,7 @@ export class AnimalsService {
       breed: dto.breed ?? existing.breed,
     };
     await this.assertTaxonomy(merged);
-    return this.animalModel.findByIdAndUpdate(id, dto, { new: true });
+    return this.animalModel.findByIdAndUpdate(id, dto, { returnDocument: 'after' });
   }
 
   async remove(id: string, userId: string) {

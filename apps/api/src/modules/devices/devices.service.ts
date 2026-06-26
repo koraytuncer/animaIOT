@@ -57,7 +57,7 @@ export class DevicesService {
       await this.farmsService.findOne(farmId, userId);
       updates.farmId = new Types.ObjectId(farmId);
     }
-    return this.deviceModel.findByIdAndUpdate(id, updates, { new: true });
+    return this.deviceModel.findByIdAndUpdate(id, updates, { returnDocument: 'after' });
   }
 
   async remove(id: string, userId: string) {
@@ -76,7 +76,7 @@ export class DevicesService {
     return this.deviceModel.findOneAndUpdate(
       { deviceCode },
       { lastSeenAt: new Date(), status: 'online' },
-      { new: true },
+      { returnDocument: 'after' },
     );
   }
 }

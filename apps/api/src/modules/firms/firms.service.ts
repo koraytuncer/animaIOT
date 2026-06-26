@@ -105,7 +105,7 @@ export class FirmsService {
 
   async updateSettings(firmaId: string, dto: UpdateFirmaSettingsDto) {
     const firma = await this.firmaModel.findByIdAndUpdate(firmaId, dto, {
-      new: true,
+      returnDocument: 'after',
     });
     if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
     return this.toProfile(firma);

@@ -1,0 +1,50 @@
+{
+  "firmware": {
+    "success": {
+      "uploaded": "Firmware yükləndi",
+      "deleted": "Firmware silindi",
+      "rolloutCreated": "Yayım yaradıldı"
+    },
+    "error": {
+      "notFound": "Firmware tapılmadı"
+    }
+  },
+  "users": {
+    "success": {
+      "created": "İstifadəçi yaradıldı",
+      "updated": "İstifadəçi yeniləndi",
+      "deleted": "İstifadəçi silindi"
+    },
+    "error": {
+      "notFound": "İstifadəçi tapılmadı"
+    }
+  },
+  "webhooks": {
+    "success": {
+      "created": "Webhook yaradıldı",
+      "updated": "Webhook yeniləndi",
+      "deleted": "Webhook silindi",
+      "tested": "Test sorğusu göndərildi"
+    },
+    "error": {
+      "notFound": "Webhook tapılmadı"
+    }
+  },
+  "settings": {
+    "success": {
+      "updated": "Tənzimləmələr yeniləndi",
+      "smtpUpdated": "SMTP tənzimləmələri yeniləndi",
+      "smtpTested": "Test e-poçtu göndərildi"
+    }
+  },
+  "gateways": {
+    "success": {
+      "created": "Gateway yaradıldı",
+      "updated": "Gateway yeniləndi",
+      "deleted": "Gateway silindi"
+    },
+    "error": {
+      "notFound": "Gateway tapılmadı"
+    }
+  }
+}

@@ -55,7 +55,7 @@ export class AdminService {
     const firma = await this.firmaModel.findByIdAndUpdate(
       id,
       { status: FirmaStatus.Active },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
     return firma;
@@ -63,7 +63,7 @@ export class AdminService {
 
   async updateFirm(id: string, dto: UpdateFirmDto) {
     const firma = await this.firmaModel.findByIdAndUpdate(id, dto, {
-      new: true,
+      returnDocument: 'after',
     });
     if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
     return firma;
@@ -76,7 +76,7 @@ export class AdminService {
         apiKey: `ak_${randomBytes(24).toString('hex')}`,
         webhookSecret: `whsec_${randomBytes(24).toString('hex')}`,
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
     return { apiKey: firma.apiKey, webhookSecret: firma.webhookSecret };
@@ -164,7 +164,7 @@ export class AdminService {
       updates.assignedToFirmId = new Types.ObjectId(dto.assignedToFirmId);
     }
     const device = await this.deviceModel.findByIdAndUpdate(id, updates, {
-      new: true,
+      returnDocument: 'after',
     });
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
     return device;
@@ -177,7 +177,7 @@ export class AdminService {
 
   async updateConfig(id: string, dto: DeviceConfigDto) {
     const device = await this.deviceModel.findByIdAndUpdate(id, dto, {
-      new: true,
+      returnDocument: 'after',
     });
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
     return device;
@@ -187,7 +187,7 @@ export class AdminService {
     const device = await this.deviceModel.findByIdAndUpdate(
       id,
       { firmwareVersion: dto.firmwareVersion },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
     return device;

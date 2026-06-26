@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { AccountType, ACCOUNT_TYPE_VALUES } from '@repo/types';
+import { AccountType, ACCOUNT_TYPE_VALUES, AdminRole, ADMIN_ROLE_VALUES } from '@repo/types';
 
 export type UserDocument = User & Document;
 
@@ -34,6 +34,18 @@ export class User {
   /** Yalnız company tipi kullanıcılar için bağlı olduğu firma. */
   @Prop({ type: Types.ObjectId, ref: 'Firma' })
   firmaId?: Types.ObjectId;
+
+  /** Admin kullanıcı rolü — yalnızca accountType='admin' olduğunda anlamlıdır. */
+  @Prop({ type: String, enum: ADMIN_ROLE_VALUES })
+  role?: AdminRole;
+
+  /** Hesap aktif mi (admin kullanıcılar için). */
+  @Prop({ default: true })
+  isActive: boolean;
+
+  /** Son giriş zamanı. */
+  @Prop()
+  lastLoginAt?: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

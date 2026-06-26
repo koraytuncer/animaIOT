@@ -1,0 +1,50 @@
+{
+  "firmware": {
+    "success": {
+      "uploaded": "Прошивка загружена",
+      "deleted": "Прошивка удалена",
+      "rolloutCreated": "Развёртывание создано"
+    },
+    "error": {
+      "notFound": "Прошивка не найдена"
+    }
+  },
+  "users": {
+    "success": {
+      "created": "Пользователь создан",
+      "updated": "Пользователь обновлён",
+      "deleted": "Пользователь удалён"
+    },
+    "error": {
+      "notFound": "Пользователь не найден"
+    }
+  },
+  "webhooks": {
+    "success": {
+      "created": "Вебхук создан",
+      "updated": "Вебхук обновлён",
+      "deleted": "Вебхук удалён",
+      "tested": "Тестовый запрос отправлен"
+    },
+    "error": {
+      "notFound": "Вебхук не найден"
+    }
+  },
+  "settings": {
+    "success": {
+      "updated": "Настройки обновлены",
+      "smtpUpdated": "Настройки SMTP обновлены",
+      "smtpTested": "Тестовое письмо отправлено"
+    }
+  },
+  "gateways": {
+    "success": {
+      "created": "Шлюз создан",
+      "updated": "Шлюз обновлён",
+      "deleted": "Шлюз удалён"
+    },
+    "error": {
+      "notFound": "Шлюз не найден"
+    }
+  }
+}

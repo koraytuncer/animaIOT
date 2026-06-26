@@ -89,7 +89,7 @@ export class AssignmentsService {
     return this.assignmentModel.findByIdAndUpdate(
       id,
       { endDate: new Date() },
-      { new: true },
+      { returnDocument: 'after' },
     );
   }
 }

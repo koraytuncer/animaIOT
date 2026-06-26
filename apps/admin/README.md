@@ -30,8 +30,35 @@ Admin paneli, AnimaIOT platformunun donanım üretimi, satışı ve entegrasyon 
 *   Her cihazın telemetri verisini nereye göndereceğini (`targetEndpoint`) ve haberleşme protokolünü (`http` veya `mqtt`) admin paneli üzerinden ayarlama.
 *   Bir parti cihaza toplu olarak hedef webhook veya MQTT sunucu bilgisi atama. Cihazlar bir sonraki açılışta bootstrap endpoint'imiz üzerinden bu yeni hedefleri otomatik öğrenirler.
 
-### 2.5 Dil Yapılandırması (i18n)
-*   Admin paneli sabit **Türkçe** dil ayarıyla çalışmaktadır ([index.ts](file:///c:/Users/user/Desktop/Github-Repo/animalOT/apps/admin/src/core/i18n/index.ts)).
+### 2.5 OTA & Firmware Yönetimi
+*   Firmware binary dosyalarının (.bin, .hex) yüklenmesi, versiyonlanması ve donanım tipine göre gruplanması.
+*   **Rollout (Kademeli Dağıtım)**: Güncellemeyi belirli firmalara veya cihaz gruplarına zamanlanmış olarak gönderme.
+*   Güncelleme geçmişi takibi: hangi cihaz güncellemeyi başarıyla aldı, hangisi başarısız oldu.
+
+### 2.6 Aktivite Logları (Audit Logs)
+*   Yönetim panelinde yapılan tüm işlemlerin (firma onayı, cihaz ataması, API anahtarı yenileme vb.) denetim günlüğü.
+*   Aksiyon tipi, yönetici kullanıcı ve tarih aralığına göre filtreleme.
+
+### 2.7 Ekip & Yetkiler (Admin User Management)
+*   Admin paneline erişimi olan sistem yöneticilerinin (SuperAdmin, Admin, Destek, Gözlemci) CRUD yönetimi.
+*   Rol tabanlı erişim kontrolü (RBAC) ile farklı yetki seviyeleri.
+
+### 2.8 Entegrasyonlar & Webhook'lar
+*   Sistem genelinde global webhook tanımları: URL, event seçimi, otomatik secret üretimi.
+*   Webhook teslimat logları: her gönderimin HTTP durum kodu, süre ve hata detayı.
+*   "Test Gönder" özelliği ile webhook bağlantısını doğrulama.
+
+### 2.9 Sistem Ayarları
+*   Platform genelinde geçerli parametreler: varsayılan gönderim aralığı, firma başına maks cihaz sayısı, oturum zaman aşımı.
+*   Alarm eşik değerleri: sıcaklık, nem ve pil seviyesi limitleri.
+*   SMTP/E-posta ayarları ve test e-postası gönderme.
+
+### 2.10 Gateway / Baz İstasyonu Yönetimi (Hazır — Pasif)
+*   LoRa gateway'lerin durum (Online/Offline/Bakım), sinyal kalitesi, konum ve bağlı cihaz bilgilerinin yönetimi.
+*   **Not**: Kod tam olarak yazılmıştır ancak sidebar menüsü ve route tanımları yorum satırında beklemektedir. Aktifleştirmek için `NavMain.tsx` ve `AppRoutes.tsx` dosyalarındaki ilgili satırların yorum işaretleri kaldırılmalıdır.
+
+### 2.11 Dil Yapılandırması (i18n)
+*   Admin paneli sabit **Türkçe** dil ayarıyla çalışmaktadır.
 *   Giriş, çıkış, tablolar, onay pencereleri ve arayüz butonları tamamen Türkçe yerelleştirmeyle tasarlanmıştır.
 
 ---
@@ -47,21 +74,49 @@ Admin Dashboard'un platform genelindeki operasyonel veri akışındaki yeri şu 
       │
       ├─► (Firmaya Cihaz Paketleri Atar) ──► [ Cihaz Kütüğü DB ] (Status: "assigned")
       │
-      └─► (Yeni Firmaları Onaylar) ────────► [ Firma Veritabanı ] (Status: "active")
+      ├─► (Yeni Firmaları Onaylar) ────────► [ Firma Veritabanı ] (Status: "active")
+      │
+      ├─► (Firmware Yükler & Dağıtır) ────► [ Firmware DB ] ──► [ Cihaz OTA ]
+      │
+      ├─► (Webhook Tanımlar) ──────────────► [ Webhook DB ] ──► [ Event Dispatch ]
+      │
+      └─► (Sistem Ayarları Günceller) ─────► [ Settings DB ]
 ```
 
 ---
 
-## 4. Geliştirme ve Çalıştırma
+## 4. Sidebar Menü Yapısı
 
-### 4.1 Kurulum Adımları
+```
+Menü
+├── Genel Bakış          /
+├── Cihazlar             /devices
+├── Firmalar             /firms
+├── Destek               /tickets
+
+Yönetim & Altyapı
+├── OTA & Firmware       /firmware
+├── (Gateway'ler)        /gateways       ← yorum satırı, aktifleştirmeye hazır
+├── Ekip & Yetkiler      /admin-users
+
+Sistem
+├── Aktivite Logları     /audit-logs
+├── Entegrasyonlar       /integrations
+├── Sistem Ayarları      /settings
+```
+
+---
+
+## 5. Geliştirme ve Çalıştırma
+
+### 5.1 Kurulum Adımları
 1.  Kök dizinde bağımlılıkları yükleyin:
     ```bash
     npm install
     ```
 2.  Gerekli olması durumunda `.env` yapılandırmasını yaparak `VITE_API_URL` değişkeninin NestJS API sunucusunu gösterdiğinden emin olun.
 
-### 4.2 Geliştirme Komutları
+### 5.2 Geliştirme Komutları
 ```bash
 # Geliştirme sunucusunu başlat (Vite)
 npm run dev
