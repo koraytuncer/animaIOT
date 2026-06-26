@@ -1,25 +1,25 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { PageHeader, DataTable, ConfirmDialog } from '@repo/ui';
 import { PAGE_META } from '@/components/common/pageMeta';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
 import { useFarms } from '@/features/farms/hooks/useFarms';
-import {
-  useDevices,
-  useCreateDevice,
-  useDeleteDevice,
-  useAssignDevice,
-  useActiveAssignments,
-  useEndAssignment,
-} from '../hooks/useDevices';
+import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
+import { ConfirmDialog, DataTable, PageHeader } from '@repo/ui';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AssignDeviceDialog } from '../components/AssignDeviceDialog';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceFormDialog } from '../components/DeviceFormDialog';
-import { AssignDeviceDialog } from '../components/AssignDeviceDialog';
+import {
+  useActiveAssignments,
+  useAssignDevice,
+  useCreateDevice,
+  useDeleteDevice,
+  useDevices,
+  useEndAssignment,
+} from '../hooks/useDevices';
 import type {
-  DeviceCreateValues,
   AssignmentFormValues,
+  DeviceCreateValues,
 } from '../schemas/deviceSchema';
-import { useActiveFarmScope } from '@/hooks/useActiveFarmScope';
 
 export function DevicesContainer() {
   const { t } = useTranslation('devices');
@@ -27,7 +27,6 @@ export function DevicesContainer() {
   const { data: devices = [], isError } = useDevices(farmId, queryOptions);
   const { data: animals = [] } = useAnimals(farmId, queryOptions);
   const { data: farms = [] } = useFarms();
-  const activeFarm = farms.find((farm) => farm._id === activeFarmId);
   const { data: activeAssignments = [] } = useActiveAssignments();
   const createDevice = useCreateDevice();
   const deleteDevice = useDeleteDevice();
@@ -89,18 +88,7 @@ export function DevicesContainer() {
     <div className="p-8">
       <PageHeader
         title={PAGE_META.devices.title}
-        subtitle={activeFarm?.name}
         description={PAGE_META.devices.description}
-        action={
-          activeFarmId ? (
-            <DeviceFormDialog
-              open={formOpen}
-              onOpenChange={setFormOpen}
-              loading={createDevice.isPending}
-              onCreate={handleCreate}
-            />
-          ) : null
-        }
       />
       {!hydrated ? (
         <p className="text-muted-foreground">{t('common:status.loading')}</p>
@@ -109,7 +97,19 @@ export function DevicesContainer() {
       ) : !activeFarmId ? (
         <p className="text-muted-foreground">{t('farms:selectFarm')}</p>
       ) : (
-        <DataTable columns={columns} data={devices} emptyMessage={t('empty')} />
+        <DataTable
+          columns={columns}
+          data={devices}
+          emptyMessage={t('empty')}
+          toolbarActions={
+            <DeviceFormDialog
+              open={formOpen}
+              onOpenChange={setFormOpen}
+              loading={createDevice.isPending}
+              onCreate={handleCreate}
+            />
+          }
+        />
       )}
       <AssignDeviceDialog
         open={assignDeviceId !== null}

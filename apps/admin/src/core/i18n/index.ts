@@ -18,7 +18,6 @@ const resources = {
         unassign: 'Kaldır',
         confirm: 'Onayla',
         dismiss: 'İptal',
-        cancel: 'İptal',
       },
       tooltip: {
         detail: 'Detay sayfasını aç',

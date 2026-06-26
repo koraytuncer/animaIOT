@@ -1,98 +1,163 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# AnimaIOT - NestJS REST API Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Bu dizin, **AnimaIOT / HeyeIO** platformunun tüm iş mantığını, veritabanı ilişkilerini, cihaz entegrasyonlarını ve veri yönetim süreçlerini barındıran **NestJS** backend API sunucusudur.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## 1. Genel Mimari ve Teknoloji Yığını
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+*   **Framework**: NestJS (TypeScript tabanlı, modüler yapı)
+*   **Veritabanı**:
+    *   **MongoDB**: Operasyonel veri saklama (Kullanıcılar, Çiftlikler, Hayvanlar, Cihaz Kütüğü vb.) için **Mongoose ODM** ile kullanılır.
+    *   **TimescaleDB**: Zaman serisi telemetri verilerinin yüksek performansla saklanması ve arşivlenmesi için altyapı sunar.
+*   **İletişim**: REST API (HTTP/HTTPS) ve IoT haberleşmesi için MQTT (entegrasyonu hazır).
+*   **Çoklu Dil (i18n)**: `nestjs-i18n` kütüphanesi ile tüm hata ve başarı mesajları 6 dilde (`tr`, `en`, `az`, `es`, `ru`, `de`) yönetilir.
 
-## Project setup
+---
 
-```bash
-$ npm install
+## 2. Modüller ve Özellikler
+
+API sunucusu, monorepo prensiplerine uygun olarak modüler bir şekilde tasarlanmıştır:
+
+### 2.1 auth (Kimlik Doğrulama)
+*   JWT tabanlı stateless kimlik doğrulama.
+*   Bireysel (`individual`), Kurumsal Firma (`company`) ve Sistem Yöneticisi (`admin`) olmak üzere 3 farklı hesap tipi desteği.
+*   Kullanıcının tercih ettiği dil (`language`) ve ülkenin (`country`) kayıt sırasında kaydedilmesi ve oturum açma sırasında istemciye döndürülmesi.
+
+### 2.2 cities (Çoklu Ülke ve Konum Yönetimi)
+*   Türkiye (TR), Azerbaycan (AZ), İspanya (ES), Rusya (RU) ve Almanya (DE) konum hiyerarşileri (İl/İlçe, Oblast/Rayon, Bölge/Eyalet vb.).
+*   ISO 3166-2 standardıyla uyumlu şehir kodları ve MongoDB üzerinde `{ countryCode: 1, code: 1 }` şeklinde tanımlanmış bileşik benzersiz dizin (compound unique index).
+*   Seçilen ülkeye göre filtreli konum taxonomy API'si (`GET /cities?country=TR`).
+
+### 2.3 farms (Çiftlik Yönetimi)
+*   Kullanıcı bazlı çiftlik oluşturma, güncelleme ve silme (CRUD).
+*   Çiftliğe şehir ve ilçe ataması yapıldığında, backend tarafında ilgili şehrin bağlı olduğu ülkenin otomatik olarak çözümlenerek `countryCode` alanına kaydedilmesi.
+
+### 2.4 animals (Hayvan Yönetimi)
+*   Hayvan envanteri yönetimi (tür, ırk, cinsiyet, doğum yılı, küpe no).
+*   Küpe numarası (`earTag`) bazında çiftlik genelinde benzersizlik kontrolü.
+*   Hayvan durum takibi: Aktif (`active`), Hasta (`sick`), Satıldı (`sold`), Ölü (`dead`).
+
+### 2.5 devices (Cihaz Kütüğü)
+*   Sistem yöneticisi (SuperAdmin) kontrolündeki ana cihaz kütüğü.
+*   STM32 işlemci seri numaralarından türetilen benzersiz `deviceCode` ve sahiplenme için tek kullanımlık `claimToken` verileri.
+*   Cihaz yaşam döngüsü durumları: `produced` (üretildi), `shipped` (sevk edildi), `assigned` (firmaya atandı), `pending` (künye bekleniyor), `active` (aktif), `blocked` (engellendi), `retired` (emekli).
+
+### 2.6 assignments (Cihaz-Hayvan Atamaları)
+*   Cihazların hayvanlara atanması ve atamalarının sonlandırılması.
+*   Cihazın hayvana atanmasıyla birlikte cihaz durumunun otomatik olarak `active` yapılması.
+*   Atama geçmişinin (tarih, sonlanma nedeni vb.) veritabanında saklanması.
+
+### 2.7 telemetry (IoT Telemetri Ingestion)
+*   IoT cihazlarından veya lokal agent'lardan gelen canlı sensör verilerinin (adım sayısı, vücut sıcaklığı, nabız, kan oksijeni, aktivite, pil seviyesi vb.) kabul edildiği yüksek hacimli HTTP endpoint'leri.
+*   Gelen verilerin doğrulanması, TimescaleDB/MongoDB ortamlarına kaydedilmesi ve kurumsal firmaların kayıtlı webhook adreslerine anlık olarak yönlendirilmesi.
+
+### 2.8 firms (Firma Yönetimi)
+*   Kurumsal firmaların API Key ve Webhook Secret yönetimi.
+*   Webhook URL kaydı ve API üzerinden firma dış yazılımlarının doğrulanması (HMAC-SHA256 imzalı istekler).
+*   Firma sürü yönetim yazılımlarının doğrudan atama yapabilmesi için API Key doğrulamalı `/api/assignments/firm` endpoint'i.
+
+### 2.9 bootstrap (Cihaz Yapılandırma Öğrenme)
+*   Fabrikadan çıkan tüm cihazların ilk açılışta veya ağ değişikliğinde bağlandığı ortak endpoint.
+*   Cihazların hangi telemetri sunucusuna (`targetEndpoint`) ve hangi protokol ile veri göndereceğini dinamik olarak öğrenmesini sağlar.
+
+### 2.10 ota (Firmware Güncelleme)
+*   Cihazların güncel firmware versiyonlarını sorgulayabileceği ve yeni binary dosyalarını çekebileceği OTA (Over-the-Air) altyapısı.
+
+---
+
+## 3. Sistem Veri Akışları (Data Flows)
+
+Platformun IoT cihazları, lokal agent'lar ve kurumsal sistemlerle olan temel veri akış diyagramları ve senaryoları aşağıda açıklanmıştır:
+
+### 3.1 Telemetri Veri Akışı
+Cihazların sahadan topladığı verilerin buluta ve üçüncü taraf firmalara ulaşma akışıdır:
+
+```
+[ IoT Cihazı ] (STM32 + LoRa/WiFi)
+      │
+      ▼ (HTTP POST / Telemetri Paketi)
+[ Lokal Agent (Çiftlik İçi PC) ] (SQLite / İnternet yokken tamponlama)
+      │
+      ▼ (Bulut API - HTTP POST /api/telemetry)
+[ Bulut API Sunucusu (NestJS) ]
+      │
+      ├─► [ Operasyonel / Zaman Serisi DB ] (MongoDB / TimescaleDB)
+      │
+      ├─► [ Canlı Dashboard Grafikleri ] (Zustand & React Query ile Arayüz)
+      │
+      └─► [ Firma Webhook Gönderimi ] (İmzalı HTTPS POST + HMAC-SHA256)
+                │
+                ▼
+          [ Firma Sürü Yazılımı ]
 ```
 
-## Compile and run the project
+### 3.2 Bootstrap Akışı
+Yeni üretilen veya konfigürasyonu sıfırlanan bir cihazın ağa katılım akışıdır:
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```
+[ Cihaz Açılışı ]
+      │
+      ▼ (POST /api/bootstrap { deviceCode, claimToken })
+[ Bootstrap Servisi ]
+      │
+      ├─► Cihazın durumunu ve geçerliliğini kontrol et
+      ├─► Cihaz bir firmaya atanmışsa firmanın webhook endpoint'ini oku
+      │
+      ▼ (Yanıt: targetEndpoint, targetType, intervalSec)
+[ Cihaz Ayarları Kaydeder ] ──► (Artık telemetrileri bu adrese gönderir)
 ```
 
-## Run tests
+### 3.3 QR Kod / Manuel Cihaz Sahiplenme (Claim) Akışı
+Bireysel çiftçinin satın aldığı cihazı kendi sistemine bağlama akışıdır:
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```
+[ Çiftçi Kamerası ] ──► (QR okur: "deviceCode:claimToken")
+      │
+      ▼ (Mobil/Web Arayüz üzerinden POST /api/claim)
+[ Claim Modülü ]
+      │
+      ├─► Token doğruluğunu ve cihazın boşta olup olmadığını kontrol et
+      ├─► Cihazı kullanıcının çiftliğine bağla
+      ├─► claimToken değerini geçersiz kıl (Tek kullanımlık güvenlik)
+      │
+      ▼ (Durum: "shipped/assigned" ──► "pending" veya "active")
+[ Cihaz Kullanıcı Envanterinde Görünür ]
 ```
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## 4. Kurulum ve Çalıştırma
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 4.1 Ön Gereksinimler
+*   Node.js v20+
+*   Çalışır durumda bir MongoDB sunucusu
+*   Redis sunucusu (isteğe bağlı, şema hazır)
+
+### 4.2 Kurulum Adımları
+1.  Bu dizin içerisindeki `.env.example` dosyasını `.env` olarak kopyalayın:
+    ```bash
+    cp .env.example .env
+    ```
+2.  `.env` dosyasındaki `MONGO_URI`, `JWT_SECRET` ve diğer yapılandırma parametrelerini kendi ortamınıza göre düzenleyin.
+3.  Monorepo kök dizininde bağımlılıkları yükleyin:
+    ```bash
+    npm install
+    ```
+
+### 4.3 Çalıştırma Komutları
+API sunucusunu geliştirmek veya canlıda çalıştırmak için aşağıdaki komutları kullanabilirsiniz:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Geliştirme modu (Watch mode)
+npm run start:dev
+
+# Üretim ortamı için derleme (Build)
+npm run build
+
+# Üretim modunda çalıştırma
+npm run start:prod
+
+# Veritabanı Migration/Seed çalıştırma
+npm run migrate
 ```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).

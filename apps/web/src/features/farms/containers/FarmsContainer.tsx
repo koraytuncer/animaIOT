@@ -57,22 +57,26 @@ export function FarmsContainer() {
       <PageHeader
         title={t('title')}
         description={t('description')}
-        action={
-          <FarmFormDialog
-            open={formOpen}
-            onOpenChange={handleFormOpenChange}
-            farm={editFarm}
-            loading={isSaving}
-            onCreateOpen={() => setEditFarm(null)}
-            onCreate={handleCreate}
-            onUpdate={handleUpdate}
-          />
-        }
       />
       {isError ? (
         <p className="text-destructive">{t('common:status.unexpectedError')}</p>
       ) : (
-        <DataTable columns={columns} data={farms} emptyMessage={t('empty')} />
+        <DataTable
+          columns={columns}
+          data={farms}
+          emptyMessage={t('empty')}
+          toolbarActions={
+            <FarmFormDialog
+              open={formOpen}
+              onOpenChange={handleFormOpenChange}
+              farm={editFarm}
+              loading={isSaving}
+              onCreateOpen={() => setEditFarm(null)}
+              onCreate={handleCreate}
+              onUpdate={handleUpdate}
+            />
+          }
+        />
       )}
       <ConfirmDialog
         open={deleteId !== null}

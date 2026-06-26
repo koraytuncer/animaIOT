@@ -1,6 +1,10 @@
-import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Cpu, Pencil } from 'lucide-react';
+import {
+  DEVICE_PROTOCOL_LABEL,
+  DEVICE_TARGET_TYPE_LABEL,
+  FIRMWARE_MODE_LABEL,
+} from '@/lib/labels';
+import { firmDetailPath } from '@/routes/paths';
+import { DeviceProtocol } from '@repo/types';
 import {
   Button,
   Dialog,
@@ -10,16 +14,11 @@ import {
   DialogTitle,
   Skeleton,
 } from '@repo/ui';
-import { DeviceProtocol } from '@repo/types';
-import {
-  DEVICE_PROTOCOL_LABEL,
-  DEVICE_TARGET_TYPE_LABEL,
-  FIRMWARE_MODE_LABEL,
-} from '@/lib/labels';
-import { firmDetailPath } from '@/routes/paths';
-import { DeviceStatusBadge } from './DeviceStatusBadge';
+import { Building2, Cpu, Globe, Pencil, Radio } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useDeviceDetail } from '../hooks/useDevices';
 import type { AdminDevice } from '../types/deviceTypes';
+import { DeviceStatusBadge } from './DeviceStatusBadge';
 
 interface DeviceDetailDialogProps {
   open: boolean;
@@ -27,26 +26,6 @@ interface DeviceDetailDialogProps {
   device: AdminDevice | null;
   /** Verilirse footer'da "Düzenle" düğmesi gösterilir */
   onEdit?: (device: AdminDevice) => void;
-}
-
-// Tek bir etiket/değer hücresi
-function Field({
-  label,
-  value,
-  children,
-  full,
-}: {
-  label: string;
-  value?: string;
-  children?: ReactNode;
-  full?: boolean;
-}) {
-  return (
-    <div className={full ? 'sm:col-span-2' : undefined}>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <div className="mt-0.5 text-sm font-medium">{children ?? value ?? '—'}</div>
-    </div>
-  );
 }
 
 export function DeviceDetailDialog({
@@ -63,13 +42,117 @@ export function DeviceDetailDialog({
   const animal = data?.animal ?? null;
   const firma = current?.assignedToFirmId ?? null;
 
+  // JSON benzeri konfigürasyon yapısı. Düzenlemesi ve okunması çok kolay.
+  const sections = current
+    ? [
+        {
+          title: 'Cihaz & Yazılım',
+          icon: Cpu,
+          gridCols: 'grid-cols-2 sm:grid-cols-4',
+          fields: [
+            { label: 'Firmware', value: current.firmwareVersion ?? '—' },
+            { label: 'Firmware Modu', value: FIRMWARE_MODE_LABEL[current.firmwareMode] },
+            { label: 'Gönderim Aralığı', value: `${current.intervalSec} sn` },
+            {
+              label: 'OTA',
+              children: current.otaEnabled ? (
+                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Etkin
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
+                  Pasif
+                </span>
+              ),
+            },
+          ],
+        },
+        {
+          title: 'Haberleşme & Entegrasyon',
+          icon: Globe,
+          gridCols: 'grid-cols-2',
+          fields: [
+            { label: 'Protokol', value: DEVICE_PROTOCOL_LABEL[current.protocol] },
+            { label: 'Hedef Tipi', value: DEVICE_TARGET_TYPE_LABEL[current.targetType] },
+            {
+              label: 'Hedef Endpoint',
+              full: true,
+              children: (
+                <span className="break-all font-mono text-xs text-muted-foreground">
+                  {current.targetEndpoint || '—'}
+                </span>
+              ),
+            },
+          ],
+        },
+        ...(current.protocol === DeviceProtocol.Lora
+          ? [
+              {
+                title: 'LoRa Parametreleri',
+                icon: Radio,
+                iconClass: 'text-blue-500 animate-pulse',
+                gridCols: 'grid-cols-3',
+                fields: [
+                  { label: 'LoRa Gateway', value: current.lora?.gateway || '—' },
+                  {
+                    label: 'Frekans',
+                    value: current.lora?.frequency ? `${current.lora.frequency} MHz` : '—',
+                  },
+                  {
+                    label: 'Spreading Factor',
+                    value: current.lora?.spreadingFactor?.toString() ?? '—',
+                  },
+                ],
+              },
+            ]
+          : []),
+        {
+          title: 'Sahiplik & Atamalar',
+          icon: Building2,
+          gridCols: 'grid-cols-2',
+          fields: [
+            {
+              label: 'Firma',
+              children: firma ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0 text-left text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  onClick={() => {
+                    onOpenChange(false);
+                    navigate(firmDetailPath(firma._id));
+                  }}
+                >
+                  {firma.name}
+                </Button>
+              ) : (
+                <span className="text-muted-foreground font-normal">Atanmamış</span>
+              ),
+            },
+            {
+              label: 'Hayvan',
+              children: animal ? (
+                <span className="text-sm font-semibold">
+                  {animal.earTag}{animal.name ? ` · ${animal.name}` : ''}
+                </span>
+              ) : (
+                <span className="text-muted-foreground font-normal">Aktif atama yok</span>
+              ),
+            },
+          ],
+        },
+      ]
+    : [];
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 p-0 sm:max-w-xl">
         {/* Başlık */}
         <DialogHeader className="flex flex-row items-center gap-3 border-b border-border/60 p-5">
-          <div className="flex size-10 items-center justify-center rounded-md bg-muted">
-            <Cpu className="size-5 text-muted-foreground" />
+          <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <Cpu className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
             <DialogTitle className="truncate font-mono text-base">
@@ -81,65 +164,48 @@ export function DeviceDetailDialog({
         </DialogHeader>
 
         {/* Bilgiler */}
-        <div className="p-5">
+        <div className="p-5 max-h-[75vh] overflow-y-auto">
           {isLoading && !data ? (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <Skeleton key={i} className="h-9 w-full" />
-              ))}
+            <div className="space-y-4">
+              <Skeleton className="h-28 w-full rounded-lg" />
+              <Skeleton className="h-28 w-full rounded-lg" />
             </div>
           ) : current ? (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-              <Field label="Firmware" value={current.firmwareVersion ?? '—'} />
-              <Field label="Firmware Modu" value={FIRMWARE_MODE_LABEL[current.firmwareMode]} />
-              <Field label="Protokol" value={DEVICE_PROTOCOL_LABEL[current.protocol]} />
-              <Field label="Hedef Tipi" value={DEVICE_TARGET_TYPE_LABEL[current.targetType]} />
-              <Field label="Gönderim Aralığı" value={`${current.intervalSec} sn`} />
-              <Field label="OTA" value={current.otaEnabled ? 'Etkin' : 'Pasif'} />
-              <Field label="Hedef Endpoint" full>
-                <span className="break-all font-mono text-xs">
-                  {current.targetEndpoint || '—'}
-                </span>
-              </Field>
-              <Field label="Firma">
-                {firma ? (
-                  <button
-                    type="button"
-                    className="text-primary underline-offset-4 hover:underline"
-                    onClick={() => {
-                      onOpenChange(false);
-                      navigate(firmDetailPath(firma._id));
-                    }}
+            <div className="space-y-4">
+              {sections.map((section, sIdx) => {
+                const Icon = section.icon;
+                return (
+                  <div
+                    key={sIdx}
+                    className="rounded-lg border border-border bg-card p-4 space-y-3.5"
                   >
-                    {firma.name}
-                  </button>
-                ) : (
-                  <span className="text-muted-foreground">Atanmamış</span>
-                )}
-              </Field>
-              <Field
-                label="Hayvan"
-                value={
-                  animal
-                    ? `${animal.earTag}${animal.name ? ` · ${animal.name}` : ''}`
-                    : 'Aktif atama yok'
-                }
-              />
+                    {/* Bölüm Başlığı */}
+                    <div className="flex items-center gap-1.5 border-b border-border/50 pb-2">
+                      <Icon className={`size-4 text-muted-foreground ${section.iconClass || ''}`} />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {section.title}
+                      </h4>
+                    </div>
 
-              {/* LoRa — yalnızca protokol LoRa ise */}
-              {current.protocol === DeviceProtocol.Lora && (
-                <>
-                  <Field label="LoRa Gateway" value={current.lora?.gateway || '—'} />
-                  <Field
-                    label="Frekans"
-                    value={current.lora?.frequency ? `${current.lora.frequency} MHz` : '—'}
-                  />
-                  <Field
-                    label="Spreading Factor"
-                    value={current.lora?.spreadingFactor?.toString() ?? '—'}
-                  />
-                </>
-              )}
+                    {/* Alanlar Izgarası */}
+                    <div className={`grid gap-x-4 gap-y-3.5 ${section.gridCols}`}>
+                      {section.fields.map((field, fIdx) => (
+                        <div
+                          key={fIdx}
+                          className={field.full ? 'col-span-2' : ''}
+                        >
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/75">
+                            {field.label}
+                          </span>
+                          <div className="mt-0.5 text-sm font-semibold text-foreground">
+                            {field.children ?? field.value ?? '—'}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           ) : null}
         </div>

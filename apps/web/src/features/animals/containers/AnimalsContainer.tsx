@@ -94,8 +94,19 @@ export function AnimalsContainer() {
         title={PAGE_META.animals.title}
         subtitle={activeFarm?.name}
         description={PAGE_META.animals.description}
-        action={
-          activeFarmId ? (
+      />
+      {!hydrated ? (
+        <p className="text-muted-foreground">{t('common:status.loading')}</p>
+      ) : isError ? (
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
+      ) : !activeFarmId ? (
+        <p className="text-muted-foreground">{t('farms:selectFarm')}</p>
+      ) : (
+        <DataTable
+          columns={columns}
+          data={animals}
+          emptyMessage={t('empty')}
+          toolbarActions={
             <AnimalFormDialog
               open={formOpen}
               onOpenChange={handleFormOpenChange}
@@ -106,17 +117,8 @@ export function AnimalsContainer() {
               onCreate={handleCreate}
               onUpdate={handleUpdate}
             />
-          ) : null
-        }
-      />
-      {!hydrated ? (
-        <p className="text-muted-foreground">{t('common:status.loading')}</p>
-      ) : isError ? (
-        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
-      ) : !activeFarmId ? (
-        <p className="text-muted-foreground">{t('farms:selectFarm')}</p>
-      ) : (
-        <DataTable columns={columns} data={animals} emptyMessage={t('empty')} />
+          }
+        />
       )}
       <ConfirmDialog
         open={deleteId !== null}

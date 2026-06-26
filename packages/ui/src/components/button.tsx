@@ -1,6 +1,6 @@
-import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
+import * as React from "react"
 
 import { cn } from "../lib/utils"
 
@@ -38,21 +38,10 @@ const buttonVariants = cva(
   }
 )
 
-type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>
 
-const ButtonDefaultsContext = React.createContext<ButtonSize | undefined>(undefined)
 
-function ButtonDefaults({
-  size,
-  children,
-}: {
-  size?: ButtonSize
-  children: React.ReactNode
-}) {
-  return (
-    <ButtonDefaultsContext.Provider value={size}>{children}</ButtonDefaultsContext.Provider>
-  )
-}
+
+
 
 function Button({
   className,
@@ -64,8 +53,7 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
-  const defaultSize = React.useContext(ButtonDefaultsContext)
-  const size = sizeProp ?? defaultSize ?? "default"
+  const size = sizeProp ??  "default"
   const Comp = asChild ? Slot.Root : "button"
 
   return (
@@ -79,4 +67,5 @@ function Button({
   )
 }
 
-export { Button, ButtonDefaults, buttonVariants }
+export { Button, buttonVariants }
+
