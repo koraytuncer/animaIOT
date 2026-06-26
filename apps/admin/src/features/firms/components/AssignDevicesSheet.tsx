@@ -12,6 +12,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@repo/ui';
+import { DeviceStatusBadge } from '@/features/devices/components/DeviceStatusBadge';
+import { DEVICE_PROTOCOL_LABEL } from '@/lib/labels';
 import type { AdminDevice } from '@/features/devices/types/deviceTypes';
 
 interface AssignDevicesSheetProps {
@@ -62,7 +64,7 @@ export function AssignDevicesSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="inset-y-3 right-3 h-auto gap-0 rounded-md p-0 sm:max-w-md" side="right">
+      <SheetContent className="inset-y-3 right-3 h-auto gap-0 rounded-md p-0 sm:max-w-xl" side="right">
         <SheetHeader>
           <SheetTitle>Cihaz Ata</SheetTitle>
           <SheetDescription>
@@ -106,7 +108,8 @@ export function AssignDevicesSheet({
                 {filtered.map((device) => (
                   <li
                     key={device._id}
-                    className="flex cursor-pointer items-center gap-3 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:bg-muted/50"
+                    className="flex cursor-pointer items-center gap-3 rounded-md border px-3 py-3 transition-colors hover:bg-muted/50 data-[selected=true]:border-primary/50 data-[selected=true]:bg-primary/5"
+                    data-selected={selected.has(device._id)}
                     onClick={() => toggle(device._id)}
                   >
                     <Checkbox
@@ -114,10 +117,17 @@ export function AssignDevicesSheet({
                       onCheckedChange={() => toggle(device._id)}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{device.deviceCode}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {device.firmwareVersion ?? '—'}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-sm font-medium">{device.deviceCode}</p>
+                        <DeviceStatusBadge status={device.status} />
+                      </div>
+                      <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                        <span>{DEVICE_PROTOCOL_LABEL[device.protocol]}</span>
+                        <span className="text-border">•</span>
+                        <span>FW {device.firmwareVersion ?? '—'}</span>
+                        <span className="text-border">•</span>
+                        <span>{device.intervalSec} sn</span>
+                      </div>
                     </div>
                   </li>
                 ))}

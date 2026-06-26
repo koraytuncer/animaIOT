@@ -155,7 +155,9 @@ export function DeviceFormSheet({
                       </FormItem>
                     )}
                   />
-                  <FormField
+                  
+                </div>
+                <FormField
                     control={form.control}
                     name="status"
                     render={({ field }) => (
@@ -179,7 +181,6 @@ export function DeviceFormSheet({
                       </FormItem>
                     )}
                   />
-                </div>
               </section>
 
               {/* Haberleşme */}

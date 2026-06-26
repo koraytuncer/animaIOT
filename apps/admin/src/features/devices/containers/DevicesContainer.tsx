@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
+import { DeviceDetailDialog } from '../components/DeviceDetailDialog';
 import {
   useCreateDevice,
   useDeleteDevice,
@@ -12,10 +12,8 @@ import {
 } from '../hooks/useDevices';
 import type { AdminDevice } from '../types/deviceTypes';
 import type { DeviceCreateInput } from '../schemas/deviceSchema';
-import { deviceDetailPath } from '@/routes/paths';
 
 export function DevicesContainer() {
-  const navigate = useNavigate();
   const { data: devices = [], isError } = useDevices();
   const createDevice = useCreateDevice();
   const updateDevice = useUpdateDevice();
@@ -23,6 +21,7 @@ export function DevicesContainer() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editDevice, setEditDevice] = useState<AdminDevice | null>(null);
+  const [detailDevice, setDetailDevice] = useState<AdminDevice | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [bulkDeleteIds, setBulkDeleteIds] = useState<string[] | null>(null);
 
@@ -58,7 +57,7 @@ export function DevicesContainer() {
   }
 
   const columns = createDeviceColumns({
-    onDetail: (id) => navigate(deviceDetailPath(id)),
+    onDetail: setDetailDevice,
     onEdit: (device) => {
       setEditDevice(device);
       setFormOpen(true);
@@ -103,6 +102,15 @@ export function DevicesContainer() {
         loading={isSaving}
         onCreate={handleCreate}
         onUpdate={handleUpdate}
+      />
+      <DeviceDetailDialog
+        open={detailDevice !== null}
+        onOpenChange={(open) => !open && setDetailDevice(null)}
+        device={detailDevice}
+        onEdit={(device) => {
+          setEditDevice(device);
+          setFormOpen(true);
+        }}
       />
       <ConfirmDialog
         open={deleteId !== null}

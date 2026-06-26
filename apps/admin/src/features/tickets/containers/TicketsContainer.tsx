@@ -1,22 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   DataTable,
   PageHeader,
   Skeleton,
 } from '@repo/ui';
 import { createTicketColumns } from '../components/TicketColumns';
-import { TicketRespondDialog } from '../components/TicketRespondDialog';
-import { useRespondTicket, useTickets } from '../hooks/useTickets';
-import type { AdminTicket } from '../types/ticketTypes';
+import { useTickets } from '../hooks/useTickets';
+import { ticketDetailPath } from '@/routes/paths';
 
 export function TicketsContainer() {
+  const navigate = useNavigate();
   const { data: tickets = [], isLoading, isError } = useTickets();
-  const respondTicket = useRespondTicket();
-  const [activeTicket, setActiveTicket] = useState<AdminTicket | null>(null);
 
   const columns = useMemo(
-    () => createTicketColumns({ onRespond: setActiveTicket }),
-    [],
+    () => createTicketColumns({ onDetail: (ticket) => navigate(ticketDetailPath(ticket._id)) }),
+    [navigate],
   );
 
   return (
@@ -37,20 +36,6 @@ export function TicketsContainer() {
           emptyMessage="Açık destek talebi yok."
         />
       )}
-
-      <TicketRespondDialog
-        ticket={activeTicket}
-        open={activeTicket !== null}
-        onOpenChange={(open) => !open && setActiveTicket(null)}
-        loading={respondTicket.isPending}
-        onSubmit={(input) => {
-          if (!activeTicket) return;
-          respondTicket.mutate(
-            { id: activeTicket._id, input },
-            { onSuccess: () => setActiveTicket(null) },
-          );
-        }}
-      />
     </div>
   );
 }

@@ -1,11 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { UnassignReason } from '@repo/types';
 import { devicesService } from '../services/devicesService';
 import type {
-  DeviceConfigInput,
   DeviceCreateInput,
   DeviceUpdateInput,
-  FirmwareUpdateInput,
 } from '../schemas/deviceSchema';
 import { FIRMS_KEY, firmDetailKey } from '@/features/firms/hooks/useFirms';
 
@@ -69,39 +66,15 @@ export function useDeleteDevice() {
   });
 }
 
-export function useUpdateDeviceConfig() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: DeviceConfigInput }) =>
-      devicesService.updateConfig(id, input),
-    onSuccess: (_data, { id }) => {
-      qc.invalidateQueries({ queryKey: deviceDetailKey(id) });
-      qc.invalidateQueries({ queryKey: DEVICES_KEY });
-    },
-  });
-}
-
-export function useUpdateDeviceFirmware() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: FirmwareUpdateInput }) =>
-      devicesService.updateFirmware(id, input),
-    onSuccess: (_data, { id }) => {
-      qc.invalidateQueries({ queryKey: deviceDetailKey(id) });
-      qc.invalidateQueries({ queryKey: DEVICES_KEY });
-    },
-  });
-}
-
 export function useUnassignDeviceFromFirm() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, reason, firmId }: { id: string; reason: UnassignReason; firmId: string }) =>
-      devicesService.unassignFromFirm(id, reason),
+    mutationFn: ({ id }: { id: string; firmId: string }) =>
+      devicesService.unassignFromFirm(id),
     onSuccess: (_data, { id, firmId }) => {
       qc.invalidateQueries({ queryKey: DEVICES_KEY });
-      qc.invalidateQueries({ queryKey: firmDetailKey(firmId) });
       qc.invalidateQueries({ queryKey: deviceDetailKey(id) });
+      qc.invalidateQueries({ queryKey: firmDetailKey(firmId) });
       qc.invalidateQueries({ queryKey: FIRMS_KEY });
     },
   });

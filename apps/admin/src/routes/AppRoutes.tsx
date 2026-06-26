@@ -7,8 +7,8 @@ import { DashboardContainer } from '@/features/dashboard/containers/DashboardCon
 import { FirmsContainer } from '@/features/firms/containers/FirmsContainer';
 import { FirmDetailContainer } from '@/features/firms/containers/FirmDetailContainer';
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
-import { DeviceDetailContainer } from '@/features/devices/containers/DeviceDetailContainer';
 import { TicketsContainer } from '@/features/tickets/containers/TicketsContainer';
+import { TicketDetailContainer } from '@/features/tickets/containers/TicketDetailContainer';
 import { AccountContainer } from '@/features/account/containers/AccountContainer';
 import { ROUTES } from './paths';
 
@@ -30,8 +30,8 @@ export function AppRoutes() {
         <Route path={ROUTES.firms} element={<FirmsContainer />} />
         <Route path={ROUTES.firmDetail} element={<FirmDetailContainer />} />
         <Route path={ROUTES.devices} element={<DevicesContainer />} />
-        <Route path={ROUTES.deviceDetail} element={<DeviceDetailContainer />} />
         <Route path={ROUTES.tickets} element={<TicketsContainer />} />
+        <Route path={ROUTES.ticketDetail} element={<TicketDetailContainer />} />
         <Route path={ROUTES.account} element={<AccountContainer />} />
       </Route>
 

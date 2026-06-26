@@ -1,5 +1,4 @@
 import { http } from '@/core/api/http';
-import type { UnassignReason } from '@repo/types';
 import type { AdminDevice, DeviceDetail } from '../types/deviceTypes';
 import type {
   DeviceConfigInput,
@@ -43,8 +42,8 @@ export const devicesService = {
     return data;
   },
 
-  unassignFromFirm: async (id: string, reason: UnassignReason): Promise<AdminDevice> => {
-    const { data } = await http.post<AdminDevice>(`/admin/devices/${id}/unassign`, { reason });
+  unassignFromFirm: async (id: string): Promise<AdminDevice> => {
+    const { data } = await http.post<AdminDevice>(`/admin/devices/${id}/unassign`, {});
     return data;
   },
 };

@@ -5,9 +5,9 @@ export const ROUTES = {
   firms: '/firms',
   firmDetail: '/firms/:id',
   devices: '/devices',
-  deviceDetail: '/devices/:id',
   tickets: '/tickets',
+  ticketDetail: '/tickets/:id',
 } as const;
 
 export const firmDetailPath = (id: string) => `/firms/${id}`;
-export const deviceDetailPath = (id: string) => `/devices/${id}`;
+export const ticketDetailPath = (id: string) => `/tickets/${id}`;

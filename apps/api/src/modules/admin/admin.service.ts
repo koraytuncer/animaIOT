@@ -103,7 +103,8 @@ export class AdminService {
     }
 
     device.assignedToFirmId = undefined;
-    device.unassignReason = dto.reason;
+    // Neden opsiyonel — yalnizca gonderildiyse kaydet
+    if (dto.reason) device.unassignReason = dto.reason;
     device.unassignedAt = new Date();
     await device.save();
 

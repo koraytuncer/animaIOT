@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Building2, CheckCircle, Link2, RefreshCw } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { CheckCircle, Link2, RefreshCw, Unlink } from 'lucide-react';
 import {
   Button,
   Card,
@@ -12,13 +12,19 @@ import {
   Input,
   Label,
   Skeleton,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@repo/ui';
 import { FirmaStatus } from '@repo/types';
+import { DetailPageLayout } from '@/components/common/DetailPageLayout';
 import { FirmConfigTemplateForm } from '../components/FirmConfigTemplateForm';
 import { FirmaStatusBadge } from '../components/FirmaStatusBadge';
+import { FirmInfoCard } from '../components/FirmInfoCard';
 import { AssignDevicesSheet } from '../components/AssignDevicesSheet';
-import { UnassignDeviceDialog } from '../components/UnassignDeviceDialog';
 import { createDeviceColumns } from '@/features/devices/components/DeviceColumns';
+import { DeviceDetailDialog } from '@/features/devices/components/DeviceDetailDialog';
 import { useUnassignedDevices, useUnassignDeviceFromFirm } from '@/features/devices/hooks/useDevices';
 import type { AdminDevice } from '@/features/devices/types/deviceTypes';
 import {
@@ -29,11 +35,10 @@ import {
   useUpdateFirm,
   useUpdateFirmConfig,
 } from '../hooks/useFirms';
-import { ROUTES, deviceDetailPath } from '@/routes/paths';
+import { ROUTES } from '@/routes/paths';
 
 export function FirmDetailContainer() {
   const { id = '' } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { data, isLoading } = useFirmDetail(id);
   const { data: unassignedDevices = [] } = useUnassignedDevices();
   const approveFirm = useApproveFirm();
@@ -45,13 +50,19 @@ export function FirmDetailContainer() {
   const [assignOpen, setAssignOpen] = useState(false);
   const [regenOpen, setRegenOpen] = useState(false);
   const [unassignTarget, setUnassignTarget] = useState<AdminDevice | null>(null);
+  const [detailDevice, setDetailDevice] = useState<AdminDevice | null>(null);
+  const [bulkUnassign, setBulkUnassign] = useState<{ ids: string[]; clear: () => void } | null>(
+    null,
+  );
 
   if (isLoading) {
     return (
       <div className="space-y-6 p-6 lg:p-8">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-64 w-full" />
+        <div className="flex flex-col gap-6 lg:flex-row">
+          <Skeleton className="h-[420px] w-full lg:w-80" />
+          <Skeleton className="h-[420px] flex-1" />
+        </div>
       </div>
     );
   }
@@ -59,42 +70,22 @@ export function FirmDetailContainer() {
 
   const { firma, devices } = data;
 
-  const infoRows = [
-    { label: 'E-posta', value: firma.email },
-    { label: 'Telefon', value: firma.phone },
-    { label: 'Yetkili', value: firma.contactName },
-    { label: 'Vergi No', value: firma.taxNumber },
-    { label: 'Vergi Dairesi', value: firma.taxOffice },
-    { label: 'Şehir', value: firma.city },
-  ];
-
   const deviceColumns = createDeviceColumns({
-    onDetail: (deviceId) => navigate(deviceDetailPath(deviceId)),
+    onDetail: setDetailDevice,
     onUnassign: (device) => setUnassignTarget(device),
   });
 
   return (
-    <div className="space-y-6 p-6 lg:p-8">
-      {/* Üst başlık şeridi */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(ROUTES.firms)}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div className="flex size-11 items-center justify-center rounded-md bg-muted">
-          <Building2 className="size-5 text-muted-foreground" />
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="truncate text-xl font-semibold">{firma.name}</h1>
-            <FirmaStatusBadge status={firma.status} />
-          </div>
-          <p className="truncate text-sm text-muted-foreground">{firma.email}</p>
-        </div>
-        <div className="ml-auto flex flex-wrap gap-2">
+    <DetailPageLayout
+      title="Firma Detayı"
+      backTo={ROUTES.firms}
+      badge={<FirmaStatusBadge status={firma.status} />}
+      sidebar={
+        <>
+          <FirmInfoCard firma={firma} />
           {firma.status === FirmaStatus.Pending && (
             <Button
-              size="sm"
-              className="gap-2"
+              className="w-full gap-2"
               disabled={approveFirm.isPending}
               onClick={() => approveFirm.mutate(id)}
             >
@@ -102,93 +93,98 @@ export function FirmDetailContainer() {
               Onayla
             </Button>
           )}
-        </div>
-      </div>
+        </>
+      }
+    >
+      <Tabs defaultValue="devices" className="w-full">
+        <TabsList variant="line" className="mb-4">
+          <TabsTrigger value="devices">Cihazlar</TabsTrigger>
+          <TabsTrigger value="integration">Entegrasyon</TabsTrigger>
+          <TabsTrigger value="config">Config Şablonu</TabsTrigger>
+        </TabsList>
 
-      {/* Firma bilgileri — yatay grid */}
-      <Card>
-        <CardContent className="grid gap-x-6 gap-y-4 py-5 sm:grid-cols-2 lg:grid-cols-3">
-          {infoRows.map((row) => (
-            <div key={row.label} className="space-y-0.5">
-              <p className="text-xs text-muted-foreground">{row.label}</p>
-              <p className="text-sm font-medium">{row.value || '—'}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* 1) Cihazlar — en başta */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">Atanan Cihazlar</h2>
-        <DataTable
-          columns={deviceColumns}
-          data={devices}
-          emptyMessage="Bu firmaya henüz cihaz atanmadı."
-          searchPlaceholder="Cihaz ara..."
-          toolbarActions={
-            firma.status === FirmaStatus.Active ? (
-              <Button className="gap-2" onClick={() => setAssignOpen(true)}>
-                <Link2 className="h-4 w-4" />
-                Cihaz Ata
+        {/* Atanan cihazlar */}
+        <TabsContent value="devices">
+          <DataTable
+            columns={deviceColumns}
+            data={devices}
+            enableSelection
+            emptyMessage="Bu firmaya henüz cihaz atanmadı."
+            searchPlaceholder="Cihaz ara..."
+            toolbarActions={
+              firma.status === FirmaStatus.Active ? (
+                <Button className="gap-2" onClick={() => setAssignOpen(true)}>
+                  <Link2 className="h-4 w-4" />
+                  Cihaz Ata
+                </Button>
+              ) : undefined
+            }
+            bulkActions={(rows, clearSelection) => (
+              <Button
+                variant="destructive"
+                onClick={() =>
+                  setBulkUnassign({ ids: rows.map((r) => r._id), clear: clearSelection })
+                }
+              >
+                <Unlink className="h-4 w-4" />
+                Atamayı kaldır
               </Button>
-            ) : undefined
-          }
-        />
-      </section>
+            )}
+          />
+        </TabsContent>
 
-      {/* 2) API & Webhook */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">API & Webhook</h2>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Entegrasyon Anahtarları
-            </CardTitle>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setRegenOpen(true)}
-              disabled={regenerateApiKey.isPending}
-            >
-              <RefreshCw className="h-4 w-4" />
-              Yenile
-            </Button>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>API Key</Label>
-              <Input readOnly value={firma.apiKey} className="font-mono text-xs" />
-            </div>
-            <div className="space-y-2">
-              <Label>Webhook Secret</Label>
-              <Input readOnly value={firma.webhookSecret} className="font-mono text-xs" />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="webhookUrl">Webhook URL</Label>
-              <Input
-                id="webhookUrl"
-                defaultValue={firma.webhookUrl ?? ''}
-                placeholder="https://firma.com/webhook"
-                onBlur={(e) => {
-                  const value = e.target.value.trim();
-                  if (value === (firma.webhookUrl ?? '')) return;
-                  updateFirm.mutate({ id, input: { webhookUrl: value || undefined } });
-                }}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+        {/* API & Webhook */}
+        <TabsContent value="integration">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Entegrasyon Anahtarları
+              </CardTitle>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setRegenOpen(true)}
+                disabled={regenerateApiKey.isPending}
+              >
+                <RefreshCw className="h-4 w-4" />
+                Yenile
+              </Button>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>API Key</Label>
+                <Input readOnly value={firma.apiKey} className="font-mono text-xs" />
+              </div>
+              <div className="space-y-2">
+                <Label>Webhook Secret</Label>
+                <Input readOnly value={firma.webhookSecret} className="font-mono text-xs" />
+              </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="webhookUrl">Webhook URL</Label>
+                <Input
+                  id="webhookUrl"
+                  defaultValue={firma.webhookUrl ?? ''}
+                  placeholder="https://firma.com/webhook"
+                  onBlur={(e) => {
+                    const value = e.target.value.trim();
+                    if (value === (firma.webhookUrl ?? '')) return;
+                    updateFirm.mutate({ id, input: { webhookUrl: value || undefined } });
+                  }}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      {/* 3) Cihaz Config Şablonu */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">Cihaz Config Şablonu</h2>
-        <FirmConfigTemplateForm
-          defaults={firma.deviceDefaults}
-          loading={updateConfig.isPending}
-          onSubmit={(input) => updateConfig.mutate({ id, input })}
-        />
-      </section>
+        {/* Cihaz config şablonu */}
+        <TabsContent value="config">
+          <FirmConfigTemplateForm
+            defaults={firma.deviceDefaults}
+            loading={updateConfig.isPending}
+            onSubmit={(input) => updateConfig.mutate({ id, input })}
+          />
+        </TabsContent>
+      </Tabs>
 
       <AssignDevicesSheet
         open={assignOpen}
@@ -200,17 +196,40 @@ export function FirmDetailContainer() {
         }
       />
 
-      <UnassignDeviceDialog
+      <ConfirmDialog
         open={unassignTarget !== null}
         onOpenChange={(open) => !open && setUnassignTarget(null)}
-        deviceCode={unassignTarget?.deviceCode}
-        loading={unassignDevice.isPending}
-        onConfirm={(reason) => {
+        title="Atamayı kaldır"
+        description={
+          unassignTarget
+            ? `${unassignTarget.deviceCode} cihazının ${firma.name} firmasından atamasını kaldırmak istiyor musunuz?`
+            : ''
+        }
+        destructive
+        confirmLabel="Atamayı kaldır"
+        onConfirm={() => {
           if (!unassignTarget) return;
           unassignDevice.mutate(
-            { id: unassignTarget._id, reason, firmId: id },
+            { id: unassignTarget._id, firmId: id },
             { onSuccess: () => setUnassignTarget(null) },
           );
+        }}
+      />
+
+      <ConfirmDialog
+        open={bulkUnassign !== null}
+        onOpenChange={(open) => !open && setBulkUnassign(null)}
+        title="Seçili cihazların atamasını kaldır"
+        description={`${bulkUnassign?.ids.length ?? 0} cihazın ${firma.name} firmasından ataması kaldırılacak.`}
+        destructive
+        confirmLabel="Atamayı kaldır"
+        onConfirm={() => {
+          if (!bulkUnassign) return;
+          bulkUnassign.ids.forEach((deviceId) =>
+            unassignDevice.mutate({ id: deviceId, firmId: id }),
+          );
+          bulkUnassign.clear();
+          setBulkUnassign(null);
         }}
       />
 
@@ -226,6 +245,12 @@ export function FirmDetailContainer() {
           setRegenOpen(false);
         }}
       />
-    </div>
+
+      <DeviceDetailDialog
+        open={detailDevice !== null}
+        onOpenChange={(open) => !open && setDetailDevice(null)}
+        device={detailDevice}
+      />
+    </DetailPageLayout>
   );
 }

@@ -32,6 +32,7 @@ function ActionButton({
         <Button
           type="button"
           variant="outline"
+          size="sm"
           onClick={onClick}
           className={cn(destructive && 'text-destructive hover:text-destructive')}
         >

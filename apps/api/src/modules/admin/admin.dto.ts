@@ -150,6 +150,8 @@ export class FirmwareUpdateDto {
 }
 
 export class UnassignDeviceDto {
+  // Admin (is ortagi) tarafinda neden zorunlu degil; ciftlik tarafinda gonderilir
+  @IsOptional()
   @IsIn(UNASSIGN_REASON_VALUES)
-  reason: UnassignReason;
+  reason?: UnassignReason;
 }

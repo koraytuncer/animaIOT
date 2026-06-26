@@ -5,11 +5,11 @@ import { TicketStatusBadge } from './TicketStatusBadge';
 import { TicketPriorityBadge } from './TicketPriorityBadge';
 
 interface TicketColumnsDeps {
-  onRespond: (ticket: AdminTicket) => void;
+  onDetail: (ticket: AdminTicket) => void;
 }
 
 export function createTicketColumns({
-  onRespond,
+  onDetail,
 }: TicketColumnsDeps): ColumnDef<AdminTicket>[] {
   return [
     {
@@ -46,9 +46,10 @@ export function createTicketColumns({
     },
     {
       id: 'actions',
-      header: '',
+      header: 'İşlemler',
+      meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => (
-        <TableRowActions onEdit={() => onRespond(row.original)} />
+        <TableRowActions onDetail={() => onDetail(row.original)} />
       ),
     },
   ];

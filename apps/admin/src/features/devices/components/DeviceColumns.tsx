@@ -4,7 +4,7 @@ import type { AdminDevice } from '../types/deviceTypes';
 import { DeviceStatusBadge } from './DeviceStatusBadge';
 
 interface DeviceColumnsDeps {
-  onDetail?: (id: string) => void;
+  onDetail?: (device: AdminDevice) => void;
   onEdit?: (device: AdminDevice) => void;
   onDelete?: (id: string) => void;
   onUnassign?: (device: AdminDevice) => void;
@@ -49,7 +49,7 @@ export function createDeviceColumns({
       meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => (
         <TableRowActions
-          onDetail={onDetail ? () => onDetail(row.original._id) : undefined}
+          onDetail={onDetail ? () => onDetail(row.original) : undefined}
           onUnassign={onUnassign ? () => onUnassign(row.original) : undefined}
           onEdit={onEdit ? () => onEdit(row.original) : undefined}
           onDelete={onDelete ? () => onDelete(row.original._id) : undefined}
