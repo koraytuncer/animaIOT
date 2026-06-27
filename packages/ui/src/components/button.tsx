@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 import * as React from "react"
+import { Loader2 } from "lucide-react"
 
 import { cn } from "../lib/utils"
 
@@ -38,32 +39,97 @@ const buttonVariants = cva(
   }
 )
 
-
-
-
-
+const LOADING_TEXTS: Record<string, string> = {
+  // TR
+  "kaydet": "Kaydediliyor...",
+  "güncelle": "Güncelleniyor...",
+  "giriş yap": "Giriş yapılıyor...",
+  "kayıt ol": "Kaydoluyor...",
+  "yükle": "Yükleniyor...",
+  "gönder": "Gönderiliyor...",
+  "oluştur": "Oluşturuluyor...",
+  "ekle": "Ekleniyor...",
+  "ata": "Atanıyor...",
+  // EN
+  "save": "Saving...",
+  "update": "Updating...",
+  "login": "Logging in...",
+  "register": "Registering...",
+  "upload": "Uploading...",
+  "submit": "Submitting...",
+  "send": "Sending...",
+  "create": "Creating...",
+  "add": "Adding...",
+  "assign": "Assigning...",
+}
 
 function Button({
   className,
   variant = "default",
   size: sizeProp,
   asChild = false,
+  loading = false,
+  loadingText,
+  children,
+  disabled,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    loading?: boolean
+    loadingText?: string
   }) {
   const size = sizeProp ??  "default"
   const Comp = asChild ? Slot.Root : "button"
+
+  let renderedContent = children;
+  if (loading) {
+    if (loadingText) {
+      renderedContent = (
+        <>
+          <Loader2 className="animate-spin size-4" />
+          <span>{loadingText}</span>
+        </>
+      );
+    } else if (typeof children === "string") {
+      const cleanText = children.trim().toLowerCase();
+      const mapped = LOADING_TEXTS[cleanText];
+      if (mapped) {
+        renderedContent = (
+          <>
+            <Loader2 className="animate-spin size-4" />
+            <span>{mapped}</span>
+          </>
+        );
+      } else {
+        renderedContent = (
+          <>
+            <Loader2 className="animate-spin size-4" />
+            <span>{children}</span>
+          </>
+        );
+      }
+    } else {
+      renderedContent = (
+        <>
+          <Loader2 className="animate-spin size-4" />
+          {children}
+        </>
+      );
+    }
+  }
 
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      disabled={disabled || loading}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {renderedContent}
+    </Comp>
   )
 }
 

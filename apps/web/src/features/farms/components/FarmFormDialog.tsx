@@ -125,7 +125,7 @@ export function FarmFormDialog({
               setValue={form.setValue}
             />
             <DialogFooter>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" loading={loading}>
                 {isEdit ? t('common:actions.update') : t('common:actions.save')}
               </Button>
             </DialogFooter>

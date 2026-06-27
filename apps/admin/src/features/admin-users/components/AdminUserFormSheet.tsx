@@ -1,3 +1,4 @@
+import { ADMIN_ROLE_LABEL } from '@/lib/labels';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ADMIN_ROLE_VALUES, AdminRole } from '@repo/types';
 import {
@@ -26,7 +27,6 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { adminUserCreateSchema, type AdminUserCreateInput } from '../schemas/adminUserSchema';
 import type { AdminUser } from '../types/adminUserTypes';
-import { ADMIN_ROLE_LABEL } from '@/lib/labels';
 
 interface AdminUserFormSheetProps {
   open: boolean;
@@ -194,10 +194,10 @@ export function AdminUserFormSheet({
 
             <SheetFooter className="flex-row justify-end">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Iptal
+                İptal
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? 'Kaydediliyor...' : 'Kaydet'}
+              <Button type="submit" loading={loading}>
+                Kaydet
               </Button>
             </SheetFooter>
           </form>

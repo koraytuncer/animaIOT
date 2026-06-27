@@ -81,8 +81,8 @@ export function FirmaRegisterForm({ loading, onSubmit }: FirmaRegisterFormProps)
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? t('auth.registerSubmitting') : t('auth.registerSubmit')}
+        <Button type="submit" className="w-full" loading={loading}>
+          {t('auth.registerSubmit')}
         </Button>
       </form>
     </Form>

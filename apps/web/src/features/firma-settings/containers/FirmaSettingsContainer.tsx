@@ -196,8 +196,8 @@ export function FirmaSettingsContainer() {
                 </FormItem>
 
                 <div className="sm:col-span-2">
-                  <Button type="submit" disabled={isPending}>
-                    {isPending ? t('settings.saving') : t('settings.save')}
+                  <Button type="submit" loading={isPending}>
+                    {t('settings.save')}
                   </Button>
                 </div>
               </form>

@@ -131,7 +131,7 @@ export function AccountContainer() {
                 )}
               />
               <div className="sm:col-span-2">
-                <Button type="submit" disabled={updateAccount.isPending}>
+                <Button type="submit" loading={updateAccount.isPending}>
                   Kaydet
                 </Button>
               </div>

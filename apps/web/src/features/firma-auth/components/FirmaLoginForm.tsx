@@ -55,8 +55,8 @@ export function FirmaLoginForm({ loading, onSubmit }: FirmaLoginFormProps) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? t('auth.loginSubmitting') : t('auth.loginSubmit')}
+        <Button type="submit" className="w-full" loading={loading}>
+          {t('auth.loginSubmit')}
         </Button>
       </form>
     </Form>

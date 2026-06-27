@@ -82,7 +82,7 @@ export function AssignDeviceDialog({ open, onOpenChange, animals, loading, onSub
               )}
             />
             <DialogFooter>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" loading={loading}>
                 {t('common:actions.assign')}
               </Button>
             </DialogFooter>

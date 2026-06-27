@@ -162,8 +162,8 @@ export function CreateTicketDialog({
               />
             </div>
             <DialogFooter>
-              <Button type="submit" disabled={loading}>
-                {loading ? t('creating') : t('create')}
+              <Button type="submit" loading={loading}>
+                {t('create')}
               </Button>
             </DialogFooter>
           </form>

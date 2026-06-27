@@ -159,11 +159,9 @@ export function OnboardingContainer() {
               <Button
                 type="submit"
                 className="w-full"
-                disabled={createFarm.isPending}
+                loading={createFarm.isPending}
               >
-                {createFarm.isPending
-                  ? t('onboarding.submitting')
-                  : t('onboarding.submit')}
+                {t('onboarding.submit')}
               </Button>
             </form>
           </Form>

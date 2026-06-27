@@ -165,12 +165,12 @@ export function SmtpSettingsForm({
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={onTest} disabled={testLoading}>
+              <Button type="button" variant="outline" onClick={onTest} loading={testLoading} loadingText="Gönderiliyor...">
                 <Send className="h-4 w-4" />
-                {testLoading ? 'Gonderiliyor...' : 'Test E-posta Gonder'}
+                Test E-posta Gönder
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? 'Kaydediliyor...' : 'Kaydet'}
+              <Button type="submit" loading={loading}>
+                Kaydet
               </Button>
             </div>
           </form>

@@ -221,7 +221,7 @@ export function AnimalFormDialog({
                 />
               </div>
               <DialogFooter>
-                <Button type="submit" disabled={loading}>
+                <Button type="submit" loading={loading}>
                   {t('common:actions.update')}
                 </Button>
               </DialogFooter>
@@ -306,7 +306,7 @@ export function AnimalFormDialog({
                 />
               </div>
               <DialogFooter>
-                <Button type="submit" disabled={loading}>
+                <Button type="submit" loading={loading}>
                   {t('common:actions.save')}
                 </Button>
               </DialogFooter>

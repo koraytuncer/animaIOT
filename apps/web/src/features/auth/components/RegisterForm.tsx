@@ -239,8 +239,8 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
             )}
           />
         </div>
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? t('register.submitting') : t('register.submit')}
+        <Button type="submit" className="w-full" loading={loading}>
+          {t('register.submit')}
         </Button>
       </form>
     </Form>

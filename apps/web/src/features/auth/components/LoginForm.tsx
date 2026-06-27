@@ -55,8 +55,8 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? t('login.submitting') : t('login.submit')}
+        <Button type="submit" className="w-full" loading={loading}>
+          {t('login.submit')}
         </Button>
       </form>
     </Form>

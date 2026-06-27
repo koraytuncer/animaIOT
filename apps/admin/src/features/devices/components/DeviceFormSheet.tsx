@@ -142,7 +142,7 @@ export function DeviceFormSheet({
                       <FormItem>
                         <FormLabel>Cihaz Kodu</FormLabel>
                         <FormControl>
-                          <Input placeholder="STM32-SN-XXXX" {...field} disabled={isEdit} />
+                          <Input placeholder="STM32-SN-XXXX" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -402,8 +402,8 @@ export function DeviceFormSheet({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 İptal
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? 'Kaydediliyor…' : 'Kaydet'}
+              <Button type="submit" loading={loading}>
+                Kaydet
               </Button>
             </SheetFooter>
           </form>

@@ -144,10 +144,10 @@ export function FirmwareUploadSheet({
 
             <SheetFooter className="flex-row justify-end">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Iptal
+                İptal
               </Button>
-              <Button type="submit" disabled={loading || !file}>
-                {loading ? 'Yukleniyor...' : 'Yukle'}
+              <Button type="submit" disabled={!file} loading={loading}>
+                Yükle
               </Button>
             </SheetFooter>
           </form>

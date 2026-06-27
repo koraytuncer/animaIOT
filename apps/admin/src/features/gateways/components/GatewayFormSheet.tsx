@@ -192,8 +192,8 @@ export function GatewayFormSheet({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 İptal
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? 'Kaydediliyor...' : 'Kaydet'}
+              <Button type="submit" loading={loading}>
+                Kaydet
               </Button>
             </SheetFooter>
           </form>

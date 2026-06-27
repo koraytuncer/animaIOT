@@ -222,8 +222,8 @@ export function GeneralSettingsForm({ settings, loading, onSubmit }: GeneralSett
             </div>
 
             <div className="flex justify-end">
-              <Button type="submit" disabled={loading}>
-                {loading ? 'Kaydediliyor...' : 'Kaydet'}
+              <Button type="submit" loading={loading}>
+                Kaydet
               </Button>
             </div>
           </form>

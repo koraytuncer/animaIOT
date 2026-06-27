@@ -53,8 +53,8 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? 'Giriş yapılıyor…' : 'Giriş Yap'}
+        <Button type="submit" className="w-full" loading={loading}>
+          Giriş Yap
         </Button>
       </form>
     </Form>

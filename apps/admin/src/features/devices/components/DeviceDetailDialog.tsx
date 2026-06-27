@@ -194,7 +194,7 @@ export function DeviceDetailDialog({
                           key={fIdx}
                           className={field.full ? 'col-span-2' : ''}
                         >
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/75">
+                          <span className="text-xs font-semibold uppercase text-nowrap text-muted-foreground/75">
                             {field.label}
                           </span>
                           <div className="mt-0.5 text-sm font-semibold text-foreground">

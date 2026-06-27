@@ -179,7 +179,7 @@ export function FirmConfigTemplateForm({
               )}
             />
             <div className="sm:col-span-2 flex justify-end">
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" loading={loading}>
                 Kaydet
               </Button>
             </div>

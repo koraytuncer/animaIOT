@@ -22,6 +22,7 @@ import {
   ChevronsRight,
   Search,
   SlidersHorizontal,
+  Inbox,
 } from 'lucide-react';
 import {
   Table,
@@ -48,6 +49,7 @@ import {
   SelectValue,
 } from '../select';
 import { cn } from '../../lib/utils';
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '../empty';
 
 interface DataTableColumnMeta {
   headerClassName?: string;
@@ -295,12 +297,24 @@ export function DataTable<TData, TValue>({
                 </TableRow>
               ))
             ) : (
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={tableColumns.length}
-                  className="py-12 text-center text-muted-foreground"
+                  className="p-0 border-0"
                 >
-                  {emptyMessage ?? t('status.noRecords', { defaultValue: 'Kayıt bulunamadı' })}
+                  <Empty className="border-none rounded-none py-12 bg-transparent">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon" className="mb-2">
+                        <Inbox className="h-6 w-6 text-muted-foreground/60" />
+                      </EmptyMedia>
+                      <EmptyTitle>
+                        {emptyMessage ?? t('status.noRecords', { defaultValue: 'Kayıt bulunamadı' })}
+                      </EmptyTitle>
+                      <EmptyDescription>
+                        {t('status.noRecordsDescription', { defaultValue: 'Gösterilecek herhangi bir veri bulunmuyor.' })}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
                 </TableCell>
               </TableRow>
             )}

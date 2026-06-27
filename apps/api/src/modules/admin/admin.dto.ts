@@ -111,6 +111,35 @@ export class AdminUpdateDeviceDto {
   @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
   assignedToFirmId?: string;
+
+  @IsOptional()
+  @IsIn(DEVICE_PROTOCOL_VALUES)
+  protocol?: DeviceProtocol;
+
+  @IsOptional()
+  @IsIn(DEVICE_TARGET_TYPE_VALUES)
+  targetType?: DeviceTargetType;
+
+  @IsOptional()
+  @IsString()
+  targetEndpoint?: string;
+
+  @IsOptional()
+  @IsIn(FIRMWARE_MODE_VALUES)
+  firmwareMode?: FirmwareMode;
+
+  @IsOptional()
+  @IsBoolean()
+  otaEnabled?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(60)
+  intervalSec?: number;
+
+  @IsOptional()
+  @IsObject()
+  lora?: Record<string, unknown>;
 }
 
 export class DeviceConfigDto {

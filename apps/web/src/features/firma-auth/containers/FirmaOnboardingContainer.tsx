@@ -186,8 +186,8 @@ export function FirmaOnboardingContainer() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {isPending ? t('onboarding.saving') : t('onboarding.submit')}
+              <Button type="submit" className="w-full" loading={isPending}>
+                {t('onboarding.submit')}
               </Button>
             </form>
           </Form>
