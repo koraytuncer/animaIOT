@@ -8,6 +8,7 @@ import {
 
 export const deviceCreateSchema = z.object({
   deviceCode: z.string().min(1, 'Cihaz kodu zorunlu'),
+  hardwareId: z.string().optional(),
   status: z.enum(DEVICE_STATUS_VALUES as [string, ...string[]]).optional(),
   assignedToFirmId: z.string().optional(),
   targetEndpoint: z.string().optional(),
@@ -15,11 +16,22 @@ export const deviceCreateSchema = z.object({
 
 export type DeviceCreateInput = z.infer<typeof deviceCreateSchema>;
 
+export const deviceBulkCreateSchema = z.object({
+  prefix: z.string().min(1, 'Önek zorunlu'),
+  batchCode: z.string().min(1, 'Parti kodu zorunlu'),
+  count: z.number().min(1, 'En az 1 adet olmalı'),
+  assignedToFirmId: z.string().optional(),
+  targetEndpoint: z.string().optional(),
+});
+
+export type DeviceBulkCreateInput = z.infer<typeof deviceBulkCreateSchema>;
+
 export const deviceUpdateSchema = deviceCreateSchema.partial();
 
 export type DeviceUpdateInput = z.infer<typeof deviceUpdateSchema>;
 
 export const deviceConfigSchema = z.object({
+  configProfileId: z.string().nullable().optional(),
   protocol: z.enum(DEVICE_PROTOCOL_VALUES as [string, ...string[]]).optional(),
   targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [string, ...string[]]).optional(),
   targetEndpoint: z.string().optional(),
@@ -45,6 +57,7 @@ export type FirmwareUpdateInput = z.infer<typeof firmwareUpdateSchema>;
 
 export const bulkDeviceConfigSchema = z.object({
   deviceIds: z.array(z.string()).min(1, 'En az bir cihaz seçilmeli'),
+  configProfileId: z.string().nullable().optional(),
   protocol: z.enum(DEVICE_PROTOCOL_VALUES as [string, ...string[]]).optional(),
   targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [string, ...string[]]).optional(),
   targetEndpoint: z.string().optional(),

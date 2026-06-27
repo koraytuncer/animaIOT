@@ -1,3 +1,4 @@
+import { useFirms } from '@/features/firms/hooks/useFirms';
 import {
   DEVICE_STATUS_LABEL,
 } from '@/lib/labels';
@@ -15,8 +16,6 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  Marker,
-  MarkerContent,
   SearchableSelect,
   Select,
   SelectContent,
@@ -30,12 +29,17 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  cn,
 } from '@repo/ui';
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { deviceCreateSchema, type DeviceCreateInput } from '../schemas/deviceSchema';
+import { useEffect, useState } from 'react';
+import { useForm, type UseFormReturn, type FieldValues } from 'react-hook-form';
+import {
+  deviceCreateSchema,
+  deviceBulkCreateSchema,
+  type DeviceCreateInput,
+  type DeviceBulkCreateInput,
+} from '../schemas/deviceSchema';
 import type { AdminDevice } from '../types/deviceTypes';
-import { useFirms } from '@/features/firms/hooks/useFirms';
 
 
 interface DeviceFormSheetProps {
@@ -44,12 +48,14 @@ interface DeviceFormSheetProps {
   device?: AdminDevice | null;
   loading?: boolean;
   onCreate: (values: DeviceCreateInput) => void;
+  onBulkCreate: (values: DeviceBulkCreateInput) => void;
   onUpdate?: (values: DeviceCreateInput) => void;
 }
 
 const DEFAULTS: DeviceCreateInput = {
   deviceCode: '',
-  status: DeviceStatus.Unknown,
+  hardwareId: '',
+  status: DeviceStatus.Offline,
   targetEndpoint: '',
 };
 
@@ -59,39 +65,78 @@ export function DeviceFormSheet({
   device,
   loading,
   onCreate,
+  onBulkCreate,
   onUpdate,
 }: DeviceFormSheetProps) {
   const isEdit = !!device;
   const { data: firms = [] } = useFirms();
+  const [internalMode, setInternalMode] = useState<'single' | 'bulk'>('single');
+  const [prevOpen, setPrevOpen] = useState(open);
 
-  const form = useForm<DeviceCreateInput>({
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setInternalMode('single');
+    }
+  }
+
+  const mode = isEdit ? 'single' : internalMode;
+
+  const singleForm = useForm<DeviceCreateInput>({
     resolver: zodResolver(deviceCreateSchema),
     defaultValues: DEFAULTS,
   });
 
+  const bulkForm = useForm<DeviceBulkCreateInput>({
+    resolver: zodResolver(deviceBulkCreateSchema),
+    defaultValues: {
+      prefix: 'HYO',
+      batchCode: 'A26',
+      count: 1,
+      targetEndpoint: '',
+      assignedToFirmId: '',
+    },
+  });
+
   useEffect(() => {
     if (!open) return;
-    form.reset(
-      device
-        ? {
-            deviceCode: device.deviceCode,
-            status: device.status,
-            targetEndpoint: device.targetEndpoint ?? '',
-            assignedToFirmId:
-              device.assignedToFirmId
-                ? (device.assignedToFirmId as { _id: string })._id
-                : undefined,
-          }
-        : DEFAULTS,
-    );
-  }, [open, device, form]);
+    if (device) {
+      singleForm.reset({
+        deviceCode: device.deviceCode,
+        hardwareId: device.hardwareId ?? '',
+        status: device.status,
+        targetEndpoint: device.targetEndpoint ?? '',
+        assignedToFirmId: device.assignedToFirmId
+          ? (device.assignedToFirmId as { _id: string })._id
+          : undefined,
+      });
+    } else {
+      singleForm.reset(DEFAULTS);
+      bulkForm.reset({
+        prefix: 'HYO',
+        batchCode: 'A26',
+        count: 1,
+        targetEndpoint: '',
+        assignedToFirmId: undefined,
+      });
+    }
+  }, [open, device, singleForm, bulkForm]);
 
-  function handleSubmit(values: DeviceCreateInput) {
+  function handleSingleSubmit(values: DeviceCreateInput) {
     if (isEdit && onUpdate) onUpdate(values);
     else onCreate(values);
   }
 
+  function handleBulkSubmit(values: DeviceBulkCreateInput) {
+    onBulkCreate(values);
+  }
+
   const firmOptions = firms.map((f) => ({ value: f._id, label: f.name }));
+
+  const activeForm = mode === 'single' ? singleForm : bulkForm;
+  const onSubmit = mode === 'single'
+    ? singleForm.handleSubmit(handleSingleSubmit)
+    : bulkForm.handleSubmit(handleBulkSubmit);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -99,9 +144,9 @@ export function DeviceFormSheet({
         side="right"
         className="inset-y-3 right-3 h-auto gap-0 rounded-md p-0 sm:max-w-lg"
       >
-        <Form {...form}>
+        <Form {...(activeForm as unknown as UseFormReturn<FieldValues>)}>
           <form
-            onSubmit={form.handleSubmit(handleSubmit)}
+            onSubmit={onSubmit}
             className="flex h-full flex-col"
           >
             <SheetHeader>
@@ -109,68 +154,179 @@ export function DeviceFormSheet({
               <SheetDescription>
                 {isEdit
                   ? 'Cihaz kimliğini ve durumunu güncelleyin.'
-                  : 'Yeni cihaz kodu girin. Konfigürasyon OTA & Firmware sayfasından atanır.'}
+                  : 'Yeni cihaz tanımlayın veya otomatik parti/toplu üretin.'}
               </SheetDescription>
             </SheetHeader>
 
-            <SheetBody className="space-y-0 py-0 px-0">
-              {/* ── Kimlik ── */}
-              <Marker variant="separator" className="px-6">
-                <MarkerContent className="text-xs font-semibold uppercase tracking-wider">
-                  Kimlik
-                </MarkerContent>
-              </Marker>
-              <section className="space-y-4 px-6 pb-5 pt-4">
-                <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="deviceCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Cihaz Kodu</FormLabel>
-                        <FormControl>
-                          <Input placeholder="STM32-SN-XXXX" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
+            {!isEdit && (
+              <div className="px-6 pt-4">
+                <div className="flex rounded-md bg-muted p-1">
+                  <button
+                    type="button"
+                    className={cn(
+                      "flex-1 rounded-sm px-3 py-1.5 text-sm font-medium transition-all cursor-pointer",
+                      mode === 'single'
+                        ? "bg-background text-foreground shadow-sm font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
                     )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Durum</FormLabel>
-                        <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Seçin" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {DEVICE_STATUS_VALUES.map((v) => (
-                              <SelectItem key={v} value={v}>
-                                {DEVICE_STATUS_LABEL[v]}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
+                    onClick={() => setInternalMode('single')}
+                  >
+                    Tekil Ekle
+                  </button>
+                  <button
+                    type="button"
+                    className={cn(
+                      "flex-1 rounded-sm px-3 py-1.5 text-sm font-medium transition-all cursor-pointer",
+                      mode === 'bulk'
+                        ? "bg-background text-foreground shadow-sm font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
                     )}
-                  />
+                    onClick={() => setInternalMode('bulk')}
+                  >
+                    Çoklu / Otomatik Üret
+                  </button>
                 </div>
-              </section>
+              </div>
+            )}
 
-              {/* ── Bağlantı ── */}
-              <Marker variant="separator" className="px-6">
-                <MarkerContent className="text-xs font-semibold uppercase tracking-wider">
-                  Bağlantı
-                </MarkerContent>
-              </Marker>
-              <section className="space-y-4 px-6 pb-5 pt-4">
+            <SheetBody className="space-y-0 py-0 px-0">
+              {/* ── Kimlik (Tekil Mod) ── */}
+              {mode === 'single' && (
+                <section className="space-y-4 px-6 pb-5 pt-4">
+                  {isEdit ? (
+                    <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+                      <FormField
+                        control={singleForm.control}
+                        name="deviceCode"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Cihaz Kodu</FormLabel>
+                            <FormControl>
+                              <Input {...field} disabled className="bg-muted" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={singleForm.control}
+                        name="hardwareId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Donanım (Silikon) ID</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                value={field.value || 'Eşleşme bekleniyor...'}
+                                disabled
+                                className="bg-muted font-mono text-xs"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ) : (
+                    <FormField
+                      control={singleForm.control}
+                      name="deviceCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Cihaz Kodu</FormLabel>
+                          <FormControl>
+                            <Input placeholder="HYO-A26-0001" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  {isEdit && (
+                    <FormField
+                      control={singleForm.control}
+                      name="status"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Durum</FormLabel>
+                          <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Seçin" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {DEVICE_STATUS_VALUES.map((v) => (
+                                <SelectItem key={v} value={v}>
+                                  {DEVICE_STATUS_LABEL[v]}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                </section>
+              )}
+
+              {/* ── Kimlik (Toplu/Parti Modu) ── */}
+              {mode === 'bulk' && (
+                <section className="space-y-4 px-6 pb-5 pt-4">
+                  <div className="grid gap-x-4 gap-y-4 grid-cols-3">
+                    <FormField
+                      control={bulkForm.control}
+                      name="prefix"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Önek</FormLabel>
+                          <FormControl>
+                            <Input placeholder="HYO" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={bulkForm.control}
+                      name="batchCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Parti Kodu</FormLabel>
+                          <FormControl>
+                            <Input placeholder="A26" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={bulkForm.control}
+                      name="count"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Miktar</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="1"
+                              value={field.value}
+                              onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 1)}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </section>
+              )}
+
+              {/* ── Bağlantı & Atama (Ortak Alanlar) ── */}
+              <section className="space-y-4 px-6 pb-5 pt-4 border-t border-border">
                 <FormField
-                  control={form.control}
                   name="targetEndpoint"
                   render={({ field }) => (
                     <FormItem>
@@ -187,7 +343,6 @@ export function DeviceFormSheet({
                   )}
                 />
                 <FormField
-                  control={form.control}
                   name="assignedToFirmId"
                   render={({ field }) => (
                     <FormItem>
@@ -196,7 +351,7 @@ export function DeviceFormSheet({
                         <SearchableSelect
                           options={firmOptions}
                           value={field.value ?? ''}
-                          onChange={field.onChange}
+                          onValueChange={field.onChange}
                           placeholder="Firma seçin (opsiyonel)"
                         />
                       </FormControl>
@@ -212,7 +367,7 @@ export function DeviceFormSheet({
                 İptal
               </Button>
               <Button type="submit" loading={loading}>
-                Kaydet
+                {isEdit ? 'Kaydet' : mode === 'bulk' ? 'Toplu Üret' : 'Oluştur'}
               </Button>
             </SheetFooter>
           </form>

@@ -54,6 +54,10 @@ export class AdminCreateDeviceDto {
   deviceCode: string;
 
   @IsOptional()
+  @IsString()
+  hardwareId?: string;
+
+  @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
   assignedToFirmId?: string;
 
@@ -66,10 +70,34 @@ export class AdminCreateDeviceDto {
   targetEndpoint?: string;
 }
 
+export class AdminBulkCreateDeviceDto {
+  @IsString()
+  prefix: string;
+
+  @IsString()
+  batchCode: string;
+
+  @IsInt()
+  @Min(1)
+  count: number;
+
+  @IsOptional()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  assignedToFirmId?: string;
+
+  @IsOptional()
+  @IsString()
+  targetEndpoint?: string;
+}
+
 export class AdminUpdateDeviceDto {
   @IsOptional()
   @IsString()
   deviceCode?: string;
+
+  @IsOptional()
+  @IsString()
+  hardwareId?: string;
 
   @IsOptional()
   @IsString()
@@ -114,6 +142,10 @@ export class AdminUpdateDeviceDto {
 }
 
 export class DeviceConfigDto {
+  @IsOptional()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  configProfileId?: string;
+
   @IsOptional()
   @IsIn(DEVICE_PROTOCOL_VALUES)
   protocol?: DeviceProtocol;
@@ -162,6 +194,10 @@ export class BulkDeviceConfigDto {
   @IsArray()
   @IsMongoId({ each: true, message: MESSAGES.common.invalidId })
   deviceIds: string[];
+
+  @IsOptional()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  configProfileId?: string;
 
   @IsOptional()
   @IsIn(DEVICE_PROTOCOL_VALUES)

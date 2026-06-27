@@ -51,7 +51,7 @@ export class MqttConsumerService implements OnModuleInit {
       return;
     }
 
-    const device = await this.devicesService.findByCode(deviceCode);
+    const device = await this.devicesService.findByCodeOrHardwareId(deviceCode);
     if (!device) {
       this.logger.warn(`Unknown device: ${deviceCode}`);
       return;

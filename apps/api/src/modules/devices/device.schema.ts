@@ -37,6 +37,9 @@ export class Device {
   @Prop({ required: true, unique: true })
   deviceCode: string;
 
+  @Prop({ unique: true, sparse: true })
+  hardwareId?: string;
+
   @Prop()
   firmwareVersion: string;
 
@@ -79,6 +82,10 @@ export class Device {
   /** LoRa parametreleri. */
   @Prop({ type: Object })
   lora?: DeviceLoraConfig;
+
+  /** Bağlı olduğu konfigürasyon profili. */
+  @Prop({ type: Types.ObjectId, ref: 'ConfigProfile' })
+  configProfileId?: Types.ObjectId;
 
   /** Atama kaldırıldığında belirtilen neden (firma kanalı). */
   @Prop({ type: String, enum: UNASSIGN_REASON_VALUES })

@@ -18,10 +18,12 @@ import { AdminUsersService } from './admin-users.service';
 import { AdminWebhooksService } from './admin-webhooks.service';
 import { AdminSettingsService } from './admin-settings.service';
 import { AdminGatewaysService } from './admin-gateways.service';
+import { AdminConfigProfilesService } from './admin-config-profiles.service';
 import {
   UpdateFirmDto,
   AssignDevicesDto,
   AdminCreateDeviceDto,
+  AdminBulkCreateDeviceDto,
   AdminUpdateDeviceDto,
   DeviceConfigDto,
   FirmwareUpdateDto,
@@ -39,6 +41,8 @@ import {
   UpdateSmtpSettingsDto,
   CreateGatewayDto,
   UpdateGatewayDto,
+  CreateConfigProfileDto,
+  UpdateConfigProfileDto,
 } from './admin-new.dto';
 import { UpdateTicketDto } from '../tickets/tickets.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -60,6 +64,7 @@ export class AdminController {
     private readonly webhooksService: AdminWebhooksService,
     private readonly settingsService: AdminSettingsService,
     private readonly gatewaysService: AdminGatewaysService,
+    private readonly configProfilesService: AdminConfigProfilesService,
   ) {}
 
   // --- Firmalar ---
@@ -111,6 +116,18 @@ export class AdminController {
     return this.adminService.createDevice(dto);
   }
 
+  @Post('devices/bulk')
+  @ResponseMessage(MESSAGES.devices.success.created)
+  bulkCreateDevices(@Body() dto: AdminBulkCreateDeviceDto) {
+    return this.adminService.bulkCreateDevices(dto);
+  }
+
+  @Put('devices/bulk-config')
+  @ResponseMessage(MESSAGES.devices.success.updated)
+  bulkUpdateConfig(@Body() dto: BulkDeviceConfigDto) {
+    return this.adminService.bulkUpdateConfig(dto);
+  }
+
   @Get('devices/:id')
   getDevice(@Param('id') id: string) {
     return this.adminService.getDevice(id);
@@ -144,12 +161,6 @@ export class AdminController {
   @ResponseMessage(MESSAGES.devices.success.unassigned)
   unassignDevice(@Param('id') id: string, @Body() dto: UnassignDeviceDto) {
     return this.adminService.unassignDevice(id, dto);
-  }
-
-  @Put('devices/bulk-config')
-  @ResponseMessage(MESSAGES.devices.success.updated)
-  bulkUpdateConfig(@Body() dto: BulkDeviceConfigDto) {
-    return this.adminService.bulkUpdateConfig(dto);
   }
 
   // --- Destek Talepleri ---
@@ -342,4 +353,35 @@ export class AdminController {
   removeGateway(@Param('id') id: string) {
     return this.gatewaysService.removeGateway(id);
   }
+
+  // --- Konfigürasyon Profilleri ---
+
+  @Get('config-profiles')
+  listConfigProfiles() {
+    return this.configProfilesService.listProfiles();
+  }
+
+  @Get('config-profiles/:id')
+  getConfigProfile(@Param('id') id: string) {
+    return this.configProfilesService.getProfile(id);
+  }
+
+  @Post('config-profiles')
+  @ResponseMessage(MESSAGES.devices.success.updated) // custom response message or generic
+  createConfigProfile(@Body() dto: CreateConfigProfileDto) {
+    return this.configProfilesService.createProfile(dto);
+  }
+
+  @Put('config-profiles/:id')
+  @ResponseMessage(MESSAGES.devices.success.updated)
+  updateConfigProfile(@Param('id') id: string, @Body() dto: UpdateConfigProfileDto) {
+    return this.configProfilesService.updateProfile(id, dto);
+  }
+
+  @Delete('config-profiles/:id')
+  @ResponseMessage(MESSAGES.devices.success.deleted)
+  removeConfigProfile(@Param('id') id: string) {
+    return this.configProfilesService.removeProfile(id);
+  }
 }
+

@@ -17,6 +17,7 @@ export const ROUTES = {
   integrations: '/integrations',
   integrationDetail: '/integrations/:id',
   settings: '/settings',
+  configProfiles: '/config-profiles',
 } as const;
 
 export const firmDetailPath = (id: string) => `/firms/${id}`;

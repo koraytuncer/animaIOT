@@ -34,6 +34,10 @@ import {
   SmtpSettings,
   SmtpSettingsSchema,
 } from './schemas/smtp-settings.schema';
+import {
+  ConfigProfile,
+  ConfigProfileSchema,
+} from './schemas/config-profile.schema';
 import { AdminService } from './admin.service';
 import { AdminFirmwareService } from './admin-firmware.service';
 import { AdminAuditService } from './admin-audit.service';
@@ -41,6 +45,7 @@ import { AdminUsersService } from './admin-users.service';
 import { AdminWebhooksService } from './admin-webhooks.service';
 import { AdminSettingsService } from './admin-settings.service';
 import { AdminGatewaysService } from './admin-gateways.service';
+import { AdminConfigProfilesService } from './admin-config-profiles.service';
 import { AdminController } from './admin.controller';
 import { RolesGuard } from '../../common/guards/roles.guard';
 
@@ -61,6 +66,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
       { name: WebhookDelivery.name, schema: WebhookDeliverySchema },
       { name: SystemSettings.name, schema: SystemSettingsSchema },
       { name: SmtpSettings.name, schema: SmtpSettingsSchema },
+      { name: ConfigProfile.name, schema: ConfigProfileSchema },
     ]),
     AuthModule,
     TicketsModule, // TicketsService (admin ticket yönetimi)
@@ -74,6 +80,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AdminWebhooksService,
     AdminSettingsService,
     AdminGatewaysService,
+    AdminConfigProfilesService,
     RolesGuard,
   ],
 })

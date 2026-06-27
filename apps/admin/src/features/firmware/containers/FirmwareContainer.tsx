@@ -1,14 +1,13 @@
+import { firmwareDetailPath } from '@/routes/paths';
+import { Button, ConfirmDialog, DataTable, PageHeader } from '@repo/ui';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Plus, Settings2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { createFirmwareColumns } from '../components/FirmwareColumns';
 import { FirmwareUploadSheet } from '../components/FirmwareUploadSheet';
-import { DeviceConfigDialog } from '../components/DeviceConfigDialog';
-import { useFirmwareList, useUploadFirmware, useDeleteFirmware } from '../hooks/useFirmware';
-import type { FirmwareVersion } from '../types/firmwareTypes';
+import { useDeleteFirmware, useFirmwareList, useUploadFirmware } from '../hooks/useFirmware';
 import type { FirmwareUploadInput } from '../schemas/firmwareSchema';
-import { firmwareDetailPath } from '@/routes/paths';
+import type { FirmwareVersion } from '../types/firmwareTypes';
 
 export function FirmwareContainer() {
   const navigate = useNavigate();
@@ -17,7 +16,6 @@ export function FirmwareContainer() {
   const deleteFirmware = useDeleteFirmware();
 
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [configOpen, setConfigOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   function handleUpload(values: FirmwareUploadInput, file: File) {
@@ -49,16 +47,11 @@ export function FirmwareContainer() {
           emptyMessage="Henuz firmware kaydi yok."
           searchPlaceholder="Firmware ara..."
           toolbarActions={
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={() => setConfigOpen(true)}>
-                <Settings2 className="h-4 w-4" />
-                Cihaz Konfigürasyonu
-              </Button>
-              <Button onClick={() => setUploadOpen(true)}>
-                <Plus className="h-4 w-4" /> Yeni Firmware
-              </Button>
-            </div>
+            <Button onClick={() => setUploadOpen(true)}>
+              <Plus className="h-4 w-4" /> Yeni Firmware
+            </Button>
           }
+
         />
       )}
       <FirmwareUploadSheet
@@ -67,10 +60,7 @@ export function FirmwareContainer() {
         loading={uploadFirmware.isPending}
         onUpload={handleUpload}
       />
-      <DeviceConfigDialog
-        open={configOpen}
-        onOpenChange={setConfigOpen}
-      />
+
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}

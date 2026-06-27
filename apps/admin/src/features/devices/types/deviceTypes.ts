@@ -21,10 +21,12 @@ export interface FirmaRef {
 export interface AdminDevice {
   _id: string;
   deviceCode: string;
+  hardwareId?: string;
   firmwareVersion?: string;
   lastSeenAt?: string;
   status: DeviceStatus;
   assignedToFirmId?: FirmaRef | null;
+  configProfileId?: { _id: string; profileName: string } | null;
   protocol: DeviceProtocol;
   targetType: DeviceTargetType;
   targetEndpoint?: string;

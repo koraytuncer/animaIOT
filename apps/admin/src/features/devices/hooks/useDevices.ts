@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { devicesService } from '../services/devicesService';
 import type {
   DeviceCreateInput,
+  DeviceBulkCreateInput,
   DeviceUpdateInput,
   BulkDeviceConfigInput,
 } from '../schemas/deviceSchema';
@@ -40,6 +41,14 @@ export function useCreateDevice() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: DeviceCreateInput) => devicesService.create(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+  });
+}
+
+export function useBulkCreateDevice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: DeviceBulkCreateInput) => devicesService.bulkCreate(input),
     onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
   });
 }

@@ -1,21 +1,25 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Settings2 } from 'lucide-react';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
 import { DeviceDetailDialog } from '../components/DeviceDetailDialog';
+import { DeviceConfigDialog } from '@/features/firmware/components/DeviceConfigDialog';
+
 import {
   useCreateDevice,
+  useBulkCreateDevice,
   useDeleteDevice,
   useDevices,
   useUpdateDevice,
 } from '../hooks/useDevices';
 import type { AdminDevice } from '../types/deviceTypes';
-import type { DeviceCreateInput } from '../schemas/deviceSchema';
+import type { DeviceCreateInput, DeviceBulkCreateInput } from '../schemas/deviceSchema';
 
 export function DevicesContainer() {
   const { data: devices = [], isError } = useDevices();
   const createDevice = useCreateDevice();
+  const bulkCreateDevice = useBulkCreateDevice();
   const updateDevice = useUpdateDevice();
   const deleteDevice = useDeleteDevice();
 
@@ -24,8 +28,11 @@ export function DevicesContainer() {
   const [detailDevice, setDetailDevice] = useState<AdminDevice | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [bulkDeleteIds, setBulkDeleteIds] = useState<string[] | null>(null);
+  const [configOpen, setConfigOpen] = useState(false);
+  const [initialSelectedDeviceIds, setInitialSelectedDeviceIds] = useState<string[]>([]);
 
-  const isSaving = createDevice.isPending || updateDevice.isPending;
+
+  const isSaving = createDevice.isPending || bulkCreateDevice.isPending || updateDevice.isPending;
 
   function handleFormOpenChange(open: boolean) {
     setFormOpen(open);
@@ -34,6 +41,10 @@ export function DevicesContainer() {
 
   function handleCreate(values: DeviceCreateInput) {
     createDevice.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+  }
+
+  function handleBulkCreate(values: DeviceBulkCreateInput) {
+    bulkCreateDevice.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
   }
 
   function handleUpdate(values: DeviceCreateInput) {
@@ -81,18 +92,42 @@ export function DevicesContainer() {
           searchPlaceholder="Cihaz ara..."
           enableSelection
           toolbarActions={
-            <Button onClick={() => { setEditDevice(null); setFormOpen(true); }}>
-              <Plus className="h-4 w-4" /> Yeni Cihaz
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setInitialSelectedDeviceIds([]);
+                  setConfigOpen(true);
+                }}
+              >
+                <Settings2 className="h-4 w-4" /> Cihaz Konfigürasyonu
+              </Button>
+              <Button onClick={() => { setEditDevice(null); setFormOpen(true); }}>
+                <Plus className="h-4 w-4" /> Yeni Cihaz
+              </Button>
+            </div>
           }
           bulkActions={(rows) => (
-            <Button
-              variant="destructive"
-              onClick={() => setBulkDeleteIds(rows.map((r) => r._id))}
-            >
-              <Trash2 className="h-4 w-4" /> Sil
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="bg-background"
+                onClick={() => {
+                  setInitialSelectedDeviceIds(rows.map((r) => r._id));
+                  setConfigOpen(true);
+                }}
+              >
+                <Settings2 className="h-4 w-4" /> Konfigürasyon Uygula
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => setBulkDeleteIds(rows.map((r) => r._id))}
+              >
+                <Trash2 className="h-4 w-4" /> Sil
+              </Button>
+            </div>
           )}
+
         />
       )}
       <DeviceFormSheet
@@ -101,6 +136,7 @@ export function DevicesContainer() {
         device={editDevice}
         loading={isSaving}
         onCreate={handleCreate}
+        onBulkCreate={handleBulkCreate}
         onUpdate={handleUpdate}
       />
       <DeviceDetailDialog
@@ -112,6 +148,12 @@ export function DevicesContainer() {
           setFormOpen(true);
         }}
       />
+      <DeviceConfigDialog
+        open={configOpen}
+        onOpenChange={setConfigOpen}
+        initialSelectedIds={initialSelectedDeviceIds}
+      />
+
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}

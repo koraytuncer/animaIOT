@@ -47,10 +47,18 @@ export function FirmwareUploadSheet({
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
 
+  const [prevOpen, setPrevOpen] = useState(open);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open) {
+      setFile(null);
+    }
+  }
+
   useEffect(() => {
     if (!open) {
       form.reset(DEFAULTS);
-      setFile(null);
     }
   }, [open, form]);
 

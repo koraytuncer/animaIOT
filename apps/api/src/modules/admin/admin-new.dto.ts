@@ -16,6 +16,12 @@ import {
 import {
   ADMIN_ROLE_VALUES,
   AdminRole,
+  DEVICE_PROTOCOL_VALUES,
+  DEVICE_TARGET_TYPE_VALUES,
+  FIRMWARE_MODE_VALUES,
+  DeviceProtocol,
+  DeviceTargetType,
+  FirmwareMode,
 } from '@repo/types';
 
 // --- Firmware ---
@@ -220,3 +226,88 @@ export class UpdateGatewayDto {
   @IsObject()
   location?: { lat: number; lng: number; address?: string };
 }
+
+// --- Config Profiles ---
+
+export class CreateConfigProfileDto {
+  @IsString()
+  profileName: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsIn(DEVICE_PROTOCOL_VALUES)
+  protocol: DeviceProtocol;
+
+  @IsIn(DEVICE_TARGET_TYPE_VALUES)
+  targetType: DeviceTargetType;
+
+  @IsOptional()
+  @IsString()
+  targetEndpoint?: string;
+
+  @IsInt()
+  @Min(60)
+  intervalSec: number;
+
+  @IsIn(FIRMWARE_MODE_VALUES)
+  firmwareMode: FirmwareMode;
+
+  @IsBoolean()
+  otaEnabled: boolean;
+
+  @IsOptional()
+  @IsObject()
+  lora?: {
+    gateway?: string;
+    frequency?: number;
+    spreadingFactor?: number;
+  };
+}
+
+
+export class UpdateConfigProfileDto {
+  @IsOptional()
+  @IsString()
+  profileName?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsIn(DEVICE_PROTOCOL_VALUES)
+  protocol?: DeviceProtocol;
+
+  @IsOptional()
+  @IsIn(DEVICE_TARGET_TYPE_VALUES)
+  targetType?: DeviceTargetType;
+
+  @IsOptional()
+  @IsString()
+  targetEndpoint?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(60)
+  intervalSec?: number;
+
+  @IsOptional()
+  @IsIn(FIRMWARE_MODE_VALUES)
+  firmwareMode?: FirmwareMode;
+
+  @IsOptional()
+  @IsBoolean()
+  otaEnabled?: boolean;
+
+  @IsOptional()
+  @IsObject()
+  lora?: {
+    gateway?: string;
+    frequency?: number;
+    spreadingFactor?: number;
+  };
+}
+
+

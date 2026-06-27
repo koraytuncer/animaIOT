@@ -11,6 +11,7 @@
  * - SOLID uyumlu küçük alt bileşenler (FilterBar, DeviceListPanel, ConfigPanel)
  */
 
+import { useConfigProfiles, useCreateConfigProfile } from '@/features/config-profiles/hooks/useConfigProfiles';
 import { useBulkUpdateDeviceConfig, useDevices } from '@/features/devices/hooks/useDevices';
 import { bulkDeviceConfigSchema, type BulkDeviceConfigInput } from '@/features/devices/schemas/deviceSchema';
 import type { AdminDevice, FirmaRef } from '@/features/devices/types/deviceTypes';
@@ -25,7 +26,9 @@ import {
   DEVICE_PROTOCOL_VALUES,
   DEVICE_TARGET_TYPE_VALUES,
   DeviceProtocol,
+  DeviceTargetType,
   FIRMWARE_MODE_VALUES,
+  FirmwareMode,
 } from '@repo/types';
 import {
   Badge,
@@ -52,7 +55,7 @@ import {
   cn,
 } from '@repo/ui';
 import { Check, CheckSquare, Cpu, Filter, Search, Settings2, Square } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -63,6 +66,7 @@ type ConfigFormValues = Omit<BulkDeviceConfigInput, 'deviceIds'>;
 interface DeviceConfigDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialSelectedIds?: string[];
 }
 
 // ─── Yardımcı: Firma adı çözümleme ───────────────────────────────────────────
@@ -155,25 +159,41 @@ interface DeviceRowProps {
   device: AdminDevice;
   selected: boolean;
   onToggle: () => void;
+  className?: string;
 }
 
-function DeviceRow({ device, selected, onToggle }: DeviceRowProps) {
+function DeviceRow({ device, selected, onToggle, className }: DeviceRowProps) {
   return (
-    <button
-      type="button"
+    <div
+      role="checkbox"
+      aria-checked={selected}
+      tabIndex={0}
       onClick={onToggle}
+      onKeyDown={(e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          onToggle();
+        }
+      }}
       className={cn(
-        'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors',
-        'hover:bg-accent/60',
+        'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors cursor-pointer select-none outline-none',
+        'hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring',
         selected && 'bg-primary/8 ring-1 ring-primary/20',
+        className
       )}
     >
-      <Checkbox
-        checked={selected}
-        onCheckedChange={onToggle}
-        aria-label={`${device.deviceCode} seç`}
-        className="shrink-0"
-      />
+      {/* Özel Checkbox Görünümü */}
+      <div
+        className={cn(
+          'size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-colors flex items-center justify-center',
+          selected
+            ? 'border-primary bg-primary text-primary-foreground'
+            : 'bg-background'
+        )}
+      >
+        {selected && <Check className="size-3 h-3 stroke-[3]" />}
+      </div>
+
       <div className="min-w-0 flex-1">
         <p className="truncate font-mono text-xs font-semibold">{device.deviceCode}</p>
         <p className="truncate text-[11px] text-muted-foreground">{resolveFirmName(device)}</p>
@@ -183,7 +203,7 @@ function DeviceRow({ device, selected, onToggle }: DeviceRowProps) {
           v{device.firmwareVersion}
         </Badge>
       )}
-    </button>
+    </div>
   );
 }
 
@@ -228,13 +248,14 @@ function DeviceListPanel({ devices, selectedIds, onToggle, onToggleAll }: Device
             <p className="text-sm">Eşleşen cihaz bulunamadı</p>
           </div>
         ) : (
-          <div className="divide-y divide-border/50 p-1">
+          <div className="divide-y divide-border/50 p-1 space-y-2">
             {devices.map((device) => (
               <DeviceRow
                 key={device._id}
                 device={device}
                 selected={selectedIds.has(device._id)}
                 onToggle={() => onToggle(device._id)}
+                className="py-2"
               />
             ))}
           </div>
@@ -256,10 +277,13 @@ function DeviceListPanel({ devices, selectedIds, onToggle, onToggleAll }: Device
 
 interface ConfigPanelProps {
   form: ReturnType<typeof useForm<ConfigFormValues>>;
+  disabled?: boolean;
 }
 
-function ConfigPanel({ form }: ConfigPanelProps) {
+
+function ConfigPanel({ form, disabled }: ConfigPanelProps) {
   const watchProtocol = form.watch('protocol');
+
 
   return (
     <div className="space-y-4">
@@ -271,7 +295,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Protokol</FormLabel>
-              <Select value={field.value ?? ''} onValueChange={field.onChange}>
+              <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={disabled}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Seçin" />
@@ -289,6 +313,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
           )}
         />
 
+
         {/* Hedef Tipi */}
         <FormField
           control={form.control}
@@ -296,7 +321,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Hedef Tipi</FormLabel>
-              <Select value={field.value ?? ''} onValueChange={field.onChange}>
+              <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={disabled}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Seçin" />
@@ -327,6 +352,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
                 placeholder="https://api.firma.com/telemetry"
                 {...field}
                 value={field.value ?? ''}
+                disabled={disabled}
               />
             </FormControl>
           </FormItem>
@@ -347,6 +373,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
                   min={60}
                   placeholder="3600"
                   value={field.value ?? ''}
+                  disabled={disabled}
                   onChange={(e) =>
                     field.onChange(
                       e.target.value === '' ? undefined : e.target.valueAsNumber,
@@ -365,7 +392,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Firmware Modu</FormLabel>
-              <Select value={field.value ?? ''} onValueChange={field.onChange}>
+              <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={disabled}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Seçin" />
@@ -394,6 +421,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
               <Checkbox
                 checked={field.value ?? false}
                 onCheckedChange={field.onChange}
+                disabled={disabled}
               />
             </FormControl>
             <FormLabel className="!mt-0 cursor-pointer font-normal">
@@ -422,6 +450,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
                       placeholder="GW-01"
                       {...field}
                       value={field.value ?? ''}
+                      disabled={disabled}
                     />
                   </FormControl>
                 </FormItem>
@@ -438,6 +467,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
                       type="number"
                       placeholder="868"
                       value={field.value ?? ''}
+                      disabled={disabled}
                       onChange={(e) =>
                         field.onChange(
                           e.target.value === '' ? undefined : e.target.valueAsNumber,
@@ -459,6 +489,7 @@ function ConfigPanel({ form }: ConfigPanelProps) {
                       type="number"
                       placeholder="7"
                       value={field.value ?? ''}
+                      disabled={disabled}
                       onChange={(e) =>
                         field.onChange(
                           e.target.value === '' ? undefined : e.target.valueAsNumber,
@@ -478,9 +509,11 @@ function ConfigPanel({ form }: ConfigPanelProps) {
 
 // ─── Ana bileşen ──────────────────────────────────────────────────────────────
 
-export function DeviceConfigDialog({ open, onOpenChange }: DeviceConfigDialogProps) {
+export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: DeviceConfigDialogProps) {
   const { data: allDevices = [] } = useDevices();
   const { data: firms = [] } = useFirms();
+  const { data: profiles = [] } = useConfigProfiles();
+  const createProfile = useCreateConfigProfile();
   const bulkUpdate = useBulkUpdateDeviceConfig();
 
   // ── Filtre state ──
@@ -491,15 +524,55 @@ export function DeviceConfigDialog({ open, onOpenChange }: DeviceConfigDialogPro
   // ── Seçim state ──
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
+  // ── Profil Seçim state ──
+  const [selectedProfileId, setSelectedProfileId] = useState<string>('manual');
+  const [showSaveProfileForm, setShowSaveProfileForm] = useState(false);
+  const [newProfileName, setNewProfileName] = useState('');
+  const [newProfileDesc, setNewProfileDesc] = useState('');
+
   // ── Config formu ──
   const form = useForm<ConfigFormValues>({
     resolver: zodResolver(bulkDeviceConfigSchema.omit({ deviceIds: true })),
     defaultValues: {},
   });
 
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [prevInitialSelectedIds, setPrevInitialSelectedIds] = useState(initialSelectedIds);
+
+  if (open !== prevOpen || initialSelectedIds !== prevInitialSelectedIds) {
+    setPrevOpen(open);
+    setPrevInitialSelectedIds(initialSelectedIds);
+    if (open) {
+      setSelectedIds(new Set(initialSelectedIds ?? []));
+    }
+  }
+
+  // ── Profil seçildiğinde formu doldur ──
+  useEffect(() => {
+    if (selectedProfileId === 'manual') return;
+    const profile = profiles.find((p) => p._id === selectedProfileId);
+    if (profile) {
+      form.reset({
+        protocol: profile.protocol,
+        targetType: profile.targetType,
+        targetEndpoint: profile.targetEndpoint ?? '',
+        intervalSec: profile.intervalSec,
+        firmwareMode: profile.firmwareMode,
+        otaEnabled: profile.otaEnabled,
+        lora: profile.lora
+          ? {
+              gateway: profile.lora.gateway ?? '',
+              frequency: profile.lora.frequency ?? 868,
+              spreadingFactor: profile.lora.spreadingFactor ?? 7,
+            }
+          : undefined,
+      });
+    }
+  }, [selectedProfileId, profiles, form]);
+
   // ── Filtreleme ──
   const filteredDevices = useMemo<AdminDevice[]>(() => {
-    return allDevices.filter((d) => {
+    const list = allDevices.filter((d) => {
       if (firmFilter === 'unassigned' && d.assignedToFirmId) return false;
       if (firmFilter !== 'all' && firmFilter !== 'unassigned') {
         if (resolveFirmId(d) !== firmFilter) return false;
@@ -513,6 +586,10 @@ export function DeviceConfigDialog({ open, onOpenChange }: DeviceConfigDialogPro
         return false;
       return true;
     });
+
+    return [...list].sort((a, b) =>
+      a.deviceCode.localeCompare(b.deviceCode, undefined, { numeric: true, sensitivity: 'base' })
+    );
   }, [allDevices, firmFilter, codeFilter, firmwareFilter]);
 
   // ── Seçim işlemleri ──
@@ -544,8 +621,52 @@ export function DeviceConfigDialog({ open, onOpenChange }: DeviceConfigDialogPro
       setFirmwareFilter('');
       setSelectedIds(new Set());
       form.reset({});
+      setSelectedProfileId('manual');
+      setShowSaveProfileForm(false);
+      setNewProfileName('');
+      setNewProfileDesc('');
     }
     onOpenChange(v);
+  }
+
+  // ── Profil olarak kaydet ──
+  function handleSaveAsProfile() {
+    if (!newProfileName.trim()) {
+      toast.error('Lütfen profil adı girin.');
+      return;
+    }
+
+    const config = form.getValues();
+    if (!config.protocol || !config.targetType || !config.intervalSec || !config.firmwareMode) {
+      toast.error('Profil kaydetmek için lütfen form alanlarını doldurun.');
+      return;
+    }
+
+    createProfile.mutate(
+      {
+        profileName: newProfileName,
+        description: newProfileDesc,
+        protocol: config.protocol as DeviceProtocol,
+        targetType: config.targetType as DeviceTargetType,
+        targetEndpoint: config.targetEndpoint,
+        intervalSec: config.intervalSec ?? 3600,
+        firmwareMode: config.firmwareMode as FirmwareMode,
+        otaEnabled: !!config.otaEnabled,
+        lora: config.lora,
+      },
+      {
+        onSuccess: (newProfile) => {
+          toast.success(`"${newProfileName}" profili başarıyla kaydedildi.`);
+          setShowSaveProfileForm(false);
+          setNewProfileName('');
+          setNewProfileDesc('');
+          setSelectedProfileId(newProfile._id);
+        },
+        onError: () => {
+          toast.error('Profil kaydedilirken hata oluştu.');
+        },
+      },
+    );
   }
 
   // ── Uygula ──
@@ -557,11 +678,14 @@ export function DeviceConfigDialog({ open, onOpenChange }: DeviceConfigDialogPro
 
     // Sadece undefined olmayan alanları gönder
     const payload: BulkDeviceConfigInput = {
-      deviceIds: Array.from(selectedIds),
       ...Object.fromEntries(
         Object.entries(config).filter(([, v]) => v !== undefined && v !== ''),
       ),
+      deviceIds: Array.from(selectedIds),
+      configProfileId: selectedProfileId === 'manual' ? null : selectedProfileId,
     };
+
+    console.log('Bulk Config Payload:', payload);
 
     bulkUpdate.mutate(payload, {
       onSuccess: (res) => {
@@ -614,12 +738,81 @@ export function DeviceConfigDialog({ open, onOpenChange }: DeviceConfigDialogPro
 
               {/* ── Sağ Panel: Konfigürasyon ── */}
               <div className="flex-1 p-5 overflow-y-auto">
+                <div className="mb-4">
+                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">
+                    Konfigürasyon Profili
+                  </label>
+                  <Select value={selectedProfileId} onValueChange={setSelectedProfileId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Manuel Değer Girin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="manual">Manuel (Özel Değerler)</SelectItem>
+                      {profiles.map((p) => (
+                        <SelectItem key={p._id} value={p._id}>
+                          {p.profileName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <div className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                   <Settings2 className="h-3.5 w-3.5" />
-                  Konfigürasyon
+                  Konfigürasyon Detayları
                 </div>
-                <ConfigPanel form={form} />
+                <ConfigPanel form={form} disabled={selectedProfileId !== 'manual'} />
+
+                {selectedProfileId === 'manual' && (
+                  <div className="mt-4 pt-4 border-t space-y-3">
+                    {!showSaveProfileForm ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full text-xs h-9"
+                        onClick={() => setShowSaveProfileForm(true)}
+                      >
+                        Bu Ayarları Profil Olarak Kaydet
+                      </Button>
+                    ) : (
+                      <div className="space-y-2 rounded-md border p-3 bg-muted/20">
+                        <p className="text-xs font-semibold">Yeni Profil Detayları</p>
+                        <Input
+                          placeholder="Profil Adı"
+                          value={newProfileName}
+                          onChange={(e) => setNewProfileName(e.target.value)}
+                          className="h-8 text-xs bg-background"
+                        />
+                        <Input
+                          placeholder="Açıklama (Opsiyonel)"
+                          value={newProfileDesc}
+                          onChange={(e) => setNewProfileDesc(e.target.value)}
+                          className="h-8 text-xs bg-background"
+                        />
+                        <div className="flex gap-2 justify-end">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            className="h-7 px-3 text-xs"
+                            onClick={() => setShowSaveProfileForm(false)}
+                          >
+                            Vazgeç
+                          </Button>
+                          <Button
+                            type="button"
+                            className="h-7 px-3 text-xs"
+                            loading={createProfile.isPending}
+                            onClick={handleSaveAsProfile}
+                          >
+                            Profil Kaydet
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
+
             </div>
 
             {/* Footer */}

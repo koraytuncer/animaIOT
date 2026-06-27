@@ -50,6 +50,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         messageKey = Array.isArray(raw) ? raw[0] : (raw ?? messageKey);
       }
     } else if (exception instanceof MongooseError.CastError) {
+      this.logger.error('Cast Error details:', exception);
       status = HttpStatus.BAD_REQUEST;
       messageKey = MESSAGES.common.invalidId;
     } else if (isDuplicateKeyError(exception)) {

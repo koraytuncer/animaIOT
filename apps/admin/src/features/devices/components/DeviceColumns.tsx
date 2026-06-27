@@ -39,6 +39,19 @@ export function createDeviceColumns({
       cell: ({ row }) => row.original.firmwareVersion ?? '—',
     },
     {
+      id: 'profil',
+      header: 'Profil',
+      cell: ({ row }) => {
+        const name = row.original.configProfileId?.profileName;
+        console.log('Row Device:', row.original.deviceCode, row.original.configProfileId);
+        return name ? (
+          <span className="font-medium text-xs">{name}</span>
+        ) : (
+          <span className="text-muted-foreground/60 text-xs font-normal">Manuel</span>
+        );
+      },
+    },
+    {
       id: 'firma',
       header: 'Firma',
       cell: ({ row }) => firmName(row.original),

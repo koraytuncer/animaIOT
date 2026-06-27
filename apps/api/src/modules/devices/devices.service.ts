@@ -39,6 +39,32 @@ export class DevicesService {
     return this.deviceModel.findOne({ deviceCode });
   }
 
+  async findByCodeOrHardwareId(identifier: string) {
+    // 1. Try to find by deviceCode directly
+    let device = await this.deviceModel.findOne({ deviceCode: identifier });
+    if (device) return device;
+
+    // 2. Try to find by hardwareId (previously paired)
+    device = await this.deviceModel.findOne({ hardwareId: identifier });
+    if (device) return device;
+
+    // 3. Not paired yet! Find the oldest registered device without a hardwareId
+    device = await this.deviceModel.findOne({
+      $or: [
+        { hardwareId: { $exists: false } },
+        { hardwareId: null },
+      ],
+    }).sort({ createdAt: 1 });
+
+    if (device) {
+      device.hardwareId = identifier;
+      await device.save();
+      return device;
+    }
+
+    return null;
+  }
+
   async create(userId: string, dto: CreateDeviceDto) {
     await this.farmsService.findOne(dto.farmId, userId);
     return this.deviceModel.create({

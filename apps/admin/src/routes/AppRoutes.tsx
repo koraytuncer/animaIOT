@@ -17,6 +17,8 @@ import { AdminUsersContainer } from '@/features/admin-users/containers/AdminUser
 import { IntegrationsContainer } from '@/features/integrations/containers/IntegrationsContainer';
 import { IntegrationDetailContainer } from '@/features/integrations/containers/IntegrationDetailContainer';
 import { SettingsContainer } from '@/features/settings/containers/SettingsContainer';
+import { ConfigProfilesContainer } from '@/features/config-profiles/containers/ConfigProfilesContainer';
+
 // TODO: Gateway modülü aktif edilecek
 // import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
 // import { GatewayDetailContainer } from '@/features/gateways/containers/GatewayDetailContainer';
@@ -50,6 +52,8 @@ export function AppRoutes() {
         <Route path={ROUTES.integrations} element={<IntegrationsContainer />} />
         <Route path={ROUTES.integrationDetail} element={<IntegrationDetailContainer />} />
         <Route path={ROUTES.settings} element={<SettingsContainer />} />
+        <Route path={ROUTES.configProfiles} element={<ConfigProfilesContainer />} />
+
         {/* TODO: Gateway modülü aktif edilecek */}
         {/* <Route path={ROUTES.gateways} element={<GatewaysContainer />} /> */}
         {/* <Route path={ROUTES.gatewayDetail} element={<GatewayDetailContainer />} /> */}

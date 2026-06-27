@@ -3,6 +3,7 @@ import type { AdminDevice, DeviceDetail } from '../types/deviceTypes';
 import type {
   DeviceConfigInput,
   DeviceCreateInput,
+  DeviceBulkCreateInput,
   DeviceUpdateInput,
   FirmwareUpdateInput,
   BulkDeviceConfigInput,
@@ -21,6 +22,11 @@ export const devicesService = {
 
   create: async (input: DeviceCreateInput): Promise<AdminDevice> => {
     const { data } = await http.post<AdminDevice>('/admin/devices', input);
+    return data;
+  },
+
+  bulkCreate: async (input: DeviceBulkCreateInput): Promise<AdminDevice[]> => {
+    const { data } = await http.post<AdminDevice[]>('/admin/devices/bulk', input);
     return data;
   },
 

@@ -42,6 +42,8 @@ export function DeviceDetailDialog({
   const animal = data?.animal ?? null;
   const firma = current?.assignedToFirmId ?? null;
 
+  console.log('Current Device Detail:', current);
+
   // JSON benzeri konfigürasyon yapısı. Düzenlemesi ve okunması çok kolay.
   const sections: DetailSection[] = current
     ? [
@@ -66,6 +68,11 @@ export function DeviceDetailDialog({
                   Pasif
                 </span>
               ),
+            },
+            {
+              label: 'Konfigürasyon Profili',
+              full: true,
+              value: current.configProfileId?.profileName ?? 'Manuel',
             },
           ],
         },
@@ -192,7 +199,7 @@ export function DeviceDetailDialog({
                       {section.fields.map((field, fIdx) => (
                         <div
                           key={fIdx}
-                          className={field.full ? 'col-span-2' : ''}
+                          className={field.full ? 'col-span-full' : ''}
                         >
                           <span className="text-xs font-semibold uppercase text-nowrap text-muted-foreground/75">
                             {field.label}

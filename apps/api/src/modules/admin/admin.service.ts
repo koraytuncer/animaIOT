@@ -11,6 +11,7 @@ import {
   UpdateFirmDto,
   AssignDevicesDto,
   AdminCreateDeviceDto,
+  AdminBulkCreateDeviceDto,
   AdminUpdateDeviceDto,
   DeviceConfigDto,
   FirmwareUpdateDto,
@@ -118,13 +119,15 @@ export class AdminService {
     return this.deviceModel
       .find()
       .sort({ createdAt: -1 })
-      .populate('assignedToFirmId', 'name');
+      .populate('assignedToFirmId', 'name')
+      .populate('configProfileId', 'profileName');
   }
 
   async createDevice(dto: AdminCreateDeviceDto) {
     return this.deviceModel.create({
       deviceCode: dto.deviceCode,
-      status: dto.status,
+      hardwareId: dto.hardwareId,
+      status: dto.status || 'offline',
       assignedToFirmId: dto.assignedToFirmId
         ? new Types.ObjectId(dto.assignedToFirmId)
         : undefined,
@@ -132,10 +135,47 @@ export class AdminService {
     });
   }
 
+  async bulkCreateDevices(dto: AdminBulkCreateDeviceDto) {
+    const { prefix, batchCode, count, assignedToFirmId, targetEndpoint } = dto;
+
+    const existingDevices = await this.deviceModel.find({
+      deviceCode: new RegExp(`^${prefix}-${batchCode}-\\d+$`),
+    }, { deviceCode: 1 });
+
+    let maxNum = 0;
+    for (const device of existingDevices) {
+      const parts = device.deviceCode.split('-');
+      const numStr = parts[parts.length - 1];
+      const num = parseInt(numStr, 10);
+      if (!isNaN(num) && num > maxNum) {
+        maxNum = num;
+      }
+    }
+
+    const startIndex = maxNum + 1;
+    const devicesToCreate: Partial<Device>[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const currentNum = startIndex + i;
+      const paddedNum = String(currentNum).padStart(4, '0');
+      const deviceCode = `${prefix}-${batchCode}-${paddedNum}`;
+
+      devicesToCreate.push({
+        deviceCode,
+        status: 'offline',
+        assignedToFirmId: assignedToFirmId ? new Types.ObjectId(assignedToFirmId) : undefined,
+        targetEndpoint,
+      });
+    }
+
+    return this.deviceModel.insertMany(devicesToCreate);
+  }
+
   async getDevice(id: string) {
     const device = await this.deviceModel
       .findById(id)
-      .populate('assignedToFirmId', 'name email');
+      .populate('assignedToFirmId', 'name email')
+      .populate('configProfileId', 'profileName');
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
 
     // Bağlı hayvan (aktif atama üzerinden)
@@ -170,7 +210,13 @@ export class AdminService {
   }
 
   async updateConfig(id: string, dto: DeviceConfigDto) {
-    const device = await this.deviceModel.findByIdAndUpdate(id, dto, {
+    const updates: Record<string, unknown> = { ...dto };
+    if (dto.configProfileId) {
+      updates.configProfileId = new Types.ObjectId(dto.configProfileId);
+    } else if (dto.configProfileId === null) {
+      updates.configProfileId = null;
+    }
+    const device = await this.deviceModel.findByIdAndUpdate(id, updates, {
       returnDocument: 'after',
     });
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
@@ -188,12 +234,19 @@ export class AdminService {
   }
 
   async bulkUpdateConfig(dto: BulkDeviceConfigDto) {
+    console.log('Backend bulkUpdateConfig DTO:', dto);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { deviceIds, ...config } = dto;
     // Sadece gönderilen (undefined olmayan) alanları güncelle
     const updateFields: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(config)) {
-      if (value !== undefined) updateFields[key] = value;
+      if (value !== undefined) {
+        if (key === 'configProfileId') {
+          updateFields[key] = value ? new Types.ObjectId(value as string) : null;
+        } else {
+          updateFields[key] = value;
+        }
+      }
     }
     const result = await this.deviceModel.updateMany(
       { _id: { $in: deviceIds.map((id) => new Types.ObjectId(id)) } },
