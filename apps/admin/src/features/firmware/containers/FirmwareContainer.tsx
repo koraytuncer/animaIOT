@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Settings2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { createFirmwareColumns } from '../components/FirmwareColumns';
 import { FirmwareUploadSheet } from '../components/FirmwareUploadSheet';
+import { DeviceConfigDialog } from '../components/DeviceConfigDialog';
 import { useFirmwareList, useUploadFirmware, useDeleteFirmware } from '../hooks/useFirmware';
 import type { FirmwareVersion } from '../types/firmwareTypes';
 import type { FirmwareUploadInput } from '../schemas/firmwareSchema';
@@ -16,6 +17,7 @@ export function FirmwareContainer() {
   const deleteFirmware = useDeleteFirmware();
 
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [configOpen, setConfigOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   function handleUpload(values: FirmwareUploadInput, file: File) {
@@ -47,9 +49,15 @@ export function FirmwareContainer() {
           emptyMessage="Henuz firmware kaydi yok."
           searchPlaceholder="Firmware ara..."
           toolbarActions={
-            <Button onClick={() => setUploadOpen(true)}>
-              <Plus className="h-4 w-4" /> Yeni Firmware
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={() => setConfigOpen(true)}>
+                <Settings2 className="h-4 w-4" />
+                Cihaz Konfigürasyonu
+              </Button>
+              <Button onClick={() => setUploadOpen(true)}>
+                <Plus className="h-4 w-4" /> Yeni Firmware
+              </Button>
+            </div>
           }
         />
       )}
@@ -58,6 +66,10 @@ export function FirmwareContainer() {
         onOpenChange={setUploadOpen}
         loading={uploadFirmware.isPending}
         onUpload={handleUpload}
+      />
+      <DeviceConfigDialog
+        open={configOpen}
+        onOpenChange={setConfigOpen}
       />
       <ConfirmDialog
         open={deleteId !== null}

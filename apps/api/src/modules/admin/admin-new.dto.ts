@@ -138,11 +138,6 @@ export class UpdateWebhookDto {
 
 export class UpdateSystemSettingsDto {
   @IsOptional()
-  @IsInt()
-  @Min(60)
-  defaultIntervalSec?: number;
-
-  @IsOptional()
   @IsObject()
   alarmThresholds?: {
     temperatureMin: number;
@@ -151,10 +146,6 @@ export class UpdateSystemSettingsDto {
     humidityMax: number;
     batteryMin: number;
   };
-
-  @IsOptional()
-  @IsBoolean()
-  maintenanceMode?: boolean;
 
   @IsOptional()
   @IsInt()

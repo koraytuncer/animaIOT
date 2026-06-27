@@ -1,23 +1,13 @@
 import {
-  DEVICE_PROTOCOL_LABEL,
   DEVICE_STATUS_LABEL,
-  DEVICE_TARGET_TYPE_LABEL,
-  FIRMWARE_MODE_LABEL,
 } from '@/lib/labels';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  DEVICE_PROTOCOL_VALUES,
   DEVICE_STATUS_VALUES,
-  DEVICE_TARGET_TYPE_VALUES,
-  DeviceProtocol,
   DeviceStatus,
-  DeviceTargetType,
-  FIRMWARE_MODE_VALUES,
-  FirmwareMode,
 } from '@repo/types';
 import {
   Button,
-  Checkbox,
   Form,
   FormControl,
   FormField,
@@ -27,6 +17,7 @@ import {
   Input,
   Marker,
   MarkerContent,
+  SearchableSelect,
   Select,
   SelectContent,
   SelectItem,
@@ -44,6 +35,8 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { deviceCreateSchema, type DeviceCreateInput } from '../schemas/deviceSchema';
 import type { AdminDevice } from '../types/deviceTypes';
+import { useFirms } from '@/features/firms/hooks/useFirms';
+
 
 interface DeviceFormSheetProps {
   open: boolean;
@@ -56,15 +49,8 @@ interface DeviceFormSheetProps {
 
 const DEFAULTS: DeviceCreateInput = {
   deviceCode: '',
-  firmwareVersion: '',
   status: DeviceStatus.Unknown,
-  protocol: DeviceProtocol.Http,
-  targetType: DeviceTargetType.Http,
   targetEndpoint: '',
-  firmwareMode: FirmwareMode.Manual,
-  otaEnabled: false,
-  intervalSec: 3600,
-  lora: {},
 };
 
 export function DeviceFormSheet({
@@ -76,6 +62,8 @@ export function DeviceFormSheet({
   onUpdate,
 }: DeviceFormSheetProps) {
   const isEdit = !!device;
+  const { data: firms = [] } = useFirms();
+
   const form = useForm<DeviceCreateInput>({
     resolver: zodResolver(deviceCreateSchema),
     defaultValues: DEFAULTS,
@@ -87,32 +75,29 @@ export function DeviceFormSheet({
       device
         ? {
             deviceCode: device.deviceCode,
-            firmwareVersion: device.firmwareVersion ?? '',
             status: device.status,
-            protocol: device.protocol,
-            targetType: device.targetType,
             targetEndpoint: device.targetEndpoint ?? '',
-            firmwareMode: device.firmwareMode,
-            otaEnabled: device.otaEnabled,
-            intervalSec: device.intervalSec,
-            lora: device.lora ?? {},
+            assignedToFirmId:
+              device.assignedToFirmId
+                ? (device.assignedToFirmId as { _id: string })._id
+                : undefined,
           }
         : DEFAULTS,
     );
   }, [open, device, form]);
-
-  const watchProtocol = form.watch('protocol');
 
   function handleSubmit(values: DeviceCreateInput) {
     if (isEdit && onUpdate) onUpdate(values);
     else onCreate(values);
   }
 
+  const firmOptions = firms.map((f) => ({ value: f._id, label: f.name }));
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="inset-y-3 right-3 h-auto gap-0 rounded-md p-0 sm:max-w-xl"
+        className="inset-y-3 right-3 h-auto gap-0 rounded-md p-0 sm:max-w-lg"
       >
         <Form {...form}>
           <form
@@ -122,7 +107,9 @@ export function DeviceFormSheet({
             <SheetHeader>
               <SheetTitle>{isEdit ? 'Cihazı Düzenle' : 'Yeni Cihaz'}</SheetTitle>
               <SheetDescription>
-                Cihaz kimliği, haberleşme ve firmware ayarlarını tanımlayın.
+                {isEdit
+                  ? 'Cihaz kimliğini ve durumunu güncelleyin.'
+                  : 'Yeni cihaz kodu girin. Konfigürasyon OTA & Firmware sayfasından atanır.'}
               </SheetDescription>
             </SheetHeader>
 
@@ -133,7 +120,7 @@ export function DeviceFormSheet({
                   Kimlik
                 </MarkerContent>
               </Marker>
-              <section className="space-y-4 px-6 pb-5">
+              <section className="space-y-4 px-6 pb-5 pt-4">
                 <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
                   <FormField
                     control={form.control}
@@ -175,226 +162,48 @@ export function DeviceFormSheet({
                 </div>
               </section>
 
-              {/* ── Haberleşme ── */}
+              {/* ── Bağlantı ── */}
               <Marker variant="separator" className="px-6">
                 <MarkerContent className="text-xs font-semibold uppercase tracking-wider">
-                  Haberleşme
+                  Bağlantı
                 </MarkerContent>
               </Marker>
-              <section className="space-y-4 px-6 pb-5">
-                <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="protocol"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Protokol</FormLabel>
-                        <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Seçin" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {DEVICE_PROTOCOL_VALUES.map((v) => (
-                              <SelectItem key={v} value={v}>
-                                {DEVICE_PROTOCOL_LABEL[v]}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="targetType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Hedef Tipi</FormLabel>
-                        <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Seçin" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {DEVICE_TARGET_TYPE_VALUES.map((v) => (
-                              <SelectItem key={v} value={v}>
-                                {DEVICE_TARGET_TYPE_LABEL[v]}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="targetEndpoint"
-                    render={({ field }) => (
-                      <FormItem className="sm:col-span-2">
-                        <FormLabel>Hedef Endpoint</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="https://api.firma.com/telemetry"
-                            {...field}
-                            value={field.value ?? ''}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="intervalSec"
-                    render={({ field }) => (
-                      <FormItem className="sm:max-w-[200px]">
-                        <FormLabel>Gönderim Aralığı (sn)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            min={60}
-                            {...field}
-                            value={field.value ?? ''}
-                            onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </section>
-
-              {/* ── LoRa — yalnızca protokol LoRa ise ── */}
-              {watchProtocol === DeviceProtocol.Lora && (
-                <>
-                  <Marker variant="separator" className="px-6">
-                    <MarkerContent className="text-xs font-semibold uppercase tracking-wider">
-                      LoRa Ayarları
-                    </MarkerContent>
-                  </Marker>
-                  <section className="space-y-4 px-6 pb-5">
-                    <div className="grid gap-x-4 gap-y-4 sm:grid-cols-3">
-                      <FormField
-                        control={form.control}
-                        name="lora.gateway"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Gateway</FormLabel>
-                            <FormControl>
-                              <Input placeholder="GW-01" {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="lora.frequency"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Frekans (MHz)</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="868"
-                                {...field}
-                                value={field.value ?? ''}
-                                onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="lora.spreadingFactor"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Spreading Factor</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="7"
-                                {...field}
-                                value={field.value ?? ''}
-                                onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  </section>
-                </>
-              )}
-
-              {/* ── Firmware ── */}
-              <Marker variant="separator" className="px-6">
-                <MarkerContent className="text-xs font-semibold uppercase tracking-wider">
-                  Firmware
-                </MarkerContent>
-              </Marker>
-              <section className="space-y-4 px-6 pb-5">
-                <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="firmwareMode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Firmware Modu</FormLabel>
-                        <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Seçin" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {FIRMWARE_MODE_VALUES.map((v) => (
-                              <SelectItem key={v} value={v}>
-                                {FIRMWARE_MODE_LABEL[v]}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                                    <FormField
-                    control={form.control}
-                    name="firmwareVersion"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Firmware Versiyonu</FormLabel>
-                        <FormControl>
-                          <Input placeholder="1.0.0" {...field} value={field.value ?? ''} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="otaEnabled"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center gap-2 self-end pb-2.5">
-                        <FormControl>
-                          <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                        </FormControl>
-                        <FormLabel className="!mt-0">OTA Etkin</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                </div>
+              <section className="space-y-4 px-6 pb-5 pt-4">
+                <FormField
+                  control={form.control}
+                  name="targetEndpoint"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Hedef Endpoint</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="https://api.firma.com/telemetry"
+                          {...field}
+                          value={field.value ?? ''}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="assignedToFirmId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Firmaya Ata</FormLabel>
+                      <FormControl>
+                        <SearchableSelect
+                          options={firmOptions}
+                          value={field.value ?? ''}
+                          onChange={field.onChange}
+                          placeholder="Firma seçin (opsiyonel)"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </section>
             </SheetBody>
 

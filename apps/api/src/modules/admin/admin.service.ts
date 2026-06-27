@@ -15,6 +15,7 @@ import {
   DeviceConfigDto,
   FirmwareUpdateDto,
   UnassignDeviceDto,
+  BulkDeviceConfigDto,
 } from './admin.dto';
 import { MESSAGES } from '../../common/messages';
 
@@ -123,18 +124,11 @@ export class AdminService {
   async createDevice(dto: AdminCreateDeviceDto) {
     return this.deviceModel.create({
       deviceCode: dto.deviceCode,
-      firmwareVersion: dto.firmwareVersion,
       status: dto.status,
       assignedToFirmId: dto.assignedToFirmId
         ? new Types.ObjectId(dto.assignedToFirmId)
         : undefined,
-      protocol: dto.protocol,
-      targetType: dto.targetType,
       targetEndpoint: dto.targetEndpoint,
-      firmwareMode: dto.firmwareMode,
-      otaEnabled: dto.otaEnabled,
-      intervalSec: dto.intervalSec,
-      lora: dto.lora,
     });
   }
 
@@ -191,5 +185,20 @@ export class AdminService {
     );
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
     return device;
+  }
+
+  async bulkUpdateConfig(dto: BulkDeviceConfigDto) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { deviceIds, ...config } = dto;
+    // Sadece gönderilen (undefined olmayan) alanları güncelle
+    const updateFields: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(config)) {
+      if (value !== undefined) updateFields[key] = value;
+    }
+    const result = await this.deviceModel.updateMany(
+      { _id: { $in: deviceIds.map((id) => new Types.ObjectId(id)) } },
+      { $set: updateFields },
+    );
+    return { updated: result.modifiedCount };
   }
 }

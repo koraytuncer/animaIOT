@@ -1,5 +1,4 @@
 export interface SystemSettings {
-  defaultIntervalSec: number;
   alarmThresholds: {
     temperatureMin: number;
     temperatureMax: number;
@@ -7,7 +6,6 @@ export interface SystemSettings {
     humidityMax: number;
     batteryMin: number;
   };
-  maintenanceMode: boolean;
   maxDevicesPerFirm: number;
   sessionTimeoutMinutes: number;
 }

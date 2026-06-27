@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 export const systemSettingsSchema = z.object({
-  defaultIntervalSec: z.number().min(60, 'En az 60 saniye olmali'),
   alarmThresholds: z.object({
     temperatureMin: z.number(),
     temperatureMax: z.number(),
@@ -9,7 +8,6 @@ export const systemSettingsSchema = z.object({
     humidityMax: z.number().min(0).max(100),
     batteryMin: z.number().min(0).max(100),
   }),
-  maintenanceMode: z.boolean(),
   maxDevicesPerFirm: z.number().min(1),
   sessionTimeoutMinutes: z.number().min(5),
 });

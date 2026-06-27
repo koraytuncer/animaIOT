@@ -54,10 +54,6 @@ export class AdminCreateDeviceDto {
   deviceCode: string;
 
   @IsOptional()
-  @IsString()
-  firmwareVersion?: string;
-
-  @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
   assignedToFirmId?: string;
 
@@ -66,33 +62,8 @@ export class AdminCreateDeviceDto {
   status?: DeviceStatus;
 
   @IsOptional()
-  @IsIn(DEVICE_PROTOCOL_VALUES)
-  protocol?: DeviceProtocol;
-
-  @IsOptional()
-  @IsIn(DEVICE_TARGET_TYPE_VALUES)
-  targetType?: DeviceTargetType;
-
-  @IsOptional()
   @IsString()
   targetEndpoint?: string;
-
-  @IsOptional()
-  @IsIn(FIRMWARE_MODE_VALUES)
-  firmwareMode?: FirmwareMode;
-
-  @IsOptional()
-  @IsBoolean()
-  otaEnabled?: boolean;
-
-  @IsOptional()
-  @IsInt()
-  @Min(60)
-  intervalSec?: number;
-
-  @IsOptional()
-  @IsObject()
-  lora?: Record<string, unknown>;
 }
 
 export class AdminUpdateDeviceDto {
@@ -183,4 +154,41 @@ export class UnassignDeviceDto {
   @IsOptional()
   @IsIn(UNASSIGN_REASON_VALUES)
   reason?: UnassignReason;
+}
+
+// --- Toplu Cihaz Konfigürasyonu ---
+
+export class BulkDeviceConfigDto {
+  @IsArray()
+  @IsMongoId({ each: true, message: MESSAGES.common.invalidId })
+  deviceIds: string[];
+
+  @IsOptional()
+  @IsIn(DEVICE_PROTOCOL_VALUES)
+  protocol?: DeviceProtocol;
+
+  @IsOptional()
+  @IsIn(DEVICE_TARGET_TYPE_VALUES)
+  targetType?: DeviceTargetType;
+
+  @IsOptional()
+  @IsString()
+  targetEndpoint?: string;
+
+  @IsOptional()
+  @IsIn(FIRMWARE_MODE_VALUES)
+  firmwareMode?: FirmwareMode;
+
+  @IsOptional()
+  @IsBoolean()
+  otaEnabled?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(60)
+  intervalSec?: number;
+
+  @IsOptional()
+  @IsObject()
+  lora?: Record<string, unknown>;
 }

@@ -5,7 +5,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Checkbox,
   Form,
   FormControl,
   FormField,
@@ -26,7 +25,6 @@ interface GeneralSettingsFormProps {
 }
 
 const DEFAULTS: SystemSettingsInput = {
-  defaultIntervalSec: 3600,
   alarmThresholds: {
     temperatureMin: -10,
     temperatureMax: 45,
@@ -34,7 +32,6 @@ const DEFAULTS: SystemSettingsInput = {
     humidityMax: 80,
     batteryMin: 15,
   },
-  maintenanceMode: false,
   maxDevicesPerFirm: 100,
   sessionTimeoutMinutes: 60,
 };
@@ -58,24 +55,6 @@ export function GeneralSettingsForm({ settings, loading, onSubmit }: GeneralSett
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="defaultIntervalSec"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Varsayilan Gonderim Araligi (sn)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={60}
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <FormField
                 control={form.control}
                 name="maxDevicesPerFirm"
@@ -109,18 +88,6 @@ export function GeneralSettingsForm({ settings, loading, onSubmit }: GeneralSett
                       />
                     </FormControl>
                     <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="maintenanceMode"
-                render={({ field }) => (
-                  <FormItem className="flex items-center gap-2 self-end pb-2.5">
-                    <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                    </FormControl>
-                    <FormLabel className="!mt-0">Bakim Modu</FormLabel>
                   </FormItem>
                 )}
               />

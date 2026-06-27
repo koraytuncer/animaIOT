@@ -5,6 +5,7 @@ import type {
   DeviceCreateInput,
   DeviceUpdateInput,
   FirmwareUpdateInput,
+  BulkDeviceConfigInput,
 } from '../schemas/deviceSchema';
 
 export const devicesService = {
@@ -44,6 +45,11 @@ export const devicesService = {
 
   unassignFromFirm: async (id: string): Promise<AdminDevice> => {
     const { data } = await http.post<AdminDevice>(`/admin/devices/${id}/unassign`, {});
+    return data;
+  },
+
+  bulkUpdateConfig: async (input: BulkDeviceConfigInput): Promise<{ updated: number }> => {
+    const { data } = await http.put<{ updated: number }>('/admin/devices/bulk-config', input);
     return data;
   },
 };

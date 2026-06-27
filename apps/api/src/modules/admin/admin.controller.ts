@@ -26,6 +26,7 @@ import {
   DeviceConfigDto,
   FirmwareUpdateDto,
   UnassignDeviceDto,
+  BulkDeviceConfigDto,
 } from './admin.dto';
 import {
   FirmwareUploadDto,
@@ -143,6 +144,12 @@ export class AdminController {
   @ResponseMessage(MESSAGES.devices.success.unassigned)
   unassignDevice(@Param('id') id: string, @Body() dto: UnassignDeviceDto) {
     return this.adminService.unassignDevice(id, dto);
+  }
+
+  @Put('devices/bulk-config')
+  @ResponseMessage(MESSAGES.devices.success.updated)
+  bulkUpdateConfig(@Body() dto: BulkDeviceConfigDto) {
+    return this.adminService.bulkUpdateConfig(dto);
   }
 
   // --- Destek Talepleri ---

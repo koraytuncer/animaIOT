@@ -3,6 +3,7 @@ import { devicesService } from '../services/devicesService';
 import type {
   DeviceCreateInput,
   DeviceUpdateInput,
+  BulkDeviceConfigInput,
 } from '../schemas/deviceSchema';
 import { FIRMS_KEY, firmDetailKey } from '@/features/firms/hooks/useFirms';
 
@@ -77,5 +78,13 @@ export function useUnassignDeviceFromFirm() {
       qc.invalidateQueries({ queryKey: firmDetailKey(firmId) });
       qc.invalidateQueries({ queryKey: FIRMS_KEY });
     },
+  });
+}
+
+export function useBulkUpdateDeviceConfig() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BulkDeviceConfigInput) => devicesService.bulkUpdateConfig(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
   });
 }
