@@ -9,7 +9,7 @@
 | Modül | İlişki |
 |-------|--------|
 | [Firms](../firms/README.md) | Firma `webhookUrl` ayrı alan (firma bazlı) |
-| [API Admin — Webhook](../../../../api/src/modules/admin/README.md#webhooklar) | `/admin/webhooks` |
+| [API Modül Haritası](../../../../api/README.md) | `/admin/webhooks` |
 
 ## Route'lar
 

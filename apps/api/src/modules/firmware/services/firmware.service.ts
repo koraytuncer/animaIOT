@@ -1,0 +1,145 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { createHash } from 'crypto';
+import { extname } from 'path';
+import { UpdateChannel } from '@repo/types';
+import { ADMIN_FIRMWARE_MESSAGES } from '../../../common/messages';
+import { Device, DeviceDocument } from '../../devices/device.schema';
+import { FIRMWARE_ALLOWED_EXTENSIONS } from '../config/firmware-upload.config';
+import type { FirmwareUploadFile } from '../types/firmware-upload.types';
+import { FirmwareStorageService } from './firmware-storage.service';
+import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-version.schema';
+import { FirmwareRollout, FirmwareRolloutDocument } from '../schemas/firmware-rollout.schema';
+import { FirmwareUpdateRecord, FirmwareUpdateRecordDocument } from '../schemas/firmware-update-record.schema';
+import { FirmwareUploadDto } from '../dto/firmware.dto';
+
+@Injectable()
+export class FirmwareService {
+  constructor(
+    @InjectModel(FirmwareVersion.name)
+    private firmwareVersionModel: Model<FirmwareVersionDocument>,
+    @InjectModel(FirmwareRollout.name)
+    private firmwareRolloutModel: Model<FirmwareRolloutDocument>,
+    @InjectModel(FirmwareUpdateRecord.name)
+    private firmwareUpdateRecordModel: Model<FirmwareUpdateRecordDocument>,
+    @InjectModel(Device.name)
+    private deviceModel: Model<DeviceDocument>,
+    private readonly firmwareStorage: FirmwareStorageService,
+  ) {}
+
+  async listFirmware() {
+    return this.firmwareVersionModel.find().sort({ createdAt: -1 });
+  }
+
+  async getFirmware(id: string) {
+    const firmware = await this.firmwareVersionModel.findById(id);
+    if (!firmware) {
+      throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.notFound);
+    }
+
+    const rollouts = await this.firmwareRolloutModel
+      .find({ firmwareId: firmware._id })
+      .sort({ createdAt: -1 });
+
+    const updateRecords = await this.firmwareUpdateRecordModel
+      .find({ firmwareId: firmware._id })
+      .sort({ createdAt: -1 });
+
+    return { firmware, rollouts, history: updateRecords };
+  }
+
+  async listDevicesByFirmware(id: string) {
+    const firmware = await this.firmwareVersionModel.findById(id);
+    if (!firmware) {
+      throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.notFound);
+    }
+
+    return this.deviceModel
+      .find({
+        $or: [
+          { currentFirmwareId: firmware._id },
+          { currentFirmwareVersion: firmware.version },
+        ],
+      })
+      .populate('assignedToFirmId', 'name')
+      .sort({ deviceCode: 1 });
+  }
+
+  async uploadFirmware(dto: FirmwareUploadDto, file: FirmwareUploadFile) {
+    const ext = extname(file.originalname).toLowerCase();
+    if (!FIRMWARE_ALLOWED_EXTENSIONS.has(ext)) {
+      throw new BadRequestException(ADMIN_FIRMWARE_MESSAGES.error.invalidFileType);
+    }
+
+    const duplicate = await this.firmwareVersionModel.findOne({
+      version: dto.version,
+      hardwareType: dto.hardwareType,
+    });
+    if (duplicate) {
+      throw new ConflictException(ADMIN_FIRMWARE_MESSAGES.error.duplicateVersion);
+    }
+
+    const checksum = createHash('sha256').update(file.buffer).digest('hex');
+    const storageKey = this.firmwareStorage.buildStorageKey(
+      dto.hardwareType,
+      dto.version,
+      file.originalname,
+    );
+
+    await this.firmwareStorage.save(file.buffer, storageKey);
+
+    try {
+      return await this.firmwareVersionModel.create({
+        version: dto.version,
+        hardwareType: dto.hardwareType,
+        supportedHardware: dto.supportedHardware?.length
+          ? dto.supportedHardware
+          : [dto.hardwareType],
+        minimumBootloader: dto.minimumBootloader,
+        releaseNote: dto.releaseNote ?? dto.description,
+        channel: dto.channel ?? UpdateChannel.Stable,
+        fileName: file.originalname,
+        fileSize: file.size,
+        checksum,
+        storageKey,
+      });
+    } catch (error) {
+      await this.firmwareStorage.delete(storageKey);
+      throw error;
+    }
+  }
+
+  async getFirmwareFile(id: string) {
+    const firmware = await this.firmwareVersionModel.findById(id);
+    if (!firmware) {
+      throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.notFound);
+    }
+
+    const size = await this.firmwareStorage.getFileSize(firmware.storageKey);
+    const stream = this.firmwareStorage.openReadStream(firmware.storageKey);
+
+    return {
+      stream,
+      fileName: firmware.fileName,
+      size,
+      checksum: firmware.checksum,
+    };
+  }
+
+  async removeFirmware(id: string) {
+    const firmware = await this.firmwareVersionModel.findByIdAndDelete(id);
+    if (!firmware) {
+      throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.notFound);
+    }
+
+    if (firmware.storageKey) {
+      await this.firmwareStorage.delete(firmware.storageKey);
+    }
+  }
+}

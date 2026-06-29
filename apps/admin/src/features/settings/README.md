@@ -8,7 +8,7 @@
 
 | Modül | İlişki |
 |-------|--------|
-| [API Admin — Settings](../../../../api/src/modules/admin/README.md#sistem-ayarları) | `/admin/settings` |
+| [API Modül Haritası](../../../../api/README.md) | `/admin/settings` |
 
 ## Route
 

@@ -16,7 +16,7 @@ import { ResponseMessage } from '../../common/decorators/response-message.decora
 import { MESSAGES } from '../../common/messages';
 import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
-/** Firma tarafı destek talepleri. Admin tarafı admin modülündedir. */
+/** Firma tarafı destek talepleri. Admin tarafı AdminTicketsController'da. */
 @Controller('firms/tickets')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AccountType.Company)

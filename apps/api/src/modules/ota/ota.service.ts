@@ -8,18 +8,18 @@ import {
   UpdateChannel,
 } from '@repo/types';
 import { Device, DeviceDocument } from '../devices/device.schema';
-import { FirmwareVersion, FirmwareVersionDocument } from '../admin/schemas/firmware-version.schema';
+import { FirmwareVersion, FirmwareVersionDocument } from '../firmware/schemas/firmware-version.schema';
 import {
   FirmwareUpdateRecord,
   FirmwareUpdateRecordDocument,
-} from '../admin/schemas/firmware-update-record.schema';
-import { FirmwareStorageService } from '../admin/firmware-storage.service';
+} from '../firmware/schemas/firmware-update-record.schema';
+import { FirmwareStorageService } from '../firmware/services/firmware-storage.service';
 import {
   ACTIVE_UPDATE_STATUSES,
   isBootloaderCompatible,
   isFirmwareHardwareCompatible,
   MAX_OTA_ATTEMPTS,
-} from '../admin/firmware-rollout.helper';
+} from '../firmware/utils/firmware-rollout.helper';
 import { OtaCheckDto } from './ota.dto';
 
 @Injectable()

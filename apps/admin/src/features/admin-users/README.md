@@ -9,7 +9,7 @@
 | Modül | İlişki |
 |-------|--------|
 | [Auth](../auth/README.md) | Oluşturulan kullanıcı `POST /auth/login` ile giriş yapar |
-| [API Admin — Kullanıcılar](../../../../api/src/modules/admin/README.md#admin-kullanıcıları-ekip) | `/admin/users` |
+| [API Modül Haritası](../../../../api/README.md) | `/admin/users` |
 
 ## Route
 

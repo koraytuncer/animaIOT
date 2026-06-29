@@ -12,7 +12,7 @@
 
 | Modül | İlişki |
 |-------|--------|
-| [API Admin — Gateways](../../../../api/src/modules/admin/README.md#gatewayler) | `/admin/gateways` |
+| [API Modül Haritası](../../../../api/README.md) | `/admin/gateways` |
 | [Telemetry API](../../../../api/src/modules/telemetry/README.md) | MQTT consumer |
 
 ## Route'lar (planlanan)

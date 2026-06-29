@@ -10,7 +10,7 @@ Firmalardan gelen **destek taleplerini** listeleme ve yanıtlama (admin tarafı)
 |-------|--------|
 | [Firms](../firms/README.md) | Talep `firmaId` ile ilişkili |
 | [API Tickets](../../../../api/src/modules/tickets/README.md) | Firma oluşturur; admin günceller |
-| [API Admin](../../../../api/src/modules/admin/README.md#destek-talepleri) | `/admin/tickets` |
+| [API Tickets](../../../../api/src/modules/tickets/README.md) | `/admin/tickets` |
 
 ## Route'lar
 

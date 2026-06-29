@@ -9,7 +9,7 @@
 | Modül | İlişki |
 |-------|--------|
 | [Devices](../devices/README.md) | Atama, unassign, cihaz tablosu |
-| [API Admin](../../../../api/src/modules/admin/README.md#firmalar) | `/admin/firms/*` |
+| [API Firms (admin)](../../../../api/src/modules/firms/README.md) | `/admin/firms/*` |
 | [API Firms](../../../../api/src/modules/firms/README.md) | Firma tarafı (referans) |
 
 ## Route'lar

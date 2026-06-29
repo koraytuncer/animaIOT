@@ -8,7 +8,7 @@ Admin işlemlerinin **denetim kayıtlarını** salt okunur tabloda göstermek (k
 
 | Modül | İlişki |
 |-------|--------|
-| [API Admin — Audit](../../../../api/src/modules/admin/README.md#denetim-logları) | `GET /admin/audit-logs` |
+| [API Modül Haritası](../../../../api/README.md) | `GET /admin/audit-logs` |
 | Tüm admin feature'ları | İşlemler `AdminAuditService` ile loglanır |
 
 ## Route

@@ -5,7 +5,9 @@ import { Firma, FirmaSchema } from './firma.schema';
 import { User, UserSchema } from '../auth/user.schema';
 import { Device, DeviceSchema } from '../devices/device.schema';
 import { FirmsService } from './firms.service';
+import { AdminFirmsService } from './services/admin-firms.service';
 import { FirmsController } from './firms.controller';
+import { AdminFirmsController } from './controllers/admin-firms.controller';
 import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
@@ -15,10 +17,10 @@ import { RolesGuard } from '../../common/guards/roles.guard';
       { name: User.name, schema: UserSchema },
       { name: Device.name, schema: DeviceSchema },
     ]),
-    AuthModule, // JwtModule (token imzalama) + JwtStrategy
+    AuthModule,
   ],
-  controllers: [FirmsController],
-  providers: [FirmsService, RolesGuard],
-  exports: [FirmsService],
+  controllers: [FirmsController, AdminFirmsController],
+  providers: [FirmsService, AdminFirmsService, RolesGuard],
+  exports: [FirmsService, AdminFirmsService],
 })
 export class FirmsModule {}

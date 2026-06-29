@@ -11,7 +11,7 @@ Admin **cihaz envanteri**: oluşturma (tek/toplu), düzenleme, silme, detay gör
 | [Firms](../firms/README.md) | Firma detayında cihaz tablosu, atama |
 | [Firmware](../firmware/README.md) | `DeviceConfigDialog`, manuel firmware |
 | [Config Profiles](../config-profiles/README.md) | Config atama seçenekleri |
-| [API Admin](../../../../api/src/modules/admin/README.md#cihazlar) | `/admin/devices/*` |
+| [API Devices](../../../../api/src/modules/devices/README.md) | `/admin/devices/*` |
 
 ## Route
 

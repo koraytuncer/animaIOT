@@ -10,7 +10,7 @@
 |-------|--------|
 | [Devices](../devices/README.md) | `DevicesContainer` config dialog import |
 | [Config Profiles](../config-profiles/README.md) | Config atamada profil seçimi |
-| [API Admin — Firmware](../../../../api/src/modules/admin/README.md#ota--firmware) | `/admin/firmware/*` |
+| [API Modül Haritası](../../../../api/README.md) | `/admin/firmware/*` |
 | [API OTA](../../../../api/src/modules/ota/README.md) | Saha cihaz polling |
 
 ## Route'lar

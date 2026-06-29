@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Device, DeviceDocument, DeviceStatus } from './device.schema';
-import { CreateDeviceDto, UpdateDeviceDto } from './devices.dto';
+import { CreateDeviceDto, UpdateDeviceDto } from './dto/devices.dto';
 import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
 import { FarmsService } from '../farms/farms.service';
 import { MESSAGES } from '../../common/messages';

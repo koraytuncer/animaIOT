@@ -7,6 +7,14 @@
 - Routing: React Router DOM v7
 - Forms: React Hook Form + Zod v4
 
+### API modul yapisi (NestJS)
+- Konum: `apps/api/src/modules/<domain>/`
+- **Klasor derinligi karmasikliga gore olceklenir** — her modul firmware ile ayni agaca sahip olmak zorunda degil
+- Alt klasor kurallari: `controllers/` (2+ controller), `services/` (2+ service), `dto/`, `schemas/`, `use-cases/` (sadece orkestrasyon)
+- Basit CRUD modulleri duz yapida kalabilir (`cities`, `farms`, `assignments`)
+- Admin route'lari ilgili domain modulunde `controllers/admin-*.controller.ts`
+- Detay: [apps/api/src/modules/README.md](apps/api/src/modules/README.md)
+
 ## Tasarim Sistemi
 
 ### Temel Yaklasim

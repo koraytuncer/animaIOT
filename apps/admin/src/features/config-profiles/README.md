@@ -10,7 +10,7 @@ Cihaz **runtime konfigürasyon şablonları** (MQTT, payload, retry, timeout, pr
 |-------|--------|
 | [Devices](../devices/README.md) | Config uygulama |
 | [Firmware](../firmware/README.md) | `DeviceConfigDialog` profil seçimi |
-| [API Admin — Config Profiles](../../../../api/src/modules/admin/README.md#konfigürasyon-profilleri) | `/admin/config-profiles` |
+| [API Modül Haritası](../../../../api/README.md) | `/admin/config-profiles` |
 
 ## Route
 
