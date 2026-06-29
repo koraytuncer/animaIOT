@@ -7,10 +7,16 @@ import {
   DEVICE_TARGET_TYPE_VALUES,
   DeviceProtocol,
   DeviceTargetType,
+  UpdatePolicy,
+  UPDATE_POLICY_VALUES,
+  UpdateChannel,
+  UPDATE_CHANNEL_VALUES,
 } from '@repo/types';
 import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
+  UPDATE_POLICY_LABEL,
+  UPDATE_CHANNEL_LABEL,
 } from '@/lib/labels';
 import {
   Button,
@@ -63,6 +69,8 @@ const profileFormSchema = z.object({
     .optional(),
   retry: z.number().min(0).optional(),
   timeoutSec: z.number().min(1).optional(),
+  updatePolicy: z.enum(UPDATE_POLICY_VALUES as [UpdatePolicy, ...UpdatePolicy[]]),
+  updateChannel: z.enum(UPDATE_CHANNEL_VALUES as [UpdateChannel, ...UpdateChannel[]]),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -97,6 +105,8 @@ const DEFAULTS: ProfileFormValues = {
   },
   retry: 3,
   timeoutSec: 30,
+  updatePolicy: UpdatePolicy.Manual,
+  updateChannel: UpdateChannel.Stable,
 };
 
 export function ConfigProfileFormSheet({
@@ -140,6 +150,8 @@ export function ConfigProfileFormSheet({
         },
         retry: profile.retry ?? 3,
         timeoutSec: profile.timeoutSec ?? 30,
+        updatePolicy: profile.updatePolicy ?? UpdatePolicy.Manual,
+        updateChannel: profile.updateChannel ?? UpdateChannel.Stable,
       });
     } else {
       form.reset(DEFAULTS);
@@ -164,7 +176,7 @@ export function ConfigProfileFormSheet({
         <SheetHeader className="border-b px-6 py-4 shrink-0">
           <SheetTitle>{isEdit ? 'Profili Düzenle' : 'Yeni Profil Oluştur'}</SheetTitle>
           <SheetDescription>
-            Yalnızca çalışma konfigürasyonu — OTA politikası cihaz seviyesinde yönetilir.
+            Cihazın çalışma ayarları ve OTA yazılım güncelleme politikası şablonu.
           </SheetDescription>
         </SheetHeader>
 
@@ -320,6 +332,62 @@ export function ConfigProfileFormSheet({
                           onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         />
                       </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <Separator />
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                OTA & Yazılım Politikası
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  control={form.control}
+                  name="updatePolicy"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Güncelleme Politikası</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {UPDATE_POLICY_VALUES.map((v) => (
+                            <SelectItem key={v} value={v}>
+                              {UPDATE_POLICY_LABEL[v]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="updateChannel"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Güncelleme Kanalı</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {UPDATE_CHANNEL_VALUES.map((v) => (
+                            <SelectItem key={v} value={v}>
+                              {UPDATE_CHANNEL_LABEL[v]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />

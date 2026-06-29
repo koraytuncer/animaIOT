@@ -1,7 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { TableRowActions } from '@repo/ui';
+import { TableRowActions, Badge } from '@repo/ui';
 import type { AdminDevice } from '../types/deviceTypes';
 import { DeviceStatusBadge } from './DeviceStatusBadge';
+import { UPDATE_POLICY_LABEL } from '@/lib/labels';
+import { UpdatePolicy, UpdateChannel } from '@repo/types';
 
 interface DeviceColumnsDeps {
   onDetail?: (device: AdminDevice) => void;
@@ -14,6 +16,20 @@ function firmName(device: AdminDevice): string {
   const ref = device.assignedToFirmId;
   if (!ref) return '—';
   return typeof ref === 'object' ? ref.name : '—';
+}
+
+function getActiveUpdatePolicy(device: AdminDevice): string {
+  const policy = device.configSource === 'profile'
+    ? device.configProfileId?.updatePolicy
+    : device.updatePolicy;
+  return policy ?? 'manual';
+}
+
+function getActiveUpdateChannel(device: AdminDevice): string {
+  const channel = device.configSource === 'profile'
+    ? device.configProfileId?.updateChannel
+    : device.updateChannel;
+  return channel ?? 'stable';
 }
 
 export function createDeviceColumns({
@@ -35,8 +51,35 @@ export function createDeviceColumns({
     },
     {
       accessorKey: 'firmwareVersion',
-      header: 'Firmware',
-      cell: ({ row }) => row.original.firmwareVersion ?? '—',
+      header: 'Firmware & OTA',
+      cell: ({ row }) => {
+        const d = row.original;
+        const version = d.currentFirmwareVersion ?? d.firmwareVersion ?? '—';
+        const policy = getActiveUpdatePolicy(d);
+        const channel = getActiveUpdateChannel(d);
+
+        return (
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-xs font-semibold">{version}</span>
+            <div className="flex items-center gap-1">
+              <Badge variant="outline" className={`text-[10px] px-1 py-0 leading-none h-4 ${
+                policy === 'ota' || policy === 'force_ota'
+                  ? 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400'
+                  : policy === 'disabled'
+                    ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+                    : 'border-muted bg-muted text-muted-foreground'
+              }`}>
+                {UPDATE_POLICY_LABEL[policy as UpdatePolicy] ?? policy}
+              </Badge>
+              {(policy === 'ota' || policy === 'force_ota') && (
+                <Badge variant="outline" className="text-[10px] px-1 py-0 leading-none h-4 border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  {channel}
+                </Badge>
+              )}
+            </div>
+          </div>
+        );
+      },
     },
     {
       id: 'profil',

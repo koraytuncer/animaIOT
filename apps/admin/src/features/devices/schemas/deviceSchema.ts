@@ -6,12 +6,12 @@ import {
   UPDATE_POLICY_VALUES,
   UPDATE_CHANNEL_VALUES,
   CONFIG_APPLY_MODE_VALUES,
-  ConfigApplyMode,
 } from '@repo/types';
 
 export const deviceCreateSchema = z.object({
   deviceCode: z.string().min(1, 'Cihaz kodu zorunlu'),
   hardwareId: z.string().optional(),
+  hardwareType: z.string().optional(),
   status: z.enum(DEVICE_STATUS_VALUES as [string, ...string[]]).optional(),
   assignedToFirmId: z.string().optional(),
   targetEndpoint: z.string().optional(),
@@ -24,6 +24,7 @@ export const deviceBulkCreateSchema = z.object({
   batchCode: z.string().min(1, 'Parti kodu zorunlu'),
   count: z.number().min(1, 'En az 1 adet olmalı'),
   assignedToFirmId: z.string().optional(),
+  hardwareType: z.string().optional(),
   targetEndpoint: z.string().optional(),
 });
 

@@ -50,6 +50,12 @@ export class ConfigProfile {
 
   @Prop()
   timeoutSec?: number;
+
+  @Prop({ type: String, enum: ['disabled', 'manual', 'ota', 'force_ota'], default: 'manual' })
+  updatePolicy: string;
+
+  @Prop({ type: String, enum: ['stable', 'beta', 'dev'], default: 'stable' })
+  updateChannel: string;
 }
 
 export const ConfigProfileSchema = SchemaFactory.createForClass(ConfigProfile);

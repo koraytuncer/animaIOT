@@ -15,11 +15,17 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   cn,
 } from '@repo/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { firmwareUploadSchema, type FirmwareUploadInput } from '../schemas/firmwareSchema';
+import { HARDWARE_TYPES } from '@/lib/labels';
 
 interface FirmwareUploadSheetProps {
   open: boolean;
@@ -31,7 +37,8 @@ interface FirmwareUploadSheetProps {
 const DEFAULTS: FirmwareUploadInput = {
   version: '',
   hardwareType: '',
-  description: '',
+  releaseNote: '',
+  channel: 'stable',
 };
 
 export function FirmwareUploadSheet({
@@ -103,9 +110,19 @@ export function FirmwareUploadSheet({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Donanim Tipi</FormLabel>
-                      <FormControl>
-                        <Input placeholder="STM32F4" {...field} />
-                      </FormControl>
+                      <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">Seçilmedi</SelectItem>
+                          {HARDWARE_TYPES.map(type => (
+                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -113,13 +130,13 @@ export function FirmwareUploadSheet({
               </div>
               <FormField
                 control={form.control}
-                name="description"
+                name="releaseNote"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Aciklama</FormLabel>
+                    <FormLabel>Sürüm Notları</FormLabel>
                     <FormControl>
                       <textarea
-                        placeholder="Bu guncelleme hakkinda kisa bir aciklama..."
+                        placeholder="Bu güncelleme hakkında kısa bir açıklama..."
                         rows={3}
                         {...field}
                         value={field.value ?? ''}

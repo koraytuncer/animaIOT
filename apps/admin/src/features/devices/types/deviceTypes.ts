@@ -1,13 +1,13 @@
-import type { ReactNode, ComponentType } from 'react';
 import type {
-  DeviceProtocol,
-  DeviceStatus,
-  DeviceTargetType,
-  UpdatePolicy,
-  UpdateChannel,
   ConfigSource,
+  DeviceProtocol,
+  DeviceTargetType,
   FirmwareMode,
+  UpdateChannel,
+  UpdatePolicy,
+  DeviceStatus,
 } from '@repo/types';
+import type { ComponentType, ReactNode } from 'react';
 
 export interface DeviceLoraConfig {
   gateway?: string;
@@ -40,9 +40,12 @@ export interface AdminDevice {
   currentFirmwareVersion?: string;
   currentFirmwareId?: string;
   lastSeenAt?: string;
-  status: DeviceStatus;
-  assignedToFirmId?: FirmaRef | null;
-  configProfileId?: { _id: string; profileName: string } | null;
+  configProfileId?: {
+    _id: string;
+    profileName: string;
+    updatePolicy?: UpdatePolicy;
+    updateChannel?: UpdateChannel;
+  } | null;
   configSource?: ConfigSource;
   protocol: DeviceProtocol;
   targetType: DeviceTargetType;
@@ -59,6 +62,8 @@ export interface AdminDevice {
   payload?: Record<string, unknown>;
   retry?: number;
   timeoutSec?: number;
+  status: DeviceStatus;
+  assignedToFirmId?: string | FirmaRef | null;
   createdAt: string;
   updatedAt: string;
 }

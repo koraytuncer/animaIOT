@@ -19,8 +19,6 @@ import { useFirms } from '@/features/firms/hooks/useFirms';
 import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
-  UPDATE_POLICY_LABEL,
-  UPDATE_CHANNEL_LABEL,
 } from '@/lib/labels';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -28,15 +26,12 @@ import {
   DEVICE_TARGET_TYPE_VALUES,
   DeviceProtocol,
   DeviceTargetType,
-  UPDATE_POLICY_VALUES,
-  UPDATE_CHANNEL_VALUES,
   CONFIG_APPLY_MODE_VALUES,
   ConfigApplyMode,
 } from '@repo/types';
 import {
   Badge,
   Button,
-  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -384,57 +379,6 @@ function ConfigPanel({ form, disabled }: ConfigPanelProps) {
                   }
                 />
               </FormControl>
-            </FormItem>
-          )}
-        />
-
-        {/* Güncelleme Politikası */}
-        <FormField
-          control={form.control}
-          name="updatePolicy"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Güncelleme Politikası</FormLabel>
-              <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={disabled}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seçin" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {UPDATE_POLICY_VALUES.map((v) => (
-                    <SelectItem key={v} value={v}>
-                      {UPDATE_POLICY_LABEL[v]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormItem>
-          )}
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <FormField
-          control={form.control}
-          name="updateChannel"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Güncelleme Kanalı</FormLabel>
-              <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={disabled}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seçin" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {UPDATE_CHANNEL_VALUES.map((v) => (
-                    <SelectItem key={v} value={v}>
-                      {UPDATE_CHANNEL_LABEL[v]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </FormItem>
           )}
         />

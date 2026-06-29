@@ -6,8 +6,10 @@ import {
   isOtaUpdatePolicy,
   FirmwareUpdateStatus,
   UpdateChannel,
+  ConfigSource,
 } from '@repo/types';
 import { Device, DeviceDocument } from '../devices/device.schema';
+import { ConfigProfile, ConfigProfileDocument } from '../config-profiles/schemas/config-profile.schema';
 import { FirmwareVersion, FirmwareVersionDocument } from '../firmware/schemas/firmware-version.schema';
 import {
   FirmwareUpdateRecord,
@@ -26,6 +28,8 @@ import { OtaCheckDto } from './ota.dto';
 export class OtaService {
   constructor(
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
+    @InjectModel(ConfigProfile.name)
+    private configProfileModel: Model<ConfigProfileDocument>,
     @InjectModel(FirmwareVersion.name)
     private firmwareVersionModel: Model<FirmwareVersionDocument>,
     @InjectModel(FirmwareUpdateRecord.name)
@@ -42,11 +46,22 @@ export class OtaService {
 
     await this.syncDeviceTelemetry(device, dto);
 
-    if (!isOtaUpdatePolicy(device.updatePolicy)) {
+    let updatePolicy = device.updatePolicy;
+    let updateChannel = device.updateChannel;
+
+    if (device.configSource === ConfigSource.Profile && device.configProfileId) {
+      const profile = await this.configProfileModel.findById(device.configProfileId);
+      if (profile) {
+        updatePolicy = (profile.updatePolicy as UpdatePolicy) ?? updatePolicy;
+        updateChannel = (profile.updateChannel as UpdateChannel) ?? updateChannel;
+      }
+    }
+
+    if (!isOtaUpdatePolicy(updatePolicy)) {
       return { update: false };
     }
 
-    const channel = dto.channel ?? device.updateChannel ?? UpdateChannel.Stable;
+    const channel = dto.channel ?? updateChannel ?? UpdateChannel.Stable;
 
     const pending = await this.firmwareUpdateRecordModel
       .findOne({
@@ -85,7 +100,7 @@ export class OtaService {
       url: `/ota/firmware/${firmware._id.toString()}/download`,
       sha256: firmware.checksum,
       attempt: pending.attempt,
-      forced: device.updatePolicy === UpdatePolicy.ForceOta,
+      forced: updatePolicy === UpdatePolicy.ForceOta,
     };
   }
 

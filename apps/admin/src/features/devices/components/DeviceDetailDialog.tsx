@@ -42,9 +42,16 @@ export function DeviceDetailDialog({
 
   const current = data?.device ?? device;
   const animal = data?.animal ?? null;
-  const firma = current?.assignedToFirmId ?? null;
+  const firma = current?.assignedToFirmId && typeof current.assignedToFirmId === 'object'
+    ? current.assignedToFirmId
+    : null;
   const fwVersion = current?.currentFirmwareVersion ?? current?.firmwareVersion;
-  const updatePolicy = current?.updatePolicy ?? current?.firmwareMode;
+  const updatePolicy = current?.configSource === 'profile'
+    ? current?.configProfileId?.updatePolicy
+    : (current?.updatePolicy ?? current?.firmwareMode);
+  const updateChannel = current?.configSource === 'profile'
+    ? current?.configProfileId?.updateChannel
+    : current?.updateChannel;
 
   const sections: DetailSection[] = current
     ? [
@@ -61,8 +68,8 @@ export function DeviceDetailDialog({
             },
             {
               label: 'Kanal',
-              value: current.updateChannel
-                ? UPDATE_CHANNEL_LABEL[current.updateChannel]
+              value: updateChannel
+                ? UPDATE_CHANNEL_LABEL[updateChannel]
                 : 'Stable',
             },
             { label: 'Gönderim Aralığı', value: `${current.intervalSec} sn` },

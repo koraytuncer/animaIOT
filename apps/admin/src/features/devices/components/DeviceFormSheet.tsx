@@ -1,6 +1,7 @@
 import { useFirms } from '@/features/firms/hooks/useFirms';
 import {
   DEVICE_STATUS_LABEL,
+  HARDWARE_TYPES,
 } from '@/lib/labels';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -55,6 +56,7 @@ interface DeviceFormSheetProps {
 const DEFAULTS: DeviceCreateInput = {
   deviceCode: '',
   hardwareId: '',
+  hardwareType: '',
   status: DeviceStatus.Offline,
   targetEndpoint: '',
 };
@@ -95,6 +97,7 @@ export function DeviceFormSheet({
       count: 1,
       targetEndpoint: '',
       assignedToFirmId: '',
+      hardwareType: '',
     },
   });
 
@@ -104,6 +107,7 @@ export function DeviceFormSheet({
       singleForm.reset({
         deviceCode: device.deviceCode,
         hardwareId: device.hardwareId ?? '',
+        hardwareType: device.hardwareType ?? '',
         status: device.status,
         targetEndpoint: device.targetEndpoint ?? '',
         assignedToFirmId: device.assignedToFirmId
@@ -118,6 +122,7 @@ export function DeviceFormSheet({
         count: 1,
         targetEndpoint: '',
         assignedToFirmId: undefined,
+        hardwareType: undefined,
       });
     }
   }, [open, device, singleForm, bulkForm]);
@@ -131,7 +136,7 @@ export function DeviceFormSheet({
     onBulkCreate(values);
   }
 
-  const firmOptions = firms.map((f) => ({ value: f._id, label: f.name }));
+  const firmOptions = firms.map((f) => ({ code: f._id, label: f.name }));
 
   const activeForm = mode === 'single' ? singleForm : bulkForm;
   const onSubmit = mode === 'single'
@@ -194,6 +199,65 @@ export function DeviceFormSheet({
               {mode === 'single' && (
                 <section className="space-y-4 px-6 pb-5 pt-4">
                   {isEdit ? (
+                    <div className="space-y-4">
+                      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+                        <FormField
+                          control={singleForm.control}
+                          name="deviceCode"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Cihaz Kodu</FormLabel>
+                              <FormControl>
+                                <Input {...field} disabled className="bg-muted" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={singleForm.control}
+                          name="hardwareId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Donanım (Silikon) ID</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  value={field.value || 'Eşleşme bekleniyor...'}
+                                  disabled
+                                  className="bg-muted font-mono text-xs"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <FormField
+                        control={singleForm.control}
+                        name="hardwareType"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Donanım Tipi</FormLabel>
+                            <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Seçin" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="">Seçilmedi</SelectItem>
+                                {HARDWARE_TYPES.map(type => (
+                                  <SelectItem key={type} value={type}>{type}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ) : (
                     <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
                       <FormField
                         control={singleForm.control}
@@ -202,7 +266,7 @@ export function DeviceFormSheet({
                           <FormItem>
                             <FormLabel>Cihaz Kodu</FormLabel>
                             <FormControl>
-                              <Input {...field} disabled className="bg-muted" />
+                              <Input placeholder="HYO-A26-0001" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -210,37 +274,28 @@ export function DeviceFormSheet({
                       />
                       <FormField
                         control={singleForm.control}
-                        name="hardwareId"
+                        name="hardwareType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Donanım (Silikon) ID</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                value={field.value || 'Eşleşme bekleniyor...'}
-                                disabled
-                                className="bg-muted font-mono text-xs"
-                              />
-                            </FormControl>
+                            <FormLabel>Donanım Tipi (İsteğe Bağlı)</FormLabel>
+                            <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Seçin" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="">Seçilmedi</SelectItem>
+                                {HARDWARE_TYPES.map(type => (
+                                  <SelectItem key={type} value={type}>{type}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                     </div>
-                  ) : (
-                    <FormField
-                      control={singleForm.control}
-                      name="deviceCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Cihaz Kodu</FormLabel>
-                          <FormControl>
-                            <Input placeholder="HYO-A26-0001" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
                   )}
 
                   {isEdit && (
@@ -321,6 +376,29 @@ export function DeviceFormSheet({
                       )}
                     />
                   </div>
+                  <FormField
+                    control={bulkForm.control}
+                    name="hardwareType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Donanım Tipi (İsteğe Bağlı)</FormLabel>
+                        <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Seçin" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="">Seçilmedi</SelectItem>
+                            {HARDWARE_TYPES.map(type => (
+                              <SelectItem key={type} value={type}>{type}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </section>
               )}
 

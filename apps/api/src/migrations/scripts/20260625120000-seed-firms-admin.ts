@@ -79,7 +79,7 @@ export const seedFirmsAdmin: Migration = {
       { upsert: true },
     );
     const activeFirma = await firmas.findOne({ email: 'firma@demo.com' });
-    const firmaId = activeFirma!._id as Types.ObjectId;
+    const firmaId = activeFirma!._id;
 
     await users.updateOne(
       { email: 'firma@demo.com' },

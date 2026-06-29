@@ -36,6 +36,8 @@ export class ConfigProfilesService {
       payload: dto.payload,
       retry: dto.retry,
       timeoutSec: dto.timeoutSec,
+      updatePolicy: dto.updatePolicy,
+      updateChannel: dto.updateChannel,
     });
   }
 

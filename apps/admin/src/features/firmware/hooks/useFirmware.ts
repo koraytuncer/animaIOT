@@ -3,9 +3,14 @@ import { firmwareService } from '../services/firmwareService';
 import type { FirmwareUploadInput, FirmwareRolloutInput } from '../schemas/firmwareSchema';
 
 export const FIRMWARE_KEY = ['admin', 'firmware'] as const;
+export const ROLLOUT_KEY = ['admin', 'rollouts'] as const;
 
 export function firmwareDetailKey(id: string) {
   return [...FIRMWARE_KEY, id] as const;
+}
+
+export function rolloutDetailKey(id: string) {
+  return [...ROLLOUT_KEY, id] as const;
 }
 
 export function useFirmwareList() {
@@ -47,6 +52,35 @@ export function useCreateRollout() {
     onSuccess: (_data, input) => {
       qc.invalidateQueries({ queryKey: FIRMWARE_KEY });
       qc.invalidateQueries({ queryKey: firmwareDetailKey(input.firmwareId) });
+      qc.invalidateQueries({ queryKey: ROLLOUT_KEY });
     },
   });
 }
+
+export function useRolloutList() {
+  return useQuery({
+    queryKey: ROLLOUT_KEY,
+    queryFn: ({ signal }) => firmwareService.getRollouts(signal),
+  });
+}
+
+export function useRolloutDetail(rolloutId: string) {
+  return useQuery({
+    queryKey: rolloutDetailKey(rolloutId),
+    queryFn: ({ signal }) => firmwareService.getRolloutDetail(rolloutId, signal),
+    enabled: !!rolloutId,
+    refetchInterval: 10_000, // Auto-refresh every 10s for live progress
+  });
+}
+
+export function useCancelRollout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (rolloutId: string) => firmwareService.cancelRollout(rolloutId),
+    onSuccess: (_data, rolloutId) => {
+      qc.invalidateQueries({ queryKey: ROLLOUT_KEY });
+      qc.invalidateQueries({ queryKey: rolloutDetailKey(rolloutId) });
+    },
+  });
+}
+

@@ -31,7 +31,7 @@ export class AdminDevicesService {
       .find()
       .sort({ createdAt: -1 })
       .populate('assignedToFirmId', 'name')
-      .populate('configProfileId', 'profileName');
+      .populate('configProfileId', 'profileName updatePolicy updateChannel');
   }
 
   async createDevice(dto: AdminCreateDeviceDto) {
@@ -39,6 +39,7 @@ export class AdminDevicesService {
       deviceCode: dto.deviceCode,
       hardwareId: dto.hardwareId,
       status: dto.status || 'offline',
+      hardwareType: dto.hardwareType,
       assignedToFirmId: dto.assignedToFirmId
         ? new Types.ObjectId(dto.assignedToFirmId)
         : undefined,
@@ -47,7 +48,7 @@ export class AdminDevicesService {
   }
 
   async bulkCreateDevices(dto: AdminBulkCreateDeviceDto) {
-    const { prefix, batchCode, count, assignedToFirmId, targetEndpoint } = dto;
+    const { prefix, batchCode, count, assignedToFirmId, hardwareType, targetEndpoint } = dto;
 
     const existingDevices = await this.deviceModel.find(
       { deviceCode: new RegExp(`^${prefix}-${batchCode}-\\d+$`) },
@@ -78,6 +79,7 @@ export class AdminDevicesService {
         assignedToFirmId: assignedToFirmId
           ? new Types.ObjectId(assignedToFirmId)
           : undefined,
+        hardwareType,
         targetEndpoint,
       });
     }
@@ -89,7 +91,7 @@ export class AdminDevicesService {
     const device = await this.deviceModel
       .findById(id)
       .populate('assignedToFirmId', 'name email')
-      .populate('configProfileId', 'profileName');
+      .populate('configProfileId', 'profileName updatePolicy updateChannel');
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
 
     const activeAssignment = await this.assignmentModel.findOne({

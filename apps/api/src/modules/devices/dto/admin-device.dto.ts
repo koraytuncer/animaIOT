@@ -47,6 +47,10 @@ export class AdminCreateDeviceDto {
 
   @IsOptional()
   @IsString()
+  hardwareType?: string;
+
+  @IsOptional()
+  @IsString()
   targetEndpoint?: string;
 }
 
@@ -64,6 +68,10 @@ export class AdminBulkCreateDeviceDto {
   @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
   assignedToFirmId?: string;
+
+  @IsOptional()
+  @IsString()
+  hardwareType?: string;
 
   @IsOptional()
   @IsString()

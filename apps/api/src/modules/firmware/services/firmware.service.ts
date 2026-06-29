@@ -142,4 +142,44 @@ export class FirmwareService {
       await this.firmwareStorage.delete(firmware.storageKey);
     }
   }
+
+  async listAllRollouts() {
+    return this.firmwareRolloutModel
+      .find()
+      .sort({ createdAt: -1 })
+      .limit(200);
+  }
+
+  async getRolloutDetail(rolloutId: string) {
+    const rollout = await this.firmwareRolloutModel.findById(rolloutId);
+    if (!rollout) {
+      throw new NotFoundException('Rollout bulunamadı');
+    }
+
+    const records = await this.firmwareUpdateRecordModel
+      .find({ rolloutId: rollout._id })
+      .sort({ createdAt: -1 });
+
+    return { rollout, records };
+  }
+
+  async cancelRollout(rolloutId: string) {
+    const rollout = await this.firmwareRolloutModel.findById(rolloutId);
+    if (!rollout) {
+      throw new NotFoundException('Rollout bulunamadı');
+    }
+
+    rollout.status = 'cancelled';
+    rollout.cancelledAt = new Date();
+    await rollout.save();
+
+    // Pending kayıtları da iptal et
+    await this.firmwareUpdateRecordModel.updateMany(
+      { rolloutId: rollout._id, status: { $in: ['pending', 'in_progress'] } },
+      { $set: { status: 'cancelled' } },
+    );
+
+    return { ok: true };
+  }
 }
+

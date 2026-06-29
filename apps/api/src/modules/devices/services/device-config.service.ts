@@ -89,7 +89,7 @@ export class DeviceConfigService {
     }
 
     const hasManualRuntime = RUNTIME_CONFIG_KEYS.some(
-      (key) => dto[key as RuntimeConfigKey] !== undefined,
+      (key) => dto[key] !== undefined,
     );
     if (hasManualRuntime && !dto.configProfileId) {
       updates.configSource = ConfigSource.Manual;
@@ -97,7 +97,7 @@ export class DeviceConfigService {
 
     if (!dto.configProfileId || applyMode !== ConfigApplyMode.Assign) {
       for (const key of RUNTIME_CONFIG_KEYS) {
-        const value = dto[key as RuntimeConfigKey];
+        const value = dto[key];
         if (value !== undefined) {
           updates[key] = value;
         }

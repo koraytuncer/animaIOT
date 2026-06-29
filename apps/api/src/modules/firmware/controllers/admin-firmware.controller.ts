@@ -41,6 +41,24 @@ export class AdminFirmwareController {
     return this.firmwareService.listFirmware();
   }
 
+  /** Tüm rollout'ları listele — /:id'den önce olmalı */
+  @Get('rollouts')
+  listRollouts() {
+    return this.firmwareService.listAllRollouts();
+  }
+
+  /** Rollout detay + cihaz kayıtları */
+  @Get('rollouts/:rolloutId')
+  getRolloutDetail(@Param('rolloutId') rolloutId: string) {
+    return this.firmwareService.getRolloutDetail(rolloutId);
+  }
+
+  /** Rollout iptal */
+  @Post('rollouts/:rolloutId/cancel')
+  cancelRollout(@Param('rolloutId') rolloutId: string) {
+    return this.firmwareService.cancelRollout(rolloutId);
+  }
+
   @Get(':id/download')
   async downloadFirmware(@Param('id') id: string) {
     const { stream, fileName, size } = await this.firmwareService.getFirmwareFile(id);
@@ -86,3 +104,4 @@ export class AdminFirmwareController {
     return this.deployFirmwareUseCase.execute({ ...dto, firmwareId: id });
   }
 }
+

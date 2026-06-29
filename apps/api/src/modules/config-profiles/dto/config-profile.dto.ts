@@ -4,6 +4,10 @@ import {
   DEVICE_TARGET_TYPE_VALUES,
   DeviceProtocol,
   DeviceTargetType,
+  UPDATE_POLICY_VALUES,
+  UPDATE_CHANNEL_VALUES,
+  UpdatePolicy,
+  UpdateChannel,
 } from '@repo/types';
 
 export class CreateConfigProfileDto {
@@ -60,6 +64,14 @@ export class CreateConfigProfileDto {
   @IsInt()
   @Min(1)
   timeoutSec?: number;
+
+  @IsOptional()
+  @IsIn(UPDATE_POLICY_VALUES)
+  updatePolicy?: UpdatePolicy;
+
+  @IsOptional()
+  @IsIn(UPDATE_CHANNEL_VALUES)
+  updateChannel?: UpdateChannel;
 }
 
 export class UpdateConfigProfileDto {
@@ -120,4 +132,12 @@ export class UpdateConfigProfileDto {
   @IsInt()
   @Min(1)
   timeoutSec?: number;
+
+  @IsOptional()
+  @IsIn(UPDATE_POLICY_VALUES)
+  updatePolicy?: UpdatePolicy;
+
+  @IsOptional()
+  @IsIn(UPDATE_CHANNEL_VALUES)
+  updateChannel?: UpdateChannel;
 }

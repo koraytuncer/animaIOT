@@ -19,6 +19,7 @@ export const ROUTES = {
   settings: '/settings',
   configProfiles: '/config-profiles',
   ota: '/ota',
+  otaDetail: '/ota/:id',
   alarmRules: '/alarm-rules',
 } as const;
 
@@ -28,3 +29,4 @@ export const firmwareDetailPath = (id: string) => `/firmware/${id}`;
 export const gatewayDetailPath = (id: string) => `/gateways/${id}`;
 export const adminUserDetailPath = (id: string) => `/admin-users/${id}`;
 export const integrationDetailPath = (id: string) => `/integrations/${id}`;
+export const otaDetailPath = (id: string) => `/ota/${id}`;

@@ -1,4 +1,4 @@
-import type { DeviceProtocol, DeviceTargetType } from '@repo/types';
+import type { DeviceProtocol, DeviceTargetType, UpdatePolicy, UpdateChannel } from '@repo/types';
 import type { DeviceLoraConfig, DeviceMqttConfig } from '@/features/devices/types/deviceTypes';
 
 export interface ConfigProfile {
@@ -14,6 +14,8 @@ export interface ConfigProfile {
   payload?: Record<string, unknown>;
   retry?: number;
   timeoutSec?: number;
+  updatePolicy?: UpdatePolicy;
+  updateChannel?: UpdateChannel;
   createdAt: string;
   updatedAt: string;
 }

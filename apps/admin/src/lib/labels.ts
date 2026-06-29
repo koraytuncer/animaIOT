@@ -7,7 +7,6 @@ import {
   UpdatePolicy,
   UpdateChannel,
   ConfigSource,
-  isOtaUpdatePolicy,
   TicketStatus,
   TicketPriority,
   UnassignReason,
@@ -126,3 +125,6 @@ export const WEBHOOK_DELIVERY_STATUS_LABEL: Record<WebhookDeliveryStatus, string
   [WebhookDeliveryStatus.Failed]: 'Başarısız',
   [WebhookDeliveryStatus.Pending]: 'Bekliyor',
 };
+
+export const HARDWARE_TYPES = ['STM32', 'STM32F4', 'ESP32', 'nRF52', 'ESP8266'] as const;
+export type HardwareType = (typeof HARDWARE_TYPES)[number];
