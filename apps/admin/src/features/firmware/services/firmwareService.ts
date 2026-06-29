@@ -29,6 +29,13 @@ export const firmwareService = {
     await http.delete(`/admin/firmware/${id}`);
   },
 
+  download: async (id: string): Promise<Blob> => {
+    const { data } = await http.get<Blob>(`/admin/firmware/${id}/download`, {
+      responseType: 'blob',
+    });
+    return data;
+  },
+
   createRollout: async (input: FirmwareRolloutInput): Promise<void> => {
     await http.post(`/admin/firmware/${input.firmwareId}/rollout`, input);
   },

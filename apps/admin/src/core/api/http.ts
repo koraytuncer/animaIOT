@@ -35,7 +35,11 @@ http.interceptors.response.use(
     const method = response.config.method?.toLowerCase() ?? 'get';
 
     // Mutasyon başarılıysa API mesajını merkezî olarak göster.
-    if (MUTATING_METHODS.includes(method) && envelope?.message) {
+    if (
+      MUTATING_METHODS.includes(method) &&
+      envelope?.message &&
+      !response.config.skipSuccessToast
+    ) {
       toast.success(envelope.message);
     }
 

@@ -8,6 +8,89 @@
  * Anahtar formatı: <namespace>.<yol> → i18n dosyasındaki karşılık.
  * Örn: 'farms.error.notFound' → i18n/tr/farms.json > error.notFound
  */
+
+/** i18n anahtarı */
+export type MessageKey = string;
+
+export type FirmwareMessageMap = {
+  success: {
+    uploaded: MessageKey;
+    deleted: MessageKey;
+    rolloutCreated: MessageKey;
+  };
+  error: {
+    notFound: MessageKey;
+    fileRequired: MessageKey;
+    invalidFileType: MessageKey;
+    duplicateVersion: MessageKey;
+  };
+};
+
+/** Admin paneli firmware i18n anahtarları */
+export const ADMIN_FIRMWARE_MESSAGES: FirmwareMessageMap = {
+  success: {
+    uploaded: 'admin.firmware.success.uploaded',
+    deleted: 'admin.firmware.success.deleted',
+    rolloutCreated: 'admin.firmware.success.rolloutCreated',
+  },
+  error: {
+    notFound: 'admin.firmware.error.notFound',
+    fileRequired: 'admin.firmware.error.fileRequired',
+    invalidFileType: 'admin.firmware.error.invalidFileType',
+    duplicateVersion: 'admin.firmware.error.duplicateVersion',
+  },
+};
+
+export const ADMIN_USERS_MESSAGES = {
+  success: {
+    created: 'admin.users.success.created',
+    updated: 'admin.users.success.updated',
+    deleted: 'admin.users.success.deleted',
+  },
+  error: {
+    notFound: 'admin.users.error.notFound',
+  },
+} as const;
+
+export const ADMIN_WEBHOOKS_MESSAGES = {
+  success: {
+    created: 'admin.webhooks.success.created',
+    updated: 'admin.webhooks.success.updated',
+    deleted: 'admin.webhooks.success.deleted',
+    tested: 'admin.webhooks.success.tested',
+  },
+  error: {
+    notFound: 'admin.webhooks.error.notFound',
+  },
+} as const;
+
+export const ADMIN_SETTINGS_MESSAGES = {
+  success: {
+    updated: 'admin.settings.success.updated',
+    smtpUpdated: 'admin.settings.success.smtpUpdated',
+    smtpTested: 'admin.settings.success.smtpTested',
+  },
+} as const;
+
+export const ADMIN_GATEWAYS_MESSAGES = {
+  success: {
+    created: 'admin.gateways.success.created',
+    updated: 'admin.gateways.success.updated',
+    deleted: 'admin.gateways.success.deleted',
+  },
+  error: {
+    notFound: 'admin.gateways.error.notFound',
+  },
+} as const;
+
+export const ADMIN_MESSAGES = {
+  firmware: ADMIN_FIRMWARE_MESSAGES,
+  users: ADMIN_USERS_MESSAGES,
+  webhooks: ADMIN_WEBHOOKS_MESSAGES,
+  settings: ADMIN_SETTINGS_MESSAGES,
+  gateways: ADMIN_GATEWAYS_MESSAGES,
+} as const;
+
 export const MESSAGES = {
   common: {
     unexpectedError: 'common.unexpectedError',
@@ -108,56 +191,7 @@ export const MESSAGES = {
       notFound: 'tickets.error.notFound',
     },
   },
-  admin: {
-    firmware: {
-      success: {
-        uploaded: 'admin.firmware.success.uploaded',
-        deleted: 'admin.firmware.success.deleted',
-        rolloutCreated: 'admin.firmware.success.rolloutCreated',
-      },
-      error: {
-        notFound: 'admin.firmware.error.notFound',
-      },
-    },
-    users: {
-      success: {
-        created: 'admin.users.success.created',
-        updated: 'admin.users.success.updated',
-        deleted: 'admin.users.success.deleted',
-      },
-      error: {
-        notFound: 'admin.users.error.notFound',
-      },
-    },
-    webhooks: {
-      success: {
-        created: 'admin.webhooks.success.created',
-        updated: 'admin.webhooks.success.updated',
-        deleted: 'admin.webhooks.success.deleted',
-        tested: 'admin.webhooks.success.tested',
-      },
-      error: {
-        notFound: 'admin.webhooks.error.notFound',
-      },
-    },
-    settings: {
-      success: {
-        updated: 'admin.settings.success.updated',
-        smtpUpdated: 'admin.settings.success.smtpUpdated',
-        smtpTested: 'admin.settings.success.smtpTested',
-      },
-    },
-    gateways: {
-      success: {
-        created: 'admin.gateways.success.created',
-        updated: 'admin.gateways.success.updated',
-        deleted: 'admin.gateways.success.deleted',
-      },
-      error: {
-        notFound: 'admin.gateways.error.notFound',
-      },
-    },
-  },
+  admin: ADMIN_MESSAGES,
 } as const;
 
 /**

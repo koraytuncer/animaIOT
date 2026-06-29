@@ -6,7 +6,10 @@
       "rolloutCreated": "Dağıtım oluşturuldu"
     },
     "error": {
-      "notFound": "Firmware bulunamadı"
+      "notFound": "Firmware bulunamadı",
+      "fileRequired": "Firmware dosyası zorunludur",
+      "invalidFileType": "Geçersiz dosya türü. Yalnızca .bin, .hex ve .fw dosyaları kabul edilir",
+      "duplicateVersion": "Bu donanım tipi için aynı versiyon zaten mevcut"
     }
   },
   "users": {

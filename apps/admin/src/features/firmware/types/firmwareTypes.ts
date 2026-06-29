@@ -7,6 +7,7 @@ export interface FirmwareVersion {
   fileName: string;
   fileSize: number;
   checksum: string;
+  storageKey: string;
   description?: string;
   createdAt: string;
   updatedAt: string;

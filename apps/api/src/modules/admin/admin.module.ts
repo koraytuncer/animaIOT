@@ -40,6 +40,7 @@ import {
 } from './schemas/config-profile.schema';
 import { AdminService } from './admin.service';
 import { AdminFirmwareService } from './admin-firmware.service';
+import { FirmwareStorageService } from './firmware-storage.service';
 import { AdminAuditService } from './admin-audit.service';
 import { AdminUsersService } from './admin-users.service';
 import { AdminWebhooksService } from './admin-webhooks.service';
@@ -75,6 +76,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
   providers: [
     AdminService,
     AdminFirmwareService,
+    FirmwareStorageService,
     AdminAuditService,
     AdminUsersService,
     AdminWebhooksService,

@@ -8,7 +8,13 @@ import {
   Param,
   Query,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
+  StreamableFile,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Express } from 'express';
 import { AccountType } from '@repo/types';
 import { AdminService } from './admin.service';
 import { TicketsService } from '../tickets/tickets.service';
@@ -50,6 +56,10 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
+import {
+  createFirmwareUploadOptions,
+  getFirmwareMaxBytes,
+} from './firmware-upload.config';
 
 @Controller('admin')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -183,6 +193,16 @@ export class AdminController {
     return this.firmwareService.listFirmware();
   }
 
+  @Get('firmware/:id/download')
+  async downloadFirmware(@Param('id') id: string) {
+    const { stream, fileName, size } = await this.firmwareService.getFirmwareFile(id);
+    return new StreamableFile(stream, {
+      type: 'application/octet-stream',
+      disposition: `attachment; filename="${encodeURIComponent(fileName)}"`,
+      length: size,
+    });
+  }
+
   @Get('firmware/:id')
   getFirmware(@Param('id') id: string) {
     return this.firmwareService.getFirmware(id);
@@ -190,8 +210,15 @@ export class AdminController {
 
   @Post('firmware')
   @ResponseMessage(MESSAGES.admin.firmware.success.uploaded)
-  uploadFirmware(@Body() dto: FirmwareUploadDto) {
-    return this.firmwareService.uploadFirmware(dto);
+  @UseInterceptors(FileInterceptor('file', createFirmwareUploadOptions(getFirmwareMaxBytes())))
+  uploadFirmware(
+    @Body() dto: FirmwareUploadDto,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ) {
+    if (!file) {
+      throw new BadRequestException(MESSAGES.admin.firmware.error.fileRequired);
+    }
+    return this.firmwareService.uploadFirmware(dto, file);
   }
 
   @Delete('firmware/:id')

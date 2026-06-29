@@ -22,6 +22,11 @@ export class FirmwareVersion {
 
   @Prop()
   description?: string;
+
+  /** Diskteki göreli dosya yolu (storage root altında). */
+  @Prop({ required: true })
+  storageKey: string;
 }
 
 export const FirmwareVersionSchema = SchemaFactory.createForClass(FirmwareVersion);
+FirmwareVersionSchema.index({ version: 1, hardwareType: 1 }, { unique: true });

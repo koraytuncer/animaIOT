@@ -5,3 +5,6 @@ build/
 *.local
 .DS_Store
 Thumbs.db
+
+# Firmware binary dosyaları (yerel depolama)
+apps/api/storage/
