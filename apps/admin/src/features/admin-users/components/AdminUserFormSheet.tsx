@@ -25,7 +25,12 @@ import {
 } from '@repo/ui';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { adminUserCreateSchema, type AdminUserCreateInput } from '../schemas/adminUserSchema';
+import {
+  adminUserCreateSchema,
+  adminUserEditSchema,
+  type AdminUserCreateInput,
+  type AdminUserEditInput,
+} from '../schemas/adminUserSchema';
 import type { AdminUser } from '../types/adminUserTypes';
 
 interface AdminUserFormSheetProps {
@@ -34,16 +39,24 @@ interface AdminUserFormSheetProps {
   user?: AdminUser | null;
   loading?: boolean;
   onCreate: (values: AdminUserCreateInput) => void;
-  onUpdate?: (values: AdminUserCreateInput) => void;
+  onUpdate?: (values: AdminUserEditInput) => void;
 }
 
-const DEFAULTS: AdminUserCreateInput = {
+const CREATE_DEFAULTS: AdminUserCreateInput = {
   firstName: '',
   lastName: '',
   email: '',
   phone: '',
   role: AdminRole.Support,
   password: '',
+};
+
+const EDIT_DEFAULTS: AdminUserEditInput = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  role: AdminRole.Support,
 };
 
 export function AdminUserFormSheet({
@@ -55,9 +68,10 @@ export function AdminUserFormSheet({
   onUpdate,
 }: AdminUserFormSheetProps) {
   const isEdit = !!user;
-  const form = useForm<AdminUserCreateInput>({
-    resolver: zodResolver(adminUserCreateSchema),
-    defaultValues: DEFAULTS,
+
+  const form = useForm<AdminUserCreateInput | AdminUserEditInput>({
+    resolver: zodResolver(isEdit ? adminUserEditSchema : adminUserCreateSchema),
+    defaultValues: isEdit ? EDIT_DEFAULTS : CREATE_DEFAULTS,
   });
 
   useEffect(() => {
@@ -69,16 +83,18 @@ export function AdminUserFormSheet({
             lastName: user.lastName,
             email: user.email,
             phone: user.phone ?? '',
-            role: user.role,
-            password: '',
+            role: user.role ?? AdminRole.Support,
           }
-        : DEFAULTS,
+        : CREATE_DEFAULTS,
     );
   }, [open, user, form]);
 
-  function handleSubmit(values: AdminUserCreateInput) {
-    if (isEdit && onUpdate) onUpdate(values);
-    else onCreate(values);
+  function handleSubmit(values: AdminUserCreateInput | AdminUserEditInput) {
+    if (isEdit && onUpdate) {
+      onUpdate(values as AdminUserEditInput);
+    } else {
+      onCreate(values as AdminUserCreateInput);
+    }
   }
 
   return (
@@ -90,9 +106,9 @@ export function AdminUserFormSheet({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="flex h-full flex-col">
             <SheetHeader>
-              <SheetTitle>{isEdit ? 'Kullaniciyi Duzenle' : 'Yeni Kullanici'}</SheetTitle>
+              <SheetTitle>{isEdit ? 'Kullanıcıyı Düzenle' : 'Yeni Kullanıcı'}</SheetTitle>
               <SheetDescription>
-                Yonetici bilgilerini ve yetkilerini tanimlayin.
+                Yönetici bilgilerini ve yetkilerini tanımlayın.
               </SheetDescription>
             </SheetHeader>
 
@@ -160,7 +176,7 @@ export function AdminUserFormSheet({
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Secin" />
+                          <SelectValue placeholder="Seçin" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -181,7 +197,7 @@ export function AdminUserFormSheet({
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Sifre</FormLabel>
+                      <FormLabel>Şifre</FormLabel>
                       <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>

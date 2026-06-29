@@ -31,9 +31,11 @@ export class AdminConfigProfilesService {
       targetType: dto.targetType,
       targetEndpoint: dto.targetEndpoint,
       intervalSec: dto.intervalSec,
-      firmwareMode: dto.firmwareMode,
-      otaEnabled: dto.otaEnabled,
       lora: dto.lora,
+      mqtt: dto.mqtt,
+      payload: dto.payload,
+      retry: dto.retry,
+      timeoutSec: dto.timeoutSec,
     });
   }
 

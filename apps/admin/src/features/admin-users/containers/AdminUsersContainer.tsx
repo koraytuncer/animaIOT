@@ -10,7 +10,7 @@ import {
   useUpdateAdminUser,
 } from '../hooks/useAdminUsers';
 import type { AdminUser } from '../types/adminUserTypes';
-import type { AdminUserCreateInput } from '../schemas/adminUserSchema';
+import type { AdminUserCreateInput, AdminUserEditInput } from '../schemas/adminUserSchema';
 
 export function AdminUsersContainer() {
   const { data: users = [], isError } = useAdminUsers();
@@ -34,7 +34,7 @@ export function AdminUsersContainer() {
     createUser.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
   }
 
-  function handleUpdate(values: AdminUserCreateInput) {
+  function handleUpdate(values: AdminUserEditInput) {
     if (!editUser) return;
     updateUser.mutate(
       { id: editUser._id, input: values },
@@ -92,6 +92,7 @@ export function AdminUsersContainer() {
         />
       )}
       <AdminUserFormSheet
+        key={editUser?._id ?? 'create'}
         open={formOpen}
         onOpenChange={handleFormOpenChange}
         user={editUser}

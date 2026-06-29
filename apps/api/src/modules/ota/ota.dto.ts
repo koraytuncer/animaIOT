@@ -1,12 +1,34 @@
-import { IsString } from 'class-validator';
+import { IsString, IsOptional, IsIn } from 'class-validator';
+import { UPDATE_CHANNEL_VALUES, UpdateChannel } from '@repo/types';
 
-export class CreateFirmwareDto {
+/** Cihaz OTA polling istegi — POST /ota/check */
+export class OtaCheckDto {
+  @IsString()
+  deviceCode: string;
+
+  @IsString()
+  firmwareVersion: string;
+
+  @IsOptional()
+  @IsString()
+  hardwareType?: string;
+
+  @IsOptional()
+  @IsString()
+  bootloaderVersion?: string;
+
+  @IsOptional()
+  @IsIn(UPDATE_CHANNEL_VALUES)
+  channel?: UpdateChannel;
+}
+
+export class OtaAckDto {
+  @IsString()
+  deviceCode: string;
+
   @IsString()
   version: string;
 
-  @IsString()
-  url: string;
-
-  @IsString()
-  sha256: string;
+  @IsOptional()
+  success?: boolean;
 }

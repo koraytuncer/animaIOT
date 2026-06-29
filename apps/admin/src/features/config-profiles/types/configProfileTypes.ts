@@ -1,5 +1,5 @@
-import type { DeviceProtocol, DeviceTargetType, FirmwareMode } from '@repo/types';
-import type { DeviceLoraConfig } from '@/features/devices/types/deviceTypes';
+import type { DeviceProtocol, DeviceTargetType } from '@repo/types';
+import type { DeviceLoraConfig, DeviceMqttConfig } from '@/features/devices/types/deviceTypes';
 
 export interface ConfigProfile {
   _id: string;
@@ -9,9 +9,11 @@ export interface ConfigProfile {
   targetType: DeviceTargetType;
   targetEndpoint?: string;
   intervalSec: number;
-  firmwareMode: FirmwareMode;
-  otaEnabled: boolean;
   lora?: DeviceLoraConfig;
+  mqtt?: DeviceMqttConfig;
+  payload?: Record<string, unknown>;
+  retry?: number;
+  timeoutSec?: number;
   createdAt: string;
   updatedAt: string;
 }

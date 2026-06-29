@@ -47,6 +47,7 @@ import { AdminWebhooksService } from './admin-webhooks.service';
 import { AdminSettingsService } from './admin-settings.service';
 import { AdminGatewaysService } from './admin-gateways.service';
 import { AdminConfigProfilesService } from './admin-config-profiles.service';
+import { DeviceConfigService } from './device-config.service';
 import { AdminController } from './admin.controller';
 import { RolesGuard } from '../../common/guards/roles.guard';
 
@@ -83,6 +84,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AdminSettingsService,
     AdminGatewaysService,
     AdminConfigProfilesService,
+    DeviceConfigService,
     RolesGuard,
   ],
 })

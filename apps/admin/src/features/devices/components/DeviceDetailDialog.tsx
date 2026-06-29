@@ -1,10 +1,12 @@
 import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
-  FIRMWARE_MODE_LABEL,
+  UPDATE_POLICY_LABEL,
+  UPDATE_CHANNEL_LABEL,
+  CONFIG_SOURCE_LABEL,
 } from '@/lib/labels';
 import { firmDetailPath } from '@/routes/paths';
-import { DeviceProtocol } from '@repo/types';
+import { DeviceProtocol, isOtaUpdatePolicy } from '@repo/types';
 import {
   Button,
   Dialog,
@@ -41,10 +43,9 @@ export function DeviceDetailDialog({
   const current = data?.device ?? device;
   const animal = data?.animal ?? null;
   const firma = current?.assignedToFirmId ?? null;
+  const fwVersion = current?.currentFirmwareVersion ?? current?.firmwareVersion;
+  const updatePolicy = current?.updatePolicy ?? current?.firmwareMode;
 
-  console.log('Current Device Detail:', current);
-
-  // JSON benzeri konfigürasyon yapısı. Düzenlemesi ve okunması çok kolay.
   const sections: DetailSection[] = current
     ? [
         {
@@ -52,12 +53,22 @@ export function DeviceDetailDialog({
           icon: Cpu,
           gridCols: 'grid-cols-2 sm:grid-cols-4',
           fields: [
-            { label: 'Firmware', value: current.firmwareVersion ?? '—' },
-            { label: 'Firmware Modu', value: FIRMWARE_MODE_LABEL[current.firmwareMode] },
+            { label: 'Firmware', value: fwVersion ?? '—' },
+            { label: 'Donanım Tipi', value: current.hardwareType ?? '—' },
+            {
+              label: 'Güncelleme Politikası',
+              value: updatePolicy ? UPDATE_POLICY_LABEL[updatePolicy] : '—',
+            },
+            {
+              label: 'Kanal',
+              value: current.updateChannel
+                ? UPDATE_CHANNEL_LABEL[current.updateChannel]
+                : 'Stable',
+            },
             { label: 'Gönderim Aralığı', value: `${current.intervalSec} sn` },
             {
               label: 'OTA',
-              children: current.otaEnabled ? (
+              children: updatePolicy && isOtaUpdatePolicy(updatePolicy) ? (
                 <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Etkin
@@ -73,6 +84,13 @@ export function DeviceDetailDialog({
               label: 'Konfigürasyon Profili',
               full: true,
               value: current.configProfileId?.profileName ?? 'Manuel',
+            },
+            {
+              label: 'Config Kaynağı',
+              full: true,
+              value: current.configSource
+                ? CONFIG_SOURCE_LABEL[current.configSource]
+                : '—',
             },
           ],
         },

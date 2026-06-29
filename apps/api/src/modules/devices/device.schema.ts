@@ -7,30 +7,37 @@ import {
   DEVICE_PROTOCOL_VALUES,
   DeviceTargetType,
   DEVICE_TARGET_TYPE_VALUES,
-  FirmwareMode,
-  FIRMWARE_MODE_VALUES,
+  UpdatePolicy,
+  UPDATE_POLICY_VALUES,
+  UpdateChannel,
+  UPDATE_CHANNEL_VALUES,
+  ConfigSource,
+  CONFIG_SOURCE_VALUES,
   UnassignReason,
   UNASSIGN_REASON_VALUES,
 } from '@repo/types';
 
 export type DeviceDocument = Device & Document;
 
-/** Geriye dönük uyum: enum artık @repo/types'tan gelir. */
 export { DeviceStatus } from '@repo/types';
 
-/** Cihazın LoRa haberleşme parametreleri (protocol=lora ise anlamlı). */
 export interface DeviceLoraConfig {
   gateway?: string;
   frequency?: number;
   spreadingFactor?: number;
 }
 
-@Schema({ timestamps: true })
+export interface DeviceMqttConfig {
+  host?: string;
+  port?: number;
+  topic?: string;
+  username?: string;
+  password?: string;
+  qos?: number;
+}
+
+@Schema({ timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } })
 export class Device {
-  /**
-   * Cihazın atandığı çiftlik (bireysel kullanıcı kanalı). Admin'in firma
-   * kanalına eklediği registry cihazlarında boş olabilir.
-   */
   @Prop({ type: Types.ObjectId, ref: 'Farm' })
   farmId?: Types.ObjectId;
 
@@ -41,59 +48,91 @@ export class Device {
   hardwareId?: string;
 
   @Prop()
-  firmwareVersion: string;
+  hardwareType?: string;
 
   @Prop()
-  lastSeenAt: Date;
+  bootloaderVersion?: string;
+
+  @Prop()
+  currentFirmwareVersion?: string;
+
+  @Prop({ type: Types.ObjectId, ref: 'FirmwareVersion' })
+  currentFirmwareId?: Types.ObjectId;
+
+  @Prop()
+  lastSeenAt?: Date;
 
   @Prop({ type: String, enum: DEVICE_STATUS_VALUES, default: DeviceStatus.Offline })
   status: DeviceStatus;
 
-  // --- Dinamik config (yalnız admin set eder) ---
-
-  /** Cihazın atandığı firma (kurumsal kanal). Bireysel cihazlarda boş. */
   @Prop({ type: Types.ObjectId, ref: 'Firma' })
   assignedToFirmId?: Types.ObjectId;
 
-  /** Haberleşme protokolü. */
+  // --- Calisma konfigurasyonu ---
+
   @Prop({ type: String, enum: DEVICE_PROTOCOL_VALUES, default: DeviceProtocol.Http })
   protocol: DeviceProtocol;
 
-  /** Telemetri hedef tipi. */
   @Prop({ type: String, enum: DEVICE_TARGET_TYPE_VALUES, default: DeviceTargetType.Http })
   targetType: DeviceTargetType;
 
-  /** Telemetri hedef adresi (firma webhook veya bizim sunucu). */
   @Prop()
   targetEndpoint?: string;
 
-  /** Firmware güncelleme modu. */
-  @Prop({ type: String, enum: FIRMWARE_MODE_VALUES, default: FirmwareMode.Manual })
-  firmwareMode: FirmwareMode;
-
-  /** OTA aktif mi (firmwareMode=ota ile birlikte). */
-  @Prop({ default: false })
-  otaEnabled: boolean;
-
-  /** Telemetri gönderim aralığı (saniye). */
   @Prop({ default: 3600 })
   intervalSec: number;
 
-  /** LoRa parametreleri. */
   @Prop({ type: Object })
   lora?: DeviceLoraConfig;
 
-  /** Bağlı olduğu konfigürasyon profili. */
+  @Prop({ type: Object })
+  mqtt?: DeviceMqttConfig;
+
+  @Prop({ type: Object })
+  payload?: Record<string, unknown>;
+
+  @Prop()
+  retry?: number;
+
+  @Prop()
+  timeoutSec?: number;
+
+  /** profile = canli profil, snapshot = kopyalanmis ayarlar, manual = elle girilmis */
+  @Prop({ type: String, enum: CONFIG_SOURCE_VALUES, default: ConfigSource.Manual })
+  configSource: ConfigSource;
+
   @Prop({ type: Types.ObjectId, ref: 'ConfigProfile' })
   configProfileId?: Types.ObjectId;
 
-  /** Atama kaldırıldığında belirtilen neden (firma kanalı). */
+  // --- OTA politikasi (tek enum) ---
+
+  @Prop({ type: String, enum: UPDATE_POLICY_VALUES, default: UpdatePolicy.Manual })
+  updatePolicy: UpdatePolicy;
+
+  @Prop({ type: String, enum: UPDATE_CHANNEL_VALUES, default: UpdateChannel.Stable })
+  updateChannel: UpdateChannel;
+
   @Prop({ type: String, enum: UNASSIGN_REASON_VALUES })
   unassignReason?: UnassignReason;
 
-  /** Atamanın kaldırıldığı tarih. */
   @Prop()
   unassignedAt?: Date;
 }
 
 export const DeviceSchema = SchemaFactory.createForClass(Device);
+
+DeviceSchema.virtual('firmwareVersion').get(function (this: DeviceDocument) {
+  return this.currentFirmwareVersion;
+});
+
+/** Geriye donuk: manual/disabled -> manual, ota/force_ota -> ota */
+DeviceSchema.virtual('firmwareMode').get(function (this: DeviceDocument) {
+  return this.updatePolicy === UpdatePolicy.Ota || this.updatePolicy === UpdatePolicy.ForceOta
+    ? 'ota'
+    : 'manual';
+});
+
+/** Geriye donuk boolean — yeni kod updatePolicy kullanmali */
+DeviceSchema.virtual('otaEnabled').get(function (this: DeviceDocument) {
+  return this.updatePolicy === UpdatePolicy.Ota || this.updatePolicy === UpdatePolicy.ForceOta;
+});

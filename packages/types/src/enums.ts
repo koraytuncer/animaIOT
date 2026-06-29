@@ -53,13 +53,74 @@ export const DeviceTargetType = {
 export type DeviceTargetType = (typeof DeviceTargetType)[keyof typeof DeviceTargetType];
 export const DEVICE_TARGET_TYPE_VALUES = Object.values(DeviceTargetType);
 
-// Firmware guncelleme modu
+// Firmware guncelleme modu (geriye donuk — UpdatePolicy ile ayni degerler)
 export const FirmwareMode = {
   Manual: 'manual',
   Ota: 'ota',
 } as const;
 export type FirmwareMode = (typeof FirmwareMode)[keyof typeof FirmwareMode];
 export const FIRMWARE_MODE_VALUES = Object.values(FirmwareMode);
+
+// Cihaz OTA guncelleme politikasi — tek kaynak, boolean yok
+export const UpdatePolicy = {
+  Disabled: 'disabled',
+  Manual: 'manual',
+  Ota: 'ota',
+  ForceOta: 'force_ota',
+} as const;
+export type UpdatePolicy = (typeof UpdatePolicy)[keyof typeof UpdatePolicy];
+export const UPDATE_POLICY_VALUES = Object.values(UpdatePolicy);
+
+/** OTA polling ile guncelleme alabilir mi */
+export function isOtaUpdatePolicy(policy: UpdatePolicy): boolean {
+  return policy === UpdatePolicy.Ota || policy === UpdatePolicy.ForceOta;
+}
+
+// Konfigurasyon kaynagi — cihaz hangi modda calisiyor
+export const ConfigSource = {
+  Profile: 'profile',
+  Snapshot: 'snapshot',
+  Manual: 'manual',
+} as const;
+export type ConfigSource = (typeof ConfigSource)[keyof typeof ConfigSource];
+export const CONFIG_SOURCE_VALUES = Object.values(ConfigSource);
+
+// Firmware dagitim kanali
+export const UpdateChannel = {
+  Stable: 'stable',
+  Beta: 'beta',
+  Dev: 'dev',
+} as const;
+export type UpdateChannel = (typeof UpdateChannel)[keyof typeof UpdateChannel];
+export const UPDATE_CHANNEL_VALUES = Object.values(UpdateChannel);
+
+// Rollout hedef tipi
+export const RolloutTargetType = {
+  Devices: 'devices',
+  Firms: 'firms',
+  HardwareType: 'hardware_type',
+  ConfigProfile: 'config_profile',
+  DeviceGroup: 'device_group',
+  All: 'all',
+} as const;
+export type RolloutTargetType = (typeof RolloutTargetType)[keyof typeof RolloutTargetType];
+export const ROLLOUT_TARGET_TYPE_VALUES = Object.values(RolloutTargetType);
+
+// Config profil uygulama modu
+export const ConfigApplyMode = {
+  Assign: 'assign',
+  Snapshot: 'snapshot',
+} as const;
+export type ConfigApplyMode = (typeof ConfigApplyMode)[keyof typeof ConfigApplyMode];
+export const CONFIG_APPLY_MODE_VALUES = Object.values(ConfigApplyMode);
+
+// Rollout zamanlama tipi
+export const RolloutScheduleType = {
+  Immediate: 'immediate',
+  Scheduled: 'scheduled',
+} as const;
+export type RolloutScheduleType = (typeof RolloutScheduleType)[keyof typeof RolloutScheduleType];
+export const ROLLOUT_SCHEDULE_TYPE_VALUES = Object.values(RolloutScheduleType);
 
 // Destek talebi durumu
 export const TicketStatus = {

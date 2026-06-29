@@ -1,27 +1,57 @@
-import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { StreamableFile } from '@nestjs/common';
 import { OtaService } from './ota.service';
-import { CreateFirmwareDto } from './ota.dto';
-import { ResponseMessage } from '../../common/decorators/response-message.decorator';
-import { MESSAGES } from '../../common/messages';
+import { OtaAckDto, OtaCheckDto } from './ota.dto';
 
 @Controller('ota')
 export class OtaController {
   constructor(private readonly otaService: OtaService) {}
 
-  // Cihaz bu endpoint'i polling ile çağırır — JWT gereksiz
+  /** Birincil OTA polling — cihaz JSON gonderir. */
+  @Post('check')
+  check(@Body() dto: OtaCheckDto) {
+    return this.otaService.check(dto);
+  }
+
+  /** @deprecated GET query — POST /ota/check kullanin */
   @Get('check')
-  check(
+  checkLegacy(
     @Query('deviceCode') deviceCode: string,
     @Query('version') version: string,
   ) {
-    return this.otaService.check(deviceCode, version);
+    return this.otaService.checkLegacy(deviceCode, version);
   }
 
-  @Post('release')
-  @UseGuards(JwtAuthGuard)
-  @ResponseMessage(MESSAGES.ota.success.released)
-  release(@Body() dto: CreateFirmwareDto) {
-    return this.otaService.release(dto);
+  @Get('firmware/:id/download')
+  async downloadFirmware(@Param('id') id: string) {
+    const { stream, fileName, size } = await this.otaService.getFirmwareDownload(id);
+    return new StreamableFile(stream, {
+      type: 'application/octet-stream',
+      disposition: `attachment; filename="${encodeURIComponent(fileName)}"`,
+      length: size,
+    });
+  }
+
+  @Post('ack')
+  acknowledgePost(@Body() dto: OtaAckDto) {
+    return this.otaService.acknowledgeUpdate(
+      dto.deviceCode,
+      dto.version,
+      dto.success !== false,
+    );
+  }
+
+  /** @deprecated GET ack — POST /ota/ack kullanin */
+  @Get('ack')
+  acknowledgeGet(
+    @Query('deviceCode') deviceCode: string,
+    @Query('version') version: string,
+    @Query('success') success?: string,
+  ) {
+    return this.otaService.acknowledgeUpdate(
+      deviceCode,
+      version,
+      success !== 'false' && success !== '0',
+    );
   }
 }

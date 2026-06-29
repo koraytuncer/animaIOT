@@ -4,6 +4,10 @@ import {
   DeviceProtocol,
   DeviceTargetType,
   FirmwareMode,
+  UpdatePolicy,
+  UpdateChannel,
+  ConfigSource,
+  isOtaUpdatePolicy,
   TicketStatus,
   TicketPriority,
   UnassignReason,
@@ -43,6 +47,25 @@ export const DEVICE_TARGET_TYPE_LABEL: Record<DeviceTargetType, string> = {
 export const FIRMWARE_MODE_LABEL: Record<FirmwareMode, string> = {
   [FirmwareMode.Manual]: 'Manuel',
   [FirmwareMode.Ota]: 'OTA',
+};
+
+export const UPDATE_POLICY_LABEL: Record<UpdatePolicy, string> = {
+  [UpdatePolicy.Disabled]: 'Kapalı',
+  [UpdatePolicy.Manual]: 'Manuel (USB)',
+  [UpdatePolicy.Ota]: 'OTA',
+  [UpdatePolicy.ForceOta]: 'Zorunlu OTA',
+};
+
+export const CONFIG_SOURCE_LABEL: Record<ConfigSource, string> = {
+  [ConfigSource.Profile]: 'Canlı profil',
+  [ConfigSource.Snapshot]: 'Snapshot (kopya)',
+  [ConfigSource.Manual]: 'Manuel ayar',
+};
+
+export const UPDATE_CHANNEL_LABEL: Record<UpdateChannel, string> = {
+  [UpdateChannel.Stable]: 'Stable',
+  [UpdateChannel.Beta]: 'Beta',
+  [UpdateChannel.Dev]: 'Dev',
 };
 
 export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {

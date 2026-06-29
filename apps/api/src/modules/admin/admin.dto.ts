@@ -20,6 +20,12 @@ import {
   DEVICE_TARGET_TYPE_VALUES,
   FirmwareMode,
   FIRMWARE_MODE_VALUES,
+  UpdatePolicy,
+  UPDATE_POLICY_VALUES,
+  UpdateChannel,
+  UPDATE_CHANNEL_VALUES,
+  ConfigApplyMode,
+  CONFIG_APPLY_MODE_VALUES,
   UnassignReason,
   UNASSIGN_REASON_VALUES,
 } from '@repo/types';
@@ -101,7 +107,19 @@ export class AdminUpdateDeviceDto {
 
   @IsOptional()
   @IsString()
+  hardwareType?: string;
+
+  @IsOptional()
+  @IsString()
   firmwareVersion?: string;
+
+  @IsOptional()
+  @IsString()
+  currentFirmwareVersion?: string;
+
+  @IsOptional()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  currentFirmwareId?: string;
 
   @IsOptional()
   @IsIn(DEVICE_STATUS_VALUES)
@@ -124,12 +142,20 @@ export class AdminUpdateDeviceDto {
   targetEndpoint?: string;
 
   @IsOptional()
+  @IsIn(UPDATE_POLICY_VALUES)
+  updatePolicy?: UpdatePolicy;
+
+  @IsOptional()
   @IsIn(FIRMWARE_MODE_VALUES)
   firmwareMode?: FirmwareMode;
 
   @IsOptional()
   @IsBoolean()
   otaEnabled?: boolean;
+
+  @IsOptional()
+  @IsIn(UPDATE_CHANNEL_VALUES)
+  updateChannel?: UpdateChannel;
 
   @IsOptional()
   @IsInt()
@@ -139,12 +165,34 @@ export class AdminUpdateDeviceDto {
   @IsOptional()
   @IsObject()
   lora?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
+  mqtt?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
+  payload?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  retry?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  timeoutSec?: number;
 }
 
 export class DeviceConfigDto {
   @IsOptional()
+  @IsIn(CONFIG_APPLY_MODE_VALUES)
+  applyMode?: ConfigApplyMode;
+
+  @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
-  configProfileId?: string;
+  configProfileId?: string | null;
 
   @IsOptional()
   @IsIn(DEVICE_PROTOCOL_VALUES)
@@ -159,12 +207,20 @@ export class DeviceConfigDto {
   targetEndpoint?: string;
 
   @IsOptional()
+  @IsIn(UPDATE_POLICY_VALUES)
+  updatePolicy?: UpdatePolicy;
+
+  @IsOptional()
   @IsIn(FIRMWARE_MODE_VALUES)
   firmwareMode?: FirmwareMode;
 
   @IsOptional()
   @IsBoolean()
   otaEnabled?: boolean;
+
+  @IsOptional()
+  @IsIn(UPDATE_CHANNEL_VALUES)
+  updateChannel?: UpdateChannel;
 
   @IsOptional()
   @IsInt()
@@ -174,6 +230,24 @@ export class DeviceConfigDto {
   @IsOptional()
   @IsObject()
   lora?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
+  mqtt?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
+  payload?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  retry?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  timeoutSec?: number;
 }
 
 export class FirmwareUpdateDto {
@@ -196,8 +270,12 @@ export class BulkDeviceConfigDto {
   deviceIds: string[];
 
   @IsOptional()
+  @IsIn(CONFIG_APPLY_MODE_VALUES)
+  applyMode?: ConfigApplyMode;
+
+  @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
-  configProfileId?: string;
+  configProfileId?: string | null;
 
   @IsOptional()
   @IsIn(DEVICE_PROTOCOL_VALUES)
@@ -212,12 +290,20 @@ export class BulkDeviceConfigDto {
   targetEndpoint?: string;
 
   @IsOptional()
+  @IsIn(UPDATE_POLICY_VALUES)
+  updatePolicy?: UpdatePolicy;
+
+  @IsOptional()
   @IsIn(FIRMWARE_MODE_VALUES)
   firmwareMode?: FirmwareMode;
 
   @IsOptional()
   @IsBoolean()
   otaEnabled?: boolean;
+
+  @IsOptional()
+  @IsIn(UPDATE_CHANNEL_VALUES)
+  updateChannel?: UpdateChannel;
 
   @IsOptional()
   @IsInt()
@@ -227,4 +313,22 @@ export class BulkDeviceConfigDto {
   @IsOptional()
   @IsObject()
   lora?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
+  mqtt?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
+  payload?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  retry?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  timeoutSec?: number;
 }

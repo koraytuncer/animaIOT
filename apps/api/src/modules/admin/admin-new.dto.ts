@@ -8,20 +8,27 @@ import {
   IsEmail,
   IsIn,
   IsNumber,
+  IsMongoId,
   Min,
   Max,
   MinLength,
   IsUrl,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import {
   ADMIN_ROLE_VALUES,
   AdminRole,
   DEVICE_PROTOCOL_VALUES,
   DEVICE_TARGET_TYPE_VALUES,
-  FIRMWARE_MODE_VALUES,
+  UPDATE_CHANNEL_VALUES,
+  UpdateChannel,
+  ROLLOUT_TARGET_TYPE_VALUES,
+  RolloutTargetType,
+  ROLLOUT_SCHEDULE_TYPE_VALUES,
+  RolloutScheduleType,
   DeviceProtocol,
   DeviceTargetType,
-  FirmwareMode,
 } from '@repo/types';
 
 // --- Firmware ---
@@ -35,7 +42,49 @@ export class FirmwareUploadDto {
 
   @IsOptional()
   @IsString()
+  releaseNote?: string;
+
+  /** @deprecated releaseNote kullanin */
+  @IsOptional()
+  @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsIn(UPDATE_CHANNEL_VALUES)
+  channel?: UpdateChannel;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  supportedHardware?: string[];
+
+  @IsOptional()
+  @IsString()
+  minimumBootloader?: string;
+}
+
+export class RolloutTargetDto {
+  @IsOptional()
+  @IsArray()
+  @IsMongoId({ each: true })
+  deviceIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsMongoId({ each: true })
+  firmIds?: string[];
+
+  @IsOptional()
+  @IsString()
+  hardwareType?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  configProfileId?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  deviceGroupId?: string;
 }
 
 export class FirmwareRolloutDto {
@@ -43,18 +92,47 @@ export class FirmwareRolloutDto {
   firmwareId: string;
 
   @IsOptional()
+  @IsIn(ROLLOUT_TARGET_TYPE_VALUES)
+  targetType?: RolloutTargetType;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RolloutTargetDto)
+  target?: RolloutTargetDto;
+
+  /** @deprecated target.firmIds kullanin */
+  @IsOptional()
   @IsArray()
   @IsString({ each: true })
   targetFirmIds?: string[];
 
+  /** @deprecated target.deviceIds kullanin */
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   targetDeviceIds?: string[];
 
   @IsOptional()
+  @IsIn(ROLLOUT_SCHEDULE_TYPE_VALUES)
+  scheduleType?: RolloutScheduleType;
+
+  @IsOptional()
   @IsString()
   scheduledAt?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  percentage?: number;
+
+  @IsOptional()
+  @IsMongoId()
+  rollbackFirmwareId?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  createdBy?: string;
 }
 
 // --- Admin Users ---
@@ -251,12 +329,6 @@ export class CreateConfigProfileDto {
   @Min(60)
   intervalSec: number;
 
-  @IsIn(FIRMWARE_MODE_VALUES)
-  firmwareMode: FirmwareMode;
-
-  @IsBoolean()
-  otaEnabled: boolean;
-
   @IsOptional()
   @IsObject()
   lora?: {
@@ -264,6 +336,31 @@ export class CreateConfigProfileDto {
     frequency?: number;
     spreadingFactor?: number;
   };
+
+  @IsOptional()
+  @IsObject()
+  mqtt?: {
+    host?: string;
+    port?: number;
+    topic?: string;
+    username?: string;
+    password?: string;
+    qos?: number;
+  };
+
+  @IsOptional()
+  @IsObject()
+  payload?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  retry?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  timeoutSec?: number;
 }
 
 
@@ -294,20 +391,37 @@ export class UpdateConfigProfileDto {
   intervalSec?: number;
 
   @IsOptional()
-  @IsIn(FIRMWARE_MODE_VALUES)
-  firmwareMode?: FirmwareMode;
-
-  @IsOptional()
-  @IsBoolean()
-  otaEnabled?: boolean;
-
-  @IsOptional()
   @IsObject()
   lora?: {
     gateway?: string;
     frequency?: number;
     spreadingFactor?: number;
   };
+
+  @IsOptional()
+  @IsObject()
+  mqtt?: {
+    host?: string;
+    port?: number;
+    topic?: string;
+    username?: string;
+    password?: string;
+    qos?: number;
+  };
+
+  @IsOptional()
+  @IsObject()
+  payload?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  retry?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  timeoutSec?: number;
 }
 
 

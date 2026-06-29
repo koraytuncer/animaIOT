@@ -5,19 +5,15 @@ import { z } from 'zod';
 import {
   DEVICE_PROTOCOL_VALUES,
   DEVICE_TARGET_TYPE_VALUES,
-  FIRMWARE_MODE_VALUES,
   DeviceProtocol,
   DeviceTargetType,
-  FirmwareMode,
 } from '@repo/types';
 import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
-  FIRMWARE_MODE_LABEL,
 } from '@/lib/labels';
 import {
   Button,
-  Checkbox,
   Form,
   FormControl,
   FormField,
@@ -48,8 +44,6 @@ const profileFormSchema = z.object({
   targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [DeviceTargetType, ...DeviceTargetType[]]),
   targetEndpoint: z.string().optional(),
   intervalSec: z.number().min(60, 'En az 60 saniye olmalı'),
-  firmwareMode: z.enum(FIRMWARE_MODE_VALUES as [FirmwareMode, ...FirmwareMode[]]),
-  otaEnabled: z.boolean(),
   lora: z
     .object({
       gateway: z.string().optional(),
@@ -57,6 +51,18 @@ const profileFormSchema = z.object({
       spreadingFactor: z.number().optional(),
     })
     .optional(),
+  mqtt: z
+    .object({
+      host: z.string().optional(),
+      port: z.number().optional(),
+      topic: z.string().optional(),
+      username: z.string().optional(),
+      password: z.string().optional(),
+      qos: z.number().optional(),
+    })
+    .optional(),
+  retry: z.number().min(0).optional(),
+  timeoutSec: z.number().min(1).optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -76,13 +82,21 @@ const DEFAULTS: ProfileFormValues = {
   targetType: 'http',
   targetEndpoint: '',
   intervalSec: 3600,
-  firmwareMode: 'manual',
-  otaEnabled: false,
   lora: {
     gateway: '',
     frequency: 868,
     spreadingFactor: 7,
   },
+  mqtt: {
+    host: '',
+    port: 1883,
+    topic: '',
+    username: '',
+    password: '',
+    qos: 0,
+  },
+  retry: 3,
+  timeoutSec: 30,
 };
 
 export function ConfigProfileFormSheet({
@@ -111,13 +125,21 @@ export function ConfigProfileFormSheet({
         targetType: profile.targetType,
         targetEndpoint: profile.targetEndpoint ?? '',
         intervalSec: profile.intervalSec,
-        firmwareMode: profile.firmwareMode,
-        otaEnabled: profile.otaEnabled,
         lora: {
           gateway: profile.lora?.gateway ?? '',
           frequency: profile.lora?.frequency ?? 868,
           spreadingFactor: profile.lora?.spreadingFactor ?? 7,
         },
+        mqtt: {
+          host: profile.mqtt?.host ?? '',
+          port: profile.mqtt?.port ?? 1883,
+          topic: profile.mqtt?.topic ?? '',
+          username: profile.mqtt?.username ?? '',
+          password: profile.mqtt?.password ?? '',
+          qos: profile.mqtt?.qos ?? 0,
+        },
+        retry: profile.retry ?? 3,
+        timeoutSec: profile.timeoutSec ?? 30,
       });
     } else {
       form.reset(DEFAULTS);
@@ -127,8 +149,8 @@ export function ConfigProfileFormSheet({
   function handleFormSubmit(values: ProfileFormValues) {
     const payload: ConfigProfileCreateInput = {
       ...values,
-      // LoRa ayarlarını sadece protocol lora ise ekle
       lora: values.protocol === DeviceProtocol.Lora ? values.lora : undefined,
+      mqtt: values.protocol === DeviceProtocol.Mqtt ? values.mqtt : undefined,
     };
     onSubmit(payload);
   }
@@ -142,7 +164,7 @@ export function ConfigProfileFormSheet({
         <SheetHeader className="border-b px-6 py-4 shrink-0">
           <SheetTitle>{isEdit ? 'Profili Düzenle' : 'Yeni Profil Oluştur'}</SheetTitle>
           <SheetDescription>
-            Cihazlara atanabilecek ortak konfigürasyon şablonunu tanımlayın.
+            Yalnızca çalışma konfigürasyonu — OTA politikası cihaz seviyesinde yönetilir.
           </SheetDescription>
         </SheetHeader>
 
@@ -152,7 +174,6 @@ export function ConfigProfileFormSheet({
             className="flex flex-col flex-1 min-h-0 overflow-hidden"
           >
             <SheetBody className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-              {/* Profil Adı */}
               <FormField
                 control={form.control}
                 name="profileName"
@@ -167,7 +188,6 @@ export function ConfigProfileFormSheet({
                 )}
               />
 
-              {/* Açıklama */}
               <FormField
                 control={form.control}
                 name="description"
@@ -185,7 +205,6 @@ export function ConfigProfileFormSheet({
               <Separator />
 
               <div className="grid grid-cols-2 gap-3">
-                {/* Protokol */}
                 <FormField
                   control={form.control}
                   name="protocol"
@@ -211,7 +230,6 @@ export function ConfigProfileFormSheet({
                   )}
                 />
 
-                {/* Hedef Tipi */}
                 <FormField
                   control={form.control}
                   name="targetType"
@@ -238,7 +256,6 @@ export function ConfigProfileFormSheet({
                 />
               </div>
 
-              {/* Hedef Endpoint */}
               <FormField
                 control={form.control}
                 name="targetEndpoint"
@@ -253,80 +270,61 @@ export function ConfigProfileFormSheet({
                 )}
               />
 
-              <div className="grid grid-cols-2 gap-3">
-                {/* Gönderim Aralığı */}
+              <div className="grid grid-cols-3 gap-3">
                 <FormField
                   control={form.control}
                   name="intervalSec"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Gönderim Aralığı (sn)</FormLabel>
+                      <FormLabel>Aralık (sn)</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           min={60}
-                          placeholder="3600"
                           {...field}
-                          value={field.value}
-                          onChange={(e) =>
-                            field.onChange(
-                              e.target.value === '' ? 3600 : e.target.valueAsNumber,
-                            )
-                          }
+                          onChange={(e) => field.onChange(e.target.valueAsNumber || 3600)}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
-                {/* Firmware Modu */}
                 <FormField
                   control={form.control}
-                  name="firmwareMode"
+                  name="retry"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Firmware Modu</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seçin" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {FIRMWARE_MODE_VALUES.map((v) => (
-                            <SelectItem key={v} value={v}>
-                              {FIRMWARE_MODE_LABEL[v]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
+                      <FormLabel>Retry</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          {...field}
+                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="timeoutSec"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Timeout (sn)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={1}
+                          {...field}
+                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                        />
+                      </FormControl>
                     </FormItem>
                   )}
                 />
               </div>
 
-              {/* OTA Etkin */}
-              <FormField
-                control={form.control}
-                name="otaEnabled"
-                render={({ field }) => (
-                  <FormItem className="flex items-center gap-2 rounded-md border p-3">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!mt-0 cursor-pointer font-normal">
-                      OTA Güncellemelerini Etkinleştir
-                    </FormLabel>
-                  </FormItem>
-                )}
-              />
-
-              {/* LoRa Ayarları */}
               {watchProtocol === DeviceProtocol.Lora && (
                 <>
                   <Separator />
@@ -351,18 +349,12 @@ export function ConfigProfileFormSheet({
                       name="lora.frequency"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Frekans (MHz)</FormLabel>
+                          <FormLabel>Frekans</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
-                              placeholder="868"
                               {...field}
-                              value={field.value}
-                              onChange={(e) =>
-                                field.onChange(
-                                  e.target.value === '' ? 868 : e.target.valueAsNumber,
-                                )
-                              }
+                              onChange={(e) => field.onChange(e.target.valueAsNumber || 868)}
                             />
                           </FormControl>
                         </FormItem>
@@ -377,15 +369,60 @@ export function ConfigProfileFormSheet({
                           <FormControl>
                             <Input
                               type="number"
-                              placeholder="7"
                               {...field}
-                              value={field.value}
-                              onChange={(e) =>
-                                field.onChange(
-                                  e.target.value === '' ? 7 : e.target.valueAsNumber,
-                                )
-                              }
+                              onChange={(e) => field.onChange(e.target.valueAsNumber || 7)}
                             />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </>
+              )}
+
+              {watchProtocol === DeviceProtocol.Mqtt && (
+                <>
+                  <Separator />
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    MQTT Ayarları
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={form.control}
+                      name="mqtt.host"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Host</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="mqtt.port"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Port</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              {...field}
+                              onChange={(e) => field.onChange(e.target.valueAsNumber || 1883)}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="mqtt.topic"
+                      render={({ field }) => (
+                        <FormItem className="col-span-2">
+                          <FormLabel>Topic</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
                           </FormControl>
                         </FormItem>
                       )}
@@ -396,12 +433,7 @@ export function ConfigProfileFormSheet({
             </SheetBody>
 
             <SheetFooter className="border-t bg-muted/30 px-6 py-3 shrink-0 flex flex-row items-center justify-end gap-2 space-y-0">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                disabled={loading}
-              >
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
                 İptal
               </Button>
               <Button type="submit" loading={loading}>

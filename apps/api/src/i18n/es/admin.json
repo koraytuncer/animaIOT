@@ -9,7 +9,8 @@
       "notFound": "Firmware no encontrado",
       "fileRequired": "El archivo de firmware es obligatorio",
       "invalidFileType": "Tipo de archivo no válido. Solo se aceptan archivos .bin, .hex y .fw",
-      "duplicateVersion": "Esta versión ya existe para el tipo de hardware"
+      "duplicateVersion": "Esta versión ya existe para el tipo de hardware",
+      "invalidSchedule": "Programación de rollout no válida"
     }
   },
   "users": {

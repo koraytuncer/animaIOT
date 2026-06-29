@@ -208,6 +208,11 @@ export class AdminController {
     return this.firmwareService.getFirmware(id);
   }
 
+  @Get('firmware/:id/devices')
+  listFirmwareDevices(@Param('id') id: string) {
+    return this.firmwareService.listDevicesByFirmware(id);
+  }
+
   @Post('firmware')
   @ResponseMessage(MESSAGES.admin.firmware.success.uploaded)
   @UseInterceptors(FileInterceptor('file', createFirmwareUploadOptions(getFirmwareMaxBytes())))

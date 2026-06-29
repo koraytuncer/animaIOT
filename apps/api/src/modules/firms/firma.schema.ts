@@ -9,6 +9,7 @@ import {
   DEVICE_TARGET_TYPE_VALUES,
   FirmwareMode,
   FIRMWARE_MODE_VALUES,
+  UpdatePolicy,
 } from '@repo/types';
 
 export type FirmaDocument = Firma & Document;
@@ -18,6 +19,8 @@ export interface FirmaDeviceDefaults {
   protocol?: DeviceProtocol;
   targetType?: DeviceTargetType;
   targetEndpoint?: string;
+  updatePolicy?: UpdatePolicy;
+  /** @deprecated updatePolicy kullanın */
   firmwareMode?: FirmwareMode;
   intervalSec?: number;
   lora?: { gateway?: string; frequency?: number; spreadingFactor?: number };

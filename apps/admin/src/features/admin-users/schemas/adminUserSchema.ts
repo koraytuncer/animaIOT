@@ -12,6 +12,11 @@ export const adminUserCreateSchema = z.object({
 
 export type AdminUserCreateInput = z.infer<typeof adminUserCreateSchema>;
 
-export const adminUserUpdateSchema = adminUserCreateSchema.omit({ password: true }).partial();
+/** Duzenleme formu — sifre alani yok */
+export const adminUserEditSchema = adminUserCreateSchema.omit({ password: true });
+
+export type AdminUserEditInput = z.infer<typeof adminUserEditSchema>;
+
+export const adminUserUpdateSchema = adminUserEditSchema.partial();
 
 export type AdminUserUpdateInput = z.infer<typeof adminUserUpdateSchema>;

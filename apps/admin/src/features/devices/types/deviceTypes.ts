@@ -3,6 +3,9 @@ import type {
   DeviceProtocol,
   DeviceStatus,
   DeviceTargetType,
+  UpdatePolicy,
+  UpdateChannel,
+  ConfigSource,
   FirmwareMode,
 } from '@repo/types';
 
@@ -10,6 +13,15 @@ export interface DeviceLoraConfig {
   gateway?: string;
   frequency?: number;
   spreadingFactor?: number;
+}
+
+export interface DeviceMqttConfig {
+  host?: string;
+  port?: number;
+  topic?: string;
+  username?: string;
+  password?: string;
+  qos?: number;
 }
 
 export interface FirmaRef {
@@ -22,18 +34,31 @@ export interface AdminDevice {
   _id: string;
   deviceCode: string;
   hardwareId?: string;
+  hardwareType?: string;
+  /** API geriye donuk alias */
   firmwareVersion?: string;
+  currentFirmwareVersion?: string;
+  currentFirmwareId?: string;
   lastSeenAt?: string;
   status: DeviceStatus;
   assignedToFirmId?: FirmaRef | null;
   configProfileId?: { _id: string; profileName: string } | null;
+  configSource?: ConfigSource;
   protocol: DeviceProtocol;
   targetType: DeviceTargetType;
   targetEndpoint?: string;
-  firmwareMode: FirmwareMode;
-  otaEnabled: boolean;
+  /** API geriye donuk alias */
+  firmwareMode?: FirmwareMode;
+  updatePolicy?: UpdatePolicy;
+  /** @deprecated virtual — updatePolicy kullanın */
+  otaEnabled?: boolean;
+  updateChannel?: UpdateChannel;
   intervalSec: number;
   lora?: DeviceLoraConfig;
+  mqtt?: DeviceMqttConfig;
+  payload?: Record<string, unknown>;
+  retry?: number;
+  timeoutSec?: number;
   createdAt: string;
   updatedAt: string;
 }

@@ -3,7 +3,10 @@ import {
   DEVICE_PROTOCOL_VALUES,
   DEVICE_STATUS_VALUES,
   DEVICE_TARGET_TYPE_VALUES,
-  FIRMWARE_MODE_VALUES,
+  UPDATE_POLICY_VALUES,
+  UPDATE_CHANNEL_VALUES,
+  CONFIG_APPLY_MODE_VALUES,
+  ConfigApplyMode,
 } from '@repo/types';
 
 export const deviceCreateSchema = z.object({
@@ -31,12 +34,13 @@ export const deviceUpdateSchema = deviceCreateSchema.partial();
 export type DeviceUpdateInput = z.infer<typeof deviceUpdateSchema>;
 
 export const deviceConfigSchema = z.object({
+  applyMode: z.enum(CONFIG_APPLY_MODE_VALUES as [string, ...string[]]).optional(),
   configProfileId: z.string().nullable().optional(),
   protocol: z.enum(DEVICE_PROTOCOL_VALUES as [string, ...string[]]).optional(),
   targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [string, ...string[]]).optional(),
   targetEndpoint: z.string().optional(),
-  firmwareMode: z.enum(FIRMWARE_MODE_VALUES as [string, ...string[]]).optional(),
-  otaEnabled: z.boolean().optional(),
+  updatePolicy: z.enum(UPDATE_POLICY_VALUES as [string, ...string[]]).optional(),
+  updateChannel: z.enum(UPDATE_CHANNEL_VALUES as [string, ...string[]]).optional(),
   intervalSec: z.number().min(60, 'En az 60 saniye olmalı').optional(),
   lora: z
     .object({
@@ -45,6 +49,19 @@ export const deviceConfigSchema = z.object({
       spreadingFactor: z.number().optional(),
     })
     .optional(),
+  mqtt: z
+    .object({
+      host: z.string().optional(),
+      port: z.number().optional(),
+      topic: z.string().optional(),
+      username: z.string().optional(),
+      password: z.string().optional(),
+      qos: z.number().optional(),
+    })
+    .optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
+  retry: z.number().min(0).optional(),
+  timeoutSec: z.number().min(1).optional(),
 });
 
 export type DeviceConfigInput = z.infer<typeof deviceConfigSchema>;
@@ -57,12 +74,13 @@ export type FirmwareUpdateInput = z.infer<typeof firmwareUpdateSchema>;
 
 export const bulkDeviceConfigSchema = z.object({
   deviceIds: z.array(z.string()).min(1, 'En az bir cihaz seçilmeli'),
+  applyMode: z.enum(CONFIG_APPLY_MODE_VALUES as [string, ...string[]]).optional(),
   configProfileId: z.string().nullable().optional(),
   protocol: z.enum(DEVICE_PROTOCOL_VALUES as [string, ...string[]]).optional(),
   targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [string, ...string[]]).optional(),
   targetEndpoint: z.string().optional(),
-  firmwareMode: z.enum(FIRMWARE_MODE_VALUES as [string, ...string[]]).optional(),
-  otaEnabled: z.boolean().optional(),
+  updatePolicy: z.enum(UPDATE_POLICY_VALUES as [string, ...string[]]).optional(),
+  updateChannel: z.enum(UPDATE_CHANNEL_VALUES as [string, ...string[]]).optional(),
   intervalSec: z.number().min(60, 'En az 60 saniye olmalı').optional(),
   lora: z
     .object({
@@ -71,6 +89,19 @@ export const bulkDeviceConfigSchema = z.object({
       spreadingFactor: z.number().optional(),
     })
     .optional(),
+  mqtt: z
+    .object({
+      host: z.string().optional(),
+      port: z.number().optional(),
+      topic: z.string().optional(),
+      username: z.string().optional(),
+      password: z.string().optional(),
+      qos: z.number().optional(),
+    })
+    .optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
+  retry: z.number().min(0).optional(),
+  timeoutSec: z.number().min(1).optional(),
 });
 
 export type BulkDeviceConfigInput = z.infer<typeof bulkDeviceConfigSchema>;

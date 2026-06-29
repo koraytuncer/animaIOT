@@ -90,9 +90,9 @@ export function ConfigProfilesContainer() {
       cell: ({ row }) => `${row.original.intervalSec} sn`,
     },
     {
-      accessorKey: 'firmwareMode',
-      header: 'Yazılım Güncelleme',
-      cell: ({ row }) => (row.original.otaEnabled ? 'OTA' : 'Manuel'),
+      accessorKey: 'retry',
+      header: 'Retry',
+      cell: ({ row }) => row.original.retry ?? '—',
     },
     {
       id: 'actions',
@@ -113,7 +113,7 @@ export function ConfigProfilesContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Profil Yönetimi"
+        title="Cihaz Profili"
         description="Cihazlara atanabilecek ortak konfigürasyon profillerini (şablonlarını) yönetin."
       />
       {isError ? (

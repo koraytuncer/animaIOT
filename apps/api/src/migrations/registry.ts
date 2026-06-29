@@ -11,6 +11,8 @@ import { seedMultiCountryCities } from './scripts/20260618100000-seed-multi-coun
 import { updateAnimalBreeds } from './scripts/20260618110000-update-animal-breeds';
 import { seedFirmsAdmin } from './scripts/20260625120000-seed-firms-admin';
 import { dropFirmaSector } from './scripts/20260625130000-drop-firma-sector';
+import { deviceConfigFirmwareRefactor } from './scripts/20260629120000-device-config-firmware-refactor';
+import { iotPlatformHardening } from './scripts/20260630120000-iot-platform-hardening';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -26,4 +28,6 @@ export const migrations: Migration[] = [
   updateAnimalBreeds,
   seedFirmsAdmin,
   dropFirmaSector,
+  deviceConfigFirmwareRefactor,
+  iotPlatformHardening,
 ];

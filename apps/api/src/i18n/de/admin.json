@@ -9,7 +9,8 @@
       "notFound": "Firmware nicht gefunden",
       "fileRequired": "Firmware-Datei ist erforderlich",
       "invalidFileType": "Ungültiger Dateityp. Nur .bin-, .hex- und .fw-Dateien werden akzeptiert",
-      "duplicateVersion": "Diese Version existiert bereits für den Hardwaretyp"
+      "duplicateVersion": "Diese Version existiert bereits für den Hardwaretyp",
+      "invalidSchedule": "Ungültiger Rollout-Zeitplan"
     }
   },
   "users": {

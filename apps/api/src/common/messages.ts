@@ -23,6 +23,7 @@ export type FirmwareMessageMap = {
     fileRequired: MessageKey;
     invalidFileType: MessageKey;
     duplicateVersion: MessageKey;
+    invalidSchedule: MessageKey;
   };
 };
 
@@ -38,6 +39,7 @@ export const ADMIN_FIRMWARE_MESSAGES: FirmwareMessageMap = {
     fileRequired: 'admin.firmware.error.fileRequired',
     invalidFileType: 'admin.firmware.error.invalidFileType',
     duplicateVersion: 'admin.firmware.error.duplicateVersion',
+    invalidSchedule: 'admin.firmware.error.invalidSchedule',
   },
 };
 

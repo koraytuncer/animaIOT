@@ -47,7 +47,7 @@ const groups: NavGroup[] = [
     label: 'Yönetim & Altyapı',
     items: [
       { title: 'OTA & Firmware', url: ROUTES.firmware, icon: HardDrive },
-      { title: 'Profil Yönetimi', url: ROUTES.configProfiles, icon: Sliders },
+      { title: 'Cihaz Profili', url: ROUTES.configProfiles, icon: Sliders },
       // TODO: Gateway modülü aktif edilecek
       // { title: "Gateway'ler", url: ROUTES.gateways, icon: Radio },
       { title: 'Ekip & Yetkiler', url: ROUTES.adminUsers, icon: ShieldCheck },

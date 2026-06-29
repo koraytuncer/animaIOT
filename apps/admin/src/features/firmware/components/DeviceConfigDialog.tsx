@@ -19,7 +19,8 @@ import { useFirms } from '@/features/firms/hooks/useFirms';
 import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
-  FIRMWARE_MODE_LABEL,
+  UPDATE_POLICY_LABEL,
+  UPDATE_CHANNEL_LABEL,
 } from '@/lib/labels';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -27,8 +28,10 @@ import {
   DEVICE_TARGET_TYPE_VALUES,
   DeviceProtocol,
   DeviceTargetType,
-  FIRMWARE_MODE_VALUES,
-  FirmwareMode,
+  UPDATE_POLICY_VALUES,
+  UPDATE_CHANNEL_VALUES,
+  CONFIG_APPLY_MODE_VALUES,
+  ConfigApplyMode,
 } from '@repo/types';
 import {
   Badge,
@@ -385,13 +388,13 @@ function ConfigPanel({ form, disabled }: ConfigPanelProps) {
           )}
         />
 
-        {/* Firmware Modu */}
+        {/* Güncelleme Politikası */}
         <FormField
           control={form.control}
-          name="firmwareMode"
+          name="updatePolicy"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Firmware Modu</FormLabel>
+              <FormLabel>Güncelleme Politikası</FormLabel>
               <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={disabled}>
                 <FormControl>
                   <SelectTrigger>
@@ -399,9 +402,9 @@ function ConfigPanel({ form, disabled }: ConfigPanelProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {FIRMWARE_MODE_VALUES.map((v) => (
+                  {UPDATE_POLICY_VALUES.map((v) => (
                     <SelectItem key={v} value={v}>
-                      {FIRMWARE_MODE_LABEL[v]}
+                      {UPDATE_POLICY_LABEL[v]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -411,25 +414,31 @@ function ConfigPanel({ form, disabled }: ConfigPanelProps) {
         />
       </div>
 
-      {/* OTA Etkin */}
-      <FormField
-        control={form.control}
-        name="otaEnabled"
-        render={({ field }) => (
-          <FormItem className="flex items-center gap-2 rounded-md border p-3">
-            <FormControl>
-              <Checkbox
-                checked={field.value ?? false}
-                onCheckedChange={field.onChange}
-                disabled={disabled}
-              />
-            </FormControl>
-            <FormLabel className="!mt-0 cursor-pointer font-normal">
-              OTA Güncellemelerini Etkinleştir
-            </FormLabel>
-          </FormItem>
-        )}
-      />
+      <div className="grid grid-cols-2 gap-3">
+        <FormField
+          control={form.control}
+          name="updateChannel"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Güncelleme Kanalı</FormLabel>
+              <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={disabled}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seçin" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {UPDATE_CHANNEL_VALUES.map((v) => (
+                    <SelectItem key={v} value={v}>
+                      {UPDATE_CHANNEL_LABEL[v]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormItem>
+          )}
+        />
+      </div>
 
       {/* LoRa ayarları — yalnızca protokol LoRa ise */}
       {watchProtocol === DeviceProtocol.Lora && (
@@ -526,6 +535,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
 
   // ── Profil Seçim state ──
   const [selectedProfileId, setSelectedProfileId] = useState<string>('manual');
+  const [applyMode, setApplyMode] = useState<ConfigApplyMode>(ConfigApplyMode.Assign);
   const [showSaveProfileForm, setShowSaveProfileForm] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
   const [newProfileDesc, setNewProfileDesc] = useState('');
@@ -557,8 +567,6 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
         targetType: profile.targetType,
         targetEndpoint: profile.targetEndpoint ?? '',
         intervalSec: profile.intervalSec,
-        firmwareMode: profile.firmwareMode,
-        otaEnabled: profile.otaEnabled,
         lora: profile.lora
           ? {
               gateway: profile.lora.gateway ?? '',
@@ -566,6 +574,9 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
               spreadingFactor: profile.lora.spreadingFactor ?? 7,
             }
           : undefined,
+        mqtt: profile.mqtt,
+        retry: profile.retry,
+        timeoutSec: profile.timeoutSec,
       });
     }
   }, [selectedProfileId, profiles, form]);
@@ -581,7 +592,9 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
         return false;
       if (
         firmwareFilter &&
-        !(d.firmwareVersion ?? '').toLowerCase().includes(firmwareFilter.toLowerCase())
+        !(d.currentFirmwareVersion ?? d.firmwareVersion ?? '')
+          .toLowerCase()
+          .includes(firmwareFilter.toLowerCase())
       )
         return false;
       return true;
@@ -637,7 +650,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
     }
 
     const config = form.getValues();
-    if (!config.protocol || !config.targetType || !config.intervalSec || !config.firmwareMode) {
+    if (!config.protocol || !config.targetType || !config.intervalSec) {
       toast.error('Profil kaydetmek için lütfen form alanlarını doldurun.');
       return;
     }
@@ -650,9 +663,10 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
         targetType: config.targetType as DeviceTargetType,
         targetEndpoint: config.targetEndpoint,
         intervalSec: config.intervalSec ?? 3600,
-        firmwareMode: config.firmwareMode as FirmwareMode,
-        otaEnabled: !!config.otaEnabled,
         lora: config.lora,
+        mqtt: config.mqtt,
+        retry: config.retry,
+        timeoutSec: config.timeoutSec,
       },
       {
         onSuccess: (newProfile) => {
@@ -683,6 +697,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
       ),
       deviceIds: Array.from(selectedIds),
       configProfileId: selectedProfileId === 'manual' ? null : selectedProfileId,
+      applyMode: selectedProfileId === 'manual' ? undefined : applyMode,
     };
 
     console.log('Bulk Config Payload:', payload);
@@ -755,13 +770,43 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
                       ))}
                     </SelectContent>
                   </Select>
+
+                  {selectedProfileId !== 'manual' && (
+                    <div className="mt-3">
+                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">
+                        Uygulama Modu
+                      </label>
+                      <Select
+                        value={applyMode}
+                        onValueChange={(v) => setApplyMode(v as ConfigApplyMode)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CONFIG_APPLY_MODE_VALUES.map((mode) => (
+                            <SelectItem key={mode} value={mode}>
+                              {mode === ConfigApplyMode.Assign
+                                ? 'Yalnızca profil ata'
+                                : 'Profil değerlerini kopyala (snapshot)'}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                   <Settings2 className="h-3.5 w-3.5" />
                   Konfigürasyon Detayları
                 </div>
-                <ConfigPanel form={form} disabled={selectedProfileId !== 'manual'} />
+                <ConfigPanel
+                  form={form}
+                  disabled={
+                    selectedProfileId !== 'manual' && applyMode === ConfigApplyMode.Assign
+                  }
+                />
 
                 {selectedProfileId === 'manual' && (
                   <div className="mt-4 pt-4 border-t space-y-3">

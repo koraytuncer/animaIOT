@@ -8,6 +8,7 @@ import {
   DeviceProtocol,
   DeviceTargetType,
   FirmwareMode,
+  AdminRole,
   TicketStatus,
   TicketPriority,
 } from '@repo/types';
@@ -45,6 +46,7 @@ export const seedFirmsAdmin: Migration = {
           country: 'TR',
           language: 'tr',
           accountType: AccountType.Admin,
+          role: AdminRole.SuperAdmin,
           updatedAt: now,
         },
         $setOnInsert: { createdAt: now },
@@ -155,6 +157,8 @@ export const seedFirmsAdmin: Migration = {
           $set: {
             deviceCode: d.code,
             firmwareVersion: '1.0.0',
+            currentFirmwareVersion: '1.0.0',
+            hardwareType: 'STM32F4',
             status: d.status,
             lastSeenAt: now,
             assignedToFirmId: firmaId,
@@ -164,8 +168,8 @@ export const seedFirmsAdmin: Migration = {
                 ? DeviceTargetType.Mqtt
                 : DeviceTargetType.Http,
             targetEndpoint: 'https://demo.com/api/telemetry',
-            firmwareMode: FirmwareMode.Manual,
-            otaEnabled: false,
+            updatePolicy: FirmwareMode.Manual,
+            updateChannel: 'stable',
             intervalSec: 3600,
             lora:
               d.protocol === DeviceProtocol.Lora

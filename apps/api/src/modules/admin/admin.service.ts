@@ -19,6 +19,7 @@ import {
   BulkDeviceConfigDto,
 } from './admin.dto';
 import { MESSAGES } from '../../common/messages';
+import { DeviceConfigService } from './device-config.service';
 
 @Injectable()
 export class AdminService {
@@ -28,6 +29,7 @@ export class AdminService {
     @InjectModel(Animal.name) private animalModel: Model<AnimalDocument>,
     @InjectModel(Assignment.name)
     private assignmentModel: Model<AssignmentDocument>,
+    private readonly deviceConfigService: DeviceConfigService,
   ) {}
 
   // --- Firmalar ---
@@ -193,9 +195,12 @@ export class AdminService {
   }
 
   async updateDevice(id: string, dto: AdminUpdateDeviceDto) {
-    const updates: Record<string, unknown> = { ...dto };
+    const updates = this.normalizeDeviceFields(dto);
     if (dto.assignedToFirmId) {
       updates.assignedToFirmId = new Types.ObjectId(dto.assignedToFirmId);
+    }
+    if (dto.currentFirmwareId) {
+      updates.currentFirmwareId = new Types.ObjectId(dto.currentFirmwareId);
     }
     const device = await this.deviceModel.findByIdAndUpdate(id, updates, {
       returnDocument: 'after',
@@ -210,23 +215,13 @@ export class AdminService {
   }
 
   async updateConfig(id: string, dto: DeviceConfigDto) {
-    const updates: Record<string, unknown> = { ...dto };
-    if (dto.configProfileId) {
-      updates.configProfileId = new Types.ObjectId(dto.configProfileId);
-    } else if (dto.configProfileId === null) {
-      updates.configProfileId = null;
-    }
-    const device = await this.deviceModel.findByIdAndUpdate(id, updates, {
-      returnDocument: 'after',
-    });
-    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
-    return device;
+    return this.deviceConfigService.applyToDevice(id, dto);
   }
 
   async updateFirmware(id: string, dto: FirmwareUpdateDto) {
     const device = await this.deviceModel.findByIdAndUpdate(
       id,
-      { firmwareVersion: dto.firmwareVersion },
+      { currentFirmwareVersion: dto.firmwareVersion },
       { returnDocument: 'after' },
     );
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
@@ -234,24 +229,27 @@ export class AdminService {
   }
 
   async bulkUpdateConfig(dto: BulkDeviceConfigDto) {
-    console.log('Backend bulkUpdateConfig DTO:', dto);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { deviceIds, ...config } = dto;
-    // Sadece gönderilen (undefined olmayan) alanları güncelle
-    const updateFields: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(config)) {
-      if (value !== undefined) {
-        if (key === 'configProfileId') {
-          updateFields[key] = value ? new Types.ObjectId(value as string) : null;
-        } else {
-          updateFields[key] = value;
-        }
-      }
+    return this.deviceConfigService.applyBulk(dto);
+  }
+
+  /** Geriye donuk alan adlarini yeni domain modeline map eder. */
+  private normalizeDeviceFields(
+    dto: AdminUpdateDeviceDto,
+  ): Record<string, unknown> {
+    const updates: Record<string, unknown> = { ...dto };
+
+    if (dto.firmwareVersion !== undefined) {
+      updates.currentFirmwareVersion = dto.firmwareVersion;
+      delete updates.firmwareVersion;
     }
-    const result = await this.deviceModel.updateMany(
-      { _id: { $in: deviceIds.map((id) => new Types.ObjectId(id)) } },
-      { $set: updateFields },
-    );
-    return { updated: result.modifiedCount };
+    if (dto.firmwareMode !== undefined) {
+      updates.updatePolicy = dto.firmwareMode;
+      delete updates.firmwareMode;
+    }
+    if (dto.updatePolicy !== undefined) {
+      updates.updatePolicy = dto.updatePolicy;
+    }
+
+    return updates;
   }
 }

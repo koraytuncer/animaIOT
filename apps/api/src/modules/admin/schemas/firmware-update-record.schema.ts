@@ -15,6 +15,9 @@ export class FirmwareUpdateRecord {
   @Prop({ type: Types.ObjectId, ref: 'FirmwareVersion', required: true })
   firmwareId: Types.ObjectId;
 
+  @Prop({ type: Types.ObjectId, ref: 'FirmwareRollout' })
+  rolloutId?: Types.ObjectId;
+
   @Prop({ required: true })
   fromVersion: string;
 
@@ -23,6 +26,9 @@ export class FirmwareUpdateRecord {
 
   @Prop({ type: String, enum: FIRMWARE_UPDATE_STATUS_VALUES, default: FirmwareUpdateStatus.Pending })
   status: FirmwareUpdateStatus;
+
+  @Prop({ default: 1 })
+  attempt: number;
 
   @Prop()
   errorMessage?: string;
