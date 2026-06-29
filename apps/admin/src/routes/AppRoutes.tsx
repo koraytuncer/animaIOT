@@ -18,6 +18,8 @@ import { IntegrationsContainer } from '@/features/integrations/containers/Integr
 import { IntegrationDetailContainer } from '@/features/integrations/containers/IntegrationDetailContainer';
 import { SettingsContainer } from '@/features/settings/containers/SettingsContainer';
 import { ConfigProfilesContainer } from '@/features/config-profiles/containers/ConfigProfilesContainer';
+import { AlarmRulesContainer } from '@/features/alarm-rules/containers/AlarmRulesContainer';
+import { OtaContainer } from '@/features/ota/containers/OtaContainer';
 
 // TODO: Gateway modülü aktif edilecek
 // import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
@@ -53,6 +55,8 @@ export function AppRoutes() {
         <Route path={ROUTES.integrationDetail} element={<IntegrationDetailContainer />} />
         <Route path={ROUTES.settings} element={<SettingsContainer />} />
         <Route path={ROUTES.configProfiles} element={<ConfigProfilesContainer />} />
+        <Route path={ROUTES.ota} element={<OtaContainer />} />
+        <Route path={ROUTES.alarmRules} element={<AlarmRulesContainer />} />
 
         {/* TODO: Gateway modülü aktif edilecek */}
         {/* <Route path={ROUTES.gateways} element={<GatewaysContainer />} /> */}

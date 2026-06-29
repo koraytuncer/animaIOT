@@ -85,12 +85,19 @@ export const ADMIN_GATEWAYS_MESSAGES = {
   },
 } as const;
 
+export const ADMIN_ALARM_RULES_MESSAGES = {
+  success: {
+    updated: 'admin.alarmRules.success.updated',
+  },
+} as const;
+
 export const ADMIN_MESSAGES = {
   firmware: ADMIN_FIRMWARE_MESSAGES,
   users: ADMIN_USERS_MESSAGES,
   webhooks: ADMIN_WEBHOOKS_MESSAGES,
   settings: ADMIN_SETTINGS_MESSAGES,
   gateways: ADMIN_GATEWAYS_MESSAGES,
+  alarmRules: ADMIN_ALARM_RULES_MESSAGES,
 } as const;
 
 export const MESSAGES = {

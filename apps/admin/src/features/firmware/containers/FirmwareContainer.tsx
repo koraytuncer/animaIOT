@@ -35,8 +35,8 @@ export function FirmwareContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="OTA & Firmware"
-        description="Firmware versiyonlarini yonetin, cihazlara dagitim yapin."
+        title="Firmware"
+        description="Firmware dosyalarini yukleyin ve surumleri yonetin."
       />
       {isError ? (
         <p className="text-destructive">Firmware listesi yuklenemedi.</p>

@@ -1,11 +1,4 @@
 export interface SystemSettings {
-  alarmThresholds: {
-    temperatureMin: number;
-    temperatureMax: number;
-    humidityMin: number;
-    humidityMax: number;
-    batteryMin: number;
-  };
   maxDevicesPerFirm: number;
   sessionTimeoutMinutes: number;
 }

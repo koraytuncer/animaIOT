@@ -1,25 +1,6 @@
-import {
-  IsOptional,
-  IsObject,
-  IsInt,
-  IsBoolean,
-  IsString,
-  IsEmail,
-  Min,
-  Max,
-} from 'class-validator';
+import { IsOptional, IsInt, IsBoolean, IsString, IsEmail, Min, Max } from 'class-validator';
 
 export class UpdateSystemSettingsDto {
-  @IsOptional()
-  @IsObject()
-  alarmThresholds?: {
-    temperatureMin: number;
-    temperatureMax: number;
-    humidityMin: number;
-    humidityMax: number;
-    batteryMin: number;
-  };
-
   @IsOptional()
   @IsInt()
   @Min(1)

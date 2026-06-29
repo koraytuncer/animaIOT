@@ -1,15 +1,16 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import {
+  Bell,
   Building2,
   Cpu,
   HardDrive,
   LayoutDashboard,
   LifeBuoy,
-  // Radio,
   ScrollText,
   Settings,
   ShieldCheck,
   Sliders,
+  Upload,
   Webhook,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,30 +36,33 @@ interface NavGroup {
 
 const groups: NavGroup[] = [
   {
-    label: 'Menü',
+    label: 'Genel',
+    items: [{ title: 'Genel Bakis', url: ROUTES.home, icon: LayoutDashboard }],
+  },
+  {
+    label: 'Operasyon',
     items: [
-      { title: 'Genel Bakış', url: ROUTES.home, icon: LayoutDashboard },
       { title: 'Cihazlar', url: ROUTES.devices, icon: Cpu },
       { title: 'Firmalar', url: ROUTES.firms, icon: Building2 },
       { title: 'Destek', url: ROUTES.tickets, icon: LifeBuoy },
     ],
   },
   {
-    label: 'Yönetim & Altyapı',
+    label: 'IoT Kontrol Plani',
     items: [
-      { title: 'OTA & Firmware', url: ROUTES.firmware, icon: HardDrive },
-      { title: 'Cihaz Profili', url: ROUTES.configProfiles, icon: Sliders },
-      // TODO: Gateway modülü aktif edilecek
-      // { title: "Gateway'ler", url: ROUTES.gateways, icon: Radio },
-      { title: 'Ekip & Yetkiler', url: ROUTES.adminUsers, icon: ShieldCheck },
+      { title: 'Cihaz Profilleri', url: ROUTES.configProfiles, icon: Sliders },
+      { title: 'Firmware', url: ROUTES.firmware, icon: HardDrive },
+      { title: 'OTA Guncellemeleri', url: ROUTES.ota, icon: Upload },
+      { title: 'Alarm Kurallari', url: ROUTES.alarmRules, icon: Bell },
     ],
   },
   {
-    label: 'Sistem',
+    label: 'Yonetim',
     items: [
-      { title: 'Aktivite Logları', url: ROUTES.auditLogs, icon: ScrollText },
+      { title: 'Ekip & Yetkiler', url: ROUTES.adminUsers, icon: ShieldCheck },
+      { title: 'Sistem Ayarlari', url: ROUTES.settings, icon: Settings },
       { title: 'Entegrasyonlar', url: ROUTES.integrations, icon: Webhook },
-      { title: 'Sistem Ayarları', url: ROUTES.settings, icon: Settings },
+      { title: 'Aktivite Loglari', url: ROUTES.auditLogs, icon: ScrollText },
     ],
   },
 ];

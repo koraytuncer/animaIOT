@@ -35,6 +35,7 @@ audit-logs ─────────► Denetim kayıtları             @Contr
 webhooks ───────────► Outbound webhook              @Controller('admin/webhooks')
 system-settings ────► Sistem + SMTP ayarları        @Controller('admin/settings')
 iot-gateways ───────► LoRa/MQTT gateway             @Controller('admin/gateways')
+alarm-rules ────────► Alarm esikleri                @Controller('admin/alarm-rules')
 ```
 
 ## Mimari Prensipler

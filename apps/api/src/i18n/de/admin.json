@@ -50,5 +50,10 @@
     "error": {
       "notFound": "Gateway nicht gefunden"
     }
+  },
+  "alarmRules": {
+    "success": {
+      "updated": "Alarmregeln aktualisiert"
+    }
   }
 }

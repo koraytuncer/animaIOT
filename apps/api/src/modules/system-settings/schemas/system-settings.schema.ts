@@ -8,18 +8,6 @@ export class SystemSettings {
   @Prop({ default: 3600 })
   defaultIntervalSec: number;
 
-  @Prop({
-    type: Object,
-    default: { temperatureMin: -10, temperatureMax: 45, humidityMin: 20, humidityMax: 80, batteryMin: 15 },
-  })
-  alarmThresholds: {
-    temperatureMin: number;
-    temperatureMax: number;
-    humidityMin: number;
-    humidityMax: number;
-    batteryMin: number;
-  };
-
   @Prop({ default: false })
   maintenanceMode: boolean;
 

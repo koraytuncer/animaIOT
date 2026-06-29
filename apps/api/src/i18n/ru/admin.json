@@ -50,5 +50,10 @@
     "error": {
       "notFound": "Шлюз не найден"
     }
+  },
+  "alarmRules": {
+    "success": {
+      "updated": "Правила тревог обновлены"
+    }
   }
 }

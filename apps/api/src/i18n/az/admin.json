@@ -50,5 +50,10 @@
     "error": {
       "notFound": "Gateway tapılmadı"
     }
+  },
+  "alarmRules": {
+    "success": {
+      "updated": "Alarm qaydaları yeniləndi"
+    }
   }
 }

@@ -25,13 +25,6 @@ interface GeneralSettingsFormProps {
 }
 
 const DEFAULTS: SystemSettingsInput = {
-  alarmThresholds: {
-    temperatureMin: -10,
-    temperatureMax: 45,
-    humidityMin: 20,
-    humidityMax: 80,
-    batteryMin: 15,
-  },
   maxDevicesPerFirm: 100,
   sessionTimeoutMinutes: 60,
 };
@@ -83,101 +76,6 @@ export function GeneralSettingsForm({ settings, loading, onSubmit }: GeneralSett
                       <Input
                         type="number"
                         min={5}
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <h3 className="text-sm font-semibold">Alarm Esik Degerleri</h3>
-            <div className="grid gap-x-4 gap-y-4 sm:grid-cols-3">
-              <FormField
-                control={form.control}
-                name="alarmThresholds.temperatureMin"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Min. Sicaklik (C)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="alarmThresholds.temperatureMax"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Maks. Sicaklik (C)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="alarmThresholds.humidityMin"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Min. Nem (%)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={100}
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="alarmThresholds.humidityMax"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Maks. Nem (%)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={100}
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="alarmThresholds.batteryMin"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Min. Pil Seviyesi (%)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={100}
                         {...field}
                         onChange={(e) => field.onChange(e.target.valueAsNumber)}
                       />

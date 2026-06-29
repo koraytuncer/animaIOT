@@ -26,6 +26,7 @@ import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { SystemSettingsModule } from './modules/system-settings/system-settings.module';
 import { IotGatewaysModule } from './modules/iot-gateways/iot-gateways.module';
+import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { IotGatewaysModule } from './modules/iot-gateways/iot-gateways.module';
     WebhooksModule,
     SystemSettingsModule,
     IotGatewaysModule,
+    AlarmRulesModule,
   ],
 })
 export class AppModule {}
