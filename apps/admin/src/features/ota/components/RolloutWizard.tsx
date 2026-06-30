@@ -32,6 +32,15 @@ import {
   TableRow,
   DatePicker,
   toApiDate,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
 } from '@repo/ui';
 import {
   Rocket,
@@ -40,12 +49,14 @@ import {
   CheckCircle2,
   ChevronRight,
   ChevronLeft,
+  ChevronsUpDown,
   Package,
   Building2,
   Cpu,
   Globe,
   AlertCircle,
   Search,
+  X,
 } from 'lucide-react';
 import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
 import type { FirmwareRolloutInput, RolloutTargetType } from '@/features/firmware/schemas/firmwareSchema';
@@ -54,6 +65,13 @@ import { useFirms } from '@/features/firms/hooks/useFirms';
 import { useDevices } from '@/features/devices/hooks/useDevices';
 import type { AdminDevice } from '@/features/devices/types/deviceTypes';
 import { usePermission } from '@/hooks/usePermission';
+
+function getDeviceFirmId(device: AdminDevice): string | null {
+  if (!device.assignedToFirmId) return null;
+  return typeof device.assignedToFirmId === 'object'
+    ? device.assignedToFirmId._id
+    : device.assignedToFirmId;
+}
 
 interface RolloutWizardProps {
   open: boolean;
@@ -86,7 +104,7 @@ const CHANNEL_LABELS: Record<string, string> = {
 
 function StepIndicator({ currentStep }: { currentStep: number }) {
   return (
-    <div className="flex items-center justify-center gap-0 px-6 pb-4 pt-2">
+    <div className="flex items-center justify-center gap-0 px-6 pb-4 pt-2 md:hidden">
       {STEPS.map((step, idx) => {
         const Icon = step.icon;
         const isActive = step.id === currentStep;
@@ -112,6 +130,48 @@ function StepIndicator({ currentStep }: { currentStep: number }) {
   );
 }
 
+const STEP_DESCRIPTIONS: Record<number, string> = {
+  1: 'Dağıtılacak sürümü seçin',
+  2: 'Kimler güncellenecek?',
+  3: 'Ne zaman başlasın?',
+  4: 'Gözden geçir ve başlat',
+};
+
+function SidebarStepIndicator({ currentStep }: { currentStep: number }) {
+  return (
+    <div className="flex flex-col gap-1">
+      {STEPS.map((step, idx) => {
+        const Icon = step.icon;
+        const isActive = step.id === currentStep;
+        const isDone = step.id < currentStep;
+        return (
+          <div key={step.id} className="flex gap-3">
+            <div className="flex flex-col items-center">
+              <div className={cn(
+                'flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold transition-all',
+                isActive && 'border-primary bg-primary text-primary-foreground',
+                isDone && 'border-primary bg-primary/15 text-primary',
+                !isActive && !isDone && 'border-border text-muted-foreground',
+              )}>
+                {isDone ? <CheckCircle2 className="size-4" /> : <Icon className="size-4" />}
+              </div>
+              {idx < STEPS.length - 1 && (
+                <div className={cn('mt-1 w-0.5 flex-1 rounded-full', isDone ? 'bg-primary/40' : 'bg-border')} style={{ minHeight: 28 }} />
+              )}
+            </div>
+            <div className="pb-7">
+              <p className={cn('text-sm font-medium leading-tight', (isActive || isDone) ? 'text-foreground' : 'text-muted-foreground')}>
+                {step.label}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{STEP_DESCRIPTIONS[step.id]}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function FirmwareCard({ fw, selected, onSelect }: {
   fw: FirmwareVersion;
   selected: boolean;
@@ -122,7 +182,7 @@ function FirmwareCard({ fw, selected, onSelect }: {
       type="button"
       onClick={onSelect}
       className={cn(
-        'w-full rounded-lg border p-4 text-left transition-all hover:bg-accent',
+        'w-full rounded-xl border p-4 text-left transition-all hover:bg-accent',
         selected ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border',
       )}
     >
@@ -145,6 +205,88 @@ function FirmwareCard({ fw, selected, onSelect }: {
         )} />
       </div>
     </button>
+  );
+}
+
+interface FirmOption {
+  _id: string;
+  name: string;
+}
+
+function FirmMultiSelect({
+  firms,
+  selectedIds,
+  onToggle,
+  getDeviceLabel,
+}: {
+  firms: FirmOption[];
+  selectedIds: string[];
+  onToggle: (id: string) => void;
+  getDeviceLabel: (firmId: string) => string;
+}) {
+  const [open, setOpen] = useState(false);
+  const selectedFirms = firms.filter(f => selectedIds.includes(f._id));
+
+  return (
+    <div className="space-y-2">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            className="w-full justify-between font-normal"
+          >
+            <span className="text-muted-foreground">
+              {selectedIds.length > 0 ? `${selectedIds.length} firma seçili` : 'Firma ara ve seç...'}
+            </span>
+            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
+          <Command>
+            <CommandInput placeholder="Firma ara..." />
+            <CommandList>
+              <CommandEmpty>Firma bulunamadı.</CommandEmpty>
+              <CommandGroup>
+                {firms.map(f => {
+                  const isChecked = selectedIds.includes(f._id);
+                  return (
+                    <CommandItem
+                      key={f._id}
+                      value={f.name}
+                      onSelect={() => onToggle(f._id)}
+                    >
+                      <Checkbox checked={isChecked} className="pointer-events-none" />
+                      <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{getDeviceLabel(f._id)}</span>
+                    </CommandItem>
+                  );
+                })}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+
+      {selectedFirms.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {selectedFirms.map(f => (
+            <Badge key={f._id} variant="secondary" className="gap-1 py-1 pr-1 font-normal">
+              {f.name}
+              <button
+                type="button"
+                onClick={() => onToggle(f._id)}
+                className="rounded-full p-0.5 hover:bg-muted-foreground/20"
+              >
+                <X className="size-3" />
+              </button>
+            </Badge>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -194,9 +336,15 @@ export function RolloutWizard({
       return;
     }
     if (step === 2) {
-      if (watchedTargetType === 'firms' && watchedTargetFirmIds.length === 0) {
-        form.setError('targetFirmIds', { message: 'En az bir firma seçilmeli' });
-        return;
+      if (watchedTargetType === 'firms') {
+        if (watchedTargetFirmIds.length === 0) {
+          form.setError('targetFirmIds', { message: 'En az bir firma seçilmeli' });
+          return;
+        }
+        if (watchedTargetDeviceIds.length === 0) {
+          form.setError('targetDeviceIds', { message: 'Seçili firma(lar)ın en az bir cihazı seçili olmalı' });
+          return;
+        }
       }
       if (watchedTargetType === 'devices' && watchedTargetDeviceIds.length === 0) {
         form.setError('targetDeviceIds', { message: 'En az bir cihaz seçilmeli' });
@@ -217,12 +365,31 @@ export function RolloutWizard({
   function handleConfirmedSubmit() {
     setConfirmOpen(false);
     const values = form.getValues();
-    onSubmit(values);
+    // "Firmaya Göre" modunda hedef, kullanıcının firma listesinden tek tek
+    // seçip/kaldırdığı cihazlardır — backend'e somut cihaz listesiyle gönderilir.
+    if (values.targetType === 'firms') {
+      onSubmit({ ...values, targetType: 'devices', targetDeviceIds: values.targetDeviceIds ?? [] });
+    } else {
+      onSubmit(values);
+    }
   }
 
   function toggleFirmId(id: string) {
     const current = watchedTargetFirmIds;
-    form.setValue('targetFirmIds', current.includes(id) ? current.filter(x => x !== id) : [...current, id]);
+    const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
+    form.setValue('targetFirmIds', next);
+
+    // Firma seçimi değiştiğinde cihaz seçimini otomatik senkronize et:
+    // firma eklenince cihazları varsayılan olarak seçili gelir, kaldırılınca
+    // yalnızca o firmaya ait cihazlar listeden çıkar (kullanıcının diğer
+    // firmalardaki manuel seçimleri korunur).
+    const firmDeviceIds = compatibleDevices.filter(d => getDeviceFirmId(d) === id).map(d => d._id);
+    const currentDeviceIds = form.getValues('targetDeviceIds') ?? [];
+    if (next.includes(id)) {
+      form.setValue('targetDeviceIds', Array.from(new Set([...currentDeviceIds, ...firmDeviceIds])));
+    } else {
+      form.setValue('targetDeviceIds', currentDeviceIds.filter(did => !firmDeviceIds.includes(did)));
+    }
   }
 
 
@@ -237,10 +404,26 @@ export function RolloutWizard({
       })
     : devices;
 
+  const firmTargetDevices = useMemo(
+    () => compatibleDevices.filter(d => {
+      const firmId = getDeviceFirmId(d);
+      return firmId ? watchedTargetFirmIds.includes(firmId) : false;
+    }),
+    [compatibleDevices, watchedTargetFirmIds],
+  );
+
+  const firmTargetDevicesTotal = useMemo(
+    () => devices.filter(d => {
+      const firmId = getDeviceFirmId(d);
+      return firmId ? watchedTargetFirmIds.includes(firmId) : false;
+    }).length,
+    [devices, watchedTargetFirmIds],
+  );
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-5xl! w-[95vw] md:w-full flex flex-col gap-0 p-0 overflow-hidden h-[80vh]">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent className="max-w-5xl! w-[95vw] md:w-full flex flex-col gap-0 p-0 overflow-hidden h-[85vh]">
+        <DialogHeader className="border-b border-border/60 px-6 py-4">
           <DialogTitle className="flex items-center gap-2 text-lg">
             <Rocket className="size-5 text-primary" />
             Yeni OTA Güncellemesi Başlat
@@ -252,8 +435,15 @@ export function RolloutWizard({
 
         <StepIndicator currentStep={step} />
 
-        <Form {...form}>
-          <div className="flex-1 overflow-y-auto px-6 pb-4">
+        <div className="flex min-h-0 flex-1">
+          {/* Sol panel — adım listesi (masaüstü) */}
+          <aside className="hidden w-56 shrink-0 border-r border-border/60 bg-muted/20 p-5 md:block">
+            <SidebarStepIndicator currentStep={step} />
+          </aside>
+
+          <Form {...form}>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <div className="flex-1 overflow-y-auto p-6">
 
             {/* STEP 1 — Firmware Seç */}
             {step === 1 && (
@@ -287,7 +477,7 @@ export function RolloutWizard({
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">Bu firmware'in kimlere gönderileceğini belirleyin.</p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {TARGET_TYPE_OPTIONS.map(opt => {
                     const Icon = opt.icon;
                     const isSelected = watchedTargetType === opt.value;
@@ -297,15 +487,20 @@ export function RolloutWizard({
                         type="button"
                         onClick={() => form.setValue('targetType', opt.value)}
                         className={cn(
-                          'flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-all hover:bg-accent',
+                          'flex flex-col items-start gap-2.5 rounded-xl border p-4 text-left transition-all hover:bg-accent',
                           isSelected ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border',
                         )}
                       >
-                        <div className="flex items-center gap-2">
-                          <Icon className={cn('size-4', isSelected ? 'text-primary' : 'text-muted-foreground')} />
-                          <span className={cn('text-sm font-medium', isSelected && 'text-primary')}>{opt.label}</span>
+                        <div className={cn(
+                          'flex size-9 items-center justify-center rounded-lg',
+                          isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                        )}>
+                          <Icon className="size-4.5" />
                         </div>
-                        <p className="text-xs text-muted-foreground">{opt.description}</p>
+                        <div>
+                          <span className={cn('text-sm font-semibold', isSelected && 'text-primary')}>{opt.label}</span>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{opt.description}</p>
+                        </div>
                       </button>
                     );
                   })}
@@ -331,27 +526,50 @@ export function RolloutWizard({
 
                 {/* Firma seçimi */}
                 {watchedTargetType === 'firms' && (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Firma Seç</p>
-                    <div className="max-h-60 overflow-y-auto rounded-md border p-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                        {firms.map(f => (
-                          <label key={f._id} className={cn(
-                            'flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent border border-transparent hover:border-border',
-                            watchedTargetFirmIds.includes(f._id) && 'bg-primary/5 border-primary/20',
-                          )}>
-                            <input
-                              type="checkbox"
-                              checked={watchedTargetFirmIds.includes(f._id)}
-                              onChange={() => toggleFirmId(f._id)}
-                              className="accent-primary"
-                            />
-                            <span className="text-sm truncate">{f.name}</span>
-                          </label>
-                        ))}
+                    <FirmMultiSelect
+                      firms={firms}
+                      selectedIds={watchedTargetFirmIds}
+                      onToggle={toggleFirmId}
+                      getDeviceLabel={(firmId) => {
+                        const firmTotalCount = devices.filter(d => getDeviceFirmId(d) === firmId).length;
+                        const firmCompatibleCount = compatibleDevices.filter(d => getDeviceFirmId(d) === firmId).length;
+                        if (firmTotalCount === 0) return '0 cihaz';
+                        if (firmCompatibleCount === firmTotalCount) return `${firmTotalCount} cihaz`;
+                        return `${firmCompatibleCount}/${firmTotalCount} uyumlu`;
+                      }}
+                    />
+                    {form.formState.errors.targetFirmIds && (
+                      <p className="text-sm text-destructive">{form.formState.errors.targetFirmIds.message}</p>
+                    )}
+
+                    {watchedTargetFirmIds.length > 0 && (
+                      <div className="space-y-2 pt-1">
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                          Etkilenecek Cihazlar — istemediğinizi kaldırabilirsiniz
+                        </p>
+                        {form.formState.errors.targetDeviceIds && (
+                          <p className="text-sm text-destructive">{form.formState.errors.targetDeviceIds.message}</p>
+                        )}
+                        {firmTargetDevices.length === 0 ? (
+                          <div className="flex items-center gap-2 rounded-lg border border-dashed p-4 text-muted-foreground">
+                            <AlertCircle className="size-4 shrink-0" />
+                            <span className="text-sm">
+                              {firmTargetDevicesTotal === 0
+                                ? 'Seçilen firma(lar)a atanmış cihaz bulunmuyor.'
+                                : `Seçilen firma(lar)ın ${firmTargetDevicesTotal} cihazı var ancak hiçbiri bu firmware'in donanım tipiyle uyumlu değil.`}
+                            </span>
+                          </div>
+                        ) : (
+                          <DeviceSelectionTable
+                            devices={firmTargetDevices}
+                            selectedIds={watchedTargetDeviceIds}
+                            onSelectionChange={(ids) => form.setValue('targetDeviceIds', ids)}
+                          />
+                        )}
                       </div>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{watchedTargetFirmIds.length} firma seçili</p>
+                    )}
                   </div>
                 )}
 
@@ -364,10 +582,11 @@ export function RolloutWizard({
                       selectedIds={watchedTargetDeviceIds}
                       onSelectionChange={(ids) => form.setValue('targetDeviceIds', ids)}
                     />
+                    {form.formState.errors.targetDeviceIds && (
+                      <p className="text-sm text-destructive">{form.formState.errors.targetDeviceIds.message}</p>
+                    )}
                   </div>
                 )}
-
-
               </div>
             )}
 
@@ -390,7 +609,7 @@ export function RolloutWizard({
                           type="button"
                           onClick={() => form.setValue('scheduleType', opt.value as 'immediate' | 'scheduled')}
                           className={cn(
-                            'flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-all hover:bg-accent',
+                            'flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition-all hover:bg-accent',
                             watchedScheduleType === opt.value ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border',
                           )}
                         >
@@ -589,7 +808,9 @@ export function RolloutWizard({
               )}
             </div>
           </div>
-        </Form>
+            </div>
+          </Form>
+        </div>
       </DialogContent>
       <ConfirmDialog
         open={confirmOpen}

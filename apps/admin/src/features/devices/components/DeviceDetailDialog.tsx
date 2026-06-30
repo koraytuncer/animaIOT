@@ -58,7 +58,7 @@ export function DeviceDetailDialog({
         {
           title: 'Cihaz & Yazılım',
           icon: Cpu,
-          gridCols: 'grid-cols-2 sm:grid-cols-4',
+          gridCols: 'grid-cols-2 sm:grid-cols-3',
           fields: [
             { label: 'Firmware', value: fwVersion ?? '—' },
             { label: 'Donanım Tipi', value: current.hardwareType ?? '—' },
@@ -76,8 +76,8 @@ export function DeviceDetailDialog({
             {
               label: 'OTA',
               children: updatePolicy && isOtaUpdatePolicy(updatePolicy) ? (
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1 rounded bg-success/10 px-1.5 py-0.5 text-xs font-semibold text-success">
+                  <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
                   Etkin
                 </span>
               ) : (
@@ -124,7 +124,7 @@ export function DeviceDetailDialog({
               {
                 title: 'LoRa Parametreleri',
                 icon: Radio,
-                iconClass: 'text-blue-500 animate-pulse',
+                iconClass: 'text-info animate-pulse',
                 gridCols: 'grid-cols-3',
                 fields: [
                   { label: 'LoRa Gateway', value: current.lora?.gateway || '—' },
@@ -180,7 +180,7 @@ export function DeviceDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 p-0 sm:max-w-xl">
+      <DialogContent className="gap-0 p-0 sm:max-w-2xl">
         {/* Başlık */}
         <DialogHeader className="flex flex-row items-center gap-3 border-b border-border/60 p-5">
           <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
@@ -226,7 +226,7 @@ export function DeviceDetailDialog({
                           key={fIdx}
                           className={field.full ? 'col-span-full' : ''}
                         >
-                          <span className="text-xs font-semibold uppercase text-nowrap text-muted-foreground/75">
+                          <span className="block text-xs font-semibold uppercase leading-tight text-muted-foreground/75">
                             {field.label}
                           </span>
                           <div className="mt-0.5 text-sm font-semibold text-foreground">
