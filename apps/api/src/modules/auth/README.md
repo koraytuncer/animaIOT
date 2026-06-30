@@ -2,19 +2,23 @@
 
 ## Amaç
 
-Bireysel (`individual`) ve admin (`admin`) kullanıcıların kayıt, giriş ve profil yönetimini sağlar. JWT token üretir.
+Bireysel (`individual`) ve admin (`admin`) kullanıcıların kayıt, giriş ve profil yönetimini sağlar. **JWT access token** + **opaque refresh token** çifti üretir.
 
 ## Bağlı Modüller
 
 | Modül | İlişki |
 |-------|--------|
-| [Firms](../firms/README.md) | Firma kullanıcıları `firms/login` kullanır; bu modül değil |
-| [Admin](../admin/README.md) | Admin kullanıcılar buradan `login` yapar (`accountType: admin`) |
+| [Firms](../firms/README.md) | Firma kullanıcıları `firms/login` kullanır; aynı `RefreshTokenService` paylaşılır |
+| [Users](../users/README.md) | Admin kullanıcı silme → `revokeAllForUser` |
+| `RefreshTokenService` | `refresh-token.service.ts` — issuance, rotation, revocation |
 | `User` şeması | `apps/api/src/modules/auth/user.schema.ts` |
+| `RefreshToken` şeması | `schemas/refresh-token.schema.ts` |
 
 ## Veri Modeli
 
-**User** — `firstName`, `lastName`, `email`, `passwordHash`, `accountType`, `role?` (admin), `firmaId?` (company)
+**User** — `firstName`, `lastName`, `email`, `passwordHash`, `accountType`, `country`, `language`, `role?` (admin), `firmaId?` (company)
+
+**RefreshToken** — `userId`, `tokenHash` (SHA-256), `expiresAt`, `revokedAt?`
 
 ## Akış
 
@@ -23,29 +27,32 @@ sequenceDiagram
   participant C as Client
   participant A as AuthController
   participant S as AuthService
+  participant R as RefreshTokenService
   participant DB as MongoDB
-
-  C->>A: POST /auth/register
-  A->>S: register(dto)
-  S->>DB: User create
-  S-->>C: { token, user }
 
   C->>A: POST /auth/login
   A->>S: login(dto)
-  S->>DB: email + bcrypt verify
-  S-->>C: { token, user }
+  S->>R: issueTokenPair(user)
+  R->>DB: RefreshToken create
+  S-->>C: { access_token, refresh_token, user }
 
-  C->>A: GET /auth/me (JWT)
-  A->>S: getProfile(userId)
-  S-->>C: user (passwordHash yok)
+  C->>A: POST /auth/refresh
+  A->>R: rotate(refresh_token)
+  Note over R: Transaction: eski revoke + yeni create
+  R-->>C: { access_token, refresh_token }
+
+  C->>A: POST /auth/logout (JWT)
+  A->>R: revoke(refresh_token)
 ```
 
 ## Endpoint'ler
 
 | Method | Path | Auth | Açıklama |
 |--------|------|------|----------|
-| `POST` | `/api/auth/register` | Hayır | Bireysel kayıt |
+| `POST` | `/api/auth/register` | Hayır | Bireysel kayıt (throttle: 5/dk) |
 | `POST` | `/api/auth/login` | Hayır | Giriş (individual + admin) |
+| `POST` | `/api/auth/refresh` | Hayır | Token rotation |
+| `POST` | `/api/auth/logout` | JWT | Refresh token iptal |
 | `GET` | `/api/auth/me` | JWT | Profil oku |
 | `PATCH` | `/api/auth/me` | JWT | Profil güncelle |
 
@@ -65,20 +72,41 @@ sequenceDiagram
 }
 ```
 
-**Response `data`:** `{ token, user }`
+**Response `data`:** `{ access_token, refresh_token, user }`
 
 ### POST `/api/auth/login`
 
 **Body:** `{ "email", "password" }`
 
-**Response `data`:** `{ token, user }` — Admin paneli `accountType === 'admin'` kontrolü yapar.
+**Response `data`:** `{ access_token, refresh_token, user }` — Admin paneli `accountType === 'admin'` kontrolü yapar.
+
+### POST `/api/auth/refresh`
+
+**Body:** `{ "refresh_token": "string" }`
+
+**Response `data`:** `{ access_token, refresh_token }` — Eski refresh token revoke edilir (rotation).
+
+### POST `/api/auth/logout`
+
+**Body:** `{ "refresh_token": "string" }` — JWT zorunlu.
 
 ### GET / PATCH `/api/auth/me`
 
 JWT zorunlu. PATCH alanları: `firstName`, `lastName`, `phone` (opsiyonel).
 
+## Ortam Değişkenleri
+
+| Değişken | Varsayılan | Açıklama |
+|----------|------------|----------|
+| `JWT_SECRET` | — | Access token imzası |
+| `JWT_EXPIRES_IN` | `15m` | Access token ömrü |
+| `JWT_REFRESH_EXPIRES_DAYS` | `30` | Refresh token ömrü (gün) |
+
 ## İş Kuralları
 
 - E-posta benzersiz olmalı.
 - Şifre bcrypt ile hash'lenir.
-- Admin kullanıcılar `accountType: admin` ile oluşturulur ([Admin modülü](../admin/README.md) veya seed).
+- Refresh token ham değeri DB'de saklanmaz — yalnızca SHA-256 hash.
+- **Reuse detection:** İptal edilmiş refresh token tekrar gelirse kullanıcının tüm refresh token'ları revoke edilir.
+- Rotation `runInTransaction()` ile yapılır — replica set gerekir.
+- Admin kullanıcılar `accountType: admin` ile oluşturulur (seed veya admin-users modülü).

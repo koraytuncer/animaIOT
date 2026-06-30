@@ -63,6 +63,7 @@ flowchart TD
 
 ## Ana Bileşenler
 
+- **AnimalFormDialog** — create/update; `form.reset` dialog açılırken (`useEffect` + `open`)
 - **AnimalTaxonomyFields** — tür/ırk cascade seçimi
 - **EarTagInput** — debounced müsaitlik kontrolü
 - **AnimalDetailContainer** — detay + telemetri + geçmiş

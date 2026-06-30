@@ -1,7 +1,8 @@
 # AnimaIOT - Claude Code Kurallar
 
 ## Proje Yapisi
-- Monorepo: `apps/web` (React frontend), `apps/api` (Backend)
+- Monorepo: `apps/api` (NestJS), `apps/web` (ciftci/firma UI), `apps/admin` (yonetim paneli)
+- Paylasimli paketler: `@repo/types`, `@repo/ui`
 - Frontend: React 19 + Vite + TypeScript
 - State: Zustand, React Query (TanStack Query)
 - Routing: React Router DOM v7
@@ -26,7 +27,7 @@
 - Dark/Light mod destegi `.dark` class ile saglanir
 
 ### Renk Paleti
-Renkler `apps/web/src/index.css` icinde CSS custom property olarak tanimli.
+Renkler `apps/web/src/index.css` ve `apps/admin/src/index.css` icinde CSS custom property olarak tanimli (ayni token seti).
 - Tum renkler **oklch** formatinda
 - Primary/secondary/accent/muted hepsi **notr gri tonlari** (chroma = 0)
 - Renkli accent token'lar: `--destructive` (turuncu-kirmizi, hue ~27), `--success` (yesil, hue ~145), `--info` (mavi, hue ~250), `--warning` (amber, hue ~75) — durum gostergeleri (badge, ikon, istatistik karti) icin bunlar kullanilir, hardcoded `text-green-500` vb. yasak
@@ -76,6 +77,14 @@ Renkler `apps/web/src/index.css` icinde CSS custom property olarak tanimli.
 - Form validasyonu icin Zod v4 kullan
 - Form state icin React Hook Form kullan
 - `@hookform/resolvers` ile entegre et
+- **Dialog/sheet formlari:** `form.reset()` dialog **acilirken** (`useEffect` + `open`); kapanista degil. Ornek: `AnimalFormDialog`, `DeviceFormDialog`
+
+### Auth (JWT + refresh token)
+- Login/register: `{ access_token, refresh_token, user }` — tek `token` alani yok
+- Backend: `RefreshTokenService` (rotation, reuse detection, revoke)
+- Frontend: `createHttpClient` (`apps/web`) veya admin `http.ts` — 401'de sessiz refresh, basarisizsa logout
+- MongoDB transaction gerektiren islemler: refresh rotation, assignment, rollout, cihaz silme, admin user silme
+- Replica set zorunlu: bkz. `apps/api/README.md`
 
 ### Data Fetching
 - TanStack React Query kullan
@@ -93,7 +102,7 @@ Renkler `apps/web/src/index.css` icinde CSS custom property olarak tanimli.
 Kod tamamlanmadan once asagidaki kontrol listesi uygulanir:
 
 ### Frontend (react-i18next)
-- Konum: `apps/web/src/core/i18n/locales/<dil>/<namespace>.json`
+- Konum: `apps/web/src/core/i18n/locales/<dil>/<namespace>.json` (admin paneli sabit `tr`)
 - Desteklenen diller: tr, en, az, es, ru
 - Namespace'ler: common, auth, farms, animals, devices, dashboard
 - Kullaniciya gorunen HER metin `t('key')` ile gelir (useTranslation hook)

@@ -70,6 +70,7 @@ sequenceDiagram
 ## Ana Bileşenler
 
 - **DevicesContainer** — tablo, CRUD dialog
+- **DeviceFormDialog** — yeni cihaz; `form.reset` dialog açılırken (`useEffect` + `open`)
 - **AssignDeviceDialog** — aktif atamalar + yeni atama
 - **DeviceStatusBadge** — cihaz durumu
 

@@ -1,30 +1,43 @@
-# HeyeIO
+# AnimaIOT (HeyeIO)
 
-Büyükbaş hayvancılık (livestock) IoT yönetim platformu. NestJS REST API + Vite/React (shadcn/ui) arayüz, MongoDB veritabanı, MQTT ile cihaz telemetrisi.
+Büyükbaş hayvancılık IoT yönetim platformu. NestJS REST API + iki React arayüzü (çiftçi/firma + admin), MongoDB, MQTT telemetri.
 
 ## Mimari
 
 ```
 apps/
-  api/   → NestJS backend (REST API, MQTT consumer)
-  web/   → Vite + React + shadcn/ui frontend
+  api/    → NestJS backend (REST API, MQTT consumer)
+  web/    → Bireysel çiftçi + firma kullanıcı arayüzü (Vite + React + shadcn/ui)
+  admin/  → Yönetim paneli (cihaz envanteri, OTA, firmalar, destek)
 packages/
-  types/ → paylaşılan tipler (ileride)
+  types/  → Paylaşılan tipler (@repo/types)
+  ui/     → Paylaşımlı shadcn bileşenleri (@repo/ui)
 ```
 
-### Modüller
-- **auth** — kayıt/giriş (JWT)
-- **farms** — çiftlik CRUD (kullanıcıya bağlı, N çiftlik)
-- **animals** — hayvan CRUD (status: active/sick/sold/dead)
-- **devices** — cihaz CRUD
-- **assignments** — hayvan-cihaz ilişkisi (geçmiş korunur, compound index)
-- **telemetry** — MQTT consumer + son/geçmiş veri sorgu
-- **ota** — firmware güncelleme kontrolü
+### Kullanıcı tipleri
 
-## Önkoşullar (local, Docker yok)
+| Tip | Arayüz | Giriş |
+|-----|--------|-------|
+| Bireysel çiftçi | `apps/web` (`/login`) | `POST /api/auth/login` |
+| Firma (kurumsal) | `apps/web` (`/firma/login`) | `POST /api/firms/login` |
+| Admin | `apps/admin` (`/login`) | `POST /api/auth/login` (`accountType: admin`) |
+
+### Backend modülleri (özet)
+
+- **auth** — bireysel/admin kayıt, giriş, JWT + refresh token
+- **firms** — firma kayıt/giriş, cihaz görüntüleme
+- **farms / animals / devices / assignments** — çiftlik operasyonları
+- **telemetry** — MQTT consumer
+- **firmware / ota / config-profiles** — OTA ve cihaz konfigürasyonu
+- **cities** — çoklu ülke şehir/ilçe referans verisi
+- **tickets, audit-logs, webhooks, system-settings, …** — admin domain'leri
+
+Detay: [apps/api/README.md](apps/api/README.md)
+
+## Önkoşullar (local)
 
 - Node.js 20+
-- MongoDB (localhost:27017)
+- MongoDB **replica set** (transaction desteği için zorunlu — bkz. [apps/api/README.md](apps/api/README.md))
 - MQTT broker / Mosquitto (localhost:1883)
 
 ## Kurulum
@@ -44,81 +57,65 @@ cp apps/web/.env.example apps/web/.env
 # Backend (http://localhost:3000/api)
 npm run api
 
-# Frontend (http://localhost:5173, /api proxy → 3000)
+# Çiftçi/firma frontend (http://localhost:5173)
 npm run web
+
+# Admin panel (http://localhost:5174)
+npm run admin
 ```
 
-## API Endpoint'leri
+## Kimlik doğrulama (JWT + refresh token)
 
-| Method | Path | Açıklama |
-|--------|------|----------|
-| POST | `/api/auth/register` | Kayıt |
-| POST | `/api/auth/login` | Giriş |
-| GET/POST/PUT/DELETE | `/api/farms` | Çiftlik CRUD |
-| GET/POST/PUT/DELETE | `/api/animals` | Hayvan CRUD (`?farmId=`) |
-| GET/POST/PUT/DELETE | `/api/devices` | Cihaz CRUD |
-| GET/POST | `/api/assignments` | Atama (`?animalId=`) |
-| PUT | `/api/assignments/:id/end` | Atamayı kapat |
-| GET | `/api/telemetry/latest/:animalId` | Son ölçüm |
-| GET | `/api/telemetry/history/:animalId` | Geçmiş (`?from=&to=`) |
-| GET | `/api/ota/check` | Firmware kontrolü (`?deviceCode=&version=`) |
-| POST | `/api/ota/release` | Firmware yayını |
-
-## MQTT
-
-Cihazlar telemetriyi `telemetry/{deviceCode}` topic'ine JSON olarak yayınlar:
+Login/register yanıtı artık **token çifti** döner:
 
 ```json
 {
-  "batteryLevel": 59, "animalActivity": 45, "bodyTemperature": 38.2,
-  "heartRate": 71, "bloodOxygenLevel": 96.3, "ruminationActivity": 77,
-  "coverOpen": true, "deviceCode": "ESP8266-001",
-  "deviceIp": "192.168.1.135", "wifiVersion": "802.11n",
-  "ssid": "FARM-WIFI", "timestamp": "2026-06-08T17:14:30.868Z"
+  "access_token": "<JWT, varsayılan 15dk>",
+  "refresh_token": "<opaque, varsayılan 30 gün>",
+  "user": { ... }
 }
 ```
 
-Consumer `deviceCode → deviceId` çevirir, veriyi `metrics` + `deviceInfo` olarak ayırıp MongoDB'ye yazar.
+| Endpoint | Açıklama |
+|----------|----------|
+| `POST /api/auth/refresh` | Refresh token rotation (`{ refresh_token }`) |
+| `POST /api/auth/logout` | Refresh token iptal (JWT gerekli) |
 
-## Frontend Mimarisi (Feature-Based + DDD)
+Frontend'ler (`web`, `admin`) 401 aldığında sessiz refresh dener; başarısız olursa oturumu temizleyip login'e yönlendirir. Detay: [apps/api/src/modules/auth/README.md](apps/api/src/modules/auth/README.md)
+
+## API yanıt zarfı
+
+Başarılı: `{ success: true, message: string, data: T }`  
+Dil: `x-lang: tr | en | az | es | ru | de` header'ı
+
+## Frontend mimarisi (feature-based)
 
 ```
-apps/web/src/
-  routes/            → paths.ts (route sabitleri) + AppRoutes.tsx
-  core/
-    api/             → http.ts (merkezi axios), queryClient.ts
-    layouts/         → AuthLayout, MainLayout
-    types/           → api.types.ts (standart response zarfı)
-  components/
-    ui/              → shadcn/ui (CLI ile, elle düzenlenmez)
-    common/          → PageHeader, ProtectedRoute, DataTable, confirm/
+apps/web/src/   (ve apps/admin/src/ benzer yapı)
+  routes/            → paths + AppRoutes
+  core/api/          → http.ts, createHttpClient.ts (401 refresh)
   features/<feature>/
-    containers/      → orkestra (hooks + components birleşir; route hedefi)
-    components/      → sunum (form, kolon tanımı, badge...)
-    hooks/           → react-query (useQuery/useMutation) + zustand
-    services/        → yalnızca axios çağrıları (http üzerinden)
-    schemas/         → zod şemaları (form doğrulama + tip kaynağı)
-    types/           → feature tipleri
+    containers/      → orkestra
+    components/      → sunum
+    hooks/           → react-query
+    services/        → axios çağrıları
+    schemas/         → zod
 ```
 
-### Konvansiyonlar
-- **Veri**: `@tanstack/react-query` — query/mutation hooks `hooks/` içinde, mutation sonrası `invalidateQueries`.
-- **State**: `zustand` — auth (`features/auth/store`) ve confirm dialog (`components/common/confirm`).
-- **Formlar**: `react-hook-form` + `zod` (`@hookform/resolvers`), şemalar `schemas/` içinde.
-- **Tablolar**: `@tanstack/react-table` — generic `DataTable` + feature başına kolon tanımı.
-- **API çağrıları sadece `services/` içinde.** Container'lar hook'ları çağırır; sayfa içinde fetch yok.
-- **Standart response**: backend `{ success, message, data }` döner. `http` interceptor zarfı açar (`response.data` = iç payload, `data.data` yok).
-- **Merkezi toast**: hiçbir sayfada string toast yok. Mutasyon başarı mesajı ve tüm hata mesajları API'den gelir, `http` interceptor gösterir.
-- **Onay**: native `confirm()` yok — promise tabanlı `confirm({ title, ... })` + shadcn `AlertDialog`.
+### Form dialog konvansiyonu
 
-### Component ekleme
+Dialog/sheet formlarında `form.reset()` **dialog açılırken** çalıştırılır (`useEffect` + `open` dependency). Kapanışta veya mount'ta reset yapılmaz — aksi halde kapanış animasyonu sırasında alanlar sıfırlanır. Örnek: `AnimalFormDialog`, `DeviceFormDialog`, `FarmFormDialog`.
 
-```bash
-cd apps/web
-npx shadcn@latest add <component>
-```
+## Dokümantasyon haritası
+
+| App | README |
+|-----|--------|
+| API | [apps/api/README.md](apps/api/README.md) |
+| Web | [apps/web/README.md](apps/web/README.md) |
+| Admin | [apps/admin/README.md](apps/admin/README.md) |
+| Claude kuralları | [CLAUDE.md](CLAUDE.md) |
+| Mimari (geniş) | [.claude/docs/animalot-mimari.md](.claude/docs/animalot-mimari.md) |
 
 ## ESLint
 
-Her app kendi flat config'ine sahiptir: `apps/api/eslint.config.mjs`, `apps/web/eslint.config.mjs`.
-"# animaIOT" 
+Her app kendi flat config'ine sahiptir: `apps/api/eslint.config.mjs`, `apps/web/eslint.config.mjs`, `apps/admin/eslint.config.mjs`.

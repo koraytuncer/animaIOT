@@ -63,7 +63,7 @@ flowchart TD
 - **FirmwareContainer** — tablo, yükleme sheet, silme
 - **FirmwareUploadSheet** — dosya + metadata formu (`firmwareUploadSchema`)
 - **FirmwareDetailContainer** — metadata sidebar, rollout listesi, `FirmwareUpdateRecord` geçmişi
-- **DeviceConfigDialog** — tek/çoklu cihaz, `applyMode` (assign/snapshot), profil veya manuel alanlar
+- **DeviceConfigDialog** — tek/çoklu cihaz, `applyMode` (assign/snapshot), profil veya manuel alanlar; `form.reset` dialog açılırken
 
 ## React Query Hooks
 

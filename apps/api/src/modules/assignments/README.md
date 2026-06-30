@@ -59,3 +59,4 @@ JWT zorunlu.
 - Hayvan ve cihaz aynı kullanıcının çiftliğinde olmalı.
 - Bir cihazda tek aktif assignment; yeni atama öncekini sonlandırır.
 - `PUT :id/end` ile sonlandırma telemetri geçmişini silmez.
+- **Transaction:** Yeni atama oluşturulurken önceki aktif assignment kapatma + yeni kayıt `runInTransaction()` ile atomik yapılır (`transaction.helper.ts`).

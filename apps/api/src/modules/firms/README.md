@@ -46,7 +46,7 @@ Firma + ilk kullanıcı oluşturur. Varsayılan `status: pending`.
 
 ### POST `/api/firms/login`
 
-**Body:** `{ email, password }` → JWT (`firmaId` claim içerir).
+**Body:** `{ email, password }` → `{ access_token, refresh_token, user }` (`firmaId` claim içerir).
 
 ### GET `/api/firms/devices/:id`
 

@@ -9,9 +9,9 @@ Admin paneline **giriş** ve oturum yönetimi. Yalnızca `accountType === admin`
 | Modül | İlişki |
 |-------|--------|
 | [Account](../account/README.md) | Giriş sonrası profil `/account` |
-| [API Auth](../../../../api/src/modules/auth/README.md) | `POST /auth/login` |
+| [API Auth](../../../../api/src/modules/auth/README.md) | `POST /auth/login`, `/auth/refresh`, `/auth/logout` |
 | `ProtectedRoute` | JWT yoksa `/login` yönlendirme |
-| `useAuthStore` | Token + user Zustand store |
+| `useAuthStore` | Token + refreshToken Zustand store |
 
 ## Route
 
@@ -30,6 +30,9 @@ auth/
 ├── schemas/authSchema.ts
 ├── types/authTypes.ts
 └── errors.ts          # AdminAccessDeniedError
+
+store/authStore.ts     → persist: token + refreshToken + user
+core/api/http.ts       → 401 refresh + toast
 ```
 
 ## Akış
@@ -45,13 +48,15 @@ sequenceDiagram
   U->>LF: email + password
   LF->>AS: login(input)
   AS->>API: credentials
-  API-->>AS: token + user
+  API-->>AS: access_token + refresh_token + user
   alt accountType !== admin
     AS-->>U: AdminAccessDeniedError
   else OK
     AS->>Store: setSession
     Store-->>U: navigate /
   end
+
+  Note over API,Store: 401 → http.ts sessiz refresh
 ```
 
 ## API Eşlemesi
@@ -59,6 +64,7 @@ sequenceDiagram
 | Servis metodu | HTTP | Endpoint |
 |---------------|------|----------|
 | `login` | `POST` | `/api/auth/login` |
+| `logout` | `POST` | `/api/auth/logout` |
 
 **Not:** Kayıt endpoint'i admin panelinde kullanılmaz.
 
@@ -66,10 +72,12 @@ sequenceDiagram
 
 - **LoginForm** — Zod `loginSchema`, submit → `useLogin` mutation
 - **LoginContainer** — form + layout sarmalayıcı
+- **useLogout** — `authService.logout(refreshToken)` + store temizleme
 - **AdminAccessDeniedError** — firma/bireysel hesapla giriş denemesinde toast
 
 ## İş Kuralları
 
-- Token `localStorage` (veya store persist) ile saklanır.
-- HTTP client her istekte `Authorization: Bearer` ekler.
+- `access_token` + `refresh_token` store'da persist edilir.
+- HTTP client her istekte `Authorization: Bearer` ekler; 401'de refresh dener.
 - Admin olmayan hesaplar reddedilir (client-side ek kontrol).
+- Çıkışta refresh token sunucuda revoke edilir.

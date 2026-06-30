@@ -7,7 +7,7 @@ NestJS tabanlı backend. Tüm HTTP endpoint'leri `/api` prefix'i altındadır.
 | Konu | Açıklama |
 |------|----------|
 | Base URL | `http://localhost:3000/api` (geliştirme) |
-| Kimlik doğrulama | `Authorization: Bearer <JWT>` |
+| Kimlik doğrulama | `Authorization: Bearer <JWT>` + opaque refresh token (`POST /auth/refresh`) |
 | Dil | `x-lang: tr \| en \| az \| es \| ru` (varsayılan: `tr`) |
 | Başarılı yanıt | `{ success: true, message: string, data: T }` |
 | Hata yanıtı | `AllExceptionsFilter` — i18n çevrilmiş mesaj |
@@ -73,7 +73,7 @@ Modül klasör yapısı ve yeni modül kuralları: **[src/modules/README.md](src
 - `common/guards` — JWT, rol kontrolü (`AccountType.Admin`, `AccountType.Company`)
 - `common/messages.ts` — i18n mesaj anahtarları
 - `common/interceptors/transform.interceptor.ts` — standart response zarfı
-- `common/database/transaction.helper.ts` — `runInTransaction()`, birden fazla collection'ı etkileyen yazma işlemleri için
+- `common/database/transaction.helper.ts` — `runInTransaction()`; kullanan modüller: auth (refresh rotate), assignments, firmware (rollout/silme), devices (admin silme), users (admin silme)
 - `migrations/` — MongoDB veri migrasyonları
 
 ## Production Kurulumu

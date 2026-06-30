@@ -10,7 +10,8 @@ Bireysel çiftçi ve **firma (kurumsal)** kullanıcıları için React 19 + Vite
 | State | Zustand (`farmStore`, `firmaAuthStore`), TanStack React Query |
 | Form | React Hook Form + Zod v4 |
 | UI | `@repo/ui` (shadcn tabanlı) |
-| HTTP | `http` (bireysel JWT), `firmaHttp` (firma JWT) |
+| HTTP | `http` (bireysel JWT), `firmaHttp` (firma JWT) — ortak `createHttpClient` factory |
+| Auth | JWT access + refresh token; 401'de sessiz refresh |
 | i18n | `react-i18next` — tüm kullanıcı metinleri `t('key')` |
 
 ## İki Kullanıcı Alanı
@@ -54,6 +55,25 @@ Bireysel (individual)          Firma (company)
 | `RequireFarm` | Çiftlik yoksa `/onboarding` |
 | `ProtectedFirmaRoute` | Firma JWT |
 | `RequireFirmaProfile` | Profil eksikse `/firma/onboarding` |
+
+## HTTP ve oturum
+
+- `apps/web/src/core/api/createHttpClient.ts` — zarf açma, toast, 401 refresh, login yönlendirme
+- `http` → `useAuthStore` (bireysel), `firmaHttp` → `useFirmaAuthStore` (firma)
+- Store: `access_token` + `refresh_token` persist (`heyeio-auth`, `heyeio-firma-auth`)
+
+## Form dialog konvansiyonu
+
+Dialog formlarında `form.reset()` **açılırken** çalıştırılır:
+
+```tsx
+useEffect(() => {
+  if (!open) return;
+  form.reset(defaultValues);
+}, [open, form, /* edit modunda animal vb. */]);
+```
+
+Kapanışta reset yapılmaz — dialog animasyonu sırasında alanların sıfırlanmasını önler. Uygulayan bileşenler: `AnimalFormDialog`, `DeviceFormDialog`, `FarmFormDialog`.
 
 ## API Dokümantasyonu
 

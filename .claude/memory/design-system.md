@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-AnimaIOT projesi shadcn/ui (New York style, neutral base) uzerine kurulu bir tasarim sistemi kullaniyor.
+AnimaIOT projesi shadcn/ui (New York style, neutral base) uzerine kurulu bir tasarim sistemi kullaniyor. `apps/web` ve `apps/admin` ayni `@repo/ui` paketini ve OKLCH token setini paylasir.
 
 Temel ozellikler:
 - Tailwind CSS v4 + CSS custom properties (OKLCH renk uzayi)

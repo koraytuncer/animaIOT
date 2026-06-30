@@ -54,13 +54,15 @@ flowchart TD
 | `login` | `POST` | `/api/firms/login` |
 | `register` | `POST` | `/api/firms/register` |
 
+Login/register yanıtı: `{ access_token, refresh_token, user }` — `firmaHttp` 401'de `/api/auth/refresh` kullanır.
+
 Onboarding profil güncelleme: [Firma Settings](../firma-settings/README.md) `PUT /firms/me/settings`
 
 ## Ana Bileşenler
 
 - **FirmaLoginForm** / **FirmaRegisterForm** — i18n `firma` namespace
 - **FirmaOnboardingContainer** — eksik profil alanları, geçiş animasyonu
-- **firmaAuthStore** — firma JWT ayrı store
+- **firmaAuthStore** — `access_token` + `refresh_token` ayrı store (`firmaHttp` client)
 
 ## Koruma
 

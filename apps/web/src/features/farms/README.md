@@ -61,7 +61,7 @@ flowchart TD
 
 - **OnboardingContainer** — ilk çiftlik oluşturma, animasyonlu geçiş mesajları
 - **FarmsContainer** — liste, düzenleme dialog, silme
-- **FarmFormDialog** — create/edit paylaşımlı form
+- **FarmFormDialog** — create/edit paylaşımlı form; `form.reset` dialog açılırken
 - **useFarmStore** — aktif `farmId` persist
 
 ## İş Kuralları
