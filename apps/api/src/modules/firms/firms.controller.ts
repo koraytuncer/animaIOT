@@ -16,6 +16,7 @@ import {
   UpdateFirmaSettingsDto,
 } from './firms.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
@@ -28,12 +29,14 @@ export class FirmsController {
   // --- Public ---
 
   @Post('register')
+  @Public()
   @ResponseMessage(MESSAGES.firms.success.registered)
   register(@Body() dto: RegisterFirmaDto) {
     return this.firmsService.register(dto);
   }
 
   @Post('login')
+  @Public()
   @ResponseMessage(MESSAGES.auth.success.login)
   login(@Body() dto: FirmaLoginDto) {
     return this.firmsService.login(dto);

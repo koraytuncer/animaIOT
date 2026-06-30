@@ -5,6 +5,7 @@ import { RegisterDto, LoginDto, UpdateProfileDto, RefreshTokenDto } from './auth
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { Public } from '../../common/decorators/public.decorator';
 import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
 @Controller('auth')
@@ -12,6 +13,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.register)
   register(@Body() dto: RegisterDto) {
@@ -19,6 +21,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.login)
   login(@Body() dto: LoginDto) {
@@ -26,6 +29,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.tokenRefreshed)
   refresh(@Body() dto: RefreshTokenDto) {

@@ -1,9 +1,11 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { StreamableFile } from '@nestjs/common';
+import { Public } from '../../common/decorators/public.decorator';
 import { OtaService } from './ota.service';
 import { OtaAckDto, OtaCheckDto } from './ota.dto';
 
 @Controller('ota')
+@Public()
 export class OtaController {
   constructor(private readonly otaService: OtaService) {}
 

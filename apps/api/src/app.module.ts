@@ -11,6 +11,7 @@ import {
 } from 'nestjs-i18n';
 import * as path from 'path';
 import { RolesGuard } from './common/guards/roles.guard';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { AuthModule } from './modules/auth/auth.module';
 import { FarmsModule } from './modules/farms/farms.module';
 import { AnimalsModule } from './modules/animals/animals.module';
@@ -30,6 +31,7 @@ import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { SystemSettingsModule } from './modules/system-settings/system-settings.module';
 import { IotGatewaysModule } from './modules/iot-gateways/iot-gateways.module';
 import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
+import { ensureReplicaSet } from './common/database/ensure-replica-set';
 
 @Module({
   imports: [
@@ -49,9 +51,18 @@ import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
     }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        uri: config.get<string>('MONGO_URI'),
-      }),
+      useFactory: async (config: ConfigService) => {
+        const uri = config.get<string>('MONGO_URI');
+        if (!uri) throw new Error('MONGO_URI tanımlı değil');
+
+        const autoInit =
+          config.get<string>('MONGO_AUTO_INIT_REPLICA_SET', 'true') === 'true';
+        if (autoInit) {
+          await ensureReplicaSet(uri);
+        }
+
+        return { uri };
+      },
     }),
     AuthModule,
     CitiesModule,
@@ -75,6 +86,7 @@ import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })

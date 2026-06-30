@@ -50,7 +50,7 @@ Calistirma: `npm run api` | `npm run web` | `npm run admin`
 ### 3. MongoDB transaction'lar
 
 - `common/database/transaction.helper.ts` → `runInTransaction()`
-- **Replica set zorunlu** — `MONGO_URI=...?replicaSet=rs0`, `rs.initiate()` bir kerelik
+- **Replica set zorunlu** — `MONGO_URI=...?replicaSet=rs0`, `rs.initiate()` API baslarken otomatik (`MONGO_AUTO_INIT_REPLICA_SET=true`); mongod'un `--replSet rs0` ile baslatilmasi bir kerelik manuel
 - Transaction kullanan islemler: refresh rotate, assignment create, rollout create/cancel, firmware silme, admin cihaz silme, admin user silme
 
 ### 4. Admin panel (ayri app)
