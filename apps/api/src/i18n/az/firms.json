@@ -1,5 +1,6 @@
 {
   "success": {
+    "created": "Şirkət yaradıldı",
     "registered": "Şirkət qeydiyyatınız qəbul edildi; admin təsdiqindən sonra daxil ola bilərsiniz",
     "settingsUpdated": "Tənzimləmələr yeniləndi",
     "approved": "Şirkət təsdiqləndi",

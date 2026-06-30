@@ -1,25 +1,25 @@
 import {
   Injectable,
-  ConflictException,
   UnauthorizedException,
   ForbiddenException,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
 import { AccountType, FirmaStatus } from '@repo/types';
 import { Firma, FirmaDocument } from './firma.schema';
 import { User, UserDocument } from '../auth/user.schema';
 import { Device, DeviceDocument } from '../devices/device.schema';
-import { RegisterFirmaDto, FirmaLoginDto, UpdateFirmaSettingsDto } from './firms.dto';
+import { FirmaLoginDto, UpdateFirmaSettingsDto } from './firms.dto';
 import { MESSAGES } from '../../common/messages';
 import {
   generateTelemetry,
   generateTelemetryHistory,
 } from '../../common/mock-telemetry';
 import { RefreshTokenService } from '../auth/refresh-token.service';
+import { CitiesService } from '../cities/cities.service';
 
 @Injectable()
 export class FirmsService {
@@ -28,40 +28,8 @@ export class FirmsService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     private refreshTokenService: RefreshTokenService,
+    private citiesService: CitiesService,
   ) {}
-
-  /** Firma kaydı: Firma(pending) + bağlı company User. Token DÖNMEZ. */
-  async register(dto: RegisterFirmaDto) {
-    const email = dto.email.toLowerCase();
-    const existingFirma = await this.firmaModel.findOne({ email });
-    const existingUser = await this.userModel.findOne({ email });
-    if (existingFirma || existingUser) {
-      throw new ConflictException(MESSAGES.auth.error.emailInUse);
-    }
-
-    const firma = await this.firmaModel.create({
-      name: dto.name,
-      email,
-      phone: dto.phone,
-      apiKey: this.generateApiKey(),
-      webhookSecret: this.generateSecret(),
-      status: FirmaStatus.Pending,
-    });
-
-    const passwordHash = await bcrypt.hash(dto.password, 10);
-    // Login kimliği — company tipi kullanıcı. Ad/soyad firma adından türetilir.
-    await this.userModel.create({
-      firstName: dto.name,
-      lastName: '',
-      email,
-      phone: dto.phone,
-      passwordHash,
-      accountType: AccountType.Company,
-      firmaId: firma._id,
-    });
-
-    return { status: FirmaStatus.Pending };
-  }
 
   /** Firma girişi: company kullanıcı + firma.status===active kontrolü. */
   async login(dto: FirmaLoginDto) {
@@ -96,11 +64,46 @@ export class FirmsService {
   }
 
   async updateSettings(firmaId: string, dto: UpdateFirmaSettingsDto) {
-    const firma = await this.firmaModel.findByIdAndUpdate(firmaId, dto, {
+    // cityId geldiğinde lokasyonu doğrula ve countryCode'u şehir üzerinden çöz
+    const update: Record<string, unknown> = { ...dto };
+    if (dto.cityId !== undefined) {
+      await this.assertLocation({ cityId: dto.cityId, districtId: dto.districtId });
+      update.cityId = new Types.ObjectId(dto.cityId);
+      update.countryCode = await this.resolveCountryCode(dto.cityId);
+      update.districtId = dto.districtId
+        ? new Types.ObjectId(dto.districtId)
+        : undefined;
+    }
+
+    const firma = await this.firmaModel.findByIdAndUpdate(firmaId, update, {
       returnDocument: 'after',
     });
     if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
     return this.toProfile(firma);
+  }
+
+  /** Lokasyon doğrulama — farms ile aynı (CitiesService düz Error fırlatır, BadRequest'e çevrilir). */
+  private async assertLocation(input: { cityId: string; districtId?: string }) {
+    try {
+      await this.citiesService.assertLocation(input);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : 'INVALID_LOCATION';
+      const messages: Record<string, string> = {
+        INVALID_CITY: MESSAGES.farms.error.invalidCity,
+        INVALID_DISTRICT: MESSAGES.farms.error.invalidDistrict,
+      };
+      throw new BadRequestException(
+        messages[code] ?? MESSAGES.farms.error.invalidLocation,
+      );
+    }
+  }
+
+  private async resolveCountryCode(cityId: string): Promise<string> {
+    const countryCode = await this.citiesService.getCountryCodeByCityId(cityId);
+    if (!countryCode) {
+      throw new BadRequestException(MESSAGES.farms.error.invalidCountry);
+    }
+    return countryCode;
   }
 
   /** Firmaya atanmış cihazlar (read-only liste). */
@@ -136,6 +139,9 @@ export class FirmsService {
       billingAddress: firma.billingAddress,
       contactName: firma.contactName,
       country: firma.country,
+      countryCode: firma.countryCode,
+      cityId: firma.cityId,
+      districtId: firma.districtId,
       city: firma.city,
       website: firma.website,
       logoUrl: firma.logoUrl,
@@ -144,13 +150,5 @@ export class FirmsService {
       webhookSecret: firma.webhookSecret,
       status: firma.status,
     };
-  }
-
-  private generateApiKey() {
-    return `ak_${randomBytes(24).toString('hex')}`;
-  }
-
-  private generateSecret() {
-    return `whsec_${randomBytes(24).toString('hex')}`;
   }
 }

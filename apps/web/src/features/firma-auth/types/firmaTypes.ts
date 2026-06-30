@@ -10,6 +10,9 @@ export interface FirmaProfile {
   billingAddress?: string;
   contactName?: string;
   country?: string;
+  countryCode?: string;
+  cityId?: string;
+  districtId?: string;
   city?: string;
   website?: string;
   logoUrl?: string;
@@ -23,8 +26,4 @@ export interface FirmaLoginResult {
   access_token: string;
   refresh_token: string;
   firma: FirmaProfile;
-}
-
-export interface FirmaRegisterResult {
-  status: FirmaStatus;
 }

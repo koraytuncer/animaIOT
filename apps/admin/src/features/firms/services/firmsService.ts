@@ -6,11 +6,21 @@ import type {
   FirmaDetail,
   FirmaListItem,
 } from '../types/firmTypes';
-import type { FirmConfigInput, FirmSettingsInput } from '../schemas/firmSchema';
+import type {
+  FirmConfigInput,
+  FirmCreateInput,
+  FirmEditInput,
+  FirmSettingsInput,
+} from '../schemas/firmSchema';
 
 export const firmsService = {
   getAll: async (signal?: AbortSignal): Promise<FirmaListItem[]> => {
     const { data } = await http.get<FirmaListItem[]>('/admin/firms', { signal });
+    return data;
+  },
+
+  create: async (input: FirmCreateInput): Promise<Firma> => {
+    const { data } = await http.post<Firma>('/admin/firms', input);
     return data;
   },
 
@@ -26,6 +36,11 @@ export const firmsService = {
 
   update: async (id: string, input: FirmSettingsInput): Promise<Firma> => {
     const { data } = await http.put<Firma>(`/admin/firms/${id}`, input);
+    return data;
+  },
+
+  updateInfo: async (id: string, input: FirmEditInput): Promise<Firma> => {
+    const { data } = await http.put<Firma>(`/admin/firms/${id}/info`, input);
     return data;
   },
 

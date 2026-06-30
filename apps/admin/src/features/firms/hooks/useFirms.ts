@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { firmsService } from '../services/firmsService';
-import type { FirmConfigInput, FirmSettingsInput } from '../schemas/firmSchema';
+import type {
+  FirmConfigInput,
+  FirmCreateInput,
+  FirmEditInput,
+  FirmSettingsInput,
+} from '../schemas/firmSchema';
 
 export const FIRMS_KEY = ['admin', 'firms'] as const;
 
@@ -20,6 +25,26 @@ export function useFirmDetail(id: string) {
     queryKey: firmDetailKey(id),
     queryFn: ({ signal }) => firmsService.getById(id, signal),
     enabled: !!id,
+  });
+}
+
+export function useCreateFirm() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: FirmCreateInput) => firmsService.create(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: FIRMS_KEY }),
+  });
+}
+
+export function useUpdateFirmInfo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: FirmEditInput }) =>
+      firmsService.updateInfo(id, input),
+    onSuccess: (_data, { id }) => {
+      qc.invalidateQueries({ queryKey: FIRMS_KEY });
+      qc.invalidateQueries({ queryKey: firmDetailKey(id) });
+    },
   });
 }
 

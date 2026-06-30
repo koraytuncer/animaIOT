@@ -16,7 +16,6 @@ import { AnimalDetailContainer } from '@/features/animals/containers/AnimalDetai
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
 import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
 import { FirmaLoginContainer } from '@/features/firma-auth/containers/FirmaLoginContainer';
-import { FirmaRegisterContainer } from '@/features/firma-auth/containers/FirmaRegisterContainer';
 import { FirmaOnboardingContainer } from '@/features/firma-auth/containers/FirmaOnboardingContainer';
 import { FirmaDevicesContainer } from '@/features/firma-devices/containers/FirmaDevicesContainer';
 import { FirmaDeviceDetailContainer } from '@/features/firma-devices/containers/FirmaDeviceDetailContainer';
@@ -38,12 +37,9 @@ export function AppRoutes() {
         <Route path={ROUTES.register} element={<RegisterContainer />} />
       </Route>
 
-      {/* Auth — firma */}
+      {/* Auth — firma (kayıt yalnızca admin tarafından; self-registration yok) */}
       <Route element={<AuthLayout title={tf('auth.loginTitle')} />}>
         <Route path={FIRMA_ROUTES.login} element={<FirmaLoginContainer />} />
-      </Route>
-      <Route element={<AuthLayout title={tf('auth.registerTitle')} />}>
-        <Route path={FIRMA_ROUTES.register} element={<FirmaRegisterContainer />} />
       </Route>
 
       {/* Onboarding — çiftliği olmayan kullanıcılar */}

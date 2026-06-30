@@ -14,28 +14,32 @@ import { useCities } from '../hooks/useCities';
 import { getDistrictsFromTaxonomy } from '../types/cityTaxonomyTypes';
 
 export type FarmLocationFormValues = {
-  countryCode: string;
-  cityId: string;
+  countryCode?: string;
+  cityId?: string;
   districtId?: string;
 };
+
 
 interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
   control: Control<T>;
   watch: UseFormWatch<T>;
   setValue: UseFormSetValue<T>;
+  isFirma?: boolean;
 }
 
 export function FarmLocationFields<T extends FarmLocationFormValues>({
   control,
   watch,
   setValue,
+  isFirma = false,
 }: FarmLocationFieldsProps<T>) {
   const { t } = useTranslation('farms');
   const countryCode = watch('countryCode' as FieldPath<T>) as string | undefined;
   const cityId = watch('cityId' as FieldPath<T>) as string | undefined;
   const districtId = watch('districtId' as FieldPath<T>) as string | undefined;
 
-  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities(countryCode);
+  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities(countryCode, isFirma);
+
   const taxonomy = cityTaxonomy;
   const districts = taxonomy ? getDistrictsFromTaxonomy(taxonomy, cityId) : [];
 

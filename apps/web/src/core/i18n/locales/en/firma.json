@@ -75,7 +75,7 @@
   "settings": {
     "title": "My Account",
     "subtitle": "Complete your company profile and manage integration settings.",
-    "incompleteHint": "Only basic details were collected during registration. Please fill in tax number, contact person, and billing address.",
+    "incompleteHint": "To complete your profile, please fill in tax number, tax office, city, and district.",
     "profileSection": "Company Info",
     "name": "Company Name",
     "phone": "Phone",
@@ -109,6 +109,11 @@
     "submit": "Save Info",
     "saving": "Saving…",
     "preparingDevices": "Preparing devices…",
-    "ready": "Ready!"
+    "ready": "Ready!",
+    "validation": {
+      "taxNumberRequired": "Tax number is required",
+      "taxOfficeRequired": "Tax office is required",
+      "districtRequired": "District is required"
+    }
   }
 }

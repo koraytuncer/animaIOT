@@ -17,8 +17,9 @@ import {
   FormLabel,
   FormMessage,
 } from '@repo/ui';
+import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
 import { useUpdateFirmaSettings } from '@/features/firma-settings/hooks/useFirmaSettings';
-import { firmaSettingsSchema, type FirmaSettingsInput } from '@/features/firma-settings/schemas/firmaSettingsSchema';
+import { firmaOnboardingSchema, type FirmaOnboardingInput } from '../schemas/firmaOnboardingSchema';
 import { FIRMA_ROUTES } from '@/routes/paths';
 
 const TRANSITION_MESSAGES = [
@@ -68,16 +69,14 @@ export function FirmaOnboardingContainer() {
   const { mutate, isPending } = useUpdateFirmaSettings();
   const [showTransition, setShowTransition] = useState(false);
 
-  const form = useForm<FirmaSettingsInput>({
-    resolver: zodResolver(firmaSettingsSchema),
+  const form = useForm<FirmaOnboardingInput>({
+    resolver: zodResolver(firmaOnboardingSchema),
     defaultValues: {
       taxNumber: '',
       taxOffice: '',
-      contactName: '',
-      billingAddress: '',
-      country: 'TR',
-      city: '',
-      webhookUrl: '',
+      countryCode: 'TR',
+      cityId: '',
+      districtId: '',
     },
   });
 
@@ -92,7 +91,7 @@ export function FirmaOnboardingContainer() {
     return () => clearTimeout(timer);
   }, [showTransition, goToDevices]);
 
-  function handleSubmit(values: FirmaSettingsInput) {
+  function handleSubmit(values: FirmaOnboardingInput) {
     mutate(values, {
       onSuccess: () => setShowTransition(true),
     });
@@ -147,44 +146,11 @@ export function FirmaOnboardingContainer() {
                   )}
                 />
               </div>
-              <FormField
+              <FarmLocationFields
                 control={form.control}
-                name="contactName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('settings.contactName')}</FormLabel>
-                    <FormControl>
-                      <Input {...field} value={field.value ?? ''} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="billingAddress"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('settings.billingAddress')}</FormLabel>
-                    <FormControl>
-                      <Input {...field} value={field.value ?? ''} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('settings.city')}</FormLabel>
-                    <FormControl>
-                      <Input {...field} value={field.value ?? ''} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                watch={form.watch}
+                setValue={form.setValue}
+                isFirma={true}
               />
               <Button type="submit" className="w-full" loading={isPending}>
                 {t('onboarding.submit')}

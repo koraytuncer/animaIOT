@@ -122,6 +122,7 @@ export const MESSAGES = {
       invalidCredentials: 'auth.error.invalidCredentials',
       invalidRefreshToken: 'auth.error.invalidRefreshToken',
       refreshTokenReused: 'auth.error.refreshTokenReused',
+      useFirmaLogin: 'auth.error.useFirmaLogin',
     },
   },
   farms: {
@@ -185,6 +186,7 @@ export const MESSAGES = {
   },
   firms: {
     success: {
+      created: 'firms.success.created',
       registered: 'firms.success.registered',
       settingsUpdated: 'firms.success.settingsUpdated',
       approved: 'firms.success.approved',

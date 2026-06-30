@@ -1,5 +1,6 @@
 {
   "success": {
+    "created": "Firma oluşturuldu",
     "registered": "Firma kaydınız alındı, yönetici onayından sonra giriş yapabilirsiniz",
     "settingsUpdated": "Ayarlar güncellendi",
     "approved": "Firma onaylandı",

@@ -10,11 +10,7 @@ import {
 } from '@nestjs/common';
 import { AccountType } from '@repo/types';
 import { FirmsService } from './firms.service';
-import {
-  RegisterFirmaDto,
-  FirmaLoginDto,
-  UpdateFirmaSettingsDto,
-} from './firms.dto';
+import { FirmaLoginDto, UpdateFirmaSettingsDto } from './firms.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -27,13 +23,7 @@ export class FirmsController {
   constructor(private readonly firmsService: FirmsService) {}
 
   // --- Public ---
-
-  @Post('register')
-  @Public()
-  @ResponseMessage(MESSAGES.firms.success.registered)
-  register(@Body() dto: RegisterFirmaDto) {
-    return this.firmsService.register(dto);
-  }
+  // Not: Firma self-registration kaldırıldı — firmalar yalnızca admin tarafından oluşturulur.
 
   @Post('login')
   @Public()

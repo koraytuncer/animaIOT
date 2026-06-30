@@ -1,10 +1,11 @@
 import type { FirmaProfile } from '@/features/firma-auth/types/firmaTypes';
 
-/** Kayıt sonrası Hesabım sayfasında doldurulması beklenen alanlar */
+/** Onboarding wizard'ında doldurulması zorunlu alanlar (eksikse firma wizard'a yönlenir) */
 const REQUIRED_PROFILE_FIELDS: Array<keyof FirmaProfile> = [
   'taxNumber',
-  'contactName',
-  'billingAddress',
+  'taxOffice',
+  'cityId',
+  'districtId',
 ];
 
 export function isFirmaProfileIncomplete(firma: FirmaProfile): boolean {

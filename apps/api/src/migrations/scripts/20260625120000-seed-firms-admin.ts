@@ -55,6 +55,12 @@ export const seedFirmsAdmin: Migration = {
     );
     console.log('  → admin: admin@heyeio.com / admin123');
 
+    // Demo firma lokasyonu — taksonomiden ilçesi olan ilk TR ilini seç (profil tam görünsün)
+    const demoCity = await db
+      .collection('cities')
+      .findOne({ countryCode: 'TR', 'districts.0': { $exists: true } });
+    const demoDistrict = demoCity?.districts?.[0];
+
     // --- Aktif firma ---
     const activeFirmaId = new Types.ObjectId();
     await firmas.updateOne(
@@ -65,10 +71,13 @@ export const seedFirmsAdmin: Migration = {
           email: 'firma@demo.com',
           phone: '+905551112233',
           taxNumber: '1234567890',
-          taxOffice: 'Konya',
+          taxOffice: demoCity?.label ?? 'Konya',
           contactName: 'Ahmet Yılmaz',
           country: 'TR',
-          city: 'Konya',
+          countryCode: 'TR',
+          cityId: demoCity?._id,
+          districtId: demoDistrict?._id,
+          city: demoCity?.label ?? 'Konya',
           apiKey: apiKey(),
           webhookSecret: secret(),
           status: FirmaStatus.Active,

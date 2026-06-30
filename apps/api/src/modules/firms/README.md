@@ -2,7 +2,7 @@
 
 ## Amaç
 
-IoT cihazlarını kullanan **firma (company)** hesaplarının kaydı, girişi ve kendi cihazlarını görüntülemesini yönetir. Admin onayı sonrası aktif olur.
+IoT cihazlarını kullanan **firma (company)** hesaplarının girişi, profil onboarding'i ve kendi cihazlarını görüntülemesini yönetir. Firmalar **admin paneli** üzerinden oluşturulur (self-registration yoktur) ve doğrudan `active` başlar.
 
 ## Bağlı Modüller
 
@@ -16,16 +16,17 @@ IoT cihazlarını kullanan **firma (company)** hesaplarının kaydı, girişi ve
 
 ## Veri Modeli
 
-**Firma** — `name`, `email`, `status` (pending/active/suspended), `apiKey`, `webhookSecret`, `deviceDefaults?`
+**Firma** — `name`, `email`, `phone`, `contactName?`, `taxNumber?`, `taxOffice?`, `countryCode?`, `cityId?`, `districtId?`, `status` (pending/active/suspended), `apiKey`, `webhookSecret`, `deviceDefaults?`
+
+> Lokasyon `cityId`/`districtId` (bireysel çiftlikle aynı `cities` taksonomisi); eski serbest metin `city` alanı deprecated.
 
 ## Akış
 
 ```mermaid
 flowchart LR
-  A[Firma kayıt] --> B[status: pending]
-  B --> C[Admin onay]
-  C --> D[status: active]
-  D --> E[Admin cihaz atar]
+  A[Admin firma oluşturur] --> D[status: active + company user]
+  D --> OB[Firma giriş + onboarding]
+  OB --> E[Admin cihaz atar]
   E --> F[Firma cihazları görür]
 ```
 
@@ -33,20 +34,20 @@ flowchart LR
 
 | Method | Path | Auth | Rol | Açıklama |
 |--------|------|------|-----|----------|
-| `POST` | `/api/firms/register` | Hayır | — | Firma kaydı |
+| `POST` | `/api/admin/firms` | JWT | Admin | Firma oluştur (yetkili + geçici şifre) |
 | `POST` | `/api/firms/login` | Hayır | — | Firma girişi |
 | `GET` | `/api/firms/me` | JWT | Company | Firma profili |
-| `PUT` | `/api/firms/me/settings` | JWT | Company | Ayarlar |
+| `PUT` | `/api/firms/me/settings` | JWT | Company | Ayarlar / onboarding (lokasyon doğrulanır) |
 | `GET` | `/api/firms/devices` | JWT | Company | Atanan cihaz listesi |
 | `GET` | `/api/firms/devices/:id` | JWT | Company | Cihaz detayı + hayvan |
 
-### POST `/api/firms/register`
+### POST `/api/admin/firms`
 
-Firma + ilk kullanıcı oluşturur. Varsayılan `status: pending`.
+**Body:** `{ name, contactFirstName, contactLastName, email, phone, password }`. Firma (`active`) + bağlı company `User` aynı transaction'da oluşturulur.
 
 ### POST `/api/firms/login`
 
-**Body:** `{ email, password }` → `{ access_token, refresh_token, user }` (`firmaId` claim içerir).
+**Body:** `{ email, password }` → `{ access_token, refresh_token, firma }` (`firmaId` claim içerir).
 
 ### GET `/api/firms/devices/:id`
 

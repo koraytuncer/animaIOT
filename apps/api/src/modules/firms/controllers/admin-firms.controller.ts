@@ -5,7 +5,12 @@ import { Roles } from '../../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../../common/messages';
 import { AdminFirmsService } from '../services/admin-firms.service';
-import { UpdateFirmDto, AssignDevicesDto } from '../dto/admin-firms.dto';
+import {
+  CreateFirmDto,
+  UpdateFirmDto,
+  UpdateFirmInfoDto,
+  AssignDevicesDto,
+} from '../dto/admin-firms.dto';
 
 @Controller('admin/firms')
 @UseGuards(JwtAuthGuard)
@@ -18,6 +23,12 @@ export class AdminFirmsController {
     return this.adminFirmsService.listFirms();
   }
 
+  @Post()
+  @ResponseMessage(MESSAGES.firms.success.created)
+  createFirm(@Body() dto: CreateFirmDto) {
+    return this.adminFirmsService.createFirm(dto);
+  }
+
   @Get(':id')
   getFirm(@Param('id') id: string) {
     return this.adminFirmsService.getFirm(id);
@@ -27,6 +38,12 @@ export class AdminFirmsController {
   @ResponseMessage(MESSAGES.firms.success.approved)
   approveFirm(@Param('id') id: string) {
     return this.adminFirmsService.approveFirm(id);
+  }
+
+  @Put(':id/info')
+  @ResponseMessage(MESSAGES.firms.success.updated)
+  updateFirmInfo(@Param('id') id: string, @Body() dto: UpdateFirmInfoDto) {
+    return this.adminFirmsService.updateFirmInfo(id, dto);
   }
 
   @Put(':id')

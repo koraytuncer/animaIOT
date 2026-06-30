@@ -75,7 +75,7 @@
   "settings": {
     "title": "Hesabım",
     "subtitle": "Firma profilinizi tamamlayın ve entegrasyon bilgilerinizi yönetin.",
-    "incompleteHint": "Kayıt sırasında yalnızca temel bilgiler alındı. Lütfen vergi, yetkili kişi ve fatura adresi alanlarını doldurun.",
+    "incompleteHint": "Profilinizi tamamlamak için lütfen vergi numarası, vergi dairesi, şehir ve ilçe alanlarını doldurun.",
     "profileSection": "Firma Bilgileri",
     "name": "Firma Adı",
     "phone": "Telefon",
@@ -109,6 +109,11 @@
     "submit": "Bilgileri Kaydet",
     "saving": "Kaydediliyor…",
     "preparingDevices": "Cihazlar hazırlanıyor…",
-    "ready": "Hazır!"
+    "ready": "Hazır!",
+    "validation": {
+      "taxNumberRequired": "Vergi numarası zorunlu",
+      "taxOfficeRequired": "Vergi dairesi zorunlu",
+      "districtRequired": "İlçe seçimi zorunlu"
+    }
   }
 }

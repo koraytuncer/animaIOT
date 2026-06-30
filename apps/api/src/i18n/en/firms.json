@@ -1,5 +1,6 @@
 {
   "success": {
+    "created": "Company created",
     "registered": "Your company registration was received; you can log in after admin approval",
     "settingsUpdated": "Settings updated",
     "approved": "Company approved",

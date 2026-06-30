@@ -1,5 +1,6 @@
 {
   "success": {
+    "created": "Firma erstellt",
     "registered": "Firmenregistrierung erhalten; Anmeldung nach Admin-Freigabe möglich",
     "settingsUpdated": "Einstellungen aktualisiert",
     "approved": "Firma genehmigt",

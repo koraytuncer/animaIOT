@@ -2,7 +2,9 @@
 
 ## Amaç
 
-**Kurumsal (company)** kullanıcı kayıt, giriş ve profil onboarding. Bireysel auth'tan tamamen ayrı namespace ve `firmaHttp` client.
+**Kurumsal (company)** kullanıcı girişi ve profil onboarding. Bireysel auth'tan tamamen ayrı namespace ve `firmaHttp` client.
+
+> **Not:** Firma self-registration kaldırıldı. Firmalar yalnızca **admin paneli** üzerinden oluşturulur (`POST /admin/firms`). Firma, admin'in verdiği e-posta + geçici şifre ile giriş yapıp onboarding wizard'ında profilini tamamlar.
 
 ## Bağlı Modüller
 
@@ -10,14 +12,13 @@
 |-------|--------|
 | [Firma Settings](../firma-settings/README.md) | Onboarding profil tamamlama |
 | [Firma Devices](../firma-devices/README.md) | Giriş sonrası hedef |
-| [API Firms](../../../../api/src/modules/firms/README.md) | `/firms/register`, `/firms/login` |
+| [API Firms](../../../../api/src/modules/firms/README.md) | `/firms/login`, `/firms/me/settings` |
 
 ## Route'lar
 
 | Path | Container |
 |------|-----------|
 | `/firma/login` | `FirmaLoginContainer` |
-| `/firma/register` | `FirmaRegisterContainer` |
 | `/firma/onboarding` | `FirmaOnboardingContainer` |
 
 ## Klasör Yapısı
@@ -26,12 +27,11 @@
 firma-auth/
 ├── containers/
 │   ├── FirmaLoginContainer.tsx
-│   ├── FirmaRegisterContainer.tsx
 │   └── FirmaOnboardingContainer.tsx
-├── components/FirmaLoginForm.tsx, FirmaRegisterForm.tsx
+├── components/FirmaLoginForm.tsx
 ├── hooks/useFirmaAuth.ts, useFirmaAuthMutations.ts
 ├── services/firmaAuthService.ts
-├── schemas/firmaAuthSchema.ts
+├── schemas/firmaAuthSchema.ts, firmaOnboardingSchema.ts
 └── types/firmaTypes.ts
 ```
 
@@ -39,7 +39,7 @@ firma-auth/
 
 ```mermaid
 flowchart TD
-  REG[POST /firms/register] --> P[status: pending]
+  ADMIN[Admin: POST /admin/firms] --> A[status: active + company user]
   LOGIN[POST /firms/login] --> RP{Profil tam mı?}
   RP -->|Hayır| OB[FirmaOnboardingContainer]
   OB --> PUT[PUT /firms/me/settings]
@@ -47,21 +47,22 @@ flowchart TD
   RP -->|Evet| DEV
 ```
 
+Onboarding wizard'ında **Vergi No, Vergi Dairesi, Şehir, İlçe** zorunludur (Şehir/İlçe bireysel çiftlik ekranıyla aynı `cityId`/`districtId` taksonomisini kullanır). Bu alanlar dolmadan firma devam edemez.
+
 ## API Eşlemesi
 
 | Servis metodu | HTTP | Endpoint |
 |---------------|------|----------|
 | `login` | `POST` | `/api/firms/login` |
-| `register` | `POST` | `/api/firms/register` |
 
-Login/register yanıtı: `{ access_token, refresh_token, user }` — `firmaHttp` 401'de `/api/auth/refresh` kullanır.
+Login yanıtı: `{ access_token, refresh_token, firma }` — `firmaHttp` 401'de `/api/auth/refresh` kullanır.
 
 Onboarding profil güncelleme: [Firma Settings](../firma-settings/README.md) `PUT /firms/me/settings`
 
 ## Ana Bileşenler
 
-- **FirmaLoginForm** / **FirmaRegisterForm** — i18n `firma` namespace
-- **FirmaOnboardingContainer** — eksik profil alanları, geçiş animasyonu
+- **FirmaLoginForm** — i18n `firma` namespace
+- **FirmaOnboardingContainer** — zorunlu profil alanları (`firmaOnboardingSchema`) + `FarmLocationFields` + geçiş animasyonu
 - **firmaAuthStore** — `access_token` + `refresh_token` ayrı store (`firmaHttp` client)
 
 ## Koruma
@@ -72,4 +73,4 @@ Onboarding profil güncelleme: [Firma Settings](../firma-settings/README.md) `PU
 ## İş Kuralları
 
 - `firmaHttp` client bireysel `http`'den ayrıdır.
-- Kayıt sonrası admin onayı gerekebilir (`FirmaStatus.Pending`).
+- Admin oluşturduğu firma doğrudan `FirmaStatus.Active` başlar; onay adımı yoktur.

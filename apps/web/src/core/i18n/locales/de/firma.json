@@ -75,7 +75,7 @@
   "settings": {
     "title": "Mein Konto",
     "subtitle": "Vervollständigen Sie Ihr Firmenprofil und verwalten Sie die Integration.",
-    "incompleteHint": "Bei der Registrierung wurden nur Grunddaten erfasst. Bitte füllen Sie Steuernummer, Ansprechpartner und Rechnungsadresse aus.",
+    "incompleteHint": "Bitte füllen Sie zum Vervollständigen Ihres Profils Steuernummer, Finanzamt, Stadt und Bezirk aus.",
     "profileSection": "Firmendaten",
     "name": "Firmenname",
     "phone": "Telefon",
@@ -109,6 +109,11 @@
     "submit": "Informationen Speichern",
     "saving": "Speichern…",
     "preparingDevices": "Geräte werden vorbereitet…",
-    "ready": "Fertig!"
+    "ready": "Fertig!",
+    "validation": {
+      "taxNumberRequired": "Steuernummer ist erforderlich",
+      "taxOfficeRequired": "Finanzamt ist erforderlich",
+      "districtRequired": "Bezirk ist erforderlich"
+    }
   }
 }

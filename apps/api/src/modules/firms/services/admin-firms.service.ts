@@ -1,19 +1,83 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model, Types } from 'mongoose';
 import { randomBytes } from 'crypto';
-import { FirmaStatus } from '@repo/types';
+import * as bcrypt from 'bcrypt';
+import { AccountType, FirmaStatus } from '@repo/types';
 import { Firma, FirmaDocument } from '../firma.schema';
+import { User, UserDocument } from '../../auth/user.schema';
 import { Device, DeviceDocument } from '../../devices/device.schema';
-import { UpdateFirmDto, AssignDevicesDto } from '../dto/admin-firms.dto';
+import {
+  CreateFirmDto,
+  UpdateFirmDto,
+  UpdateFirmInfoDto,
+  AssignDevicesDto,
+} from '../dto/admin-firms.dto';
 import { MESSAGES } from '../../../common/messages';
+import { runInTransaction } from '../../../common/database/transaction.helper';
 
 @Injectable()
 export class AdminFirmsService {
   constructor(
     @InjectModel(Firma.name) private firmaModel: Model<FirmaDocument>,
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
+    @InjectConnection() private connection: Connection,
   ) {}
+
+  /**
+   * Admin firma oluşturur: Firma(Active) + bağlı company User aynı transaction'da.
+   * apiKey/webhookSecret sistem üretir, firma giriş yapınca onboarding'i tamamlar.
+   */
+  async createFirm(dto: CreateFirmDto) {
+    const email = dto.email.toLowerCase();
+    const existingFirma = await this.firmaModel.findOne({ email });
+    const existingUser = await this.userModel.findOne({ email });
+    if (existingFirma || existingUser) {
+      throw new ConflictException(MESSAGES.auth.error.emailInUse);
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const contactName = `${dto.contactFirstName} ${dto.contactLastName}`.trim();
+
+    return runInTransaction(this.connection, async (session) => {
+      const [firma] = await this.firmaModel.create(
+        [
+          {
+            name: dto.name,
+            email,
+            phone: dto.phone,
+            contactName,
+            apiKey: `ak_${randomBytes(24).toString('hex')}`,
+            webhookSecret: `whsec_${randomBytes(24).toString('hex')}`,
+            status: FirmaStatus.Active,
+          },
+        ],
+        { session },
+      );
+
+      await this.userModel.create(
+        [
+          {
+            firstName: dto.contactFirstName,
+            lastName: dto.contactLastName,
+            email,
+            phone: dto.phone,
+            passwordHash,
+            accountType: AccountType.Company,
+            firmaId: firma._id,
+          },
+        ],
+        { session },
+      );
+
+      return firma.toObject();
+    });
+  }
 
   async listFirms() {
     const firmas = await this.firmaModel.find().sort({ createdAt: -1 });
@@ -52,6 +116,62 @@ export class AdminFirmsService {
     });
     if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
     return firma;
+  }
+
+  /** Firma temel bilgilerini + bağlı company kullanıcıyı aynı transaction'da günceller. */
+  async updateFirmInfo(id: string, dto: UpdateFirmInfoDto) {
+    const firma = await this.firmaModel.findById(id);
+    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+
+    const newEmail = dto.email?.toLowerCase();
+    if (newEmail && newEmail !== firma.email) {
+      const clashFirma = await this.firmaModel.findOne({
+        email: newEmail,
+        _id: { $ne: firma._id },
+      });
+      const clashUser = await this.userModel.findOne({
+        email: newEmail,
+        firmaId: { $ne: firma._id },
+      });
+      if (clashFirma || clashUser) {
+        throw new ConflictException(MESSAGES.auth.error.emailInUse);
+      }
+    }
+
+    const contactName =
+      dto.contactFirstName !== undefined || dto.contactLastName !== undefined
+        ? `${dto.contactFirstName ?? ''} ${dto.contactLastName ?? ''}`.trim()
+        : undefined;
+
+    return runInTransaction(this.connection, async (session) => {
+      const firmaUpdate: Record<string, unknown> = {};
+      if (dto.name !== undefined) firmaUpdate.name = dto.name;
+      if (dto.phone !== undefined) firmaUpdate.phone = dto.phone;
+      if (newEmail !== undefined) firmaUpdate.email = newEmail;
+      if (contactName !== undefined) firmaUpdate.contactName = contactName;
+
+      const updatedFirma = await this.firmaModel.findByIdAndUpdate<FirmaDocument>(
+        id,
+        firmaUpdate,
+        { returnDocument: 'after', session },
+      );
+
+      const userUpdate: Record<string, unknown> = {};
+      if (dto.contactFirstName !== undefined) userUpdate.firstName = dto.contactFirstName;
+      if (dto.contactLastName !== undefined) userUpdate.lastName = dto.contactLastName;
+      if (newEmail !== undefined) userUpdate.email = newEmail;
+      if (dto.phone !== undefined) userUpdate.phone = dto.phone;
+
+      if (Object.keys(userUpdate).length > 0) {
+        await this.userModel.updateOne(
+          { firmaId: firma._id, accountType: AccountType.Company },
+          userUpdate,
+          { session },
+        );
+      }
+
+      return updatedFirma;
+    });
   }
 
   async regenerateApiKey(id: string) {

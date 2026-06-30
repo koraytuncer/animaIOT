@@ -1,5 +1,6 @@
 {
   "success": {
+    "created": "Empresa creada",
     "registered": "Registro de empresa recibido; podrá iniciar sesión tras la aprobación del administrador",
     "settingsUpdated": "Configuración actualizada",
     "approved": "Empresa aprobada",

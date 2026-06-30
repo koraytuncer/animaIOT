@@ -4,6 +4,8 @@
 
 Bireysel (`individual`) ve admin (`admin`) kullanıcıların kayıt, giriş ve profil yönetimini sağlar. **JWT access token** + **opaque refresh token** çifti üretir.
 
+> `accountType: company` kullanıcılar bu uç noktayı **kullanamaz** — `login()` onları reddedip `/firms/login`'e yönlendiren bir hata döner (bkz. İş Kuralları).
+
 ## Bağlı Modüller
 
 | Modül | İlişki |
@@ -78,7 +80,7 @@ sequenceDiagram
 
 **Body:** `{ "email", "password" }`
 
-**Response `data`:** `{ access_token, refresh_token, user }` — Admin paneli `accountType === 'admin'` kontrolü yapar.
+**Response `data`:** `{ access_token, refresh_token, user }` — Admin paneli ayrıca frontend'de `accountType === 'admin'` kontrolü yapar. Backend `accountType === 'company'` kullanıcıları `401 useFirmaLogin` ile reddeder.
 
 ### POST `/api/auth/refresh`
 
@@ -110,3 +112,4 @@ JWT zorunlu. PATCH alanları: `firstName`, `lastName`, `phone` (opsiyonel).
 - **Reuse detection:** İptal edilmiş refresh token tekrar gelirse kullanıcının tüm refresh token'ları revoke edilir.
 - Rotation `runInTransaction()` ile yapılır — replica set gerekir.
 - Admin kullanıcılar `accountType: admin` ile oluşturulur (seed veya admin-users modülü).
+- Firma (company) hesapları `/auth/login` ile giriş yapamaz — `/firms/login` kullanmalı. Aksi halde bireysel uygulamada çiftliği olmayan kullanıcı gibi onboarding'e düşerlerdi.

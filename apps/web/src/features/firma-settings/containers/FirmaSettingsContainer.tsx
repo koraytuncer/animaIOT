@@ -19,6 +19,9 @@ import {
   PageHeader,
   Skeleton,
 } from '@repo/ui';
+import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
+import { useCities } from '@/features/cities/hooks/useCities';
+import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
 import { useFirmaProfile, useUpdateFirmaSettings } from '../hooks/useFirmaSettings';
 import { firmaSettingsSchema, type FirmaSettingsInput } from '../schemas/firmaSettingsSchema';
 import { isFirmaProfileIncomplete } from '../utils/firmaProfile';
@@ -29,8 +32,6 @@ const PROFILE_FIELDS: Array<keyof FirmaSettingsInput> = [
   'taxNumber',
   'taxOffice',
   'contactName',
-  'city',
-  'country',
   'website',
   'billingAddress',
   'webhookUrl',
@@ -69,6 +70,7 @@ export function FirmaSettingsContainer() {
   const { t } = useTranslation('firma');
   const { data: firma, isLoading } = useFirmaProfile();
   const { mutate, isPending } = useUpdateFirmaSettings();
+  const { data: cityTaxonomy } = useCities(firma?.countryCode ?? 'TR', true);
 
   const form = useForm<FirmaSettingsInput>({
     resolver: zodResolver(firmaSettingsSchema),
@@ -84,8 +86,9 @@ export function FirmaSettingsContainer() {
         taxOffice: firma.taxOffice ?? '',
         billingAddress: firma.billingAddress ?? '',
         contactName: firma.contactName ?? '',
-        country: firma.country ?? '',
-        city: firma.city ?? '',
+        countryCode: firma.countryCode ?? 'TR',
+        cityId: firma.cityId ?? '',
+        districtId: firma.districtId ?? '',
         website: firma.website ?? '',
         logoUrl: firma.logoUrl ?? '',
         webhookUrl: firma.webhookUrl ?? '',
@@ -104,6 +107,7 @@ export function FirmaSettingsContainer() {
 
   const endpoint = `${window.location.origin}/api`;
   const profileIncomplete = isFirmaProfileIncomplete(firma);
+  const locationLabel = formatFarmLocation(cityTaxonomy, firma.cityId, firma.districtId);
 
   return (
     <div className="p-6 lg:p-8">
@@ -132,7 +136,7 @@ export function FirmaSettingsContainer() {
               <SummaryRow label={t('settings.phone')} value={firma.phone} />
               <SummaryRow label={t('settings.contactName')} value={firma.contactName} />
               <SummaryRow label={t('settings.taxNumber')} value={firma.taxNumber} />
-              <SummaryRow label={t('settings.city')} value={firma.city} />
+              <SummaryRow label={t('settings.city')} value={locationLabel === '-' ? undefined : locationLabel} />
             </div>
           </Card>
 
@@ -186,6 +190,15 @@ export function FirmaSettingsContainer() {
                     )}
                   />
                 ))}
+
+                <div className="sm:col-span-2">
+                  <FarmLocationFields
+                    control={form.control}
+                    watch={form.watch}
+                    setValue={form.setValue}
+                    isFirma={true}
+                  />
+                </div>
 
                 <FormItem className="sm:col-span-2">
                   <FormLabel>{t('auth.email')}</FormLabel>

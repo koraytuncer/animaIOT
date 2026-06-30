@@ -12,7 +12,6 @@ export const ROUTES = {
 /** Firma (kurumsal) alanı — bireysel kullanıcıdan ayrı namespace. */
 export const FIRMA_ROUTES = {
   login: '/firma/login',
-  register: '/firma/register',
   onboarding: '/firma/onboarding',
   devices: '/firma/devices',
   deviceDetail: '/firma/devices/:id',

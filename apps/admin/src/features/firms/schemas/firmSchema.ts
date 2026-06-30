@@ -12,6 +12,23 @@ export const firmSettingsSchema = z.object({
 
 export type FirmSettingsInput = z.infer<typeof firmSettingsSchema>;
 
+// Admin firma oluşturma — firma adı + yetkili kişi + geçici giriş bilgileri
+export const firmCreateSchema = z.object({
+  name: z.string().min(1, 'Firma adı zorunlu'),
+  contactFirstName: z.string().min(1, 'Yetkili adı zorunlu'),
+  contactLastName: z.string().min(1, 'Yetkili soyadı zorunlu'),
+  email: z.string().email('Geçerli bir e-posta girin'),
+  phone: z.string().min(1, 'Telefon zorunlu'),
+  password: z.string().min(8, 'Şifre en az 8 karakter olmalı'),
+});
+
+export type FirmCreateInput = z.infer<typeof firmCreateSchema>;
+
+// Düzenleme — oluşturma ile aynı, geçici şifre alanı yok
+export const firmEditSchema = firmCreateSchema.omit({ password: true });
+
+export type FirmEditInput = z.infer<typeof firmEditSchema>;
+
 export const firmConfigSchema = z.object({
   protocol: z.enum(DEVICE_PROTOCOL_VALUES as [string, ...string[]]).optional(),
   targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [string, ...string[]]).optional(),

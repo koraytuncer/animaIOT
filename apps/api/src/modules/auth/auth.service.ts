@@ -49,6 +49,12 @@ export class AuthService {
     if (!valid)
       throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
 
+    // Firma (company) hesapları kendi /firms/login uç noktasını kullanmalı —
+    // aksi halde bireysel uygulamada çiftliksiz kullanıcı olarak onboarding'e düşerler.
+    if (user.accountType === AccountType.Company) {
+      throw new UnauthorizedException(MESSAGES.auth.error.useFirmaLogin);
+    }
+
     const tokens = await this.refreshTokenService.issueTokenPair(user);
     return { ...tokens, user: this.toProfile(user) };
   }

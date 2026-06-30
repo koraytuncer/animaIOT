@@ -1,14 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
 import {
   FirmaStatus,
   FIRMA_STATUS_VALUES,
   DeviceProtocol,
-  DEVICE_PROTOCOL_VALUES,
   DeviceTargetType,
-  DEVICE_TARGET_TYPE_VALUES,
   FirmwareMode,
-  FIRMWARE_MODE_VALUES,
   UpdatePolicy,
 } from '@repo/types';
 
@@ -54,6 +51,17 @@ export class Firma {
   @Prop({ default: 'TR' })
   country?: string;
 
+  // --- Lokasyon (onboarding wizard'da doldurulur, bireysel çiftlik ile aynı taksonomi) ---
+  @Prop()
+  countryCode?: string;
+
+  @Prop({ type: Types.ObjectId, ref: 'City' })
+  cityId?: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId })
+  districtId?: Types.ObjectId;
+
+  /** @deprecated cityId/districtId kullanın — geriye dönük uyumluluk için kaldı */
   @Prop()
   city?: string;
 

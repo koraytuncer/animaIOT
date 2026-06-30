@@ -53,8 +53,8 @@ export class OtaService {
     if (device.configSource === ConfigSource.Profile && device.configProfileId) {
       const profile = await this.configProfileModel.findById(device.configProfileId);
       if (profile) {
-        updatePolicy = (profile.updatePolicy as UpdatePolicy) ?? updatePolicy;
-        updateChannel = (profile.updateChannel as UpdateChannel) ?? updateChannel;
+        updatePolicy = (profile.updatePolicy) ?? updatePolicy;
+        updateChannel = (profile.updateChannel) ?? updateChannel;
       }
     }
 

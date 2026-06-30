@@ -75,7 +75,7 @@
   "settings": {
     "title": "Hesabım",
     "subtitle": "Şirkət profilinizi tamamlayın və inteqrasiya məlumatlarınızı idarə edin.",
-    "incompleteHint": "Qeydiyyat zamanı yalnız əsas məlumatlar alındı. Zəhmət olmasa vergi, məsul şəxs və faktura ünvanı sahələrini doldurun.",
+    "incompleteHint": "Profilinizi tamamlamaq üçün zəhmət olmasa vergi nömrəsi, vergi idarəsi, şəhər və rayon sahələrini doldurun.",
     "profileSection": "Şirkət Məlumatı",
     "name": "Şirkət Adı",
     "phone": "Telefon",
@@ -109,6 +109,11 @@
     "submit": "Məlumatları Saxla",
     "saving": "Saxlanılır…",
     "preparingDevices": "Cihazlar hazırlanır…",
-    "ready": "Hazır!"
+    "ready": "Hazır!",
+    "validation": {
+      "taxNumberRequired": "Vergi nömrəsi tələb olunur",
+      "taxOfficeRequired": "Vergi idarəsi tələb olunur",
+      "districtRequired": "Rayon seçimi tələb olunur"
+    }
   }
 }

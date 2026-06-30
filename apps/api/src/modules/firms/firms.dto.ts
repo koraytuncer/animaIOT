@@ -2,25 +2,10 @@ import {
   IsEmail,
   IsString,
   IsOptional,
-  MinLength,
   IsUrl,
+  IsMongoId,
 } from 'class-validator';
-
-/** Firma kaydı — minimal: ad, e-posta, telefon, şifre. */
-export class RegisterFirmaDto {
-  @IsString()
-  name: string;
-
-  @IsEmail()
-  email: string;
-
-  @IsString()
-  phone: string;
-
-  @IsString()
-  @MinLength(6)
-  password: string;
-}
+import { MESSAGES } from '../../common/messages';
 
 export class FirmaLoginDto {
   @IsEmail()
@@ -59,6 +44,18 @@ export class UpdateFirmaSettingsDto {
   @IsOptional()
   @IsString()
   country?: string;
+
+  @IsOptional()
+  @IsString()
+  countryCode?: string;
+
+  @IsOptional()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  cityId?: string;
+
+  @IsOptional()
+  @IsMongoId({ message: MESSAGES.common.invalidId })
+  districtId?: string;
 
   @IsOptional()
   @IsString()

@@ -1,16 +1,10 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle, Link2, RefreshCw, Unlink } from 'lucide-react';
+import { CheckCircle, Link2, Unlink } from 'lucide-react';
 import {
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   ConfirmDialog,
   DataTable,
-  Input,
-  Label,
   Skeleton,
   Tabs,
   TabsContent,
@@ -19,7 +13,6 @@ import {
 } from '@repo/ui';
 import { FirmaStatus } from '@repo/types';
 import { DetailPageLayout } from '@/components/common/DetailPageLayout';
-import { FirmConfigTemplateForm } from '../components/FirmConfigTemplateForm';
 import { FirmInfoCard } from '../components/FirmInfoCard';
 import { AssignDevicesSheet } from '../components/AssignDevicesSheet';
 import { createDeviceColumns } from '@/features/devices/components/DeviceColumns';
@@ -30,9 +23,6 @@ import {
   useApproveFirm,
   useAssignDevicesToFirm,
   useFirmDetail,
-  useRegenerateApiKey,
-  useUpdateFirm,
-  useUpdateFirmConfig,
 } from '../hooks/useFirms';
 import { ROUTES } from '@/routes/paths';
 
@@ -41,13 +31,9 @@ export function FirmDetailContainer() {
   const { data, isLoading } = useFirmDetail(id);
   const { data: unassignedDevices = [] } = useUnassignedDevices();
   const approveFirm = useApproveFirm();
-  const regenerateApiKey = useRegenerateApiKey();
-  const updateFirm = useUpdateFirm();
-  const updateConfig = useUpdateFirmConfig();
   const assignDevices = useAssignDevicesToFirm();
   const unassignDevice = useUnassignDeviceFromFirm();
   const [assignOpen, setAssignOpen] = useState(false);
-  const [regenOpen, setRegenOpen] = useState(false);
   const [unassignTarget, setUnassignTarget] = useState<AdminDevice | null>(null);
   const [detailDevice, setDetailDevice] = useState<AdminDevice | null>(null);
   const [bulkUnassign, setBulkUnassign] = useState<{ ids: string[]; clear: () => void } | null>(
@@ -97,8 +83,6 @@ export function FirmDetailContainer() {
       <Tabs defaultValue="devices" className="w-full">
         <TabsList variant="line" className="mb-4">
           <TabsTrigger value="devices">Cihazlar</TabsTrigger>
-          <TabsTrigger value="integration">Entegrasyon</TabsTrigger>
-          <TabsTrigger value="config">Config Şablonu</TabsTrigger>
         </TabsList>
 
         {/* Atanan cihazlar */}
@@ -128,58 +112,6 @@ export function FirmDetailContainer() {
                 Atamayı kaldır
               </Button>
             )}
-          />
-        </TabsContent>
-
-        {/* API & Webhook */}
-        <TabsContent value="integration">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Entegrasyon Anahtarları
-              </CardTitle>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setRegenOpen(true)}
-                disabled={regenerateApiKey.isPending}
-              >
-                <RefreshCw className="h-4 w-4" />
-                Yenile
-              </Button>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label>API Key</Label>
-                <Input readOnly value={firma.apiKey} className="font-mono text-xs" />
-              </div>
-              <div className="space-y-2">
-                <Label>Webhook Secret</Label>
-                <Input readOnly value={firma.webhookSecret} className="font-mono text-xs" />
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="webhookUrl">Webhook URL</Label>
-                <Input
-                  id="webhookUrl"
-                  defaultValue={firma.webhookUrl ?? ''}
-                  placeholder="https://firma.com/webhook"
-                  onBlur={(e) => {
-                    const value = e.target.value.trim();
-                    if (value === (firma.webhookUrl ?? '')) return;
-                    updateFirm.mutate({ id, input: { webhookUrl: value || undefined } });
-                  }}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Cihaz config şablonu */}
-        <TabsContent value="config">
-          <FirmConfigTemplateForm
-            defaults={firma.deviceDefaults}
-            loading={updateConfig.isPending}
-            onSubmit={(input) => updateConfig.mutate({ id, input })}
           />
         </TabsContent>
       </Tabs>
@@ -228,19 +160,6 @@ export function FirmDetailContainer() {
           );
           bulkUnassign.clear();
           setBulkUnassign(null);
-        }}
-      />
-
-      <ConfirmDialog
-        open={regenOpen}
-        onOpenChange={setRegenOpen}
-        title="API anahtarlarını yenile"
-        description="Mevcut anahtarlar geçersiz olur. Firma entegrasyonunu güncellemesi gerekir."
-        destructive
-        confirmLabel="Yenile"
-        onConfirm={() => {
-          regenerateApiKey.mutate(id);
-          setRegenOpen(false);
         }}
       />
 

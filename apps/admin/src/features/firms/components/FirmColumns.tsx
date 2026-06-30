@@ -5,9 +5,10 @@ import { FirmaStatusBadge } from './FirmaStatusBadge';
 
 interface FirmColumnsDeps {
   onDetail: (id: string) => void;
+  onEdit: (firm: FirmaListItem) => void;
 }
 
-export function createFirmColumns({ onDetail }: FirmColumnsDeps): ColumnDef<FirmaListItem>[] {
+export function createFirmColumns({ onDetail, onEdit }: FirmColumnsDeps): ColumnDef<FirmaListItem>[] {
   return [
     {
       accessorKey: 'name',
@@ -33,7 +34,10 @@ export function createFirmColumns({ onDetail }: FirmColumnsDeps): ColumnDef<Firm
       header: 'İşlemler',
       meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => (
-        <TableRowActions onDetail={() => onDetail(row.original._id)} />
+        <TableRowActions
+          onDetail={() => onDetail(row.original._id)}
+          onEdit={() => onEdit(row.original)}
+        />
       ),
     },
   ];

@@ -75,7 +75,7 @@
   "settings": {
     "title": "Mi cuenta",
     "subtitle": "Complete el perfil de su empresa y gestione la integración.",
-    "incompleteHint": "Durante el registro solo se recopilaron datos básicos. Complete el número fiscal, persona de contacto y dirección de facturación.",
+    "incompleteHint": "Para completar su perfil, complete el número fiscal, la oficina fiscal, la ciudad y el distrito.",
     "profileSection": "Información de Empresa",
     "name": "Nombre de la Empresa",
     "phone": "Teléfono",
@@ -109,6 +109,11 @@
     "submit": "Guardar Información",
     "saving": "Guardando…",
     "preparingDevices": "Preparando dispositivos…",
-    "ready": "¡Listo!"
+    "ready": "¡Listo!",
+    "validation": {
+      "taxNumberRequired": "El número fiscal es obligatorio",
+      "taxOfficeRequired": "La oficina fiscal es obligatoria",
+      "districtRequired": "El distrito es obligatorio"
+    }
   }
 }
