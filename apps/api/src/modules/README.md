@@ -88,10 +88,12 @@ firmware/
 
 ```typescript
 @Controller('admin/devices')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @Roles(AccountType.Admin)
 export class AdminDevicesController { … }
 ```
+
+`RolesGuard` global `APP_GUARD` olarak kayıtlıdır (`app.module.ts`) — `@Roles()`/`@MinAdminRole()` metadata'sı yoksa no-op döner, bu yüzden controller'larda ayrıca belirtilmez.
 
 Firma/çiftlik controller'ları modül kökünde veya `controllers/` altında; route prefix domain'e göre (`firms`, `devices`, …).
 

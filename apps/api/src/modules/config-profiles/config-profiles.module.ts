@@ -4,7 +4,6 @@ import { AuthModule } from '../auth/auth.module';
 import { ConfigProfile, ConfigProfileSchema } from './schemas/config-profile.schema';
 import { ConfigProfilesService } from './services/config-profiles.service';
 import { AdminConfigProfilesController } from './controllers/admin-config-profiles.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -14,7 +13,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [AdminConfigProfilesController],
-  providers: [ConfigProfilesService, RolesGuard],
+  providers: [ConfigProfilesService],
   exports: [ConfigProfilesService, MongooseModule],
 })
 export class ConfigProfilesModule {}

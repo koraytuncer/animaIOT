@@ -31,15 +31,15 @@ const TARGET_TYPE_LABELS: Record<string, string> = {
 function RecordStatusIcon({ status }: { status: FirmwareUpdateStatus }) {
   switch (status) {
     case FirmwareUpdateStatus.Success:
-      return <CheckCircle2 className="size-4 text-green-500" />;
+      return <CheckCircle2 className="size-4 text-success" />;
     case FirmwareUpdateStatus.Failed:
-      return <XCircle className="size-4 text-red-500" />;
+      return <XCircle className="size-4 text-destructive" />;
     case FirmwareUpdateStatus.InProgress:
-      return <Loader2 className="size-4 animate-spin text-blue-500" />;
+      return <Loader2 className="size-4 animate-spin text-info" />;
     case FirmwareUpdateStatus.Cancelled:
       return <Ban className="size-4 text-muted-foreground" />;
     default:
-      return <Clock className="size-4 text-amber-500" />;
+      return <Clock className="size-4 text-warning" />;
   }
 }
 
@@ -168,16 +168,16 @@ export function OtaDetailContainer() {
         </div>
         <ProgressBar value={rollout.successCount} max={total} />
         <div className="mt-3 flex items-center gap-4 text-sm">
-          <span className="flex items-center gap-1.5 text-green-600">
+          <span className="flex items-center gap-1.5 text-success">
             <CheckCircle2 className="size-3.5" /> {successCount} başarılı
           </span>
-          <span className="flex items-center gap-1.5 text-red-600">
+          <span className="flex items-center gap-1.5 text-destructive">
             <XCircle className="size-3.5" /> {failed} hata
           </span>
-          <span className="flex items-center gap-1.5 text-blue-600">
+          <span className="flex items-center gap-1.5 text-info">
             <Loader2 className="size-3.5" /> {inProgress} devam ediyor
           </span>
-          <span className="flex items-center gap-1.5 text-amber-600">
+          <span className="flex items-center gap-1.5 text-warning">
             <Clock className="size-3.5" /> {pending} bekliyor
           </span>
         </div>
@@ -213,14 +213,14 @@ function RecordRow({ record }: { record: FirmwareUpdateRecord }) {
           <p className="text-xs text-muted-foreground mt-0.5">
             {record.fromVersion} → {record.toVersion}
             {record.attempt > 1 && (
-              <span className="ml-2 text-amber-500">({record.attempt}. deneme)</span>
+              <span className="ml-2 text-warning">({record.attempt}. deneme)</span>
             )}
           </p>
         </div>
       </div>
       <div className="flex items-center gap-3 text-right">
         {record.errorMessage && (
-          <span className="max-w-40 truncate text-xs text-red-500">{record.errorMessage}</span>
+          <span className="max-w-40 truncate text-xs text-destructive">{record.errorMessage}</span>
         )}
         <span className="text-xs text-muted-foreground whitespace-nowrap">
           {formatDateTime(record.startedAt)}

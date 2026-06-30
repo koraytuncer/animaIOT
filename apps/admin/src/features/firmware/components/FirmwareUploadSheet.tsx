@@ -117,7 +117,6 @@ export function FirmwareUploadSheet({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">Seçilmedi</SelectItem>
                           {HARDWARE_TYPES.map(type => (
                             <SelectItem key={type} value={type}>{type}</SelectItem>
                           ))}

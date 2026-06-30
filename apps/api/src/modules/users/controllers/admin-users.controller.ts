@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { AccountType, AdminRole } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../../common/guards/roles.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { MinAdminRole } from '../../../common/decorators/admin-role.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
@@ -19,7 +18,7 @@ import { UsersService } from '../services/users.service';
 import { CreateAdminUserDto, UpdateAdminUserDto } from '../dto/users.dto';
 
 @Controller('admin/users')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @Roles(AccountType.Admin)
 export class AdminUsersController {
   constructor(private readonly usersService: UsersService) {}

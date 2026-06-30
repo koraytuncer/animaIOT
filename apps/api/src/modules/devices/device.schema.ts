@@ -38,7 +38,7 @@ export interface DeviceMqttConfig {
 
 @Schema({ timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } })
 export class Device {
-  @Prop({ type: Types.ObjectId, ref: 'Farm' })
+  @Prop({ type: Types.ObjectId, ref: 'Farm', index: true })
   farmId?: Types.ObjectId;
 
   @Prop({ required: true, unique: true })
@@ -69,7 +69,7 @@ export class Device {
   @Prop({ type: String, enum: DEVICE_STATUS_VALUES, default: DeviceStatus.Offline })
   status: DeviceStatus;
 
-  @Prop({ type: Types.ObjectId, ref: 'Firma' })
+  @Prop({ type: Types.ObjectId, ref: 'Firma', index: true })
   assignedToFirmId?: Types.ObjectId;
 
   // --- Calisma konfigurasyonu ---

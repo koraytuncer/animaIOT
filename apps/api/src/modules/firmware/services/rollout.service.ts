@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { ClientSession, Connection, Model, Types } from 'mongoose';
 import { ADMIN_FIRMWARE_MESSAGES } from '../../../common/messages';
+import { runInTransaction } from '../../../common/database/transaction.helper';
 import { Device, DeviceDocument } from '../../devices/device.schema';
 import {
   DeviceGroup,
@@ -38,6 +39,7 @@ export class RolloutService {
     private deviceModel: Model<DeviceDocument>,
     @InjectModel(DeviceGroup.name)
     private deviceGroupModel: Model<DeviceGroupDocument>,
+    @InjectConnection() private connection: Connection,
   ) {}
 
   async createRollout(dto: FirmwareRolloutDto) {
@@ -76,33 +78,37 @@ export class RolloutService {
     const due = isRolloutDue(scheduleType, scheduledAt);
     const now = new Date();
 
-    const rollout = await this.firmwareRolloutModel.create({
-      firmwareId: firmware._id,
-      firmwareVersion: firmware.version,
-      rollbackFirmwareId: dto.rollbackFirmwareId
-        ? new Types.ObjectId(dto.rollbackFirmwareId)
-        : undefined,
-      createdBy: dto.createdBy ? new Types.ObjectId(dto.createdBy) : undefined,
-      targetType: resolved.targetType,
-      target: resolved.target,
-      targetFirmIds: dto.targetFirmIds?.map((id) => new Types.ObjectId(id)),
-      targetDeviceIds: dto.targetDeviceIds?.map((id) => new Types.ObjectId(id)),
-      scheduleType,
-      scheduledAt,
-      startedAt: due ? now : undefined,
-      percentage: dto.percentage,
-      totalDevices: eligible.length,
-      status: due ? FirmwareUpdateStatuses.InProgress : FirmwareUpdateStatuses.Pending,
-    });
+    const rollout = await runInTransaction(this.connection, async (session) => {
+      const [created] = await this.firmwareRolloutModel.create(
+        [
+          {
+            firmwareId: firmware._id,
+            firmwareVersion: firmware.version,
+            rollbackFirmwareId: dto.rollbackFirmwareId
+              ? new Types.ObjectId(dto.rollbackFirmwareId)
+              : undefined,
+            createdBy: dto.createdBy ? new Types.ObjectId(dto.createdBy) : undefined,
+            targetType: resolved.targetType,
+            target: resolved.target,
+            targetFirmIds: dto.targetFirmIds?.map((id) => new Types.ObjectId(id)),
+            targetDeviceIds: dto.targetDeviceIds?.map((id) => new Types.ObjectId(id)),
+            scheduleType,
+            scheduledAt,
+            startedAt: due ? now : undefined,
+            percentage: dto.percentage,
+            totalDevices: eligible.length,
+            status: due ? FirmwareUpdateStatuses.InProgress : FirmwareUpdateStatuses.Pending,
+          },
+        ],
+        { session },
+      );
 
-    if (isRolloutDue(scheduleType, scheduledAt) && eligible.length > 0) {
-      try {
-        await this.createPendingUpdateRecords(eligible, firmware, rollout._id);
-      } catch (err) {
-        await this.firmwareRolloutModel.findByIdAndDelete(rollout._id);
-        throw err;
+      if (due && eligible.length > 0) {
+        await this.createPendingUpdateRecords(eligible, firmware, created._id, session);
       }
-    }
+
+      return created;
+    });
 
     return {
       rollout,
@@ -132,6 +138,7 @@ export class RolloutService {
     devices: DeviceDocument[],
     firmware: FirmwareVersionDocument,
     rolloutId: Types.ObjectId,
+    session: ClientSession,
   ) {
     const now = new Date();
     const records = devices.map((device) => {
@@ -154,6 +161,6 @@ export class RolloutService {
       };
     });
 
-    await this.firmwareUpdateRecordModel.insertMany(records);
+    await this.firmwareUpdateRecordModel.insertMany(records, { session });
   }
 }

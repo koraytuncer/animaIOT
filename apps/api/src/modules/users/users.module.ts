@@ -4,7 +4,6 @@ import { AuthModule } from '../auth/auth.module';
 import { User, UserSchema } from '../auth/user.schema';
 import { UsersService } from './services/users.service';
 import { AdminUsersController } from './controllers/admin-users.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -12,7 +11,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [AdminUsersController],
-  providers: [UsersService, RolesGuard],
+  providers: [UsersService],
   exports: [UsersService],
 })
 export class UsersModule {}

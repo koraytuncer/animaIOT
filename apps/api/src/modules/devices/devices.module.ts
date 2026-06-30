@@ -11,7 +11,6 @@ import { FarmsModule } from '../farms/farms.module';
 import { ConfigProfilesModule } from '../config-profiles/config-profiles.module';
 import { Assignment, AssignmentSchema } from '../assignments/assignment.schema';
 import { Animal, AnimalSchema } from '../animals/animal.schema';
-import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthModule } from '../auth/auth.module';
 
 @Module({
@@ -27,7 +26,7 @@ import { AuthModule } from '../auth/auth.module';
     AuthModule,
   ],
   controllers: [DevicesController, AdminDevicesController],
-  providers: [DevicesService, AdminDevicesService, DeviceConfigService, RolesGuard],
+  providers: [DevicesService, AdminDevicesService, DeviceConfigService],
   exports: [DevicesService, DeviceConfigService, MongooseModule],
 })
 export class DevicesModule {}

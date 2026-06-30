@@ -29,7 +29,7 @@
 Renkler `apps/web/src/index.css` icinde CSS custom property olarak tanimli.
 - Tum renkler **oklch** formatinda
 - Primary/secondary/accent/muted hepsi **notr gri tonlari** (chroma = 0)
-- Tek renkli accent: `--destructive` (turuncu-kirmizi, hue ~27)
+- Renkli accent token'lar: `--destructive` (turuncu-kirmizi, hue ~27), `--success` (yesil, hue ~145), `--info` (mavi, hue ~250), `--warning` (amber, hue ~75) — durum gostergeleri (badge, ikon, istatistik karti) icin bunlar kullanilir, hardcoded `text-green-500` vb. yasak
 - Dark modda sidebar-primary **mavi** accent kullanir: `oklch(0.488 0.243 264.376)`
 
 ### Font
@@ -103,7 +103,7 @@ Kod tamamlanmadan once asagidaki kontrol listesi uygulanir:
 
 ### Backend (nestjs-i18n)
 - Konum: `apps/api/src/i18n/<dil>/<namespace>.json`
-- Desteklenen diller: tr, en, az, es, ru
+- Desteklenen diller: tr, en, az, es, ru, de
 - Namespace'ler: common, auth, farms, animals, devices, assignments, validation
 - Kullaniciya donen tum mesajlar `MESSAGES` uzerinden i18n key olarak gider
 - Gercek ceviri `AllExceptionsFilter` ve `TransformInterceptor` tarafindan yapilir

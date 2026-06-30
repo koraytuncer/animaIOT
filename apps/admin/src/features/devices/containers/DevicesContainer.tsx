@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, Trash2, Settings2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
@@ -60,11 +61,18 @@ export function DevicesContainer() {
     deleteDevice.mutate(deleteId, { onSuccess: () => setDeleteId(null) });
   }
 
-  function handleConfirmBulkDelete() {
+  async function handleConfirmBulkDelete() {
     if (!bulkDeleteIds) return;
-    // Seçili cihazları sırayla sil
-    bulkDeleteIds.forEach((id) => deleteDevice.mutate(id));
+    const ids = bulkDeleteIds;
     setBulkDeleteIds(null);
+    const results = await Promise.allSettled(ids.map((id) => deleteDevice.mutateAsync(id)));
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    const succeeded = results.length - failed;
+    if (failed === 0) {
+      toast.success(`${succeeded} cihaz silindi.`);
+    } else {
+      toast.error(`${succeeded} cihaz silindi, ${failed} cihaz silinemedi.`);
+    }
   }
 
   const columns = createDeviceColumns({

@@ -1,6 +1,7 @@
 import { Controller, Post, Get, Patch, Body, UseGuards, Request } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto, UpdateProfileDto } from './auth.dto';
+import { RegisterDto, LoginDto, UpdateProfileDto, RefreshTokenDto } from './auth.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -11,15 +12,31 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.register)
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
   @Post('login')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.login)
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Post('refresh')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ResponseMessage(MESSAGES.auth.success.tokenRefreshed)
+  refresh(@Body() dto: RefreshTokenDto) {
+    return this.authService.refresh(dto.refresh_token);
+  }
+
+  @Post('logout')
+  @UseGuards(JwtAuthGuard)
+  @ResponseMessage(MESSAGES.auth.success.logout)
+  logout(@Body() dto: RefreshTokenDto) {
+    return this.authService.logout(dto.refresh_token);
   }
 
   @Get('me')

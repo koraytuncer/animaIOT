@@ -7,11 +7,13 @@ import { formatDateTime } from '@/lib/date';
 interface AdminUserColumnsDeps {
   onEdit?: (user: AdminUser) => void;
   onDelete?: (id: string) => void;
+  currentUserId?: string;
 }
 
 export function createAdminUserColumns({
   onEdit,
   onDelete,
+  currentUserId,
 }: AdminUserColumnsDeps): ColumnDef<AdminUser>[] {
   return [
     {
@@ -51,12 +53,15 @@ export function createAdminUserColumns({
       id: 'actions',
       header: 'Islemler',
       meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
-      cell: ({ row }) => (
-        <TableRowActions
-          onEdit={onEdit ? () => onEdit(row.original) : undefined}
-          onDelete={onDelete ? () => onDelete(row.original._id) : undefined}
-        />
-      ),
+      cell: ({ row }) => {
+        const isSelf = row.original._id === currentUserId;
+        return (
+          <TableRowActions
+            onEdit={onEdit ? () => onEdit(row.original) : undefined}
+            onDelete={onDelete && !isSelf ? () => onDelete(row.original._id) : undefined}
+          />
+        );
+      },
     },
   ];
 }

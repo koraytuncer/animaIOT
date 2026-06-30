@@ -21,6 +21,7 @@ export interface FirmaProfile {
 
 export interface FirmaLoginResult {
   access_token: string;
+  refresh_token: string;
   firma: FirmaProfile;
 }
 

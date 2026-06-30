@@ -14,5 +14,6 @@ export interface AuthUser {
 
 export interface AuthResult {
   access_token: string;
+  refresh_token: string;
   user: AuthUser;
 }

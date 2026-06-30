@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { usePermission } from '@/hooks/usePermission';
+import { useAuthStore } from '@/store/authStore';
 import { createAdminUserColumns } from '../components/AdminUserColumns';
 import { AdminUserFormSheet } from '../components/AdminUserFormSheet';
 import {
@@ -19,6 +21,7 @@ export function AdminUsersContainer() {
   const updateUser = useUpdateAdminUser();
   const deleteUser = useDeleteAdminUser();
   const { isSuperAdmin } = usePermission();
+  const currentUserId = useAuthStore((s) => s.user?.id);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
@@ -49,10 +52,18 @@ export function AdminUsersContainer() {
     deleteUser.mutate(deleteId, { onSuccess: () => setDeleteId(null) });
   }
 
-  function handleConfirmBulkDelete() {
+  async function handleConfirmBulkDelete() {
     if (!bulkDeleteIds) return;
-    bulkDeleteIds.forEach((id) => deleteUser.mutate(id));
+    const ids = bulkDeleteIds;
     setBulkDeleteIds(null);
+    const results = await Promise.allSettled(ids.map((id) => deleteUser.mutateAsync(id)));
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    const succeeded = results.length - failed;
+    if (failed === 0) {
+      toast.success(`${succeeded} kullanici silindi.`);
+    } else {
+      toast.error(`${succeeded} kullanici silindi, ${failed} kullanici silinemedi.`);
+    }
   }
 
   const columns = createAdminUserColumns({
@@ -63,6 +74,7 @@ export function AdminUsersContainer() {
         }
       : undefined,
     onDelete: isSuperAdmin ? setDeleteId : undefined,
+    currentUserId,
   });
 
   return (
@@ -92,7 +104,14 @@ export function AdminUsersContainer() {
           bulkActions={isSuperAdmin ? (rows) => (
             <Button
               variant="destructive"
-              onClick={() => setBulkDeleteIds(rows.map((r) => r._id))}
+              onClick={() => {
+                const ids = rows.map((r) => r._id).filter((id) => id !== currentUserId);
+                if (ids.length === 0) {
+                  toast.error('Kendi hesabinizi silemezsiniz.');
+                  return;
+                }
+                setBulkDeleteIds(ids);
+              }}
             >
               <Trash2 className="h-4 w-4" /> Sil
             </Button>

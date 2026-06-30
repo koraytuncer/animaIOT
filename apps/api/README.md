@@ -73,4 +73,25 @@ Modül klasör yapısı ve yeni modül kuralları: **[src/modules/README.md](src
 - `common/guards` — JWT, rol kontrolü (`AccountType.Admin`, `AccountType.Company`)
 - `common/messages.ts` — i18n mesaj anahtarları
 - `common/interceptors/transform.interceptor.ts` — standart response zarfı
+- `common/database/transaction.helper.ts` — `runInTransaction()`, birden fazla collection'ı etkileyen yazma işlemleri için
 - `migrations/` — MongoDB veri migrasyonları
+
+## Production Kurulumu
+
+### Replica Set (Transaction desteği için zorunlu)
+
+Mongoose transaction'ları (`session.withTransaction()`) yalnızca bir **replica set**'e bağlı MongoDB'de çalışır — standalone `mongod` üzerinde transaction başlatma denemesi hata fırlatır. Bu proje yerelde tek node'luk MongoDB kullansa da (Atlas/cluster yok, ileride Railway veya kendi sunucuda da yine local mongod), transaction'ların çalışabilmesi için **tek-node replica set**'e geçmek gerekir. Bu, hem geliştirme makinesinde hem her yeni deploy edilen sunucuda **bir kerelik** kurulum adımıdır:
+
+1. Çalışan `mongod` servisini durdurun.
+2. `mongod`'u `--replSet rs0` parametresiyle yeniden başlatın (Windows'ta servis olarak çalışıyorsa servis konfigürasyonuna `--replSet rs0` ekleyin; örn. `mongod.cfg` içine `replication: { replSetName: rs0 }`).
+3. `mongosh` ile bağlanıp **bir kerelik** şunu çalıştırın:
+   ```js
+   rs.initiate()
+   ```
+4. `.env` dosyasında `MONGO_URI`'ye `?replicaSet=rs0` parametresini ekleyin:
+   ```
+   MONGO_URI=mongodb://localhost:27017/livestock?replicaSet=rs0
+   ```
+5. API'yi yeniden başlatın. `rs.status()` ile replica set'in `PRIMARY` durumda olduğunu doğrulayabilirsiniz.
+
+Bu adım atlanırsa API açılışta MongoDB'ye bağlanır ama `RefreshTokenService.rotate`, rollout oluşturma/iptal, atama oluşturma, cihaz silme ve admin kullanıcı silme gibi transaction kullanan işlemler çalışma zamanında hata verir.

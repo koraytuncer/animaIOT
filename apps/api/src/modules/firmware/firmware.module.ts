@@ -13,7 +13,6 @@ import { FirmwareStorageService } from './services/firmware-storage.service';
 import { DeployFirmwareUseCase } from './use-cases/deploy-firmware.use-case';
 import { AdminFirmwareController } from './controllers/admin-firmware.controller';
 import { AuthModule } from '../auth/auth.module';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -26,7 +25,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     ]),
   ],
   controllers: [AdminFirmwareController],
-  providers: [FirmwareService, RolloutService, FirmwareStorageService, DeployFirmwareUseCase, RolesGuard],
+  providers: [FirmwareService, RolloutService, FirmwareStorageService, DeployFirmwareUseCase],
   exports: [FirmwareService, RolloutService, FirmwareStorageService, DeployFirmwareUseCase, MongooseModule],
 })
 export class FirmwareModule {}

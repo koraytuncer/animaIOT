@@ -11,9 +11,9 @@ function formatFileSize(bytes: number): string {
 }
 
 const CHANNEL_STYLE: Record<string, string> = {
-  stable: 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400',
-  beta: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  dev: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
+  stable: 'border-success/30 bg-success/10 text-success',
+  beta: 'border-warning/30 bg-warning/10 text-warning',
+  dev: 'border-info/30 bg-info/10 text-info',
 };
 
 interface FirmwareColumnsDeps {

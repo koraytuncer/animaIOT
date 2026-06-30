@@ -5,7 +5,6 @@ import { Ticket, TicketSchema } from './ticket.schema';
 import { TicketsService } from './tickets.service';
 import { TicketsController } from './tickets.controller';
 import { AdminTicketsController } from './controllers/admin-tickets.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -13,7 +12,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [TicketsController, AdminTicketsController],
-  providers: [TicketsService, RolesGuard],
+  providers: [TicketsService],
   exports: [TicketsService],
 })
 export class TicketsModule {}

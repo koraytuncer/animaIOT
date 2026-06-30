@@ -4,7 +4,6 @@ import { AuthModule } from '../auth/auth.module';
 import { AuditLog, AuditLogSchema } from './schemas/audit-log.schema';
 import { AuditLogsService } from './services/audit-logs.service';
 import { AdminAuditLogsController } from './controllers/admin-audit-logs.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -12,7 +11,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [AdminAuditLogsController],
-  providers: [AuditLogsService, RolesGuard],
+  providers: [AuditLogsService],
   exports: [AuditLogsService, MongooseModule],
 })
 export class AuditLogsModule {}

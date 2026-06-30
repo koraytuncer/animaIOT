@@ -8,6 +8,7 @@
   "error": {
     "notFound": "Cihaz tapılmadı",
     "hasActiveAssignment": "Təyinatı olan cihaz silinə bilməz; əvvəlcə təyinatı ləğv edin",
-    "notAssignedToFirm": "Cihaz heç bir şirkətə təyin edilməyib"
+    "notAssignedToFirm": "Cihaz heç bir şirkətə təyin edilməyib",
+    "configProfileNotFound": "Profil tapılmadı"
   }
 }

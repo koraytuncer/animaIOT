@@ -10,7 +10,8 @@
       "fileRequired": "Firmware file is required",
       "invalidFileType": "Invalid file type. Only .bin, .hex and .fw files are accepted",
       "duplicateVersion": "This version already exists for the hardware type",
-      "invalidSchedule": "Invalid rollout schedule"
+      "invalidSchedule": "Invalid rollout schedule",
+      "rolloutNotFound": "Rollout not found"
     }
   },
   "users": {

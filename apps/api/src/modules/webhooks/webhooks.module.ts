@@ -5,7 +5,6 @@ import { Webhook, WebhookSchema } from './schemas/webhook.schema';
 import { WebhookDelivery, WebhookDeliverySchema } from './schemas/webhook-delivery.schema';
 import { WebhooksService } from './services/webhooks.service';
 import { AdminWebhooksController } from './controllers/admin-webhooks.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -16,7 +15,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [AdminWebhooksController],
-  providers: [WebhooksService, RolesGuard],
+  providers: [WebhooksService],
   exports: [WebhooksService, MongooseModule],
 })
 export class WebhooksModule {}

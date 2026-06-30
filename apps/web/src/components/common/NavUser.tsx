@@ -44,9 +44,9 @@ export function NavUser() {
   const name = `${user.firstName} ${user.lastName}`;
   const label = initials(name);
 
-  function handleLogout() {
+  async function handleLogout() {
     clearActiveFarm();
-    logout();
+    await logout();
     navigate('/login', { replace: true });
   }
 

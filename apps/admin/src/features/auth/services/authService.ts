@@ -18,4 +18,8 @@ export const authService = {
     toast.success('Giriş başarılı');
     return data;
   },
+
+  logout: async (refreshToken: string): Promise<void> => {
+    await http.post('/auth/logout', { refresh_token: refreshToken }, { skipSuccessToast: true });
+  },
 };

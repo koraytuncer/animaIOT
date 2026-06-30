@@ -1,7 +1,6 @@
 import { Controller, Get, Put, Post, Body, UseGuards } from '@nestjs/common';
 import { AccountType } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../../common/guards/roles.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../../common/messages';
@@ -9,7 +8,7 @@ import { SystemSettingsService } from '../services/system-settings.service';
 import { UpdateSystemSettingsDto, UpdateSmtpSettingsDto } from '../dto/system-settings.dto';
 
 @Controller('admin/settings')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @Roles(AccountType.Admin)
 export class AdminSettingsController {
   constructor(private readonly systemSettingsService: SystemSettingsService) {}

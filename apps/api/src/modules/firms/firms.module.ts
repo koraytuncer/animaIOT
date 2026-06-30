@@ -8,7 +8,6 @@ import { FirmsService } from './firms.service';
 import { AdminFirmsService } from './services/admin-firms.service';
 import { FirmsController } from './firms.controller';
 import { AdminFirmsController } from './controllers/admin-firms.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -20,7 +19,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [FirmsController, AdminFirmsController],
-  providers: [FirmsService, AdminFirmsService, RolesGuard],
+  providers: [FirmsService, AdminFirmsService],
   exports: [FirmsService, AdminFirmsService],
 })
 export class FirmsModule {}

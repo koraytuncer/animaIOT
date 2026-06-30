@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import {
   I18nModule,
   AcceptLanguageResolver,
@@ -8,6 +10,7 @@ import {
   QueryResolver,
 } from 'nestjs-i18n';
 import * as path from 'path';
+import { RolesGuard } from './common/guards/roles.guard';
 import { AuthModule } from './modules/auth/auth.module';
 import { FarmsModule } from './modules/farms/farms.module';
 import { AnimalsModule } from './modules/animals/animals.module';
@@ -31,6 +34,7 @@ import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     I18nModule.forRoot({
       fallbackLanguage: 'tr',
       loaderOptions: {
@@ -68,6 +72,10 @@ import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
     SystemSettingsModule,
     IotGatewaysModule,
     AlarmRulesModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AppModule {}

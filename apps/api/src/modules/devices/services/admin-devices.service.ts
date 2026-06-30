@@ -1,12 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model, Types } from 'mongoose';
 import { Device, DeviceDocument } from '../device.schema';
 import { Animal, AnimalDocument } from '../../animals/animal.schema';
 import { Assignment, AssignmentDocument } from '../../assignments/assignment.schema';
 import { MESSAGES } from '../../../common/messages';
 import { DeviceConfigService } from './device-config.service';
 import { generateDeviceSecret } from '../utils/device-secret.util';
+import { runInTransaction } from '../../../common/database/transaction.helper';
 import {
   AdminBulkCreateDeviceDto,
   AdminCreateDeviceDto,
@@ -24,6 +25,7 @@ export class AdminDevicesService {
     @InjectModel(Animal.name) private animalModel: Model<AnimalDocument>,
     @InjectModel(Assignment.name)
     private assignmentModel: Model<AssignmentDocument>,
+    @InjectConnection() private connection: Connection,
     private readonly deviceConfigService: DeviceConfigService,
   ) {}
 
@@ -126,8 +128,19 @@ export class AdminDevicesService {
   }
 
   async removeDevice(id: string) {
-    const device = await this.deviceModel.findByIdAndDelete(id);
-    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    await runInTransaction(this.connection, async (session) => {
+      const device = await this.deviceModel.findById(id).session(session);
+      if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+
+      const activeAssignment = await this.assignmentModel
+        .findOne({ deviceId: device._id, endDate: null })
+        .session(session);
+      if (activeAssignment) {
+        throw new ConflictException(MESSAGES.devices.error.hasActiveAssignment);
+      }
+
+      await this.deviceModel.findByIdAndDelete(id, { session });
+    });
   }
 
   async updateConfig(id: string, dto: DeviceConfigDto) {

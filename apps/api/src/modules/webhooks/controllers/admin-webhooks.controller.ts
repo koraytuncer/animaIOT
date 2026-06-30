@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { AccountType } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../../common/guards/roles.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../../common/messages';
@@ -18,7 +17,7 @@ import { WebhooksService } from '../services/webhooks.service';
 import { CreateWebhookDto, UpdateWebhookDto } from '../dto/webhooks.dto';
 
 @Controller('admin/webhooks')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @Roles(AccountType.Admin)
 export class AdminWebhooksController {
   constructor(private readonly webhooksService: WebhooksService) {}

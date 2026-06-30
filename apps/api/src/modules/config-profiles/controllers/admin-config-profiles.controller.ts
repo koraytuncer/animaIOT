@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { AccountType } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../../common/guards/roles.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../../common/messages';
@@ -18,7 +17,7 @@ import { ConfigProfilesService } from '../services/config-profiles.service';
 import { CreateConfigProfileDto, UpdateConfigProfileDto } from '../dto/config-profile.dto';
 
 @Controller('admin/config-profiles')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @Roles(AccountType.Admin)
 export class AdminConfigProfilesController {
   constructor(private readonly configProfilesService: ConfigProfilesService) {}

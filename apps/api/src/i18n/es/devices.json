@@ -8,6 +8,7 @@
   "error": {
     "notFound": "Dispositivo no encontrado",
     "hasActiveAssignment": "No se puede eliminar un dispositivo con asignación activa; elimine la asignación primero",
-    "notAssignedToFirm": "El dispositivo no está asignado a una empresa"
+    "notAssignedToFirm": "El dispositivo no está asignado a una empresa",
+    "configProfileNotFound": "Perfil no encontrado"
   }
 }

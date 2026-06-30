@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -116,6 +116,11 @@ export function OtaContainer() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [prefillFirmwareId, setPrefillFirmwareId] = useState<string | undefined>();
   const [lastResult, setLastResult] = useState<{ targeted: number; eligible: number; skipped: number } | null>(null);
+  const closeWizardTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    return () => clearTimeout(closeWizardTimeoutRef.current);
+  }, []);
 
   const { data: firmwares = [], isError: firmwareError } = useFirmwareList();
   const { data: rollouts = [], isError: rolloutError } = useRolloutList();
@@ -143,7 +148,8 @@ export function OtaContainer() {
       onSuccess: (result) => {
         setLastResult(result);
         toast.success(`Rollout başlatıldı — ${result.eligible} uyumlu cihaz`);
-        setTimeout(() => {
+        clearTimeout(closeWizardTimeoutRef.current);
+        closeWizardTimeoutRef.current = setTimeout(() => {
           setWizardOpen(false);
           setLastResult(null);
           setPrefillFirmwareId(undefined);
@@ -203,19 +209,19 @@ export function OtaContainer() {
           icon={Loader2}
           label="Aktif Rollout"
           value={activeCount}
-          iconClass="text-blue-500"
+          iconClass="text-info"
         />
         <StatCard
           icon={CheckCircle2}
           label="Başarılı"
           value={rollouts.filter(r => r.status === FirmwareUpdateStatus.Success).length}
-          iconClass="text-green-500"
+          iconClass="text-success"
         />
         <StatCard
           icon={XCircle}
           label="Hata"
           value={rollouts.filter(r => r.status === FirmwareUpdateStatus.Failed).length}
-          iconClass="text-red-500"
+          iconClass="text-destructive"
         />
       </div>
 

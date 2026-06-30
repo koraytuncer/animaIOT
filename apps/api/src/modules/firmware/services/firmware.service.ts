@@ -4,8 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model } from 'mongoose';
 import { createHash } from 'crypto';
 import { extname } from 'path';
 import { UpdateChannel } from '@repo/types';
@@ -18,6 +18,8 @@ import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-ve
 import { FirmwareRollout, FirmwareRolloutDocument } from '../schemas/firmware-rollout.schema';
 import { FirmwareUpdateRecord, FirmwareUpdateRecordDocument } from '../schemas/firmware-update-record.schema';
 import { FirmwareUploadDto } from '../dto/firmware.dto';
+import { FirmwareUpdateStatuses } from '../schemas/firmware-rollout.constants';
+import { runInTransaction } from '../../../common/database/transaction.helper';
 
 @Injectable()
 export class FirmwareService {
@@ -30,6 +32,7 @@ export class FirmwareService {
     private firmwareUpdateRecordModel: Model<FirmwareUpdateRecordDocument>,
     @InjectModel(Device.name)
     private deviceModel: Model<DeviceDocument>,
+    @InjectConnection() private connection: Connection,
     private readonly firmwareStorage: FirmwareStorageService,
   ) {}
 
@@ -153,7 +156,7 @@ export class FirmwareService {
   async getRolloutDetail(rolloutId: string) {
     const rollout = await this.firmwareRolloutModel.findById(rolloutId);
     if (!rollout) {
-      throw new NotFoundException('Rollout bulunamadı');
+      throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.rolloutNotFound);
     }
 
     const records = await this.firmwareUpdateRecordModel
@@ -166,18 +169,24 @@ export class FirmwareService {
   async cancelRollout(rolloutId: string) {
     const rollout = await this.firmwareRolloutModel.findById(rolloutId);
     if (!rollout) {
-      throw new NotFoundException('Rollout bulunamadı');
+      throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.rolloutNotFound);
     }
 
-    rollout.status = 'cancelled';
-    rollout.cancelledAt = new Date();
-    await rollout.save();
+    await runInTransaction(this.connection, async (session) => {
+      rollout.status = FirmwareUpdateStatuses.Cancelled;
+      rollout.cancelledAt = new Date();
+      await rollout.save({ session });
 
-    // Pending kayıtları da iptal et
-    await this.firmwareUpdateRecordModel.updateMany(
-      { rolloutId: rollout._id, status: { $in: ['pending', 'in_progress'] } },
-      { $set: { status: 'cancelled' } },
-    );
+      // Pending kayıtları da iptal et
+      await this.firmwareUpdateRecordModel.updateMany(
+        {
+          rolloutId: rollout._id,
+          status: { $in: [FirmwareUpdateStatuses.Pending, FirmwareUpdateStatuses.InProgress] },
+        },
+        { $set: { status: FirmwareUpdateStatuses.Cancelled } },
+        { session },
+      );
+    });
 
     return { ok: true };
   }

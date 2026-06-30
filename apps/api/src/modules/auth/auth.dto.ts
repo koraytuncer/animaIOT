@@ -36,6 +36,11 @@ export class LoginDto {
   password: string;
 }
 
+export class RefreshTokenDto {
+  @IsString()
+  refresh_token: string;
+}
+
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()

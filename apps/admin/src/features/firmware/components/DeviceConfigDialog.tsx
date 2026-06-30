@@ -32,6 +32,7 @@ import {
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -483,6 +484,8 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
   const [showSaveProfileForm, setShowSaveProfileForm] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
   const [newProfileDesc, setNewProfileDesc] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingPayload, setPendingPayload] = useState<BulkDeviceConfigInput | null>(null);
 
   // ── Config formu ──
   const form = useForm<ConfigFormValues>({
@@ -644,11 +647,18 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
       applyMode: selectedProfileId === 'manual' ? undefined : applyMode,
     };
 
-    console.log('Bulk Config Payload:', payload);
+    setPendingPayload(payload);
+    setConfirmOpen(true);
+  }
 
-    bulkUpdate.mutate(payload, {
+  function handleConfirmedApply() {
+    if (!pendingPayload) return;
+    setConfirmOpen(false);
+
+    bulkUpdate.mutate(pendingPayload, {
       onSuccess: (res) => {
         toast.success(`${res.updated} cihaz başarıyla güncellendi.`);
+        setPendingPayload(null);
         handleOpenChange(false);
       },
     });
@@ -835,6 +845,15 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
           </form>
         </Form>
       </DialogContent>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Toplu konfigürasyon uygula"
+        description={`${pendingPayload?.deviceIds.length ?? 0} cihaza konfigürasyon değişiklikleri uygulanacak. Bu işlem geri alınamaz.`}
+        confirmLabel="Uygula"
+        destructive
+        onConfirm={handleConfirmedApply}
+      />
     </Dialog>
   );
 }

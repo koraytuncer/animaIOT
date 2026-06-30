@@ -6,7 +6,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { JwtService } from '@nestjs/jwt';
 import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
@@ -20,6 +19,7 @@ import {
   generateTelemetry,
   generateTelemetryHistory,
 } from '../../common/mock-telemetry';
+import { RefreshTokenService } from '../auth/refresh-token.service';
 
 @Injectable()
 export class FirmsService {
@@ -27,7 +27,7 @@ export class FirmsService {
     @InjectModel(Firma.name) private firmaModel: Model<FirmaDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
-    private jwtService: JwtService,
+    private refreshTokenService: RefreshTokenService,
   ) {}
 
   /** Firma kaydı: Firma(pending) + bağlı company User. Token DÖNMEZ. */
@@ -85,16 +85,8 @@ export class FirmsService {
       throw new ForbiddenException(MESSAGES.firms.error.suspended);
     }
 
-    const payload = {
-      sub: user._id.toString(),
-      email: user.email,
-      accountType: AccountType.Company,
-      firmaId: firma._id.toString(),
-    };
-    return {
-      access_token: this.jwtService.sign(payload),
-      firma: this.toProfile(firma),
-    };
+    const tokens = await this.refreshTokenService.issueTokenPair(user);
+    return { ...tokens, firma: this.toProfile(firma) };
   }
 
   async getMe(firmaId: string) {

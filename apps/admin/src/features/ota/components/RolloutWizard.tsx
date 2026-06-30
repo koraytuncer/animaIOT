@@ -550,8 +550,8 @@ export function RolloutWizard({
                 </div>
 
                 {lastResult && (
-                  <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-3">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">✓ Rollout oluşturuldu</p>
+                  <div className="rounded-lg border border-success/30 bg-success/10 p-3">
+                    <p className="text-sm font-medium text-success">✓ Rollout oluşturuldu</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {lastResult.targeted} hedef, {lastResult.eligible} uyumlu, {lastResult.skipped} atlandı
                     </p>

@@ -4,19 +4,19 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { JwtService } from '@nestjs/jwt';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { AccountType } from '@repo/types';
 import { User, UserDocument } from './user.schema';
 import { RegisterDto, LoginDto, UpdateProfileDto } from './auth.dto';
 import { MESSAGES } from '../../common/messages';
+import { RefreshTokenService } from './refresh-token.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
-    private jwtService: JwtService,
+    private refreshTokenService: RefreshTokenService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -36,7 +36,8 @@ export class AuthService {
       passwordHash,
     });
 
-    return this.signToken(user);
+    const tokens = await this.refreshTokenService.issueTokenPair(user);
+    return { ...tokens, user: this.toProfile(user) };
   }
 
   async login(dto: LoginDto) {
@@ -48,7 +49,16 @@ export class AuthService {
     if (!valid)
       throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
 
-    return this.signToken(user);
+    const tokens = await this.refreshTokenService.issueTokenPair(user);
+    return { ...tokens, user: this.toProfile(user) };
+  }
+
+  async refresh(rawRefreshToken: string) {
+    return this.refreshTokenService.rotate(rawRefreshToken);
+  }
+
+  async logout(rawRefreshToken: string) {
+    await this.refreshTokenService.revoke(rawRefreshToken);
   }
 
   async getProfile(userId: string) {
@@ -76,22 +86,6 @@ export class AuthService {
       accountType,
       firmaId: user.firmaId?.toString(),
       role: user.role,
-    };
-  }
-
-  private signToken(user: UserDocument) {
-    const accountType = user.accountType ?? AccountType.Individual;
-    const firmaId = user.firmaId?.toString();
-    const payload = {
-      sub: user._id.toString(),
-      email: user.email,
-      accountType,
-      firmaId,
-      role: user.role,
-    };
-    return {
-      access_token: this.jwtService.sign(payload),
-      user: this.toProfile(user),
     };
   }
 }

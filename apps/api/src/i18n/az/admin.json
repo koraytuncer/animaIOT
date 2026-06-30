@@ -10,7 +10,8 @@
       "fileRequired": "Firmware faylı mütləqdir",
       "invalidFileType": "Yanlış fayl növü. Yalnız .bin, .hex və .fw faylları qəbul edilir",
       "duplicateVersion": "Bu avadanlıq tipi üçün eyni versiya artıq mövcuddur",
-      "invalidSchedule": "Yanlış rollout cədvəli"
+      "invalidSchedule": "Yanlış rollout cədvəli",
+      "rolloutNotFound": "Rollout tapılmadı"
     }
   },
   "users": {

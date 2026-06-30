@@ -5,7 +5,6 @@ import { Device, DeviceSchema } from '../devices/device.schema';
 import { Gateway, GatewaySchema } from './schemas/gateway.schema';
 import { GatewaysService } from './services/gateways.service';
 import { AdminGatewaysController } from './controllers/admin-gateways.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -16,7 +15,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [AdminGatewaysController],
-  providers: [GatewaysService, RolesGuard],
+  providers: [GatewaysService],
   exports: [GatewaysService, MongooseModule],
 })
 export class IotGatewaysModule {}

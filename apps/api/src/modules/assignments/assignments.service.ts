@@ -4,19 +4,21 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model, Types } from 'mongoose';
 import { Assignment, AssignmentDocument } from './assignment.schema';
 import { CreateAssignmentDto } from './assignments.dto';
 import { AnimalsService } from '../animals/animals.service';
 import { DevicesService } from '../devices/devices.service';
 import { MESSAGES } from '../../common/messages';
+import { runInTransaction } from '../../common/database/transaction.helper';
 
 @Injectable()
 export class AssignmentsService {
   constructor(
     @InjectModel(Assignment.name)
     private assignmentModel: Model<AssignmentDocument>,
+    @InjectConnection() private connection: Connection,
     private animalsService: AnimalsService,
     private devicesService: DevicesService,
   ) {}
@@ -70,17 +72,28 @@ export class AssignmentsService {
       );
     }
 
-    // Hayvanın mevcut aktif atamasını kapat
-    await this.assignmentModel.updateMany(
-      { animalId, endDate: null },
-      { endDate: new Date() },
-    );
+    try {
+      return await runInTransaction(this.connection, async (session) => {
+        // Hayvanın mevcut aktif atamasını kapat
+        await this.assignmentModel.updateMany(
+          { animalId, endDate: null },
+          { endDate: new Date() },
+          { session },
+        );
 
-    return this.assignmentModel.create({
-      animalId,
-      deviceId,
-      startDate: new Date(),
-    });
+        const [created] = await this.assignmentModel.create(
+          [{ animalId, deviceId, startDate: new Date() }],
+          { session },
+        );
+        return created;
+      });
+    } catch (error) {
+      // Partial unique index (deviceId, endDate: null) — paralel istekte yarışı kaybeden taraf.
+      if ((error as { code?: number }).code === 11000) {
+        throw new ConflictException(MESSAGES.assignments.error.deviceBusy);
+      }
+      throw error;
+    }
   }
 
   async endAssignment(id: string, userId: string) {

@@ -5,7 +5,6 @@ import { SystemSettings, SystemSettingsSchema } from './schemas/system-settings.
 import { SmtpSettings, SmtpSettingsSchema } from './schemas/smtp-settings.schema';
 import { SystemSettingsService } from './services/system-settings.service';
 import { AdminSettingsController } from './controllers/admin-settings.controller';
-import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -16,7 +15,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
     AuthModule,
   ],
   controllers: [AdminSettingsController],
-  providers: [SystemSettingsService, RolesGuard],
+  providers: [SystemSettingsService],
   exports: [SystemSettingsService, MongooseModule],
 })
 export class SystemSettingsModule {}

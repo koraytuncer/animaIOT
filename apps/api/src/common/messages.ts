@@ -24,6 +24,7 @@ export type FirmwareMessageMap = {
     invalidFileType: MessageKey;
     duplicateVersion: MessageKey;
     invalidSchedule: MessageKey;
+    rolloutNotFound: MessageKey;
   };
 };
 
@@ -40,6 +41,7 @@ export const ADMIN_FIRMWARE_MESSAGES: FirmwareMessageMap = {
     invalidFileType: 'admin.firmware.error.invalidFileType',
     duplicateVersion: 'admin.firmware.error.duplicateVersion',
     invalidSchedule: 'admin.firmware.error.invalidSchedule',
+    rolloutNotFound: 'admin.firmware.error.rolloutNotFound',
   },
 };
 
@@ -112,10 +114,14 @@ export const MESSAGES = {
       register: 'auth.success.register',
       login: 'auth.success.login',
       profileUpdated: 'auth.success.profileUpdated',
+      tokenRefreshed: 'auth.success.tokenRefreshed',
+      logout: 'auth.success.logout',
     },
     error: {
       emailInUse: 'auth.error.emailInUse',
       invalidCredentials: 'auth.error.invalidCredentials',
+      invalidRefreshToken: 'auth.error.invalidRefreshToken',
+      refreshTokenReused: 'auth.error.refreshTokenReused',
     },
   },
   farms: {
@@ -157,6 +163,7 @@ export const MESSAGES = {
       notFound: 'devices.error.notFound',
       hasActiveAssignment: 'devices.error.hasActiveAssignment',
       notAssignedToFirm: 'devices.error.notAssignedToFirm',
+      configProfileNotFound: 'devices.error.configProfileNotFound',
     },
   },
   assignments: {

@@ -3,18 +3,22 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { AccountType } from '@repo/types';
 import { User, UserDocument } from '../../auth/user.schema';
 import { CreateAdminUserDto, UpdateAdminUserDto } from '../dto/users.dto';
 import { MESSAGES } from '../../../common/messages';
+import { RefreshTokenService } from '../../auth/refresh-token.service';
+import { runInTransaction } from '../../../common/database/transaction.helper';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectConnection() private connection: Connection,
+    private refreshTokenService: RefreshTokenService,
   ) {}
 
   async listAdminUsers() {
@@ -77,13 +81,17 @@ export class UsersService {
   }
 
   async removeAdminUser(id: string) {
-    const user = await this.userModel.findOneAndDelete({
-      _id: id,
-      accountType: AccountType.Admin,
-    });
+    await runInTransaction(this.connection, async (session) => {
+      const user = await this.userModel.findOneAndDelete(
+        { _id: id, accountType: AccountType.Admin },
+        { session },
+      );
 
-    if (!user) {
-      throw new NotFoundException(MESSAGES.admin.users.error.notFound);
-    }
+      if (!user) {
+        throw new NotFoundException(MESSAGES.admin.users.error.notFound);
+      }
+
+      await this.refreshTokenService.revokeAllForUser(id, session);
+    });
   }
 }

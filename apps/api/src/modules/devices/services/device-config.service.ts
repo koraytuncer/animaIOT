@@ -76,7 +76,7 @@ export class DeviceConfigService {
       if (applyMode === ConfigApplyMode.Snapshot) {
         const profile = await this.configProfileModel.findById(dto.configProfileId);
         if (!profile) {
-          throw new NotFoundException('Profil bulunamadı');
+          throw new NotFoundException(MESSAGES.devices.error.configProfileNotFound);
         }
         Object.assign(updates, this.profileToRuntime(profile));
         updates.configSource = ConfigSource.Snapshot;

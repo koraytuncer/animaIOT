@@ -40,8 +40,8 @@ export function FirmaNavUser() {
 
   const label = initials(firma.name);
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     navigate(FIRMA_ROUTES.login, { replace: true });
   }
 

@@ -12,4 +12,8 @@ export const authService = {
     const { data } = await http.post<AuthResult>('/auth/register', input);
     return data;
   },
+
+  logout: async (refreshToken: string): Promise<void> => {
+    await http.post('/auth/logout', { refresh_token: refreshToken });
+  },
 };

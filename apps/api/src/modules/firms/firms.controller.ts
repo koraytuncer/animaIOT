@@ -16,7 +16,6 @@ import {
   UpdateFirmaSettingsDto,
 } from './firms.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
@@ -43,14 +42,14 @@ export class FirmsController {
   // --- Company (giriş yapmış firma) ---
 
   @Get('me')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard)
   @Roles(AccountType.Company)
   getMe(@Request() req: AuthenticatedRequest) {
     return this.firmsService.getMe(req.user.firmaId!);
   }
 
   @Put('me/settings')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard)
   @Roles(AccountType.Company)
   @ResponseMessage(MESSAGES.firms.success.settingsUpdated)
   updateSettings(
@@ -61,14 +60,14 @@ export class FirmsController {
   }
 
   @Get('devices')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard)
   @Roles(AccountType.Company)
   getDevices(@Request() req: AuthenticatedRequest) {
     return this.firmsService.getDevices(req.user.firmaId!);
   }
 
   @Get('devices/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard)
   @Roles(AccountType.Company)
   getDeviceDetail(
     @Request() req: AuthenticatedRequest,

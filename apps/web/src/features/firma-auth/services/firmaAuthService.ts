@@ -12,4 +12,8 @@ export const firmaAuthService = {
     const { data } = await firmaHttp.post<FirmaRegisterResult>('/firms/register', input);
     return data;
   },
+
+  logout: async (refreshToken: string): Promise<void> => {
+    await firmaHttp.post('/auth/logout', { refresh_token: refreshToken });
+  },
 };

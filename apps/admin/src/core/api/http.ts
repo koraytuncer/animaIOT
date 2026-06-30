@@ -10,7 +10,8 @@ import { useAuthStore } from '@/store/authStore';
  * - Toast bildirimleri burada merkezîdir: hiçbir sayfa string toast yazmaz.
  *   Mutasyonların (POST/PUT/DELETE/PATCH) başarı mesajı ve tüm hata mesajları
  *   doğrudan API'den gelir.
- * - Token zustand auth store'dan okunur.
+ * - Token zustand auth store'dan okunur. 401'de sessiz refresh denenir;
+ *   başarısız olursa oturum temizlenip /login'e yönlendirilir.
  */
 export const http = axios.create({
   baseURL: '/api',
@@ -28,6 +29,35 @@ http.interceptors.request.use((config) => {
 });
 
 const MUTATING_METHODS = ['post', 'put', 'delete', 'patch'];
+
+interface TokenPair {
+  access_token: string;
+  refresh_token: string;
+}
+
+// Eşzamanlı 401'lerde tek bir refresh isteği paylaşılır.
+let refreshPromise: Promise<string | null> | null = null;
+
+function refreshSession(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
+
+  const refreshToken = useAuthStore.getState().refreshToken;
+  if (!refreshToken) return Promise.resolve(null);
+
+  // Sonsuz interceptor döngüsünü önlemek için düz axios kullanılır (wrapped http değil).
+  refreshPromise = axios
+    .post<ApiResponse<TokenPair>>('/api/auth/refresh', { refresh_token: refreshToken })
+    .then(({ data }) => {
+      useAuthStore.getState().setTokens(data.data.access_token, data.data.refresh_token);
+      return data.data.access_token;
+    })
+    .catch(() => null)
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
+}
 
 http.interceptors.response.use(
   (response: AxiosResponse<ApiResponse<unknown>>) => {
@@ -47,10 +77,24 @@ http.interceptors.response.use(
     (response as AxiosResponse).data = envelope?.data ?? null;
     return response;
   },
-  (error: AxiosError<ApiResponse<unknown>>) => {
+  async (error: AxiosError<ApiResponse<unknown>>) => {
     // React Query iptal ettiğinde veya sayfa değişince abort — toast gösterme.
     if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
       return Promise.reject(error);
+    }
+
+    const originalConfig = error.config;
+    const isRefreshCall = originalConfig?.url?.includes('/auth/refresh');
+    const shouldAttemptRefresh =
+      error.response?.status === 401 && originalConfig && !originalConfig._retry && !isRefreshCall;
+
+    if (shouldAttemptRefresh && originalConfig) {
+      originalConfig._retry = true;
+      const newToken = await refreshSession();
+      if (newToken) {
+        originalConfig.headers.Authorization = `Bearer ${newToken}`;
+        return http(originalConfig);
+      }
     }
 
     if (error.response?.status === 401) {
