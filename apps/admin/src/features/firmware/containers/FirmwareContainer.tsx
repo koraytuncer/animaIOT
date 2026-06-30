@@ -1,4 +1,5 @@
 import { firmwareDetailPath } from '@/routes/paths';
+import { usePermission } from '@/hooks/usePermission';
 import { Button, ConfirmDialog, DataTable, PageHeader } from '@repo/ui';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -14,6 +15,7 @@ export function FirmwareContainer() {
   const { data: firmwares = [], isError } = useFirmwareList();
   const uploadFirmware = useUploadFirmware();
   const deleteFirmware = useDeleteFirmware();
+  const { canManage } = usePermission();
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function FirmwareContainer() {
 
   const columns = createFirmwareColumns({
     onDetail: (fw: FirmwareVersion) => navigate(firmwareDetailPath(fw._id)),
-    onDelete: setDeleteId,
+    onDelete: canManage ? setDeleteId : undefined,
   });
 
   return (
@@ -47,7 +49,11 @@ export function FirmwareContainer() {
           emptyMessage="Henuz firmware kaydi yok."
           searchPlaceholder="Firmware ara..."
           toolbarActions={
-            <Button onClick={() => setUploadOpen(true)}>
+            <Button
+              onClick={() => setUploadOpen(true)}
+              disabled={!canManage}
+              title={!canManage ? 'Bu işlem için yetkiniz yok' : undefined}
+            >
               <Plus className="h-4 w-4" /> Yeni Firmware
             </Button>
           }

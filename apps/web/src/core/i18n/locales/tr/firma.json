@@ -97,7 +97,11 @@
     "telemetryEndpoint": "Telemetri Endpoint",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
-    "readonlyNote": "Bu bilgiler sistem tarafından üretilir, salt okunurdur."
+    "readonlyNote": "Bu bilgiler sistem tarafından üretilir, salt okunurdur.",
+    "validation": {
+      "invalidUrl": "Geçerli bir URL girin (https:// ile başlamalı)",
+      "invalidPhone": "Geçerli bir telefon numarası girin"
+    }
   },
   "onboarding": {
     "title": "Firma Bilgilerini Tamamlayın",

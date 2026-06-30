@@ -1,4 +1,4 @@
-import type { AccountType } from '@repo/types';
+import type { AccountType, AdminRole } from '@repo/types';
 
 /** JwtStrategy.validate() çıktısı — @Request() req.user için. */
 export interface AuthUser {
@@ -7,6 +7,8 @@ export interface AuthUser {
   accountType: AccountType;
   /** Yalnız company hesaplarında dolu. */
   firmaId?: string;
+  /** Yalnız admin hesaplarında dolu. */
+  role?: AdminRole;
 }
 
 export interface AuthenticatedRequest {

@@ -12,7 +12,7 @@ export function FirmaDeviceDetailContainer() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation('firma');
-  const { data, isLoading } = useFirmaDeviceDetail(id);
+  const { data, isLoading, isError } = useFirmaDeviceDetail(id);
 
   if (isLoading) {
     return (
@@ -23,7 +23,13 @@ export function FirmaDeviceDetailContainer() {
       </div>
     );
   }
-  if (!data) return null;
+  if (isError || !data) {
+    return (
+      <div className="p-4 lg:p-6">
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
+      </div>
+    );
+  }
 
   const { device, telemetry, history } = data;
 

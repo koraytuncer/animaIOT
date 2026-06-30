@@ -47,6 +47,10 @@ export class Device {
   @Prop({ unique: true, sparse: true })
   hardwareId?: string;
 
+  /** OTA/telemetri isteklerinde cihaz kimligini dogrulamak icin kullanilan paylasilan sir. */
+  @Prop()
+  deviceSecret?: string;
+
   @Prop()
   hardwareType?: string;
 

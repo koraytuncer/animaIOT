@@ -97,7 +97,11 @@
     "telemetryEndpoint": "Telemetriya Endpoint",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
-    "readonlyNote": "Bu məlumatlar sistem tərəfindən yaradılır və yalnız oxunur."
+    "readonlyNote": "Bu məlumatlar sistem tərəfindən yaradılır və yalnız oxunur.",
+    "validation": {
+      "invalidUrl": "Düzgün bir URL daxil edin (https:// ilə başlamalı)",
+      "invalidPhone": "Düzgün bir telefon nömrəsi daxil edin"
+    }
   },
   "onboarding": {
     "title": "Şirkət Məlumatlarını Tamamlayın",

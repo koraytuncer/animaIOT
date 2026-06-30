@@ -1,6 +1,13 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { DeviceProtocol, DeviceTargetType } from '@repo/types';
+import {
+  DeviceProtocol,
+  DeviceTargetType,
+  UpdatePolicy,
+  UpdateChannel,
+  UPDATE_POLICY_VALUES,
+  UPDATE_CHANNEL_VALUES,
+} from '@repo/types';
 
 export type ConfigProfileDocument = ConfigProfile & Document;
 
@@ -51,11 +58,11 @@ export class ConfigProfile {
   @Prop()
   timeoutSec?: number;
 
-  @Prop({ type: String, enum: ['disabled', 'manual', 'ota', 'force_ota'], default: 'manual' })
-  updatePolicy: string;
+  @Prop({ type: String, enum: UPDATE_POLICY_VALUES, default: UpdatePolicy.Manual })
+  updatePolicy: UpdatePolicy;
 
-  @Prop({ type: String, enum: ['stable', 'beta', 'dev'], default: 'stable' })
-  updateChannel: string;
+  @Prop({ type: String, enum: UPDATE_CHANNEL_VALUES, default: UpdateChannel.Stable })
+  updateChannel: UpdateChannel;
 }
 
 export const ConfigProfileSchema = SchemaFactory.createForClass(ConfigProfile);

@@ -1,8 +1,11 @@
 import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as mqtt from 'mqtt';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { DevicesService } from '../devices/devices.service';
-import { TelemetryService, RawTelemetryPayload } from './telemetry.service';
+import { TelemetryService } from './telemetry.service';
+import { RawTelemetryDto } from './dto/raw-telemetry.dto';
 
 @Injectable()
 export class MqttConsumerService implements OnModuleInit {
@@ -17,8 +20,15 @@ export class MqttConsumerService implements OnModuleInit {
 
   onModuleInit() {
     const url = this.config.get<string>('MQTT_URL', 'mqtt://localhost:1883');
+    const username = this.config.get<string>('MQTT_USERNAME');
+    const password = this.config.get<string>('MQTT_PASSWORD');
+    const tls = this.config.get<string>('MQTT_TLS') === 'true';
 
-    this.client = mqtt.connect(url);
+    this.client = mqtt.connect(url, {
+      ...(username ? { username } : {}),
+      ...(password ? { password } : {}),
+      ...(tls ? { protocol: 'mqtts', rejectUnauthorized: true } : {}),
+    });
 
     this.client.on('connect', () => {
       this.logger.log(`Connected to MQTT broker: ${url}`);
@@ -43,15 +53,22 @@ export class MqttConsumerService implements OnModuleInit {
     const deviceCode = topic.split('/')[1];
     if (!deviceCode) return;
 
-    let payload: RawTelemetryPayload;
+    let raw: unknown;
     try {
-      payload = JSON.parse(message.toString()) as RawTelemetryPayload;
+      raw = JSON.parse(message.toString());
     } catch {
       this.logger.warn(`Invalid JSON on topic ${topic}`);
       return;
     }
 
-    const device = await this.devicesService.findByCodeOrHardwareId(deviceCode);
+    const payload = plainToInstance(RawTelemetryDto, raw);
+    const errors = await validate(payload);
+    if (errors.length > 0) {
+      this.logger.warn(`Invalid telemetry payload on topic ${topic}: ${errors.map((e) => e.property).join(', ')}`);
+      return;
+    }
+
+    const device = await this.devicesService.findByCode(deviceCode);
     if (!device) {
       this.logger.warn(`Unknown device: ${deviceCode}`);
       return;

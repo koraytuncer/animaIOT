@@ -15,7 +15,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { useRolloutDetail, useCancelRollout } from '@/features/firmware/hooks/useFirmware';
-import { RolloutStatusBadge } from '../components/RolloutStatusBadge';
+import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStatusBadge';
 import { formatDateTime } from '@/lib/date';
 import type { FirmwareUpdateRecord } from '@/features/firmware/types/firmwareTypes';
 import { FirmwareUpdateStatus } from '@repo/types';
@@ -104,7 +104,7 @@ export function OtaDetailContainer() {
             <div className="flex items-center gap-2">
               <Rocket className="size-5 text-primary" />
               <h1 className="text-xl font-semibold">OTA Dağıtım Detayı</h1>
-              <RolloutStatusBadge status={rollout.status} />
+              <FirmwareStatusBadge status={rollout.status} />
             </div>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {formatDateTime(rollout.createdAt)}

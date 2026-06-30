@@ -6,6 +6,7 @@ import { Animal, AnimalDocument } from '../../animals/animal.schema';
 import { Assignment, AssignmentDocument } from '../../assignments/assignment.schema';
 import { MESSAGES } from '../../../common/messages';
 import { DeviceConfigService } from './device-config.service';
+import { generateDeviceSecret } from '../utils/device-secret.util';
 import {
   AdminBulkCreateDeviceDto,
   AdminCreateDeviceDto,
@@ -44,6 +45,7 @@ export class AdminDevicesService {
         ? new Types.ObjectId(dto.assignedToFirmId)
         : undefined,
       targetEndpoint: dto.targetEndpoint,
+      deviceSecret: generateDeviceSecret(),
     });
   }
 
@@ -81,6 +83,7 @@ export class AdminDevicesService {
           : undefined,
         hardwareType,
         targetEndpoint,
+        deviceSecret: generateDeviceSecret(),
       });
     }
 

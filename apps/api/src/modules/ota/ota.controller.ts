@@ -17,14 +17,23 @@ export class OtaController {
   @Get('check')
   checkLegacy(
     @Query('deviceCode') deviceCode: string,
+    @Query('deviceSecret') deviceSecret: string,
     @Query('version') version: string,
   ) {
-    return this.otaService.checkLegacy(deviceCode, version);
+    return this.otaService.checkLegacy(deviceCode, deviceSecret, version);
   }
 
   @Get('firmware/:id/download')
-  async downloadFirmware(@Param('id') id: string) {
-    const { stream, fileName, size } = await this.otaService.getFirmwareDownload(id);
+  async downloadFirmware(
+    @Param('id') id: string,
+    @Query('deviceCode') deviceCode: string,
+    @Query('deviceSecret') deviceSecret: string,
+  ) {
+    const { stream, fileName, size } = await this.otaService.getFirmwareDownload(
+      id,
+      deviceCode,
+      deviceSecret,
+    );
     return new StreamableFile(stream, {
       type: 'application/octet-stream',
       disposition: `attachment; filename="${encodeURIComponent(fileName)}"`,
@@ -36,6 +45,7 @@ export class OtaController {
   acknowledgePost(@Body() dto: OtaAckDto) {
     return this.otaService.acknowledgeUpdate(
       dto.deviceCode,
+      dto.deviceSecret,
       dto.version,
       dto.success !== false,
     );
@@ -45,11 +55,13 @@ export class OtaController {
   @Get('ack')
   acknowledgeGet(
     @Query('deviceCode') deviceCode: string,
+    @Query('deviceSecret') deviceSecret: string,
     @Query('version') version: string,
     @Query('success') success?: string,
   ) {
     return this.otaService.acknowledgeUpdate(
       deviceCode,
+      deviceSecret,
       version,
       success !== 'false' && success !== '0',
     );

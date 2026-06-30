@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
-import { AccountType } from '@repo/types';
+import { AccountType, AdminRole } from '@repo/types';
 import type { AuthUser } from '../types/auth.types';
 
 interface JwtPayload {
@@ -10,6 +10,7 @@ interface JwtPayload {
   email: string;
   accountType?: AccountType;
   firmaId?: string;
+  role?: AdminRole;
 }
 
 @Injectable()
@@ -27,6 +28,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: payload.email,
       accountType: payload.accountType ?? AccountType.Individual,
       firmaId: payload.firmaId,
+      role: payload.role,
     };
   }
 }

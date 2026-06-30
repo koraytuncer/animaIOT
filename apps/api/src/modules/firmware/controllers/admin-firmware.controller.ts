@@ -12,10 +12,11 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { AccountType } from '@repo/types';
+import { AccountType, AdminRole } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../common/guards/roles.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
+import { MinAdminRole } from '../../../common/decorators/admin-role.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../../common/messages';
 import { FirmwareService } from '../services/firmware.service';
@@ -55,6 +56,7 @@ export class AdminFirmwareController {
 
   /** Rollout iptal */
   @Post('rollouts/:rolloutId/cancel')
+  @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
   cancelRollout(@Param('rolloutId') rolloutId: string) {
     return this.firmwareService.cancelRollout(rolloutId);
   }
@@ -81,6 +83,7 @@ export class AdminFirmwareController {
 
   @Post()
   @ResponseMessage(MESSAGES.admin.firmware.success.uploaded)
+  @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
   @UseInterceptors(FileInterceptor('file', createFirmwareUploadOptions(getFirmwareMaxBytes())))
   uploadFirmware(
     @Body() dto: FirmwareUploadDto,
@@ -94,12 +97,14 @@ export class AdminFirmwareController {
 
   @Delete(':id')
   @ResponseMessage(MESSAGES.admin.firmware.success.deleted)
+  @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
   removeFirmware(@Param('id') id: string) {
     return this.firmwareService.removeFirmware(id);
   }
 
   @Post(':id/rollout')
   @ResponseMessage(MESSAGES.admin.firmware.success.rolloutCreated)
+  @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
   createRollout(@Param('id') id: string, @Body() dto: FirmwareRolloutDto) {
     return this.deployFirmwareUseCase.execute({ ...dto, firmwareId: id });
   }

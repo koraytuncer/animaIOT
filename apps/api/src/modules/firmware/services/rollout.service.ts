@@ -96,7 +96,12 @@ export class RolloutService {
     });
 
     if (isRolloutDue(scheduleType, scheduledAt) && eligible.length > 0) {
-      await this.createPendingUpdateRecords(eligible, firmware, rollout._id);
+      try {
+        await this.createPendingUpdateRecords(eligible, firmware, rollout._id);
+      } catch (err) {
+        await this.firmwareRolloutModel.findByIdAndDelete(rollout._id);
+        throw err;
+      }
     }
 
     return {

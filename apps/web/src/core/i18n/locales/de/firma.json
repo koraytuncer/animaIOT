@@ -97,7 +97,11 @@
     "telemetryEndpoint": "Telemetrie-Endpunkt",
     "copy": "Kopieren",
     "copied": "Kopiert",
-    "readonlyNote": "Diese Werte werden vom System generiert und sind schreibgeschützt."
+    "readonlyNote": "Diese Werte werden vom System generiert und sind schreibgeschützt.",
+    "validation": {
+      "invalidUrl": "Geben Sie eine gültige URL ein (muss mit https:// beginnen)",
+      "invalidPhone": "Geben Sie eine gültige Telefonnummer ein"
+    }
   },
   "onboarding": {
     "title": "Firmendaten Vervollständigen",

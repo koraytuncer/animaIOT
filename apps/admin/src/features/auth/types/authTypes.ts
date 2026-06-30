@@ -1,4 +1,4 @@
-import type { AccountType } from '@repo/types';
+import type { AccountType, AdminRole } from '@repo/types';
 
 export interface AuthUser {
   id: string;
@@ -9,6 +9,7 @@ export interface AuthUser {
   country?: string;
   language?: string;
   accountType?: AccountType;
+  role?: AdminRole;
 }
 
 export interface AuthResult {

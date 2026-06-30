@@ -8,6 +8,7 @@ import {
 import { devicesService } from '../services/devicesService';
 import { assignmentsService, type CreateAssignmentInput } from '../services/assignmentsService';
 import type { DeviceCreateValues, DeviceUpdateValues } from '../schemas/deviceSchema';
+import { ANIMALS_KEY } from '@/features/animals/hooks/useAnimals';
 
 export const DEVICES_KEY = ['devices'] as const;
 const ACTIVE_ASSIGNMENTS_KEY = ['assignments', 'active'] as const;
@@ -73,7 +74,11 @@ export function useAssignDevice() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateAssignmentInput) => assignmentsService.create(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY });
+      qc.invalidateQueries({ queryKey: DEVICES_KEY });
+      qc.invalidateQueries({ queryKey: ANIMALS_KEY });
+    },
   });
 }
 
@@ -81,6 +86,10 @@ export function useEndAssignment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => assignmentsService.end(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY });
+      qc.invalidateQueries({ queryKey: DEVICES_KEY });
+      qc.invalidateQueries({ queryKey: ANIMALS_KEY });
+    },
   });
 }

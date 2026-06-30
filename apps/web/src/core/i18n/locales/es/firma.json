@@ -97,7 +97,11 @@
     "telemetryEndpoint": "Endpoint de Telemetría",
     "copy": "Copiar",
     "copied": "Copiado",
-    "readonlyNote": "Estos valores los genera el sistema y son de solo lectura."
+    "readonlyNote": "Estos valores los genera el sistema y son de solo lectura.",
+    "validation": {
+      "invalidUrl": "Introduzca una URL válida (debe comenzar con https://)",
+      "invalidPhone": "Introduzca un número de teléfono válido"
+    }
   },
   "onboarding": {
     "title": "Complete la Información",

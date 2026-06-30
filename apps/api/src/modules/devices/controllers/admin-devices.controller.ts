@@ -8,10 +8,11 @@ import {
   Param,
   UseGuards,
 } from '@nestjs/common';
-import { AccountType } from '@repo/types';
+import { AccountType, AdminRole } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../common/guards/roles.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
+import { MinAdminRole } from '../../../common/decorators/admin-role.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../../common/messages';
 import { AdminDevicesService } from '../services/admin-devices.service';
@@ -67,6 +68,7 @@ export class AdminDevicesController {
 
   @Delete(':id')
   @ResponseMessage(MESSAGES.devices.success.deleted)
+  @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
   removeDevice(@Param('id') id: string) {
     return this.adminDevicesService.removeDevice(id);
   }

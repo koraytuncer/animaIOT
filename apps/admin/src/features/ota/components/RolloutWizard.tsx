@@ -23,6 +23,7 @@ import {
   Badge,
   cn,
   Checkbox,
+  ConfirmDialog,
   Table,
   TableBody,
   TableCell,
@@ -52,6 +53,7 @@ import { firmwareRolloutSchema } from '@/features/firmware/schemas/firmwareSchem
 import { useFirms } from '@/features/firms/hooks/useFirms';
 import { useDevices } from '@/features/devices/hooks/useDevices';
 import type { AdminDevice } from '@/features/devices/types/deviceTypes';
+import { usePermission } from '@/hooks/usePermission';
 
 interface RolloutWizardProps {
   open: boolean;
@@ -156,8 +158,10 @@ export function RolloutWizard({
   lastResult,
 }: RolloutWizardProps) {
   const [step, setStep] = useState(1);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const { data: firms = [] } = useFirms();
   const { data: devices = [] } = useDevices();
+  const { canManage } = usePermission();
 
   const form = useForm<FirmwareRolloutInput>({
     resolver: zodResolver(firmwareRolloutSchema),
@@ -189,6 +193,16 @@ export function RolloutWizard({
       form.setError('firmwareId', { message: 'Firmware seçimi zorunlu' });
       return;
     }
+    if (step === 2) {
+      if (watchedTargetType === 'firms' && watchedTargetFirmIds.length === 0) {
+        form.setError('targetFirmIds', { message: 'En az bir firma seçilmeli' });
+        return;
+      }
+      if (watchedTargetType === 'devices' && watchedTargetDeviceIds.length === 0) {
+        form.setError('targetDeviceIds', { message: 'En az bir cihaz seçilmeli' });
+        return;
+      }
+    }
     setStep(s => Math.min(s + 1, 4));
   }
 
@@ -197,6 +211,11 @@ export function RolloutWizard({
   }
 
   function handleFinalSubmit() {
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmedSubmit() {
+    setConfirmOpen(false);
     const values = form.getValues();
     onSubmit(values);
   }
@@ -560,6 +579,8 @@ export function RolloutWizard({
                   type="button"
                   onClick={handleFinalSubmit}
                   loading={loading}
+                  disabled={!canManage}
+                  title={!canManage ? 'Bu işlem için yetkiniz yok' : undefined}
                   className="min-w-28"
                 >
                   <Rocket className="size-4 mr-1" />
@@ -570,6 +591,15 @@ export function RolloutWizard({
           </div>
         </Form>
       </DialogContent>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="OTA dağıtımını başlat"
+        description="Seçilen hedeflere firmware dağıtımı başlatılacak. Bu işlem geri alınamaz."
+        confirmLabel="Dağıtımı Başlat"
+        destructive
+        onConfirm={handleConfirmedSubmit}
+      />
     </Dialog>
   );
 }

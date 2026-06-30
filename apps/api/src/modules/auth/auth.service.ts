@@ -75,6 +75,7 @@ export class AuthService {
       language: user.language,
       accountType,
       firmaId: user.firmaId?.toString(),
+      role: user.role,
     };
   }
 
@@ -86,6 +87,7 @@ export class AuthService {
       email: user.email,
       accountType,
       firmaId,
+      role: user.role,
     };
     return {
       access_token: this.jwtService.sign(payload),

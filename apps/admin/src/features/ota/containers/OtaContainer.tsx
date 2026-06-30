@@ -33,7 +33,7 @@ import {
 } from '@/features/firmware/hooks/useFirmware';
 import { FirmwareUploadSheet } from '@/features/firmware/components/FirmwareUploadSheet';
 import { RolloutWizard } from '../components/RolloutWizard';
-import { RolloutStatusBadge } from '../components/RolloutStatusBadge';
+import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStatusBadge';
 import type { FirmwareRollout, FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
 import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
 import { firmwareDetailPath } from '@/routes/paths';
@@ -58,7 +58,7 @@ function createRolloutColumns({
     {
       accessorKey: 'status',
       header: 'Durum',
-      cell: ({ row }) => <RolloutStatusBadge status={row.original.status} />,
+      cell: ({ row }) => <FirmwareStatusBadge status={row.original.status} />,
     },
     {
       id: 'progress',

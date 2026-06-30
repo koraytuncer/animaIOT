@@ -3,21 +3,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Telemetry, TelemetryDocument } from './telemetry.schema';
 import { AssignmentsService } from '../assignments/assignments.service';
+import { RawTelemetryDto } from './dto/raw-telemetry.dto';
 
-export interface RawTelemetryPayload {
-  batteryLevel: number;
-  animalActivity: number;
-  bodyTemperature: number;
-  heartRate: number;
-  bloodOxygenLevel: number;
-  ruminationActivity: number;
-  coverOpen: boolean;
-  deviceCode: string;
-  deviceIp: string;
-  wifiVersion: string;
-  ssid: string;
-  timestamp: string;
-}
+export type RawTelemetryPayload = RawTelemetryDto;
 
 @Injectable()
 export class TelemetryService {

@@ -9,7 +9,7 @@ import { firmaDeviceDetailPath } from '@/routes/paths';
 export function FirmaDevicesContainer() {
   const { t } = useTranslation('firma');
   const navigate = useNavigate();
-  const { data: devices = [], isLoading } = useFirmaDevices();
+  const { data: devices = [], isLoading, isError } = useFirmaDevices();
 
   const columns = useMemo(
     () =>
@@ -25,6 +25,8 @@ export function FirmaDevicesContainer() {
       <PageHeader title={t('devices.title')} description={t('devices.subtitle')} />
       {isLoading ? (
         <Skeleton className="h-64 w-full" />
+      ) : isError ? (
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
       ) : (
         <DataTable columns={columns} data={devices} emptyMessage={t('devices.noDevices')} />
       )}

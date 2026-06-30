@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import {
@@ -22,6 +22,7 @@ import {
   isFirmwareHardwareCompatible,
   MAX_OTA_ATTEMPTS,
 } from '../firmware/utils/firmware-rollout.helper';
+import { isDeviceSecretValid } from '../devices/utils/device-secret.util';
 import { OtaCheckDto } from './ota.dto';
 
 @Injectable()
@@ -40,7 +41,7 @@ export class OtaService {
   /** Cihaz OTA polling — tek updatePolicy enum ile karar verir. */
   async check(dto: OtaCheckDto) {
     const device = await this.deviceModel.findOne({ deviceCode: dto.deviceCode });
-    if (!device) {
+    if (!device || !isDeviceSecretValid(device.deviceSecret, dto.deviceSecret)) {
       return { update: false };
     }
 
@@ -105,8 +106,8 @@ export class OtaService {
   }
 
   /** @deprecated GET query — POST /ota/check kullanin */
-  async checkLegacy(deviceCode: string, currentVersion: string) {
-    return this.check({ deviceCode, firmwareVersion: currentVersion });
+  async checkLegacy(deviceCode: string, deviceSecret: string, currentVersion: string) {
+    return this.check({ deviceCode, deviceSecret, firmwareVersion: currentVersion });
   }
 
   private async syncDeviceTelemetry(device: DeviceDocument, dto: OtaCheckDto) {
@@ -119,7 +120,12 @@ export class OtaService {
     Object.assign(device, updates);
   }
 
-  async getFirmwareDownload(firmwareId: string) {
+  async getFirmwareDownload(firmwareId: string, deviceCode: string, deviceSecret: string) {
+    const device = await this.deviceModel.findOne({ deviceCode });
+    if (!device || !isDeviceSecretValid(device.deviceSecret, deviceSecret)) {
+      throw new UnauthorizedException();
+    }
+
     const firmware = await this.firmwareVersionModel.findById(firmwareId);
     if (!firmware) {
       throw new NotFoundException('Firmware bulunamadı');
@@ -136,22 +142,23 @@ export class OtaService {
     };
   }
 
-  async acknowledgeUpdate(deviceCode: string, version: string, success: boolean) {
+  async acknowledgeUpdate(deviceCode: string, deviceSecret: string, version: string, success: boolean) {
     const device = await this.deviceModel.findOne({ deviceCode });
-    if (!device) return { ok: false };
-
-    const record = await this.firmwareUpdateRecordModel.findOne({
-      deviceId: device._id,
-      toVersion: version,
-      status: { $in: ACTIVE_UPDATE_STATUSES },
-    });
-
-    if (!record) return { ok: false };
+    if (!device || !isDeviceSecretValid(device.deviceSecret, deviceSecret)) {
+      return { ok: false };
+    }
 
     if (success) {
-      record.status = FirmwareUpdateStatus.Success;
-      record.completedAt = new Date();
-      await record.save();
+      const record = await this.firmwareUpdateRecordModel.findOneAndUpdate(
+        {
+          deviceId: device._id,
+          toVersion: version,
+          status: { $in: ACTIVE_UPDATE_STATUSES },
+        },
+        { status: FirmwareUpdateStatus.Success, completedAt: new Date() },
+        { new: true },
+      );
+      if (!record) return { ok: true };
 
       const firmware = await this.firmwareVersionModel.findById(record.firmwareId);
       device.currentFirmwareVersion = version;
@@ -162,18 +169,36 @@ export class OtaService {
       return { ok: true, attempt: record.attempt };
     }
 
-    record.attempt += 1;
-    if (record.attempt < MAX_OTA_ATTEMPTS) {
-      record.status = FirmwareUpdateStatus.Pending;
-      record.errorMessage = `Attempt ${record.attempt} failed`;
-      await record.save();
-      return { ok: false, retry: true, attempt: record.attempt };
+    const incremented = await this.firmwareUpdateRecordModel.findOneAndUpdate(
+      {
+        deviceId: device._id,
+        toVersion: version,
+        status: { $in: ACTIVE_UPDATE_STATUSES },
+      },
+      { $inc: { attempt: 1 } },
+      { new: true },
+    );
+    if (!incremented) return { ok: false };
+
+    if (incremented.attempt < MAX_OTA_ATTEMPTS) {
+      await this.firmwareUpdateRecordModel.updateOne(
+        { _id: incremented._id, attempt: incremented.attempt },
+        {
+          status: FirmwareUpdateStatus.Pending,
+          errorMessage: `Attempt ${incremented.attempt} failed`,
+        },
+      );
+      return { ok: false, retry: true, attempt: incremented.attempt };
     }
 
-    record.status = FirmwareUpdateStatus.Failed;
-    record.completedAt = new Date();
-    record.errorMessage = `Max attempts (${MAX_OTA_ATTEMPTS}) exceeded`;
-    await record.save();
-    return { ok: false, retry: false, attempt: record.attempt };
+    await this.firmwareUpdateRecordModel.updateOne(
+      { _id: incremented._id, attempt: incremented.attempt },
+      {
+        status: FirmwareUpdateStatus.Failed,
+        completedAt: new Date(),
+        errorMessage: `Max attempts (${MAX_OTA_ATTEMPTS}) exceeded`,
+      },
+    );
+    return { ok: false, retry: false, attempt: incremented.attempt };
   }
 }

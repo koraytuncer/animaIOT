@@ -7,6 +7,9 @@ export class OtaCheckDto {
   deviceCode: string;
 
   @IsString()
+  deviceSecret: string;
+
+  @IsString()
   firmwareVersion: string;
 
   @IsOptional()
@@ -25,6 +28,9 @@ export class OtaCheckDto {
 export class OtaAckDto {
   @IsString()
   deviceCode: string;
+
+  @IsString()
+  deviceSecret: string;
 
   @IsString()
   version: string;

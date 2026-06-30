@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
+import { usePermission } from '@/hooks/usePermission';
 import { createAdminUserColumns } from '../components/AdminUserColumns';
 import { AdminUserFormSheet } from '../components/AdminUserFormSheet';
 import {
@@ -17,6 +18,7 @@ export function AdminUsersContainer() {
   const createUser = useCreateAdminUser();
   const updateUser = useUpdateAdminUser();
   const deleteUser = useDeleteAdminUser();
+  const { isSuperAdmin } = usePermission();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
@@ -54,11 +56,13 @@ export function AdminUsersContainer() {
   }
 
   const columns = createAdminUserColumns({
-    onEdit: (user) => {
-      setEditUser(user);
-      setFormOpen(true);
-    },
-    onDelete: setDeleteId,
+    onEdit: isSuperAdmin
+      ? (user) => {
+          setEditUser(user);
+          setFormOpen(true);
+        }
+      : undefined,
+    onDelete: isSuperAdmin ? setDeleteId : undefined,
   });
 
   return (
@@ -77,18 +81,22 @@ export function AdminUsersContainer() {
           searchPlaceholder="Kullanici ara..."
           enableSelection
           toolbarActions={
-            <Button onClick={() => { setEditUser(null); setFormOpen(true); }}>
+            <Button
+              onClick={() => { setEditUser(null); setFormOpen(true); }}
+              disabled={!isSuperAdmin}
+              title={!isSuperAdmin ? 'Bu işlem için yetkiniz yok' : undefined}
+            >
               <Plus className="h-4 w-4" /> Yeni Kullanici
             </Button>
           }
-          bulkActions={(rows) => (
+          bulkActions={isSuperAdmin ? (rows) => (
             <Button
               variant="destructive"
               onClick={() => setBulkDeleteIds(rows.map((r) => r._id))}
             >
               <Trash2 className="h-4 w-4" /> Sil
             </Button>
-          )}
+          ) : undefined}
         />
       )}
       <AdminUserFormSheet
