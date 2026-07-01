@@ -80,6 +80,8 @@
     "profileSection": "Данные компании",
     "name": "Название компании",
     "phone": "Телефон",
+    "taxSection": "Налоговые данные",
+    "locationSection": "Местоположение",
     "taxNumber": "ИНН",
     "taxOffice": "Налоговая",
     "billingAddress": "Адрес для счетов",

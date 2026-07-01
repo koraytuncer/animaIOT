@@ -80,6 +80,8 @@
     "profileSection": "Company Info",
     "name": "Company Name",
     "phone": "Phone",
+    "taxSection": "Tax Information",
+    "locationSection": "Location",
     "taxNumber": "Tax Number",
     "taxOffice": "Tax Office",
     "billingAddress": "Billing Address",

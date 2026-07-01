@@ -80,6 +80,8 @@
     "profileSection": "Firma Bilgileri",
     "name": "Firma Adı",
     "phone": "Telefon",
+    "taxSection": "Vergi Bilgileri",
+    "locationSection": "Konum",
     "taxNumber": "Vergi No",
     "taxOffice": "Vergi Dairesi",
     "billingAddress": "Fatura Adresi",

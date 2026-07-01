@@ -1,11 +1,6 @@
 import { z } from 'zod';
 import i18n from '@/core/i18n';
 
-const optionalUrl = z
-  .url({ error: () => i18n.t('firma:settings.validation.invalidUrl') })
-  .optional()
-  .or(z.literal(''));
-
 const PHONE_REGEX = /^[+0-9 ()-]{7,20}$/;
 
 export const firmaSettingsSchema = z.object({
@@ -24,9 +19,7 @@ export const firmaSettingsSchema = z.object({
   cityId: z.string().optional(),
   districtId: z.string().optional(),
   city: z.string().optional(),
-  website: optionalUrl,
-  logoUrl: optionalUrl,
-  webhookUrl: optionalUrl,
+  webhookUrl: z.string().optional(),
 });
 
 export type FirmaSettingsInput = z.infer<typeof firmaSettingsSchema>;

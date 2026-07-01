@@ -80,6 +80,8 @@
     "profileSection": "Información de Empresa",
     "name": "Nombre de la Empresa",
     "phone": "Teléfono",
+    "taxSection": "Información Fiscal",
+    "locationSection": "Ubicación",
     "taxNumber": "Número Fiscal",
     "taxOffice": "Oficina Fiscal",
     "billingAddress": "Dirección de Facturación",
