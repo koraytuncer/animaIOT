@@ -8,7 +8,12 @@
   "message": "Сообщение",
   "messagePlaceholder": "Опишите проблему",
   "device": "Устройство",
-  "deviceNone": "Устройство не выбрано",
+  "deviceNone": "Выберите устройство",
+  "deviceRequired": "Пожалуйста, выберите устройство",
+  "typeDevice": "Проблема с устройством",
+  "typeOther": "Другая тема",
+  "deviceTicketSubject": "{{deviceCode}} — Запрос в поддержку",
+  "priorityLabel": "Приоритет",
   "priority": {
     "low": "Низкий",
     "normal": "Обычный",

@@ -8,7 +8,12 @@
   "message": "Mesaj",
   "messagePlaceholder": "Probleminizi izah edin",
   "device": "Cihaz",
-  "deviceNone": "Cihaz seçilməyib",
+  "deviceNone": "Cihaz seçin",
+  "deviceRequired": "Zəhmət olmasa cihaz seçin",
+  "typeDevice": "Cihaz Problemi",
+  "typeOther": "Digər Mövzu",
+  "deviceTicketSubject": "{{deviceCode}} — Dəstək Sorğusu",
+  "priorityLabel": "Prioritet",
   "priority": {
     "low": "Aşağı",
     "normal": "Normal",

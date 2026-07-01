@@ -38,7 +38,8 @@
     },
     "pendingTitle": "Qeydiyyat Qəbul Edildi",
     "pendingMessage": "Şirkət hesabınız admin təsdiqini gözləyir. Təsdiqləndikdən sonra daxil ola bilərsiniz.",
-    "backToLogin": "Girişə qayıt"
+    "backToLogin": "Girişə qayıt",
+    "userLoginLink": "Fərdi istifadəçi girişi"
   },
   "devices": {
     "title": "Cihazlar",

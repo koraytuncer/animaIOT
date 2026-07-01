@@ -8,7 +8,12 @@
   "message": "Mesaj",
   "messagePlaceholder": "Sorununuzu açıklayın",
   "device": "Cihaz",
-  "deviceNone": "Cihaz seçilmedi",
+  "deviceNone": "Cihaz seçin",
+  "deviceRequired": "Lütfen bir cihaz seçin",
+  "typeDevice": "Cihaz Sorunu",
+  "typeOther": "Diğer Konu",
+  "deviceTicketSubject": "{{deviceCode}} — Destek Talebi",
+  "priorityLabel": "Öncelik",
   "priority": {
     "low": "Düşük",
     "normal": "Normal",

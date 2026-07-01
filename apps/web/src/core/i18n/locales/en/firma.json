@@ -38,7 +38,8 @@
     },
     "pendingTitle": "Registration Received",
     "pendingMessage": "Your company account is awaiting admin approval. You can log in once approved.",
-    "backToLogin": "Back to login"
+    "backToLogin": "Back to login",
+    "userLoginLink": "Individual user login"
   },
   "devices": {
     "title": "Devices",

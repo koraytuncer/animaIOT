@@ -1,9 +1,14 @@
 import type { TicketStatus, TicketPriority } from '@repo/types';
 
+export interface DeviceRef {
+  _id: string;
+  deviceCode: string;
+}
+
 export interface FirmaTicket {
   _id: string;
   firmaId: string;
-  deviceId?: string;
+  deviceId?: DeviceRef | null;
   subject: string;
   message: string;
   status: TicketStatus;

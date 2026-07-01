@@ -38,7 +38,8 @@
     },
     "pendingTitle": "Registro Recibido",
     "pendingMessage": "Su cuenta de empresa espera la aprobación del administrador. Podrá acceder una vez aprobada.",
-    "backToLogin": "Volver al acceso"
+    "backToLogin": "Volver al acceso",
+    "userLoginLink": "Acceso de usuario individual"
   },
   "devices": {
     "title": "Dispositivos",

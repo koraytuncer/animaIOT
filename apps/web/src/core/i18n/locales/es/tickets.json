@@ -8,7 +8,12 @@
   "message": "Mensaje",
   "messagePlaceholder": "Describa su problema",
   "device": "Dispositivo",
-  "deviceNone": "Ningún dispositivo seleccionado",
+  "deviceNone": "Seleccionar dispositivo",
+  "deviceRequired": "Por favor seleccione un dispositivo",
+  "typeDevice": "Problema de Dispositivo",
+  "typeOther": "Otro Asunto",
+  "deviceTicketSubject": "{{deviceCode}} — Solicitud de Soporte",
+  "priorityLabel": "Prioridad",
   "priority": {
     "low": "Baja",
     "normal": "Normal",

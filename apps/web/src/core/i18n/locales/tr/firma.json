@@ -38,7 +38,8 @@
     },
     "pendingTitle": "Kaydınız Alındı",
     "pendingMessage": "Firma hesabınız yönetici onayı bekliyor. Onaylandığında giriş yapabilirsiniz.",
-    "backToLogin": "Girişe dön"
+    "backToLogin": "Girişe dön",
+    "userLoginLink": "Bireysel kullanıcı girişi"
   },
   "devices": {
     "title": "Cihazlar",

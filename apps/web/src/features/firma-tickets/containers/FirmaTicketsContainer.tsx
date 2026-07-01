@@ -1,28 +1,22 @@
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useMemo, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  PageHeader,
-  Skeleton,
-} from '@repo/ui';
+import { Button, DataTable, PageHeader, Skeleton } from '@repo/ui';
 import { useFirmaTickets, useCreateTicket } from '../hooks/useFirmaTickets';
 import { useFirmaDevices } from '@/features/firma-devices/hooks/useFirmaDevices';
 import { CreateTicketDialog } from '../components/CreateTicketDialog';
-import { TicketStatusBadge } from '../components/TicketStatusBadge';
+import { createFirmaTicketColumns } from '../components/FirmaTicketColumns';
 import type { CreateTicketInput } from '../schemas/ticketSchema';
+import { firmaTicketDetailPath } from '@/routes/paths';
 
 export function FirmaTicketsContainer() {
   const { t } = useTranslation('tickets');
+  const navigate = useNavigate();
   const location = useLocation();
   const presetDeviceId = (location.state as { deviceId?: string } | null)?.deviceId;
 
-  const { data: tickets = [], isLoading } = useFirmaTickets();
+  const { data: tickets = [], isLoading, isError } = useFirmaTickets();
   const { data: devices = [] } = useFirmaDevices();
   const createTicket = useCreateTicket();
 
@@ -37,49 +31,34 @@ export function FirmaTicketsContainer() {
     createTicket.mutate(input, { onSuccess: () => setOpen(false) });
   }
 
+  const columns = useMemo(
+    () =>
+      createFirmaTicketColumns({
+        onDetail: (ticket) => navigate(firmaTicketDetailPath(ticket._id)),
+        t,
+      }),
+    [navigate, t],
+  );
+
   return (
     <div className="p-4 lg:p-6">
-      <PageHeader
-        title={t('title')}
-        description={t('subtitle')}
-        action={
-          <Button onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4" /> {t('new')}
-          </Button>
-        }
-      />
+      <PageHeader title={t('title')} description={t('subtitle')} />
 
       {isLoading ? (
         <Skeleton className="h-48 w-full" />
-      ) : tickets.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
-          {t('noTickets')}
-        </div>
+      ) : isError ? (
+        <p className="text-destructive">{t('common:status.unexpectedError')}</p>
       ) : (
-        <div className="grid gap-4">
-          {tickets.map((ticket) => (
-            <Card key={ticket._id}>
-              <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-                <div>
-                  <CardTitle className="text-base">{ticket.subject}</CardTitle>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {new Date(ticket.createdAt).toLocaleString()} · {t(`priority.${ticket.priority}`)}
-                  </p>
-                </div>
-                <TicketStatusBadge status={ticket.status} />
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <p className="text-muted-foreground">{ticket.message}</p>
-                <div className="rounded-md bg-muted/50 p-3">
-                  <p className="text-xs font-medium">{t('adminResponse')}</p>
-                  <p className="mt-1 text-muted-foreground">
-                    {ticket.adminResponse || t('noResponse')}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <DataTable
+          columns={columns}
+          data={tickets}
+          emptyMessage={t('noTickets')}
+          toolbarActions={
+            <Button onClick={() => setOpen(true)}>
+              <Plus className="h-4 w-4" /> {t('new')}
+            </Button>
+          }
+        />
       )}
 
       <CreateTicketDialog

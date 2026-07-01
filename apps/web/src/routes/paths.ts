@@ -16,8 +16,12 @@ export const FIRMA_ROUTES = {
   devices: '/firma/devices',
   deviceDetail: '/firma/devices/:id',
   tickets: '/firma/tickets',
+  ticketDetail: '/firma/tickets/:id',
   settings: '/firma/settings',
 } as const;
 
 /** :id parametreli firma cihaz detayı yolu üretir. */
 export const firmaDeviceDetailPath = (id: string) => `/firma/devices/${id}`;
+
+/** :id parametreli firma ticket detayı yolu üretir. */
+export const firmaTicketDetailPath = (id: string) => `/firma/tickets/${id}`;

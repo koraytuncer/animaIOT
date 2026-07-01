@@ -27,7 +27,8 @@ export class TicketsService {
   async listForFirma(firmaId: string) {
     return this.ticketModel
       .find({ firmaId: new Types.ObjectId(firmaId) })
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .populate('deviceId', 'deviceCode');
   }
 
   /** Admin: tüm talepler (firma + cihaz adı ile). */
