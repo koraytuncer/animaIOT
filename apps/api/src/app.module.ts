@@ -19,6 +19,7 @@ import { DevicesModule } from './modules/devices/devices.module';
 import { AssignmentsModule } from './modules/assignments/assignments.module';
 import { TelemetryModule } from './modules/telemetry/telemetry.module';
 import { OtaModule } from './modules/ota/ota.module';
+import { DeviceGatewayModule } from './modules/device-gateway/device-gateway.module';
 import { CitiesModule } from './modules/cities/cities.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { FirmsModule } from './modules/firms/firms.module';
@@ -31,6 +32,7 @@ import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { SystemSettingsModule } from './modules/system-settings/system-settings.module';
 import { IotGatewaysModule } from './modules/iot-gateways/iot-gateways.module';
 import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
+import { AlarmsModule } from './modules/alarms/alarms.module';
 import { ensureReplicaSet } from './common/database/ensure-replica-set';
 
 @Module({
@@ -72,6 +74,7 @@ import { ensureReplicaSet } from './common/database/ensure-replica-set';
     AssignmentsModule,
     TelemetryModule,
     OtaModule,
+    DeviceGatewayModule,
     DashboardModule,
     FirmsModule,
     TicketsModule,
@@ -83,6 +86,7 @@ import { ensureReplicaSet } from './common/database/ensure-replica-set';
     SystemSettingsModule,
     IotGatewaysModule,
     AlarmRulesModule,
+    AlarmsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

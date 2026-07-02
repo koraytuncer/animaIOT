@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
 export const alarmThresholdsSchema = z.object({
-  temperatureMin: z.number(),
-  temperatureMax: z.number(),
-  humidityMin: z.number().min(0).max(100),
-  humidityMax: z.number().min(0).max(100),
+  bodyTemperatureMin: z.number(),
+  bodyTemperatureMax: z.number(),
+  heartRateMin: z.number().min(0),
+  heartRateMax: z.number().min(0),
   batteryMin: z.number().min(0).max(100),
+  coverOpenAlert: z.boolean(),
 });
 
 export const systemAlarmRuleSchema = z.object({

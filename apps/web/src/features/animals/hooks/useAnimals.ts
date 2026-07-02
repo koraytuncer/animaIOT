@@ -15,6 +15,7 @@ export function useAnimalDetail(id: string | undefined) {
     queryKey: [...ANIMALS_KEY, 'detail', id],
     queryFn: () => animalsService.getDetail(id!),
     enabled: !!id,
+    refetchInterval: 10_000,
   });
 }
 

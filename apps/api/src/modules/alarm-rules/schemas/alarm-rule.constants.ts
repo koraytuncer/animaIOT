@@ -9,17 +9,19 @@ export const AlarmRuleScopes = {
 } as const satisfies Record<string, AlarmRuleScope>;
 
 export interface AlarmThresholds {
-  temperatureMin: number;
-  temperatureMax: number;
-  humidityMin: number;
-  humidityMax: number;
+  bodyTemperatureMin: number;
+  bodyTemperatureMax: number;
+  heartRateMin: number;
+  heartRateMax: number;
   batteryMin: number;
+  coverOpenAlert: boolean;
 }
 
 export const DEFAULT_ALARM_THRESHOLDS: AlarmThresholds = {
-  temperatureMin: -10,
-  temperatureMax: 45,
-  humidityMin: 20,
-  humidityMax: 80,
+  bodyTemperatureMin: 37.0,
+  bodyTemperatureMax: 39.7,
+  heartRateMin: 48,
+  heartRateMax: 100,
   batteryMin: 15,
+  coverOpenAlert: true,
 };

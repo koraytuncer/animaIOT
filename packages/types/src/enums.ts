@@ -204,3 +204,24 @@ export const WebhookDeliveryStatus = {
 } as const;
 export type WebhookDeliveryStatus = (typeof WebhookDeliveryStatus)[keyof typeof WebhookDeliveryStatus];
 export const WEBHOOK_DELIVERY_STATUS_VALUES = Object.values(WebhookDeliveryStatus);
+
+// Alarm tipi
+export const AlarmType = {
+  HighTemperature: 'high_temperature',
+  LowTemperature: 'low_temperature',
+  HighHeartRate: 'high_heart_rate',
+  LowHeartRate: 'low_heart_rate',
+  LowBattery: 'low_battery',
+  CoverOpen: 'cover_open',
+} as const;
+export type AlarmType = (typeof AlarmType)[keyof typeof AlarmType];
+export const ALARM_TYPE_VALUES = Object.values(AlarmType);
+
+// Alarm durumu
+export const AlarmStatus = {
+  Active: 'active',
+  Resolved: 'resolved',
+} as const;
+export type AlarmStatus = (typeof AlarmStatus)[keyof typeof AlarmStatus];
+export const ALARM_STATUS_VALUES = Object.values(AlarmStatus);
+

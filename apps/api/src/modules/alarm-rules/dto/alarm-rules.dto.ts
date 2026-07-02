@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsInt,
+  IsNumber,
   IsOptional,
   Max,
   Min,
@@ -9,26 +10,27 @@ import {
 } from 'class-validator';
 
 export class AlarmThresholdsDto {
-  @IsInt()
-  temperatureMin: number;
+  @IsNumber()
+  bodyTemperatureMin: number;
 
-  @IsInt()
-  temperatureMax: number;
-
-  @IsInt()
-  @Min(0)
-  @Max(100)
-  humidityMin: number;
+  @IsNumber()
+  bodyTemperatureMax: number;
 
   @IsInt()
   @Min(0)
-  @Max(100)
-  humidityMax: number;
+  heartRateMin: number;
+
+  @IsInt()
+  @Min(0)
+  heartRateMax: number;
 
   @IsInt()
   @Min(0)
   @Max(100)
   batteryMin: number;
+
+  @IsBoolean()
+  coverOpenAlert: boolean;
 }
 
 export class UpdateSystemAlarmRuleDto {

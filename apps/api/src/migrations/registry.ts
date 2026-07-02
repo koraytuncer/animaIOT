@@ -14,6 +14,7 @@ import { dropFirmaSector } from './scripts/20260625130000-drop-firma-sector';
 import { deviceConfigFirmwareRefactor } from './scripts/20260629120000-device-config-firmware-refactor';
 import { iotPlatformHardening } from './scripts/20260630120000-iot-platform-hardening';
 import { migrateAlarmThresholds } from './scripts/20260701120000-migrate-alarm-thresholds';
+import { remapAlarmThresholds } from './scripts/20260702120000-remap-alarm-thresholds';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -32,4 +33,5 @@ export const migrations: Migration[] = [
   deviceConfigFirmwareRefactor,
   iotPlatformHardening,
   migrateAlarmThresholds,
+  remapAlarmThresholds,
 ];

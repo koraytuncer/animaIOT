@@ -1,0 +1,33 @@
+[
+  {
+    "deviceCode": "SIM-B-0001",
+    "deviceSecret": "ds_06a45879b1c66c5f082fad42316ffc12f998d7f24d331ec4",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0",
+    "scenario": "fever"
+  },
+  {
+    "deviceCode": "SIM-B-0002",
+    "deviceSecret": "ds_97c48c5c958fef2626454385206c036ff70b1b4d876cd676",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  },
+  {
+    "deviceCode": "SIM-B-0003",
+    "deviceSecret": "ds_09a2b39b7d953a7d4e8a2bf173ea21badcba34aa943106be",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  },
+  {
+    "deviceCode": "SIM-B-0004",
+    "deviceSecret": "ds_3072f020b7bc91ce2d15aa4a76c68bd4ae3939e66edfcaa9",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  },
+  {
+    "deviceCode": "SIM-B-0005",
+    "deviceSecret": "ds_9e66114df9012e3636dd24b1d88f8d1430db61911dd8de1d",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  }
+]

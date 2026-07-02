@@ -13,20 +13,7 @@ import {
   ConfigProfileDocument,
 } from '../../config-profiles/schemas/config-profile.schema';
 import { BulkDeviceConfigDto, DeviceConfigDto } from '../dto/admin-device.dto';
-
-const RUNTIME_CONFIG_KEYS = [
-  'protocol',
-  'targetType',
-  'targetEndpoint',
-  'intervalSec',
-  'lora',
-  'mqtt',
-  'payload',
-  'retry',
-  'timeoutSec',
-] as const;
-
-type RuntimeConfigKey = (typeof RUNTIME_CONFIG_KEYS)[number];
+import { profileToRuntime, RUNTIME_CONFIG_KEYS } from '../utils/runtime-config.util';
 
 @Injectable()
 export class DeviceConfigService {
@@ -78,7 +65,7 @@ export class DeviceConfigService {
         if (!profile) {
           throw new NotFoundException(MESSAGES.devices.error.configProfileNotFound);
         }
-        Object.assign(updates, this.profileToRuntime(profile));
+        Object.assign(updates, profileToRuntime(profile));
         updates.configSource = ConfigSource.Snapshot;
       } else {
         updates.configSource = ConfigSource.Profile;
@@ -122,19 +109,5 @@ export class DeviceConfigService {
     if (dto.updateChannel !== undefined) {
       updates.updateChannel = dto.updateChannel;
     }
-  }
-
-  private profileToRuntime(profile: ConfigProfileDocument) {
-    return {
-      protocol: profile.protocol,
-      targetType: profile.targetType,
-      targetEndpoint: profile.targetEndpoint,
-      intervalSec: profile.intervalSec,
-      lora: profile.lora,
-      mqtt: profile.mqtt,
-      payload: profile.payload,
-      retry: profile.retry,
-      timeoutSec: profile.timeoutSec,
-    };
   }
 }

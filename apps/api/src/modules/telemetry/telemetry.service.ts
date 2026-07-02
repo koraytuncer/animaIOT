@@ -4,6 +4,7 @@ import { Model, Types } from 'mongoose';
 import { Telemetry, TelemetryDocument } from './telemetry.schema';
 import { AssignmentsService } from '../assignments/assignments.service';
 import { RawTelemetryDto } from './dto/raw-telemetry.dto';
+import { AlarmEvaluationService } from '../alarms/services/alarm-evaluation.service';
 
 export type RawTelemetryPayload = RawTelemetryDto;
 
@@ -13,10 +14,12 @@ export class TelemetryService {
     @InjectModel(Telemetry.name)
     private telemetryModel: Model<TelemetryDocument>,
     private assignmentsService: AssignmentsService,
+    private alarmEvaluationService: AlarmEvaluationService,
   ) {}
 
-  async saveFromMqtt(deviceId: Types.ObjectId, payload: RawTelemetryPayload) {
-    return this.telemetryModel.create({
+  /** MQTT + HTTP ingest ortak giris noktasi — transport'tan bagimsiz kalici kayit. */
+  async save(deviceId: Types.ObjectId, payload: RawTelemetryPayload) {
+    const telemetry = await this.telemetryModel.create({
       deviceId,
       timestamp: new Date(payload.timestamp),
       metrics: {
@@ -27,6 +30,7 @@ export class TelemetryService {
         bloodOxygenLevel: payload.bloodOxygenLevel,
         ruminationActivity: payload.ruminationActivity,
         coverOpen: payload.coverOpen,
+        signalStrength: payload.signalStrength,
       },
       deviceInfo: {
         ip: payload.deviceIp,
@@ -34,6 +38,13 @@ export class TelemetryService {
         ssid: payload.ssid,
       },
     });
+
+    // Alarm değerlendirmesini asenkron çalıştır (bloklamasın)
+    this.alarmEvaluationService.evaluate(telemetry).catch((err) => {
+      console.error('Alarm evaluation error:', err);
+    });
+
+    return telemetry;
   }
 
   /**
@@ -76,5 +87,19 @@ export class TelemetryService {
     }
 
     return this.telemetryModel.find(filter).sort({ timestamp: -1 }).limit(1000);
+  }
+
+  /** Firma cihaz detayi icin — hayvan atamasindan bagimsiz, dogrudan cihazin son okumasi. */
+  async getLatestByDevice(deviceId: Types.ObjectId) {
+    return this.telemetryModel.findOne({ deviceId }).sort({ timestamp: -1 });
+  }
+
+  /** Firma cihaz detayi icin — son `hours` saatlik cihaz gecmisi. */
+  async getHistoryByDevice(deviceId: Types.ObjectId, hours = 24) {
+    const from = new Date(Date.now() - hours * 3600_000);
+    return this.telemetryModel
+      .find({ deviceId, timestamp: { $gte: from } })
+      .sort({ timestamp: -1 })
+      .limit(1000);
   }
 }

@@ -13,6 +13,7 @@ import {
   FormLabel,
   FormMessage,
   Input,
+  Checkbox,
 } from '@repo/ui';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -27,11 +28,12 @@ interface SystemAlarmRulesFormProps {
 
 const DEFAULTS: SystemAlarmRuleInput = {
   thresholds: {
-    temperatureMin: -10,
-    temperatureMax: 45,
-    humidityMin: 20,
-    humidityMax: 80,
+    bodyTemperatureMin: 37.0,
+    bodyTemperatureMax: 39.7,
+    heartRateMin: 48,
+    heartRateMax: 100,
     batteryMin: 15,
+    coverOpenAlert: true,
   },
   enabled: true,
 };
@@ -54,10 +56,10 @@ export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRul
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Varsayilan Alarm Kurallari</CardTitle>
+        <CardTitle>Varsayılan Alarm Kuralları</CardTitle>
         <CardDescription>
-          Farm veya cihaz ozel kurali yoksa bu esikler uygulanir. Ileride ciftlik ve cihaz
-          bazinda ozellestirme eklenecek.
+          Farm veya cihaz özel kuralı yoksa bu eşikler uygulanır. İleride çiftlik ve cihaz
+          bazında özelleştirme eklenecek.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -66,10 +68,46 @@ export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRul
             <div className="grid gap-x-4 gap-y-4 sm:grid-cols-3">
               <FormField
                 control={form.control}
-                name="thresholds.temperatureMin"
+                name="thresholds.bodyTemperatureMin"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Min. Sicaklik (C)</FormLabel>
+                    <FormLabel>Min. Vücut Sıcaklığı (°C)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        {...field}
+                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="thresholds.bodyTemperatureMax"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Maks. Vücut Sıcaklığı (°C)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        {...field}
+                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="thresholds.heartRateMin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Min. Nabız (bpm)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -83,51 +121,13 @@ export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRul
               />
               <FormField
                 control={form.control}
-                name="thresholds.temperatureMax"
+                name="thresholds.heartRateMax"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Maks. Sicaklik (C)</FormLabel>
+                    <FormLabel>Maks. Nabız (bpm)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="thresholds.humidityMin"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Min. Nem (%)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={100}
-                        {...field}
-                        onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="thresholds.humidityMax"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Maks. Nem (%)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={100}
                         {...field}
                         onChange={(e) => field.onChange(e.target.valueAsNumber)}
                       />
@@ -152,6 +152,26 @@ export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRul
                       />
                     </FormControl>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="thresholds.coverOpenAlert"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 shadow-sm">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>Kapak Açık Alarmı</FormLabel>
+                      <p className="text-xs text-muted-foreground">
+                        Cihaz kapağı açıldığında alarm tetiklensin
+                      </p>
+                    </div>
                   </FormItem>
                 )}
               />

@@ -44,7 +44,7 @@ const METRIC_COLORS: Record<MetricKey, string> = {
   bodyTemperature: '#ea580c',
   heartRate: '#dc2626',
   bloodOxygen: '#2563eb',
-  breedingActivity: '#9333ea',
+  rumination: '#9333ea',
 };
 
 const METRIC_LABEL_KEYS: Record<MetricKey, string> = {
@@ -52,7 +52,7 @@ const METRIC_LABEL_KEYS: Record<MetricKey, string> = {
   bodyTemperature: 'telemetry.bodyTemperature',
   heartRate: 'telemetry.heartRate',
   bloodOxygen: 'telemetry.bloodOxygen',
-  breedingActivity: 'telemetry.breedingActivity',
+  rumination: 'telemetry.rumination',
 };
 
 const METRIC_KEYS = Object.keys(METRIC_COLORS) as MetricKey[];

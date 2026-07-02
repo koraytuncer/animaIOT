@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, LifeBuoy } from 'lucide-react';
-import { Button, Skeleton } from '@repo/ui';
+import { ArrowLeft, LifeBuoy, SatelliteDish } from 'lucide-react';
+import { Button, Card, Skeleton } from '@repo/ui';
 import { useFirmaDeviceDetail } from '../hooks/useFirmaDevices';
 import { FirmaDeviceInfoCard } from '../components/FirmaDeviceInfoCard';
 import { FirmaTelemetryGrid } from '../components/FirmaTelemetryGrid';
@@ -75,7 +75,14 @@ export function FirmaDeviceDetailContainer() {
 
         {/* Sağ: cihaz telemetrisi */}
         <main className="flex min-w-0 flex-1 flex-col gap-6">
-          <FirmaTelemetryGrid data={telemetry} />
+          {telemetry ? (
+            <FirmaTelemetryGrid data={telemetry} />
+          ) : (
+            <Card className="flex flex-col items-center justify-center gap-2 bg-gradient-to-t from-primary/1 to-card py-10 text-center text-sm text-muted-foreground">
+              <SatelliteDish className="size-6 text-muted-foreground/50" />
+              {t('telemetry.noData')}
+            </Card>
+          )}
           <FirmaTelemetryChart history={history} className="flex-1" />
         </main>
       </div>

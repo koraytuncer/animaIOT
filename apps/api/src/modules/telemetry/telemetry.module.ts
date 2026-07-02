@@ -5,6 +5,7 @@ import { TelemetryService } from './telemetry.service';
 import { MqttConsumerService } from './mqtt-consumer.service';
 import { DevicesModule } from '../devices/devices.module';
 import { AssignmentsModule } from '../assignments/assignments.module';
+import { AlarmsModule } from '../alarms/alarms.module';
 
 @Module({
   imports: [
@@ -13,7 +14,9 @@ import { AssignmentsModule } from '../assignments/assignments.module';
     ]),
     DevicesModule,
     AssignmentsModule,
+    AlarmsModule,
   ],
   providers: [TelemetryService, MqttConsumerService],
+  exports: [TelemetryService],
 })
 export class TelemetryModule {}

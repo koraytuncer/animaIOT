@@ -1,4 +1,4 @@
-import { IsBoolean, IsISO8601, IsNumber, IsString } from 'class-validator';
+import { IsBoolean, IsISO8601, IsNumber, IsOptional, IsString } from 'class-validator';
 
 /** MQTT uzerinden gelen ham telemetri payload'u — controller'dan gecmedigi icin elle validate edilir. */
 export class RawTelemetryDto {
@@ -22,6 +22,11 @@ export class RawTelemetryDto {
 
   @IsBoolean()
   coverOpen: boolean;
+
+  /** RSSI (dBm) — opsiyonel, eski firmware bu alani olmadan da gecerli kalir. */
+  @IsOptional()
+  @IsNumber()
+  signalStrength?: number;
 
   @IsString()
   deviceCode: string;

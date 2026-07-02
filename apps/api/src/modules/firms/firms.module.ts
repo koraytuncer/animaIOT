@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import { CitiesModule } from '../cities/cities.module';
+import { TelemetryModule } from '../telemetry/telemetry.module';
 import { Firma, FirmaSchema } from './firma.schema';
 import { User, UserSchema } from '../auth/user.schema';
 import { Device, DeviceSchema } from '../devices/device.schema';
@@ -19,6 +20,7 @@ import { AdminFirmsController } from './controllers/admin-firms.controller';
     ]),
     AuthModule,
     CitiesModule,
+    TelemetryModule,
   ],
   controllers: [FirmsController, AdminFirmsController],
   providers: [FirmsService, AdminFirmsService],

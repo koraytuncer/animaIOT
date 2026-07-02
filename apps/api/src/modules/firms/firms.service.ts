@@ -14,12 +14,9 @@ import { User, UserDocument } from '../auth/user.schema';
 import { Device, DeviceDocument } from '../devices/device.schema';
 import { FirmaLoginDto, UpdateFirmaSettingsDto } from './firms.dto';
 import { MESSAGES } from '../../common/messages';
-import {
-  generateTelemetry,
-  generateTelemetryHistory,
-} from '../../common/mock-telemetry';
 import { RefreshTokenService } from '../auth/refresh-token.service';
 import { CitiesService } from '../cities/cities.service';
+import { TelemetryService } from '../telemetry/telemetry.service';
 
 @Injectable()
 export class FirmsService {
@@ -29,6 +26,7 @@ export class FirmsService {
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     private refreshTokenService: RefreshTokenService,
     private citiesService: CitiesService,
+    private telemetryService: TelemetryService,
   ) {}
 
   /** Firma girişi: company kullanıcı + firma.status===active kontrolü. */
@@ -113,18 +111,52 @@ export class FirmsService {
       .sort({ createdAt: -1 });
   }
 
-  /** Cihaz detayı + simüle telemetri (firma sahipliği doğrulanır). */
+  /** Cihaz detayı + gerçek telemetri (firma sahipliği doğrulanır, hayvan atamasından bağımsız). */
   async getDeviceDetail(firmaId: string, deviceId: string) {
     const device = await this.deviceModel.findOne({
       _id: new Types.ObjectId(deviceId),
       assignedToFirmId: new Types.ObjectId(firmaId),
     });
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+
+    const [latest, history] = await Promise.all([
+      this.telemetryService.getLatestByDevice(device._id),
+      this.telemetryService.getHistoryByDevice(device._id),
+    ]);
+
     return {
       device,
-      telemetry: generateTelemetry(),
-      history: generateTelemetryHistory(),
+      telemetry: latest ? this.toDeviceTelemetry(latest) : null,
+      history: history.map((point) => this.toDeviceTelemetryPoint(point)).reverse(),
     };
+  }
+
+  private toDeviceTelemetry(doc: {
+    metrics: {
+      bodyTemperature: number;
+      heartRate: number;
+      bloodOxygenLevel: number;
+      animalActivity: number;
+      ruminationActivity: number;
+      batteryLevel: number;
+      signalStrength?: number;
+    };
+    timestamp: Date;
+  }) {
+    return {
+      bodyTemperature: doc.metrics.bodyTemperature,
+      heartRate: doc.metrics.heartRate,
+      bloodOxygen: doc.metrics.bloodOxygenLevel,
+      activity: doc.metrics.animalActivity,
+      rumination: doc.metrics.ruminationActivity,
+      batteryLevel: doc.metrics.batteryLevel,
+      signalStrength: doc.metrics.signalStrength ?? null,
+      updatedAt: doc.timestamp.toISOString(),
+    };
+  }
+
+  private toDeviceTelemetryPoint(doc: Parameters<FirmsService['toDeviceTelemetry']>[0]) {
+    return { date: doc.timestamp.toISOString(), ...this.toDeviceTelemetry(doc) };
   }
 
   /** Firma profili — apiKey/secret firma kendi entegrasyonu için görür. */

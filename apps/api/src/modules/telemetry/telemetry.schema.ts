@@ -12,6 +12,7 @@ export class TelemetryMetrics {
   @Prop() bloodOxygenLevel: number;
   @Prop() ruminationActivity: number;
   @Prop() coverOpen: boolean;
+  @Prop() signalStrength?: number;
 }
 
 @Schema()

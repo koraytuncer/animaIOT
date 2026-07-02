@@ -9,6 +9,7 @@
     "notFound": "Устройство не найдено",
     "hasActiveAssignment": "Невозможно удалить устройство с активным назначением; сначала удалите назначение",
     "notAssignedToFirm": "Устройство не назначено компании",
-    "configProfileNotFound": "Профиль не найден"
+    "configProfileNotFound": "Профиль не найден",
+    "invalidCredentials": "Неверные учетные данные устройства"
   }
 }

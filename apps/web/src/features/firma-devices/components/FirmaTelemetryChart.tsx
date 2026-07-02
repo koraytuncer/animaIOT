@@ -66,6 +66,11 @@ export function FirmaTelemetryChart({
         </Select>
       </CardHeader>
       <CardContent className="flex-1 px-2 sm:px-6">
+        {history.length === 0 ? (
+          <div className="flex h-full min-h-[300px] items-center justify-center text-sm text-muted-foreground">
+            {t('telemetry.noData')}
+          </div>
+        ) : (
         <ChartContainer config={chartConfig} className="aspect-auto h-full min-h-[300px] w-full">
           <AreaChart data={history}>
             <defs>
@@ -104,6 +109,7 @@ export function FirmaTelemetryChart({
             />
           </AreaChart>
         </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

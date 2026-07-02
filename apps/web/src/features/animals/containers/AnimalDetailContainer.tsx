@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Cpu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Skeleton } from '@repo/ui';
+import { Button, Card, Skeleton } from '@repo/ui';
 import { useAnimalDetail } from '../hooks/useAnimals';
 import { useLiveTelemetry } from '../hooks/useLiveTelemetry';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';
@@ -11,7 +11,7 @@ import { TelemetryHistoryChart } from '../components/TelemetryHistoryChart';
 
 const EMPTY_TELEMETRY = {
   animalActivity: 0,
-  breedingActivity: 0,
+  rumination: 0,
   bodyTemperature: 0,
   heartRate: 0,
   bloodOxygen: 0,
@@ -62,7 +62,14 @@ export function AnimalDetailContainer() {
         {/* Sol: resim + hayvan bilgileri + cihaz bilgileri */}
         <aside className="flex w-full shrink-0 flex-col gap-6 lg:w-80">
           <AnimalInfoCard animal={animal} />
-          <DeviceCard data={device} />
+          {device ? (
+            <DeviceCard data={device} />
+          ) : (
+            <Card className="flex flex-col items-center justify-center gap-2 bg-gradient-to-t from-primary/1 to-card py-10 text-center text-sm text-muted-foreground">
+              <Cpu className="size-6 text-muted-foreground/50" />
+              {t('devices:unassigned')}
+            </Card>
+          )}
         </aside>
 
         {/* Sağ içerik */}

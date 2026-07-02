@@ -165,6 +165,7 @@ export const MESSAGES = {
       hasActiveAssignment: 'devices.error.hasActiveAssignment',
       notAssignedToFirm: 'devices.error.notAssignedToFirm',
       configProfileNotFound: 'devices.error.configProfileNotFound',
+      invalidCredentials: 'devices.error.invalidCredentials',
     },
   },
   assignments: {
@@ -207,6 +208,14 @@ export const MESSAGES = {
     },
     error: {
       notFound: 'tickets.error.notFound',
+    },
+  },
+  alarms: {
+    success: {
+      resolved: 'alarms.success.resolved',
+    },
+    error: {
+      notFound: 'alarms.error.notFound',
     },
   },
   admin: ADMIN_MESSAGES,

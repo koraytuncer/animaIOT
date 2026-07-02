@@ -9,6 +9,7 @@
     "notFound": "Cihaz tapılmadı",
     "hasActiveAssignment": "Təyinatı olan cihaz silinə bilməz; əvvəlcə təyinatı ləğv edin",
     "notAssignedToFirm": "Cihaz heç bir şirkətə təyin edilməyib",
-    "configProfileNotFound": "Profil tapılmadı"
+    "configProfileNotFound": "Profil tapılmadı",
+    "invalidCredentials": "Yanlış cihaz kimlik məlumatları"
   }
 }

@@ -6,6 +6,7 @@ import { MESSAGES } from '../../../common/messages';
 import { Webhook, WebhookDocument } from '../schemas/webhook.schema';
 import { WebhookDelivery, WebhookDeliveryDocument } from '../schemas/webhook-delivery.schema';
 import { CreateWebhookDto, UpdateWebhookDto } from '../dto/webhooks.dto';
+import { WebhookDispatcherService } from './webhook-dispatcher.service';
 
 @Injectable()
 export class WebhooksService {
@@ -14,6 +15,7 @@ export class WebhooksService {
     private webhookModel: Model<WebhookDocument>,
     @InjectModel(WebhookDelivery.name)
     private webhookDeliveryModel: Model<WebhookDeliveryDocument>,
+    private readonly webhookDispatcher: WebhookDispatcherService,
   ) {}
 
   async list() {
@@ -72,12 +74,12 @@ export class WebhooksService {
       throw new NotFoundException(MESSAGES.admin.webhooks.error.notFound);
     }
 
-    return this.webhookDeliveryModel.create({
-      webhookId: new Types.ObjectId(webhookId),
-      event: 'test.ping',
+    return this.webhookDispatcher.dispatch({
       url: webhook.url,
-      requestBody: JSON.stringify({ event: 'test.ping', timestamp: new Date().toISOString() }),
-      status: 'pending',
+      secret: webhook.secret,
+      event: 'test.ping',
+      payload: { ping: true },
+      webhookId: webhook._id,
     });
   }
 }

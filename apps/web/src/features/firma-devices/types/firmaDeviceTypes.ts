@@ -29,9 +29,9 @@ export interface DeviceTelemetry {
   bloodOxygen: number;
   activity: number;
   rumination: number;
-  stepCount: number;
   batteryLevel: number;
-  signalStrength: number;
+  /** Gercek cihazlarin hepsi RSSI raporlamayabilir. */
+  signalStrength: number | null;
   updatedAt: string;
 }
 
@@ -43,11 +43,12 @@ export interface DeviceTelemetryPoint {
   activity: number;
   rumination: number;
   batteryLevel: number;
-  signalStrength: number;
+  signalStrength: number | null;
 }
 
 export interface FirmaDeviceDetail {
   device: FirmaDevice;
-  telemetry: DeviceTelemetry;
+  /** Cihaz henuz telemetri gondermediyse null — sahte veri gosterilmez. */
+  telemetry: DeviceTelemetry | null;
   history: DeviceTelemetryPoint[];
 }

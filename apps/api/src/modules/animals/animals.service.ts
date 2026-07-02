@@ -10,11 +10,17 @@ import { AnimalTypesService } from './animal-types.service';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
 import { FarmsService } from '../farms/farms.service';
 import { MESSAGES } from '../../common/messages';
+import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
+import { Device, DeviceDocument } from '../devices/device.schema';
+import { Telemetry, TelemetryDocument } from '../telemetry/telemetry.schema';
 
 @Injectable()
 export class AnimalsService {
   constructor(
     @InjectModel(Animal.name) private animalModel: Model<AnimalDocument>,
+    @InjectModel(Assignment.name) private assignmentModel: Model<AssignmentDocument>,
+    @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
+    @InjectModel(Telemetry.name) private telemetryModel: Model<TelemetryDocument>,
     private animalTypesService: AnimalTypesService,
     private farmsService: FarmsService,
   ) {}
@@ -66,83 +72,93 @@ export class AnimalsService {
     return { exists: Boolean(exists) };
   }
 
+  /** Hayvanin su anki aktif atamasi (varsa) — cihaz yoksa null. */
+  private async findActiveAssignment(animalId: string) {
+    return this.assignmentModel.findOne({
+      animalId: new Types.ObjectId(animalId),
+      endDate: null,
+    });
+  }
+
   async getDetail(id: string, userId: string) {
     const animal = await this.findOne(id, userId);
 
-    // Mock telemetri verisi — gerçek cihaz entegrasyonunda değişecek
-    const now = new Date();
-    const telemetry = {
-      animalActivity: 72,
-      breedingActivity: 15,
-      bodyTemperature: 38.6,
-      heartRate: 68,
-      bloodOxygen: 97,
-      updatedAt: now.toISOString(),
-    };
+    const assignment = await this.findActiveAssignment(id);
+    if (!assignment) {
+      return { animal, telemetry: null, device: null };
+    }
 
-    const device = {
-      deviceCode: 'ESP32-SENSOR-001',
-      battery: 84,
-      coverStatus: 'closed' as const,
-      lastCommunication: new Date(
-        now.getTime() - 12 * 60 * 1000,
-      ).toISOString(),
-    };
+    const device = await this.deviceModel.findById(assignment.deviceId);
+    if (!device) {
+      return { animal, telemetry: null, device: null };
+    }
+
+    const latest = await this.telemetryModel
+      .findOne({ deviceId: device._id, timestamp: { $gte: assignment.startDate } })
+      .sort({ timestamp: -1 });
 
     return {
       animal,
-      telemetry,
-      device,
+      telemetry: latest ? this.toAnimalTelemetry(latest) : null,
+      device: {
+        deviceCode: device.deviceCode,
+        battery: latest?.metrics.batteryLevel ?? 0,
+        coverStatus: (latest?.metrics.coverOpen ? 'open' : 'closed'),
+        lastCommunication: (device.lastSeenAt ?? assignment.startDate).toISOString(),
+      },
+    };
+  }
+
+  private toAnimalTelemetry(doc: TelemetryDocument) {
+    return {
+      animalActivity: doc.metrics.animalActivity,
+      rumination: doc.metrics.ruminationActivity,
+      bodyTemperature: doc.metrics.bodyTemperature,
+      heartRate: doc.metrics.heartRate,
+      bloodOxygen: doc.metrics.bloodOxygenLevel,
+      updatedAt: doc.timestamp.toISOString(),
     };
   }
 
   /**
-   * Belirtilen tarih aralığı için günlük telemetri geçmişi.
-   * from/to verilmezse son 30 gün döner. Mock veri deterministiktir
-   * (aynı gün her zaman aynı değer) — gerçek cihaz entegrasyonunda
-   * bu metot zaman serisi koleksiyonundan okuyacak.
+   * Belirtilen tarih araligi icin gercek telemetri gecmisi.
+   * Hayvanin atama pencereleri (bu hayvanda hangi cihazin ne zaman oldugu) birlestirilir,
+   * boylece cihaz degisikliginde onceki cihazin verisi karismaz.
    */
   async getHistory(id: string, userId: string, from?: string, to?: string) {
     await this.findOne(id, userId);
 
-    const end = to ? new Date(to) : new Date();
-    const start = from
-      ? new Date(from)
-      : (() => {
-          const d = new Date(end);
-          d.setDate(d.getDate() - 29);
-          return d;
-        })();
+    const assignments = await this.assignmentModel
+      .find({ animalId: new Types.ObjectId(id) })
+      .sort({ startDate: 1 });
+    if (!assignments.length) return [];
 
-    // Geçersiz / ters aralık koruması
-    if (start > end) return [];
+    const windows = assignments.map((a) => ({
+      deviceId: a.deviceId,
+      timestamp: { $gte: a.startDate, $lte: a.endDate ?? new Date() },
+    }));
 
-    // Aşırı geniş aralıkları sınırla (max ~366 gün)
-    const dayMs = 24 * 60 * 60 * 1000;
-    const totalDays = Math.min(
-      Math.floor((end.getTime() - start.getTime()) / dayMs) + 1,
-      366,
-    );
+    const filter: Record<string, unknown> = { $or: windows };
+    if (from || to) {
+      const range: Record<string, Date> = {};
+      if (from) range.$gte = new Date(from);
+      if (to) range.$lte = new Date(to);
+      filter.timestamp = range;
+    }
 
-    // Deterministik pseudo-random: gün damgasına bağlı
-    const seeded = (seed: number) => {
-      const x = Math.sin(seed) * 10000;
-      return x - Math.floor(x);
-    };
+    const docs = await this.telemetryModel
+      .find(filter)
+      .sort({ timestamp: 1 })
+      .limit(2000);
 
-    return Array.from({ length: totalDays }, (_, i) => {
-      const date = new Date(start);
-      date.setDate(date.getDate() + i);
-      const daySeed = Math.floor(date.getTime() / dayMs);
-      return {
-        date: date.toISOString().slice(0, 10),
-        animalActivity: Math.round(40 + seeded(daySeed) * 50),
-        bodyTemperature: +(38.2 + seeded(daySeed + 1) * 0.8).toFixed(1),
-        heartRate: Math.round(60 + seeded(daySeed + 2) * 20),
-        bloodOxygen: Math.round(94 + seeded(daySeed + 3) * 5),
-        breedingActivity: Math.round(5 + seeded(daySeed + 4) * 25),
-      };
-    });
+    return docs.map((doc) => ({
+      date: doc.timestamp.toISOString(),
+      animalActivity: doc.metrics.animalActivity,
+      rumination: doc.metrics.ruminationActivity,
+      bodyTemperature: doc.metrics.bodyTemperature,
+      heartRate: doc.metrics.heartRate,
+      bloodOxygen: doc.metrics.bloodOxygenLevel,
+    }));
   }
 
   async create(userId: string, dto: CreateAnimalDto) {

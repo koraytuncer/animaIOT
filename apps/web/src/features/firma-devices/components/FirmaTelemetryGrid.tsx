@@ -16,7 +16,11 @@ export function FirmaTelemetryGrid({ data }: { data: DeviceTelemetry }) {
 
   const cards: MetricCard[] = [
     { label: t('telemetry.battery'), value: `%${data.batteryLevel}`, icon: BatteryFull },
-    { label: t('telemetry.signal'), value: `${data.signalStrength} dBm`, icon: Signal },
+    {
+      label: t('telemetry.signal'),
+      value: data.signalStrength != null ? `${data.signalStrength} dBm` : '—',
+      icon: Signal,
+    },
     { label: t('telemetry.updatedAt'), value: timeAgo(data.updatedAt), icon: Clock },
   ];
 

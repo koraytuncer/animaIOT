@@ -2,7 +2,7 @@ import type { Animal } from './animalTypes';
 
 export interface AnimalTelemetry {
   animalActivity: number;
-  breedingActivity: number;
+  rumination: number;
   bodyTemperature: number;
   heartRate: number;
   bloodOxygen: number;
@@ -22,11 +22,11 @@ export interface AnimalHistoryPoint {
   bodyTemperature: number;
   heartRate: number;
   bloodOxygen: number;
-  breedingActivity: number;
+  rumination: number;
 }
 
 export interface AnimalDetail {
   animal: Animal;
-  telemetry: AnimalTelemetry;
-  device: AnimalDevice;
+  telemetry: AnimalTelemetry | null;
+  device: AnimalDevice | null;
 }

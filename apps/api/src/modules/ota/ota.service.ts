@@ -1,15 +1,9 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import {
-  UpdatePolicy,
-  isOtaUpdatePolicy,
-  FirmwareUpdateStatus,
-  UpdateChannel,
-  ConfigSource,
-} from '@repo/types';
-import { Device, DeviceDocument } from '../devices/device.schema';
-import { ConfigProfile, ConfigProfileDocument } from '../config-profiles/schemas/config-profile.schema';
+import { UpdatePolicy, isOtaUpdatePolicy, FirmwareUpdateStatus, UpdateChannel } from '@repo/types';
+import { DeviceAuthService } from '../devices/services/device-auth.service';
+import { DeviceRuntimeConfigService } from '../devices/services/device-runtime-config.service';
 import { FirmwareVersion, FirmwareVersionDocument } from '../firmware/schemas/firmware-version.schema';
 import {
   FirmwareUpdateRecord,
@@ -22,44 +16,34 @@ import {
   isFirmwareHardwareCompatible,
   MAX_OTA_ATTEMPTS,
 } from '../firmware/utils/firmware-rollout.helper';
-import { isDeviceSecretValid } from '../devices/utils/device-secret.util';
 import { OtaCheckDto } from './ota.dto';
 
 @Injectable()
 export class OtaService {
   constructor(
-    @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
-    @InjectModel(ConfigProfile.name)
-    private configProfileModel: Model<ConfigProfileDocument>,
     @InjectModel(FirmwareVersion.name)
     private firmwareVersionModel: Model<FirmwareVersionDocument>,
     @InjectModel(FirmwareUpdateRecord.name)
     private firmwareUpdateRecordModel: Model<FirmwareUpdateRecordDocument>,
     private readonly firmwareStorage: FirmwareStorageService,
+    private readonly deviceAuth: DeviceAuthService,
+    private readonly runtimeConfig: DeviceRuntimeConfigService,
   ) {}
 
-  /** Cihaz OTA polling — tek updatePolicy enum ile karar verir. */
+  /** Cihaz OTA polling — tek updatePolicy enum ile karar verir; ayni cagri heartbeat olarak da calisir. */
   async check(dto: OtaCheckDto) {
-    const device = await this.deviceModel.findOne({ deviceCode: dto.deviceCode });
-    if (!device || !isDeviceSecretValid(device.deviceSecret, dto.deviceSecret)) {
+    const device = await this.deviceAuth.tryAuthenticate(dto.deviceCode, dto.deviceSecret);
+    if (!device) {
       return { update: false };
     }
 
-    await this.syncDeviceTelemetry(device, dto);
+    await this.deviceAuth.syncReportedState(device, dto);
 
-    let updatePolicy = device.updatePolicy;
-    let updateChannel = device.updateChannel;
-
-    if (device.configSource === ConfigSource.Profile && device.configProfileId) {
-      const profile = await this.configProfileModel.findById(device.configProfileId);
-      if (profile) {
-        updatePolicy = (profile.updatePolicy) ?? updatePolicy;
-        updateChannel = (profile.updateChannel) ?? updateChannel;
-      }
-    }
+    const { updatePolicy, updateChannel } = await this.runtimeConfig.getEffectiveOtaPolicy(device);
+    const { configHash } = await this.runtimeConfig.getEffectiveConfig(device);
 
     if (!isOtaUpdatePolicy(updatePolicy)) {
-      return { update: false };
+      return { update: false, configHash };
     }
 
     const channel = dto.channel ?? updateChannel ?? UpdateChannel.Stable;
@@ -72,26 +56,26 @@ export class OtaService {
       .sort({ createdAt: -1 });
 
     if (!pending || pending.toVersion === dto.firmwareVersion) {
-      return { update: false };
+      return { update: false, configHash };
     }
 
     const firmware = await this.firmwareVersionModel.findById(pending.firmwareId);
     if (!firmware) {
-      return { update: false };
+      return { update: false, configHash };
     }
 
     const deviceHw = dto.hardwareType ?? device.hardwareType;
     if (!isFirmwareHardwareCompatible(deviceHw, firmware)) {
-      return { update: false };
+      return { update: false, configHash };
     }
 
     const bootloader = dto.bootloaderVersion ?? device.bootloaderVersion;
     if (!isBootloaderCompatible(bootloader, firmware.minimumBootloader)) {
-      return { update: false };
+      return { update: false, configHash };
     }
 
     if (firmware.channel !== channel) {
-      return { update: false };
+      return { update: false, configHash };
     }
 
     return {
@@ -102,6 +86,7 @@ export class OtaService {
       sha256: firmware.checksum,
       attempt: pending.attempt,
       forced: updatePolicy === UpdatePolicy.ForceOta,
+      configHash,
     };
   }
 
@@ -110,21 +95,8 @@ export class OtaService {
     return this.check({ deviceCode, deviceSecret, firmwareVersion: currentVersion });
   }
 
-  private async syncDeviceTelemetry(device: DeviceDocument, dto: OtaCheckDto) {
-    const updates: Record<string, unknown> = { lastSeenAt: new Date() };
-    if (dto.hardwareType) updates.hardwareType = dto.hardwareType;
-    if (dto.bootloaderVersion) updates.bootloaderVersion = dto.bootloaderVersion;
-    if (dto.firmwareVersion) updates.currentFirmwareVersion = dto.firmwareVersion;
-
-    await this.deviceModel.updateOne({ _id: device._id }, { $set: updates });
-    Object.assign(device, updates);
-  }
-
   async getFirmwareDownload(firmwareId: string, deviceCode: string, deviceSecret: string) {
-    const device = await this.deviceModel.findOne({ deviceCode });
-    if (!device || !isDeviceSecretValid(device.deviceSecret, deviceSecret)) {
-      throw new UnauthorizedException();
-    }
+    await this.deviceAuth.authenticate(deviceCode, deviceSecret);
 
     const firmware = await this.firmwareVersionModel.findById(firmwareId);
     if (!firmware) {
@@ -143,8 +115,8 @@ export class OtaService {
   }
 
   async acknowledgeUpdate(deviceCode: string, deviceSecret: string, version: string, success: boolean) {
-    const device = await this.deviceModel.findOne({ deviceCode });
-    if (!device || !isDeviceSecretValid(device.deviceSecret, deviceSecret)) {
+    const device = await this.deviceAuth.tryAuthenticate(deviceCode, deviceSecret);
+    if (!device) {
       return { ok: false };
     }
 

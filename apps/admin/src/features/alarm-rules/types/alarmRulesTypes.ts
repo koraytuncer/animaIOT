@@ -1,9 +1,10 @@
 export interface AlarmThresholds {
-  temperatureMin: number;
-  temperatureMax: number;
-  humidityMin: number;
-  humidityMax: number;
+  bodyTemperatureMin: number;
+  bodyTemperatureMax: number;
+  heartRateMin: number;
+  heartRateMax: number;
   batteryMin: number;
+  coverOpenAlert: boolean;
 }
 
 export interface SystemAlarmRule {

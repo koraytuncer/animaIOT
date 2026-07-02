@@ -1,0 +1,8 @@
+{
+  "success": {
+    "resolved": "Alarma resuelta"
+  },
+  "error": {
+    "notFound": "Alarma no encontrada"
+  }
+}

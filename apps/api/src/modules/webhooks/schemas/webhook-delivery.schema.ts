@@ -6,8 +6,11 @@ export type WebhookDeliveryDocument = WebhookDelivery & Document;
 
 @Schema({ timestamps: true })
 export class WebhookDelivery {
-  @Prop({ type: Types.ObjectId, ref: 'Webhook', required: true })
-  webhookId: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Webhook' })
+  webhookId?: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: 'Firma', index: true })
+  firmaId?: Types.ObjectId;
 
   @Prop({ required: true })
   event: string;

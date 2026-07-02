@@ -1,4 +1,4 @@
-import { Activity, Heart, Thermometer, Droplets, Zap } from 'lucide-react';
+import { Activity, Heart, Thermometer, Droplets, Repeat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AnimalTelemetry } from '../types/animalDetailTypes';
 import { getTelemetryAlert } from '../utils/telemetryThresholds';
@@ -12,7 +12,7 @@ export function TelemetryGrid({ data }: { data: AnimalTelemetry }) {
     { key: 'bodyTemperature' as const, label: t('telemetry.bodyTemperature'), value: `${data.bodyTemperature}°`, icon: Thermometer },
     { key: 'heartRate' as const, label: t('telemetry.heartRate'), value: `${data.heartRate}`, icon: Heart },
     { key: 'bloodOxygen' as const, label: t('telemetry.bloodOxygen'), value: `%${data.bloodOxygen}`, icon: Droplets },
-    { key: 'breedingActivity' as const, label: t('telemetry.breedingActivity'), value: `%${data.breedingActivity}`, icon: Zap },
+    { key: 'rumination' as const, label: t('telemetry.rumination'), value: `%${data.rumination}`, icon: Repeat },
   ];
 
   return (

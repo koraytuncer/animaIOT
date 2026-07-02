@@ -1,0 +1,7 @@
+{
+  "count": 10,
+  "prefix": "HYO",
+  "batchCode": "A",
+  "scenario": "normal",
+  "hardwareType": "ESP32"
+}
