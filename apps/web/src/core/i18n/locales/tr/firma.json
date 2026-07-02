@@ -52,7 +52,21 @@
     "noDevices": "Henüz atanmış cihaz yok",
     "detailTitle": "Cihaz Detayı",
     "back": "Geri",
-    "openTicket": "Destek Talebi Aç"
+    "openTicket": "Destek Talebi Aç",
+    "targetType": "Hedef Tipi",
+    "interval": "Gönderim Aralığı",
+    "seconds": "{{value}} sn",
+    "updatePolicy": "Güncelleme Politikası",
+    "updateChannel": "Güncelleme Kanalı",
+    "ota": "OTA",
+    "otaActive": "Aktif",
+    "otaPassive": "Pasif",
+    "updatePolicyValues": {
+      "disabled": "Devre Dışı",
+      "manual": "Manuel (USB)",
+      "ota": "OTA",
+      "force_ota": "Zorunlu OTA"
+    }
   },
   "deviceStatus": {
     "online": "Çevrimiçi",

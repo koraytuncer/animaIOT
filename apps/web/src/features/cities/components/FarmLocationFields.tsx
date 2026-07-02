@@ -8,6 +8,7 @@ import {
   FormLabel,
   FormMessage,
   SearchableSelect,
+  cn,
 } from '@repo/ui';
 import { COUNTRIES, getCountryByCode } from '@/core/constants/countries';
 import { useCities } from '../hooks/useCities';
@@ -25,6 +26,10 @@ interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
   watch: UseFormWatch<T>;
   setValue: UseFormSetValue<T>;
   isFirma?: boolean;
+  /** Dikey boşluk sınıfı — dialoglarda sıkı, sayfalarda geniş kullanım için */
+  className?: string;
+  /** İl/ilçe grid'inin gap sınıfı */
+  gridClassName?: string;
 }
 
 export function FarmLocationFields<T extends FarmLocationFormValues>({
@@ -32,6 +37,8 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   watch,
   setValue,
   isFirma = false,
+  className,
+  gridClassName,
 }: FarmLocationFieldsProps<T>) {
   const { t } = useTranslation('farms');
   const countryCode = watch('countryCode' as FieldPath<T>) as string | undefined;
@@ -72,7 +79,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   }));
 
   return (
-    <div className="space-y-2">
+    <div className={cn('space-y-2', className)}>
       <FormField
         control={control}
         name={'countryCode' as FieldPath<T>}
@@ -96,7 +103,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
         )}
       />
       {countryCode && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className={cn('grid grid-cols-2 gap-2', gridClassName)}>
           <FormField
             control={control}
             name={'cityId' as FieldPath<T>}

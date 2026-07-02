@@ -1,4 +1,10 @@
-import type { DeviceStatus, DeviceProtocol } from '@repo/types';
+import type {
+  DeviceStatus,
+  DeviceProtocol,
+  DeviceTargetType,
+  UpdatePolicy,
+  UpdateChannel,
+} from '@repo/types';
 
 export interface FirmaDevice {
   _id: string;
@@ -6,7 +12,15 @@ export interface FirmaDevice {
   status: DeviceStatus;
   lastSeenAt?: string;
   firmwareVersion?: string;
+  bootloaderVersion?: string;
+  hardwareType?: string;
   protocol?: DeviceProtocol;
+  targetType?: DeviceTargetType;
+  targetEndpoint?: string;
+  intervalSec?: number;
+  updatePolicy?: UpdatePolicy;
+  updateChannel?: UpdateChannel;
+  otaEnabled?: boolean;
 }
 
 export interface DeviceTelemetry {
@@ -28,6 +42,8 @@ export interface DeviceTelemetryPoint {
   bloodOxygen: number;
   activity: number;
   rumination: number;
+  batteryLevel: number;
+  signalStrength: number;
 }
 
 export interface FirmaDeviceDetail {

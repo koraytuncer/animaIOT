@@ -9,8 +9,6 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
   Select,
   SelectContent,
   SelectItem,
@@ -21,23 +19,17 @@ import {
 import type { ChartConfig } from '@repo/ui';
 import type { DeviceTelemetryPoint } from '../types/firmaDeviceTypes';
 
-type MetricKey = keyof Omit<DeviceTelemetryPoint, 'date'>;
-type MetricSelection = MetricKey | 'all';
+/** Firma cihaz grafiği yalnızca cihaz metriklerini gösterir (pil, sinyal). */
+type MetricKey = 'batteryLevel' | 'signalStrength';
 
 const METRIC_COLORS: Record<MetricKey, string> = {
-  bodyTemperature: '#ea580c',
-  heartRate: '#dc2626',
-  bloodOxygen: '#2563eb',
-  activity: '#16a34a',
-  rumination: '#9333ea',
+  batteryLevel: '#16a34a',
+  signalStrength: '#2563eb',
 };
 
 const METRIC_LABEL_KEYS: Record<MetricKey, string> = {
-  bodyTemperature: 'telemetry.bodyTemperature',
-  heartRate: 'telemetry.heartRate',
-  bloodOxygen: 'telemetry.bloodOxygen',
-  activity: 'telemetry.activity',
-  rumination: 'telemetry.rumination',
+  batteryLevel: 'telemetry.battery',
+  signalStrength: 'telemetry.signal',
 };
 
 const METRIC_KEYS = Object.keys(METRIC_COLORS) as MetricKey[];
@@ -50,27 +42,21 @@ export function FirmaTelemetryChart({
   className?: string;
 }) {
   const { t } = useTranslation('firma');
-  const [metric, setMetric] = useState<MetricSelection>('all');
+  const [metric, setMetric] = useState<MetricKey>('batteryLevel');
 
-  const shownMetrics: MetricKey[] = metric === 'all' ? METRIC_KEYS : [metric];
-
-  const chartConfig = Object.fromEntries(
-    shownMetrics.map((key) => [
-      key,
-      { label: t(METRIC_LABEL_KEYS[key]), color: METRIC_COLORS[key] },
-    ]),
-  ) satisfies ChartConfig;
+  const chartConfig = {
+    [metric]: { label: t(METRIC_LABEL_KEYS[metric]), color: METRIC_COLORS[metric] },
+  } satisfies ChartConfig;
 
   return (
     <Card className={cn('flex flex-col', className)}>
       <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <CardTitle className="text-base">{t('telemetry.chartTitle')}</CardTitle>
-        <Select value={metric} onValueChange={(v) => setMetric(v as MetricSelection)}>
+        <Select value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>
           <SelectTrigger size="sm" className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t('telemetry.all', { defaultValue: 'Tümü' })}</SelectItem>
             {METRIC_KEYS.map((key) => (
               <SelectItem key={key} value={key}>
                 {t(METRIC_LABEL_KEYS[key])}
@@ -83,12 +69,10 @@ export function FirmaTelemetryChart({
         <ChartContainer config={chartConfig} className="aspect-auto h-full min-h-[300px] w-full">
           <AreaChart data={history}>
             <defs>
-              {shownMetrics.map((key) => (
-                <linearGradient key={key} id={`firma-fill-${key}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={METRIC_COLORS[key]} stopOpacity={0.4} />
-                  <stop offset="95%" stopColor={METRIC_COLORS[key]} stopOpacity={0.05} />
-                </linearGradient>
-              ))}
+              <linearGradient id={`firma-fill-${metric}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={METRIC_COLORS[metric]} stopOpacity={0.4} />
+                <stop offset="95%" stopColor={METRIC_COLORS[metric]} stopOpacity={0.05} />
+              </linearGradient>
             </defs>
             <CartesianGrid vertical={false} />
             <XAxis
@@ -111,18 +95,13 @@ export function FirmaTelemetryChart({
                 />
               }
             />
-            {metric === 'all' && <ChartLegend content={<ChartLegendContent />} />}
-            {shownMetrics.map((key) => (
-              <Area
-                key={key}
-                dataKey={key}
-                type="monotone"
-                fill={`url(#firma-fill-${key})`}
-                fillOpacity={metric === 'all' ? 0.1 : 1}
-                stroke={METRIC_COLORS[key]}
-                strokeWidth={1.5}
-              />
-            ))}
+            <Area
+              dataKey={metric}
+              type="monotone"
+              fill={`url(#firma-fill-${metric})`}
+              stroke={METRIC_COLORS[metric]}
+              strokeWidth={1.5}
+            />
           </AreaChart>
         </ChartContainer>
       </CardContent>

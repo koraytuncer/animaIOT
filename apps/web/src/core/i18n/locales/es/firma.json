@@ -52,7 +52,21 @@
     "noDevices": "Aún no hay dispositivos asignados",
     "detailTitle": "Detalle del Dispositivo",
     "back": "Atrás",
-    "openTicket": "Abrir Ticket de Soporte"
+    "openTicket": "Abrir Ticket de Soporte",
+    "targetType": "Tipo de Destino",
+    "interval": "Intervalo de Envío",
+    "seconds": "{{value}} s",
+    "updatePolicy": "Política de Actualización",
+    "updateChannel": "Canal de Actualización",
+    "ota": "OTA",
+    "otaActive": "Activo",
+    "otaPassive": "Pasivo",
+    "updatePolicyValues": {
+      "disabled": "Desactivado",
+      "manual": "Manual (USB)",
+      "ota": "OTA",
+      "force_ota": "OTA Forzado"
+    }
   },
   "deviceStatus": {
     "online": "En línea",

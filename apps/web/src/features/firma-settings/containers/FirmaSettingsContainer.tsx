@@ -2,12 +2,13 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Copy, Info } from 'lucide-react';
+import { Building2, Copy, Info, MapPin, Receipt, Webhook } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Button,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   Input,
@@ -20,6 +21,10 @@ import {
   PageHeader,
   Separator,
   Skeleton,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@repo/ui';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
 import { useCities } from '@/features/cities/hooks/useCities';
@@ -44,30 +49,6 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
   );
 }
 
-function CopyRow({ label, value }: { label: string; value: string }) {
-  const { t } = useTranslation('firma');
-  function copy() {
-    void navigator.clipboard.writeText(value);
-    toast.success(t('settings.copied'));
-  }
-  return (
-    <div className="flex items-center gap-2 py-2.5">
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="truncate font-mono text-xs">{value}</p>
-      </div>
-      <button
-        type="button"
-        onClick={copy}
-        className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-        title={t('settings.copy')}
-      >
-        <Copy className="size-3.5" />
-      </button>
-    </div>
-  );
-}
-
 function FirmaInfoCard({
   firma,
   locationLabel,
@@ -76,7 +57,6 @@ function FirmaInfoCard({
   locationLabel: string;
 }) {
   const { t } = useTranslation('firma');
-  const endpoint = `${window.location.origin}/api`;
 
   return (
     <Card className="gap-0 overflow-hidden bg-gradient-to-t from-primary/1 to-card py-0">
@@ -96,24 +76,43 @@ function FirmaInfoCard({
         <InfoRow label={t('settings.contactName')} value={firma.contactName} />
         <InfoRow label={t('settings.phone')} value={firma.phone} />
         <InfoRow label={t('settings.taxNumber')} value={firma.taxNumber} />
+        <InfoRow label={t('settings.taxOffice')} value={firma.taxOffice} />
         <InfoRow
           label={t('settings.city')}
           value={locationLabel === '-' ? undefined : locationLabel}
         />
       </div>
-
-      {/* Entegrasyon anahtarları (salt okunur) */}
-      <div className="border-t border-border/60 bg-muted/20 px-5 py-3">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/60">
-          {t('settings.integrationSection')}
-        </p>
-        <div className="divide-y divide-border/50">
-          <CopyRow label={t('settings.apiKey')} value={firma.apiKey} />
-          <CopyRow label={t('settings.webhookSecret')} value={firma.webhookSecret} />
-          <CopyRow label={t('settings.telemetryEndpoint')} value={endpoint} />
-        </div>
-      </div>
     </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Entegrasyon sekmesi — kopyalanabilir salt okunur alan                */
+/* ------------------------------------------------------------------ */
+
+function CopyField({ label, value }: { label: string; value: string }) {
+  const { t } = useTranslation('firma');
+  function copy() {
+    void navigator.clipboard.writeText(value);
+    toast.success(t('settings.copied'));
+  }
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">{label}</p>
+      <div className="flex items-center gap-2">
+        <Input value={value} readOnly className="font-mono text-xs text-muted-foreground" />
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="shrink-0"
+          onClick={copy}
+          title={t('settings.copy')}
+        >
+          <Copy className="size-4" />
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -127,7 +126,10 @@ function DetailSkeleton() {
       <Skeleton className="mb-6 h-8 w-48" />
       <div className="flex flex-col gap-6 lg:flex-row">
         <Skeleton className="h-[420px] w-full lg:w-80" />
-        <Skeleton className="h-[520px] flex-1" />
+        <div className="flex-1 space-y-4">
+          <Skeleton className="h-9 w-96" />
+          <Skeleton className="h-[420px] w-full" />
+        </div>
       </div>
     </div>
   );
@@ -165,10 +167,20 @@ export function FirmaSettingsContainer() {
 
   const locationLabel = formatFarmLocation(cityTaxonomy, firma.cityId, firma.districtId);
   const profileIncomplete = isFirmaProfileIncomplete(firma);
+  const endpoint = `${window.location.origin}/api`;
 
   function handleSubmit(values: FirmaSettingsInput) {
     mutate(values);
   }
+
+  /* Ortak kart alt bölümü — kaydet butonu */
+  const saveFooter = (
+    <div className="flex justify-end border-t border-border/60 bg-muted/20 px-6 py-4">
+      <Button type="submit" loading={isPending}>
+        {t('settings.save')}
+      </Button>
+    </div>
+  );
 
   return (
     <div className="p-6 lg:p-8">
@@ -187,157 +199,199 @@ export function FirmaSettingsContainer() {
           <FirmaInfoCard firma={firma} locationLabel={locationLabel} />
         </aside>
 
-        {/* Sağ: düzenlenebilir alanlar */}
-        <main className="flex-1">
+        {/* Sağ: tab'lı düzenleme alanı */}
+        <main className="min-w-0 flex-1">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleSubmit)}>
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t('settings.profileSection')}</CardTitle>
-                </CardHeader>
+              <Tabs defaultValue="general" className="gap-4">
+                {/* Tab bar — kartın dışında */}
+                <TabsList>
+                  <TabsTrigger value="general">
+                    <Building2 />
+                    {t('settings.profileSection')}
+                  </TabsTrigger>
+                  <TabsTrigger value="tax">
+                    <Receipt />
+                    {t('settings.taxSection')}
+                  </TabsTrigger>
+                  <TabsTrigger value="location">
+                    <MapPin />
+                    {t('settings.locationSection')}
+                  </TabsTrigger>
+                  <TabsTrigger value="integration">
+                    <Webhook />
+                    {t('settings.integrationSection')}
+                  </TabsTrigger>
+                </TabsList>
 
-                <CardContent className="space-y-8">
-                  {/* Firma Bilgileri */}
-                  <section className="space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t('settings.name')}</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="contactName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t('settings.contactName')}</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t('settings.phone')}</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormItem>
-                        <FormLabel>{t('auth.email')}</FormLabel>
-                        <Input value={firma.email} readOnly className="text-muted-foreground" />
-                      </FormItem>
-                    </div>
-                  </section>
-
-                  <Separator />
-
-                  {/* Vergi Bilgileri */}
-                  <section className="space-y-4">
-                    <h3 className="text-sm font-semibold">{t('settings.taxSection')}</h3>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="taxNumber"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t('settings.taxNumber')}</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="taxOffice"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t('settings.taxOffice')}</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="billingAddress"
-                        render={({ field }) => (
-                          <FormItem className="sm:col-span-2">
-                            <FormLabel>{t('settings.billingAddress')}</FormLabel>
-                            <FormControl>
-                              <Input {...field} value={field.value ?? ''} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  </section>
-
-                  <Separator />
-
-                  {/* Konum */}
-                  <section className="space-y-4">
-                    <h3 className="text-sm font-semibold">{t('settings.locationSection')}</h3>
-                    <FarmLocationFields
-                      control={form.control}
-                      watch={form.watch}
-                      setValue={form.setValue}
-                      isFirma={true}
-                    />
-                  </section>
-
-                  <Separator />
-
-                  {/* Entegrasyon */}
-                  <section className="space-y-4">
-                    <h3 className="text-sm font-semibold">{t('settings.integrationSection')}</h3>
-                    <FormField
-                      control={form.control}
-                      name="webhookUrl"
-                      render={({ field }) => (
+                {/* Firma Bilgileri */}
+                <TabsContent value="general">
+                  <Card className="gap-0 py-0">
+                    <CardHeader className="border-b border-border/60 px-6 py-5">
+                      <CardTitle className="text-base">{t('settings.profileSection')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="px-6 py-6">
+                      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                        <FormField
+                          control={form.control}
+                          name="name"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{t('settings.name')}</FormLabel>
+                              <FormControl>
+                                <Input {...field} value={field.value ?? ''} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="contactName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{t('settings.contactName')}</FormLabel>
+                              <FormControl>
+                                <Input {...field} value={field.value ?? ''} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="phone"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{t('settings.phone')}</FormLabel>
+                              <FormControl>
+                                <Input {...field} value={field.value ?? ''} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                         <FormItem>
-                          <FormLabel>{t('settings.webhookUrl')}</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              value={field.value ?? ''}
-                              placeholder="https://..."
-                            />
-                          </FormControl>
-                          <FormMessage />
+                          <FormLabel>{t('auth.email')}</FormLabel>
+                          <Input value={firma.email} readOnly className="text-muted-foreground" />
                         </FormItem>
-                      )}
-                    />
-                  </section>
-                </CardContent>
+                      </div>
+                    </CardContent>
+                    {saveFooter}
+                  </Card>
+                </TabsContent>
 
-                <div className="flex justify-end border-t px-6 py-4">
-                  <Button type="submit" loading={isPending}>
-                    {t('settings.save')}
-                  </Button>
-                </div>
-              </Card>
+                {/* Vergi Bilgileri */}
+                <TabsContent value="tax">
+                  <Card className="gap-0 py-0">
+                    <CardHeader className="border-b border-border/60 px-6 py-5">
+                      <CardTitle className="text-base">{t('settings.taxSection')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="px-6 py-6">
+                      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                        <FormField
+                          control={form.control}
+                          name="taxNumber"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{t('settings.taxNumber')}</FormLabel>
+                              <FormControl>
+                                <Input {...field} value={field.value ?? ''} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="taxOffice"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{t('settings.taxOffice')}</FormLabel>
+                              <FormControl>
+                                <Input {...field} value={field.value ?? ''} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="billingAddress"
+                          render={({ field }) => (
+                            <FormItem className="sm:col-span-2">
+                              <FormLabel>{t('settings.billingAddress')}</FormLabel>
+                              <FormControl>
+                                <Input {...field} value={field.value ?? ''} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </CardContent>
+                    {saveFooter}
+                  </Card>
+                </TabsContent>
+
+                {/* Konum */}
+                <TabsContent value="location">
+                  <Card className="gap-0 py-0">
+                    <CardHeader className="border-b border-border/60 px-6 py-5">
+                      <CardTitle className="text-base">{t('settings.locationSection')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="px-6 py-6">
+                      <FarmLocationFields
+                        control={form.control}
+                        watch={form.watch}
+                        setValue={form.setValue}
+                        isFirma={true}
+                        className="space-y-5"
+                        gridClassName="gap-x-6 gap-y-5"
+                      />
+                    </CardContent>
+                    {saveFooter}
+                  </Card>
+                </TabsContent>
+
+                {/* Entegrasyon */}
+                <TabsContent value="integration">
+                  <Card className="gap-0 py-0">
+                    <CardHeader className="border-b border-border/60 px-6 py-5">
+                      <CardTitle className="text-base">
+                        {t('settings.integrationSection')}
+                      </CardTitle>
+                      <CardDescription>{t('settings.readonlyNote')}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-5 px-6 py-6">
+                      <FormField
+                        control={form.control}
+                        name="webhookUrl"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('settings.webhookUrl')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                value={field.value ?? ''}
+                                placeholder="https://..."
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Separator />
+
+                      <CopyField label={t('settings.apiKey')} value={firma.apiKey} />
+                      <CopyField label={t('settings.webhookSecret')} value={firma.webhookSecret} />
+                      <CopyField label={t('settings.telemetryEndpoint')} value={endpoint} />
+                    </CardContent>
+                    {saveFooter}
+                  </Card>
+                </TabsContent>
+              </Tabs>
             </form>
           </Form>
         </main>

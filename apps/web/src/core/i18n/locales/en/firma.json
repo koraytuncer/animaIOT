@@ -52,7 +52,21 @@
     "noDevices": "No assigned devices yet",
     "detailTitle": "Device Detail",
     "back": "Back",
-    "openTicket": "Open Support Ticket"
+    "openTicket": "Open Support Ticket",
+    "targetType": "Target Type",
+    "interval": "Send Interval",
+    "seconds": "{{value}} s",
+    "updatePolicy": "Update Policy",
+    "updateChannel": "Update Channel",
+    "ota": "OTA",
+    "otaActive": "Active",
+    "otaPassive": "Passive",
+    "updatePolicyValues": {
+      "disabled": "Disabled",
+      "manual": "Manual (USB)",
+      "ota": "OTA",
+      "force_ota": "Forced OTA"
+    }
   },
   "deviceStatus": {
     "online": "Online",

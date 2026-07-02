@@ -52,7 +52,21 @@
     "noDevices": "Hələ təyin edilmiş cihaz yoxdur",
     "detailTitle": "Cihaz Təfərrüatı",
     "back": "Geri",
-    "openTicket": "Dəstək Sorğusu Aç"
+    "openTicket": "Dəstək Sorğusu Aç",
+    "targetType": "Hədəf Tipi",
+    "interval": "Göndərmə Aralığı",
+    "seconds": "{{value}} san",
+    "updatePolicy": "Yeniləmə Siyasəti",
+    "updateChannel": "Yeniləmə Kanalı",
+    "ota": "OTA",
+    "otaActive": "Aktiv",
+    "otaPassive": "Passiv",
+    "updatePolicyValues": {
+      "disabled": "Deaktiv",
+      "manual": "Manual (USB)",
+      "ota": "OTA",
+      "force_ota": "Məcburi OTA"
+    }
   },
   "deviceStatus": {
     "online": "Onlayn",

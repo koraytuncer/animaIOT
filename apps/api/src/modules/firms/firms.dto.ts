@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsUrl,
   IsMongoId,
+  ValidateIf,
 } from 'class-validator';
 import { MESSAGES } from '../../common/messages';
 
@@ -69,7 +70,9 @@ export class UpdateFirmaSettingsDto {
   @IsString()
   logoUrl?: string;
 
-  @IsOptional()
+  // Boş string webhook'u temizlemek anlamına gelir — sadece dolu değer URL kontrolünden geçer
+  @ValidateIf((o: UpdateFirmaSettingsDto) => !!o.webhookUrl)
   @IsUrl({ require_tld: false })
+  @IsOptional()
   webhookUrl?: string;
 }

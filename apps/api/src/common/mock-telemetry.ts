@@ -25,6 +25,8 @@ export interface DeviceTelemetryPoint {
   bloodOxygen: number;
   activity: number;
   rumination: number;
+  batteryLevel: number;
+  signalStrength: number;
 }
 
 function rand(min: number, max: number, decimals = 0): number {
@@ -52,7 +54,11 @@ export function generateTelemetry(): DeviceTelemetry {
 export function generateTelemetryHistory(hours = 24): DeviceTelemetryPoint[] {
   const now = Date.now();
   const points: DeviceTelemetryPoint[] = [];
+  // Pil yavaşça azalan bir rampa izler ki grafik gerçekçi görünsün
+  const batteryStart = rand(75, 100);
+  const batteryDrainPerHour = rand(0.4, 1.2, 2);
   for (let i = hours - 1; i >= 0; i--) {
+    const elapsed = hours - 1 - i;
     points.push({
       date: new Date(now - i * 3600_000).toISOString(),
       bodyTemperature: rand(37.8, 39.2, 1),
@@ -60,6 +66,11 @@ export function generateTelemetryHistory(hours = 24): DeviceTelemetryPoint[] {
       bloodOxygen: rand(94, 99, 1),
       activity: rand(40, 95),
       rumination: rand(55, 90),
+      batteryLevel: Math.max(
+        5,
+        Math.round(batteryStart - elapsed * batteryDrainPerHour + rand(-1, 1, 1)),
+      ),
+      signalStrength: rand(-90, -55),
     });
   }
   return points;

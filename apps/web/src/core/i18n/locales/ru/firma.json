@@ -52,7 +52,21 @@
     "noDevices": "Назначенных устройств пока нет",
     "detailTitle": "Детали устройства",
     "back": "Назад",
-    "openTicket": "Создать заявку"
+    "openTicket": "Создать заявку",
+    "targetType": "Тип цели",
+    "interval": "Интервал отправки",
+    "seconds": "{{value}} с",
+    "updatePolicy": "Политика обновления",
+    "updateChannel": "Канал обновления",
+    "ota": "OTA",
+    "otaActive": "Активно",
+    "otaPassive": "Неактивно",
+    "updatePolicyValues": {
+      "disabled": "Отключено",
+      "manual": "Вручную (USB)",
+      "ota": "OTA",
+      "force_ota": "Принудительное OTA"
+    }
   },
   "deviceStatus": {
     "online": "В сети",
