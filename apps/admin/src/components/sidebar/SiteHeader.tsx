@@ -1,11 +1,11 @@
-import { useLocation } from 'react-router-dom';
-import { Separator, SidebarTrigger } from '@repo/ui';
 import { ROUTES } from '@/routes/paths';
+import { Separator, SidebarTrigger } from '@repo/ui';
+import { useLocation } from 'react-router-dom';
 
 // Route → başlık eşleştirmesi
 const PAGE_TITLES: Record<string, string> = {
   [ROUTES.home]: 'Genel Bakış',
-  [ROUTES.partners]: 'Partnerlar',
+  [ROUTES.partners]: 'Partnerler',
   [ROUTES.devices]: 'Cihazlar',
   [ROUTES.tickets]: 'Destek Talepleri',
   [ROUTES.account]: 'Hesabım',

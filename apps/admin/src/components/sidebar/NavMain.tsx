@@ -1,28 +1,28 @@
-import { NavLink, useLocation } from 'react-router-dom';
-import {
-  Bell,
-  Building2,
-  Cpu,
-  FlaskConical,
-  HardDrive,
-  LayoutDashboard,
-  LifeBuoy,
-  ScrollText,
-  Settings,
-  ShieldCheck,
-  Sliders,
-  Upload,
-  Webhook,
-  type LucideIcon,
-} from 'lucide-react';
-import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@repo/ui';
 import { ROUTES } from '@/routes/paths';
+import {
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@repo/ui';
+import {
+    Bell,
+    Building2,
+    Cpu,
+    FlaskConical,
+    HardDrive,
+    LayoutDashboard,
+    LifeBuoy,
+    ScrollText,
+    Settings,
+    ShieldCheck,
+    Sliders,
+    Upload,
+    Webhook,
+    type LucideIcon,
+} from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
 
 interface NavItem {
   title: string;
@@ -44,7 +44,7 @@ const groups: NavGroup[] = [
     label: 'Operasyon',
     items: [
       { title: 'Cihazlar', url: ROUTES.devices, icon: Cpu },
-      { title: 'Partnerlar', url: ROUTES.partners, icon: Building2 },
+      { title: 'Partnerler', url: ROUTES.partners, icon: Building2 },
       { title: 'Destek', url: ROUTES.tickets, icon: LifeBuoy },
     ],
   },

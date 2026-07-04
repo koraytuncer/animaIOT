@@ -22,10 +22,10 @@ import {
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
-  firmCreateSchema,
-  firmEditSchema,
-  type FirmCreateInput,
-  type FirmEditInput,
+  partnerCreateSchema,
+  partnerEditSchema,
+  type PartnerCreateInput,
+  type PartnerEditInput,
 } from '../schemas/partnerSchema';
 import type { PartnerListItem } from '../types/partnerTypes';
 
@@ -34,11 +34,11 @@ interface PartnerFormSheetProps {
   onOpenChange: (open: boolean) => void;
   partner?: PartnerListItem | null;
   loading?: boolean;
-  onCreate: (values: FirmCreateInput) => void;
-  onUpdate?: (values: FirmEditInput) => void;
+  onCreate: (values: PartnerCreateInput) => void;
+  onUpdate?: (values: PartnerEditInput) => void;
 }
 
-const CREATE_DEFAULTS: FirmCreateInput = {
+const CREATE_DEFAULTS: PartnerCreateInput = {
   name: '',
   contactFirstName: '',
   contactLastName: '',
@@ -75,8 +75,8 @@ export function PartnerFormSheet({
   const isEdit = !!partner;
   const [showPassword, setShowPassword] = useState(false);
 
-  const form = useForm<FirmCreateInput | FirmEditInput>({
-    resolver: zodResolver(isEdit ? firmEditSchema : firmCreateSchema),
+  const form = useForm<PartnerCreateInput | PartnerEditInput>({
+    resolver: zodResolver(isEdit ? partnerEditSchema : partnerCreateSchema),
     defaultValues: CREATE_DEFAULTS,
   });
 
@@ -98,11 +98,11 @@ export function PartnerFormSheet({
     }
   }, [open, partner, form]);
 
-  function handleSubmit(values: FirmCreateInput | FirmEditInput) {
+  function handleSubmit(values: PartnerCreateInput | PartnerEditInput) {
     if (isEdit && onUpdate) {
-      onUpdate(values as FirmEditInput);
+      onUpdate(values as PartnerEditInput);
     } else {
-      onCreate(values as FirmCreateInput);
+      onCreate(values as PartnerCreateInput);
     }
   }
 

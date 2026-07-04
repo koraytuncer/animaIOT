@@ -27,9 +27,9 @@ partners/
 ├── components/
 │   ├── PartnerColumns.tsx, PartnerInfoCard.tsx, PartnerStatusBadge.tsx
 │   ├── AssignDevicesSheet.tsx
-│   └── FirmConfigTemplateForm.tsx
+│   └── PartnerConfigTemplateForm.tsx
 ├── hooks/usePartners.ts
-├── services/firmsService.ts
+├── services/partnersService.ts
 ├── schemas/partnerSchema.ts
 └── types/partnerTypes.ts
 ```
@@ -64,14 +64,14 @@ flowchart TD
 - **PartnersContainer** — `DataTable`, durum badge, detay linki
 - **PartnerDetailContainer** — sekmeler: bilgi, cihazlar, config şablonu
 - **AssignDevicesSheet** — atanmamış cihazlardan çoklu seçim
-- **FirmConfigTemplateForm** — yeni cihazlara uygulanacak `deviceDefaults`
+- **PartnerConfigTemplateForm** — yeni cihazlara uygulanacak `deviceDefaults`
 
 ## React Query Hooks
 
-`usePartners`, `useFirmDetail`, `useApproveFirm`, `useAssignDevicesToFirm`, `useRegenerateApiKey`, `useUpdateFirm`, `useUpdateFirmConfig`
+`usePartners`, `usePartnerDetail`, `useApprovePartner`, `useAssignDevicesToPartner`, `useRegenerateApiKey`, `useUpdatePartner`, `useUpdatePartnerConfig`
 
 ## İş Kuralları
 
 - Onay öncesi `PartnerStatus.Pending` badge gösterilir.
 - API key yenileme onay dialog'u ile korunur.
-- Cihaz unassign [Devices](../devices/README.md) `unassignFromFirm` kullanır.
+- Cihaz unassign [Devices](../devices/README.md) `unassignFromPartner` kullanır.

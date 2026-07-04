@@ -1,11 +1,11 @@
-import { Link } from 'react-router-dom';
-import { Building2, Cpu, LifeBuoy } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, PageHeader } from '@repo/ui';
 import { ROUTES } from '@/routes/paths';
+import { Card, CardContent, CardHeader, CardTitle, PageHeader } from '@repo/ui';
+import { Building2, Cpu, LifeBuoy } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const modules = [
   {
-    title: 'Partnerlar',
+    title: 'Partnerler',
     description: 'Onay, API anahtarı ve cihaz atama',
     icon: Building2,
     to: ROUTES.partners,

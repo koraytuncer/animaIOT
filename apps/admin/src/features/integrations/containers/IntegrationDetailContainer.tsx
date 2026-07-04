@@ -47,7 +47,7 @@ export function IntegrationDetailContainer() {
             <InfoRow label="URL" value={webhook.url} />
             <InfoRow label="Secret" value={webhook.secret ? '••••••••' : '—'} />
             <InfoRow label="Durum" value={webhook.isActive ? 'Aktif' : 'Pasif'} />
-            <InfoRow label="Kapsam" value={webhook.firmName ?? 'Global'} />
+            <InfoRow label="Kapsam" value={webhook.partnerName ?? 'Global'} />
             <InfoRow label="Oluşturulma" value={formatDateTime(webhook.createdAt)} />
           </div>
           <div className="border-t border-border/60 px-5 py-3">

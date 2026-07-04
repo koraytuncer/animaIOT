@@ -47,7 +47,7 @@ export function createWebhookColumns({
     {
       id: 'scope',
       header: 'Kapsam',
-      cell: ({ row }) => row.original.firmName ?? 'Global',
+      cell: ({ row }) => row.original.partnerName ?? 'Global',
     },
     {
       id: 'actions',

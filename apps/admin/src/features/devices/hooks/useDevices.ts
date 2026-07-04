@@ -87,11 +87,11 @@ export function useBulkDeleteDevices() {
   });
 }
 
-export function useUnassignDeviceFromFirm() {
+export function useUnassignDeviceFromPartner() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id }: { id: string; partnerId: string }) =>
-      devicesService.unassignFromFirm(id),
+      devicesService.unassignFromPartner(id),
     onSuccess: (_data, { id, partnerId }) => {
       qc.invalidateQueries({ queryKey: DEVICES_KEY });
       qc.invalidateQueries({ queryKey: deviceDetailKey(id) });

@@ -8,7 +8,7 @@ export interface Webhook {
   events: string[];
   isActive: boolean;
   partnerId?: string;
-  firmName?: string;
+  partnerName?: string;
   createdAt: string;
   updatedAt: string;
 }

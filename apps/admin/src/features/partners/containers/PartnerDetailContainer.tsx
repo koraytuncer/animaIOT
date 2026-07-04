@@ -17,22 +17,22 @@ import { PartnerInfoCard } from '../components/PartnerInfoCard';
 import { AssignDevicesSheet } from '../components/AssignDevicesSheet';
 import { createDeviceColumns } from '@/features/devices/components/DeviceColumns';
 import { DeviceDetailDialog } from '@/features/devices/components/DeviceDetailDialog';
-import { useUnassignedDevices, useUnassignDeviceFromFirm } from '@/features/devices/hooks/useDevices';
+import { useUnassignedDevices, useUnassignDeviceFromPartner } from '@/features/devices/hooks/useDevices';
 import type { AdminDevice } from '@/features/devices/types/deviceTypes';
 import {
-  useApproveFirm,
-  useAssignDevicesToFirm,
-  useFirmDetail,
+  useApprovePartner,
+  useAssignDevicesToPartner,
+  usePartnerDetail,
 } from '../hooks/usePartners';
 import { ROUTES } from '@/routes/paths';
 
 export function PartnerDetailContainer() {
   const { id = '' } = useParams<{ id: string }>();
-  const { data, isLoading } = useFirmDetail(id);
+  const { data, isLoading } = usePartnerDetail(id);
   const { data: unassignedDevices = [] } = useUnassignedDevices();
-  const approveFirm = useApproveFirm();
-  const assignDevices = useAssignDevicesToFirm();
-  const unassignDevice = useUnassignDeviceFromFirm();
+  const approvePartner = useApprovePartner();
+  const assignDevices = useAssignDevicesToPartner();
+  const unassignDevice = useUnassignDeviceFromPartner();
   const [assignOpen, setAssignOpen] = useState(false);
   const [unassignTarget, setUnassignTarget] = useState<AdminDevice | null>(null);
   const [detailDevice, setDetailDevice] = useState<AdminDevice | null>(null);
@@ -58,7 +58,7 @@ export function PartnerDetailContainer() {
   const deviceColumns = createDeviceColumns({
     onDetail: setDetailDevice,
     onUnassign: (device) => setUnassignTarget(device),
-    showFirmColumn: false,
+    showPartnerColumn: false,
   });
 
   return (
@@ -71,8 +71,8 @@ export function PartnerDetailContainer() {
           {partner.status === PartnerStatus.Pending && (
             <Button
               className="w-full gap-2"
-              disabled={approveFirm.isPending}
-              onClick={() => approveFirm.mutate(id)}
+              disabled={approvePartner.isPending}
+              onClick={() => approvePartner.mutate(id)}
             >
               <CheckCircle className="h-4 w-4" />
               Onayla

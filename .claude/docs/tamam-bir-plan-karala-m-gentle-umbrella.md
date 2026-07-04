@@ -2,11 +2,11 @@
 
 ## Bağlam
 
-Cihaz simülatörü (`apps/simulator`) ve cihaz sözleşmesi (`device-gateway`) kuruldu. Artık soru şu: **gerçek dünyada bu düzen uçtan uca nasıl işleyecek?** Elimizde fiziksel cihaz var → default firmware yükleyeceğiz → animaIOT'ye bağlanacak → admin panelden yazılım/profil atayacağız → cihazı "bağlı" göreceğiz → firmaya atayacağız → firma kendi sürü yönetim yazılımına bağlayacak.
+Cihaz simülatörü (`apps/simulator`) ve cihaz sözleşmesi (`device-gateway`) kuruldu. Artık soru şu: **gerçek dünyada bu düzen uçtan uca nasıl işleyecek?** Elimizde fiziksel cihaz var → default firmware yükleyeceğiz → animaIOT'ye bağlanacak → admin panelden yazılım/profil atayacağız → cihazı "bağlı" göreceğiz → partnerya atayacağız → partner kendi sürü yönetim yazılımına bağlayacak.
 
 Bu doküman iki parçadan oluşur:
 - **Bölüm 1 — Süreç Raporu:** operasyonun her adımı, hangi panelde ne yapılacağı, simülatörle nasıl prova edileceği. (Kullanıcının zihnindeki akış doğrulandı; büyük ölçüde **doğru**.)
-- **Bölüm 2 — Eksik Parçaların Kurulumu:** (kullanıcı kararı) firma **pull (çekme) REST API'si** + simülatör **HYO cihaz-kodu düzeni** kurulacak.
+- **Bölüm 2 — Eksik Parçaların Kurulumu:** (kullanıcı kararı) partner **pull (çekme) REST API'si** + simülatör **HYO cihaz-kodu düzeni** kurulacak.
 
 Kod incelemesiyle doğrulanan gerçek durum aşağıda; mental model ile örtüşen ve örtüşmeyen noktalar işaretlendi.
 
@@ -35,7 +35,7 @@ Bu tam olarak doğru düzen:
 
 | Parça | Örnek | Anlam |
 |---|---|---|
-| prefix | `HYO` | **Bizim firmamız** (üretici) — sabit |
+| prefix | `HYO` | **Bizim partnermız** (üretici) — sabit |
 | batchCode | `A26` | **Parti/lot numarası** — üretim partisi |
 | sıra no | `0001` | Parti içinde artan sayaç (4 hane) |
 
@@ -51,10 +51,10 @@ Bulk create aynı `prefix-batch` için mevcut en yüksek numarayı bulup devam e
 ### Adım B — Cihaz animaIOT'ye bağlanır (fiziksel cihaz / simülatör)
 - Cihaz açılır → `bootstrap` çağırır → `deviceSecret` doğrulanır (`device-auth.service.ts`) → `syncReportedState` **status'u `online`** yapar, `lastSeenAt` yazar → efektif config + `configHash` döner.
 - **"Cihazı bağlı görme" burada gerçekleşir:** admin cihaz listesinde `offline → online`.
-- Cihaz bootstrap'taki `intervalSec` ile telemetri göndermeye başlar; `telemetries` koleksiyonu dolar; firma/hayvan dashboard'ları 10 sn polling ile canlı gösterir.
+- Cihaz bootstrap'taki `intervalSec` ile telemetri göndermeye başlar; `telemetries` koleksiyonu dolar; partner/hayvan dashboard'ları 10 sn polling ile canlı gösterir.
 
 ### Adım C — Yazılım (firmware) atama (Admin → OTA)
-- **Admin panel → OTA → Yeni Dağıtım (RolloutWizard):** firmware sürümü seç → hedef (Tüm/Firmaya Göre/Belirli Cihazlar) → zamanla → başlat.
+- **Admin panel → OTA → Yeni Dağıtım (RolloutWizard):** firmware sürümü seç → hedef (Tüm/Partnerya Göre/Belirli Cihazlar) → zamanla → başlat.
 - Rollout, hedef her cihaz için bir `FirmwareUpdateRecord` (status `pending`) oluşturur.
 - Cihazın bir sonraki `POST /ota/check`'inde: pending kayıt + donanım/bootloader/kanal uyumu + `updatePolicy` OTA-açık ise → `update: true` + indirme URL'i + `sha256` döner (`ota.service.ts:34-91`).
 - Cihaz indirir → sha256 doğrular → flash → `POST /ota/ack` (başarı/hata). Başarıda `currentFirmwareVersion` güncellenir; hatada 3 denemeye kadar retry, sonra `failed`.
@@ -66,25 +66,25 @@ Bulk create aynı `prefix-batch` için mevcut en yüksek numarayı bulup devam e
 - Profil değişince `configHash` değişir → cihaz bunu bir sonraki telemetri/OTA yanıtında görür → otomatik `bootstrap` ile yeni config'i çeker (simülatör bunu `checkHash` ile yapıyor — `virtual-device.ts:190`). **İkinci bir mekanizma gerekmez.**
 - assign (canlı bağ) vs snapshot farkı: assign'de profil değişikliği anında cihaza yansır; snapshot'ta o anki değerler kopyalanır.
 
-### Adım E — Cihazı firmaya atama (Admin)
-- Cihaz `assignedToFirmId` alanı ile bir firmaya atanır (toplu oluştururken `--firm`, veya cihaz düzenleme/atama akışıyla).
-- N cihazı istediğin firmaya atarsın; farklı cihazlar farklı firmalara gidebilir. (OTA rollout "Firmaya Göre" hedefi de bu alanı kullanır.)
+### Adım E — Cihazı partnerya atama (Admin)
+- Cihaz `assignedToPartnerId` alanı ile bir partnerya atanır (toplu oluştururken `--partner`, veya cihaz düzenleme/atama akışıyla).
+- N cihazı istediğin partnerya atarsın; farklı cihazlar farklı partnerlara gidebilir. (OTA rollout "Partnerya Göre" hedefi de bu alanı kullanır.)
 
-### Adım F — Firma cihazları kendi yazılımına bağlar (Firma paneli)
-- Firma **kendi panelinden** (`/firma/settings`, `/firma/devices`) sadece atanan cihazları görür (`firms.service.ts:108 getDevices`), telemetriyi canlı izler.
+### Adım F — Partner cihazları kendi yazılımına bağlar (Partner paneli)
+- Partner **kendi panelinden** (`/partner/settings`, `/partner/devices`) sadece atanan cihazları görür (`partners.service.ts:108 getDevices`), telemetriyi canlı izler.
 - **Sürü yönetim yazılımına bağlama — iki yol:**
-  - **Push (webhook) — KURULU ✅:** Firma `webhookUrl` girer; animaIOT `device.online`/`device.offline` ve alarm olaylarını **HMAC imzalı** (`x-heyeio-signature`) olarak firmanın yazılımına POST eder (`webhook-dispatcher.service.ts`, `device-auth.service.ts:52`, `device-status-monitor.service.ts:60`).
-  - **Pull (çekme) — ŞU AN YOK ❌:** Firmanın `apiKey`'i (`ak_...`) üretiliyor ve panelde salt-okunur gösteriliyor, **ama bu key ile veri çekilebilecek public REST API henüz yok.** → **Bölüm 2'de kurulacak.**
+  - **Push (webhook) — KURULU ✅:** Partner `webhookUrl` girer; animaIOT `device.online`/`device.offline` ve alarm olaylarını **HMAC imzalı** (`x-heyeio-signature`) olarak partnernın yazılımına POST eder (`webhook-dispatcher.service.ts`, `device-auth.service.ts:52`, `device-status-monitor.service.ts:60`).
+  - **Pull (çekme) — ŞU AN YOK ❌:** Partnernın `apiKey`'i (`ak_...`) üretiliyor ve panelde salt-okunur gösteriliyor, **ama bu key ile veri çekilebilecek public REST API henüz yok.** → **Bölüm 2'de kurulacak.**
 
 ## 3. Cihaz "bağlı/bağlı değil" mantığı
 - **Online olur:** herhangi bir `bootstrap` / `telemetry` / `ota/check` çağrısında `syncReportedState` `status=online` + `lastSeenAt` yazar.
-- **Offline olur:** `DeviceStatusMonitorService` 60 sn'de bir tarar; `lastSeenAt`, `max(2×intervalSec, DEVICE_OFFLINE_GRACE_SEC=120sn)` süresinden eskiyse `offline`'a çeker ve firmaya `device.offline` webhook'u atar (`device-status-monitor.service.ts:40-74`). Yani cihaz susarsa ~2 dk içinde grileşir.
+- **Offline olur:** `DeviceStatusMonitorService` 60 sn'de bir tarar; `lastSeenAt`, `max(2×intervalSec, DEVICE_OFFLINE_GRACE_SEC=120sn)` süresinden eskiyse `offline`'a çeker ve partnerya `device.offline` webhook'u atar (`device-status-monitor.service.ts:40-74`). Yani cihaz susarsa ~2 dk içinde grileşir.
 
 ## 4. Simülatörle prova (hangi komut ne yapar)
 
 ```bash
 # 1) Partiyi oluştur (admin login + bulk create + secret'ları devices.json'a yazar)
-npm run sim -- provision --prefix HYO --batch A26 --count 10 --hw STM32 [--firm <firmaId>]
+npm run sim -- provision --prefix HYO --batch A26 --count 10 --hw STM32 [--partner <partnerId>]
 
 # 2) Filoyu ayağa kaldır (bootstrap → telemetri → OTA döngüsü)
 npm run sim -- run --scenario normal --scale 10   # scale = zaman hızlandırma
@@ -92,11 +92,11 @@ npm run sim -- run --scenario normal --scale 10   # scale = zaman hızlandırma
 # 3) Bir cihazın senaryosunu değiştir (fever/low-battery/offline/ota-fail/flappy...)
 npm run sim -- scenario HYO-A26-0003 fever
 
-# 4) Firma webhook'unu lokalde test et (HMAC doğrular)
+# 4) Partner webhook'unu lokalde test et (HMAC doğrular)
 npm run sim -- webhook-listen <whsec_...>
 ```
 
-Bu akışla Adım A–F'nin tamamı gerçek cihaz olmadan prova edilebilir: provision (A) → run (B, online görünür) → admin'den rollout (C) → profil değiştir (D, configHash değişir, cihaz yeniden bootstrap eder) → firmaya ata (E) → webhook-listen ile push'u gör (F).
+Bu akışla Adım A–F'nin tamamı gerçek cihaz olmadan prova edilebilir: provision (A) → run (B, online görünür) → admin'den rollout (C) → profil değiştir (D, configHash değişir, cihaz yeniden bootstrap eder) → partnerya ata (E) → webhook-listen ile push'u gör (F).
 
 > **Not (Gap C):** Bu CLI komutları artık admin panelindeki **Cihaz Simülatörü** sayfasıyla sarılacak — provision/başlat/durdur/senaryo görsel olarak yapılacak; CLI yalnızca fallback/otomasyon için kalır. Tek gereken, arka planda `npm run sim -- serve` çalışıyor olması.
 
@@ -104,29 +104,29 @@ Bu akışla Adım A–F'nin tamamı gerçek cihaz olmadan prova edilebilir: prov
 
 # BÖLÜM 2 — EKSİK PARÇALARIN KURULUMU
 
-## Gap A — Firma Pull (çekme) REST API'si (apiKey ile)
+## Gap A — Partner Pull (çekme) REST API'si (apiKey ile)
 
-**Amaç:** Firmanın sürü yönetim yazılımı, `apiKey` ile animaIOT'den cihaz/telemetri/alarm verisini **çekebilsin** (webhook push'a ek olarak). Tüm iş mantığı mevcut firma-scoped servislerde zaten var; sadece apiKey ile kimlik doğrulayan ince bir katman eklenir.
+**Amaç:** Partnernın sürü yönetim yazılımı, `apiKey` ile animaIOT'den cihaz/telemetri/alarm verisini **çekebilsin** (webhook push'a ek olarak). Tüm iş mantığı mevcut partner-scoped servislerde zaten var; sadece apiKey ile kimlik doğrulayan ince bir katman eklenir.
 
 **A.1 — `ApiKeyGuard` (yeni):** `apps/api/src/common/guards/api-key.guard.ts`
-- `x-api-key` header'ını okur → `FirmaModel.findOne({ apiKey })`.
-- Yoksa/geçersizse `UnauthorizedException(MESSAGES.firms.error.invalidApiKey)`; `firma.status !== active` ise reddet.
-- Bulunan `firmaId`'yi `req`'e iliştirir (mevcut `AuthenticatedRequest` desenine paralel `req.firma = { id }`).
-- `JwtAuthGuard` emsali (`common/guards/jwt-auth.guard.ts`); modeli enjekte edebilmek için `FirmsModule` içinde sağlanır, controller seviyesinde `@UseGuards(ApiKeyGuard)`.
+- `x-api-key` header'ını okur → `PartnerModel.findOne({ apiKey })`.
+- Yoksa/geçersizse `UnauthorizedException(MESSAGES.partners.error.invalidApiKey)`; `partner.status !== active` ise reddet.
+- Bulunan `partnerId`'yi `req`'e iliştirir (mevcut `AuthenticatedRequest` desenine paralel `req.partner = { id }`).
+- `JwtAuthGuard` emsali (`common/guards/jwt-auth.guard.ts`); modeli enjekte edebilmek için `PartnersModule` içinde sağlanır, controller seviyesinde `@UseGuards(ApiKeyGuard)`.
 
-**A.2 — Integration controller (yeni):** `apps/api/src/modules/firms/controllers/firma-integration.controller.ts`
+**A.2 — Integration controller (yeni):** `apps/api/src/modules/partners/controllers/partner-integration.controller.ts`
 - Rota: `@Controller('v1')` (versiyonlu public entegrasyon yüzeyi), `@Public()` (JWT guard'ını baypas) + `@UseGuards(ApiKeyGuard)` + `@Throttle` (makul limit).
 - Uçlar (hepsi mevcut servis metodlarını **aynen** çağırır, yeni iş mantığı yok):
-  - `GET /api/v1/devices` → `firmsService.getDevices(firmaId)`
-  - `GET /api/v1/devices/:id` → `firmsService.getDeviceDetail(firmaId, id)` (cihaz + son telemetri + geçmiş)
-  - `GET /api/v1/alarms` → `alarmsService.findForFirm(firmaId)`
+  - `GET /api/v1/devices` → `partnersService.getDevices(partnerId)`
+  - `GET /api/v1/devices/:id` → `partnersService.getDeviceDetail(partnerId, id)` (cihaz + son telemetri + geçmiş)
+  - `GET /api/v1/alarms` → `alarmsService.findForPartner(partnerId)`
 - Yanıt zarfı mevcut `TransformInterceptor` ile tutarlı kalır.
 
-**A.3 — Mesaj/i18n:** `MESSAGES.firms.error.invalidApiKey` ekle → `apps/api/src/i18n/<6 dil>/firms.json` (CLAUDE.md i18n kontrol listesi).
+**A.3 — Mesaj/i18n:** `MESSAGES.partners.error.invalidApiKey` ekle → `apps/api/src/i18n/<6 dil>/partners.json` (CLAUDE.md i18n kontrol listesi).
 
-**A.4 — Dokümantasyon:** `apps/api/src/modules/firms/README.md`'ye "Entegrasyon API (pull)" bölümü: uçlar, `x-api-key` header'ı, örnek `curl`. Firma paneli zaten apiKey'i salt-okunur gösteriyor (`firma-settings`) — frontend değişikliği gerekmez; README'de key'in artık pull için de kullanıldığı belirtilir.
+**A.4 — Dokümantasyon:** `apps/api/src/modules/partners/README.md`'ye "Entegrasyon API (pull)" bölümü: uçlar, `x-api-key` header'ı, örnek `curl`. Partner paneli zaten apiKey'i salt-okunur gösteriyor (`partner-settings`) — frontend değişikliği gerekmez; README'de key'in artık pull için de kullanıldığı belirtilir.
 
-**Not:** Bu tümüyle backend-additive bir eklemedir; mevcut firma JWT endpoint'lerine (`firms.controller.ts`) dokunulmaz.
+**Not:** Bu tümüyle backend-additive bir eklemedir; mevcut partner JWT endpoint'lerine (`partners.controller.ts`) dokunulmaz.
 
 ## Gap B — Simülatör HYO cihaz-kodu düzeni (config dosyasını devreye al)
 
@@ -149,7 +149,7 @@ Bu akışla Adım A–F'nin tamamı gerçek cihaz olmadan prova edilebilir: prov
 - Yeni komut `npm run sim -- serve [--port 3005]` → native `http` ile kontrol sunucusu (yeni bağımlılık yok), CORS admin dev origin'ine açık, **yalnızca localhost'a bind**, dev-only. Uçlar:
   - `GET  /sim/status` → çalışan cihazlar: `{deviceCode, scenario, running, lastTelemetryAt, firmwareVersion}`
   - `GET  /sim/devices` → `devices.json` içeriği
-  - `POST /sim/provision` → `{prefix, batch, count, hw, firmId?}` → `provision` mantığını çağırır, `devices.json` merge
+  - `POST /sim/provision` → `{prefix, batch, count, hw, partnerId?}` → `provision` mantığını çağırır, `devices.json` merge
   - `POST /sim/start` `{deviceCodes?}` → hepsini/seçileni `VirtualDevice.start()`
   - `POST /sim/stop` `{deviceCodes?}` → `VirtualDevice.stop()`
   - `POST /sim/scenario` `{deviceCode, scenario}` → `vd.setScenario()` (canlı; `devices.json` watch'a gerek kalmaz)
@@ -159,7 +159,7 @@ Bu akışla Adım A–F'nin tamamı gerçek cihaz olmadan prova edilebilir: prov
 - **Sidebar** (`components/sidebar/NavMain.tsx`): yeni öğe `{ title: 'Cihaz Simülatörü', url: ROUTES.simulator, icon: FlaskConical }` — "Operasyon" grubuna (veya yeni "Gelistirme" grubu). `ROUTES.simulator = '/simulator'` (`routes/paths.ts`) + `AppRoutes.tsx`'e route.
 - Yeni feature: `apps/admin/src/features/simulator/`
   - `containers/SimulatorContainer.tsx` — ana sayfa: durum banner'ı + Başlat/Durdur + cihaz tablosu
-  - `components/ProvisionDialog.tsx` — form (prefix=HYO, batch, count, hw, firma seç) → `POST /sim/provision`
+  - `components/ProvisionDialog.tsx` — form (prefix=HYO, batch, count, hw, partner seç) → `POST /sim/provision`
   - `components/SimDeviceTable.tsx` — cihaz listesi + satır bazında senaryo dropdown (`normal/fever/low-battery/cover-open/offline/ota-fail/flappy`) → `POST /sim/scenario`, canlı `running/lastTelemetryAt`
   - `services/simulatorControlService.ts` — kontrol sunucusuna fetch (`VITE_SIM_CONTROL_URL`, default `http://localhost:3005`)
   - `hooks/useSimulator.ts` — React Query, `/sim/status` 5 sn polling
@@ -172,19 +172,19 @@ Bu akışla Adım A–F'nin tamamı gerçek cihaz olmadan prova edilebilir: prov
 ## Doğrulama Planı
 
 1. **Tip kontrolü:** `apps/api`, `apps/admin` ve `apps/simulator`'da `npx tsc --noEmit` temiz.
-2. **Pull API — happy path:** admin'den bir firmanın `apiKey`'ini al →
-   `curl -H "x-api-key: ak_..." http://localhost:3000/api/v1/devices` → firmaya atalı cihazlar döner.
+2. **Pull API — happy path:** admin'den bir partnernın `apiKey`'ini al →
+   `curl -H "x-api-key: ak_..." http://localhost:3000/api/v1/devices` → partnerya atalı cihazlar döner.
    `.../v1/devices/:id` → cihaz + gerçek telemetri; `.../v1/alarms` → aktif alarmlar.
-3. **Pull API — güvenlik:** geçersiz/eksik `x-api-key` → 401; başka firmanın cihaz `:id`'si → 404 (scope sızmaz, çünkü `getDeviceDetail` `assignedToFirmId` filtreler).
+3. **Pull API — güvenlik:** geçersiz/eksik `x-api-key` → 401; başka partnernın cihaz `:id`'si → 404 (scope sızmaz, çünkü `getDeviceDetail` `assignedToPartnerId` filtreler).
 4. **Simülatör HYO:** `npm run sim -- provision` (bayraksız) → `devices.json`'da `HYO-A-0001...`; `--batch A26` → `HYO-A26-0001...`.
 5. **Simülatör kontrol UI:** `npm run sim -- serve` başlat → admin'de **Cihaz Simülatörü** sayfasına gir → provision dialog'undan 5 cihaz üret → Başlat → admin Cihazlar listesinde online görünür → bir cihaza `fever` senaryosu ver → dashboard'da rampayı gör. `serve` kapalıyken sayfa "servis çalışmıyor" durumu gösterir.
-6. **Uçtan uca prova (gerçek cihaz garantisi):** (UI'dan) provision → start → admin'de online → rollout → OTA indir/ack → profil değiştir → configHash değişince cihaz yeniden bootstrap → firmaya ata → hem webhook push (webhook-listen) hem `/v1/*` pull aynı veriyi gösterir. **API'de simülatöre özel tek satır yok** (kontrol sunucusu `apps/simulator`'da).
+6. **Uçtan uca prova (gerçek cihaz garantisi):** (UI'dan) provision → start → admin'de online → rollout → OTA indir/ack → profil değiştir → configHash değişince cihaz yeniden bootstrap → partnerya ata → hem webhook push (webhook-listen) hem `/v1/*` pull aynı veriyi gösterir. **API'de simülatöre özel tek satır yok** (kontrol sunucusu `apps/simulator`'da).
 
 ## Uygulama sırası
 
 Gap A (API backend) → Gap B (simülatör provision/config) → Gap C (C.1 simülatör kontrol sunucusu, sonra C.2 admin UI). Gap A bağımsız; C, B'nin üstüne kurulur (aynı `provision`/`FleetManager` refaktörünü paylaşır). Bölüm 1 (rapor) referans dokümanı olarak kalır.
 
 **Kritik dosyalar:**
-- Gap A: `common/guards/jwt-auth.guard.ts` (ApiKeyGuard emsali), `modules/firms/firms.service.ts` (getDevices/getDeviceDetail — yeniden kullanılır), `modules/alarms/services/alarms.service.ts` (findForFirm), `modules/firms/firma.schema.ts` (apiKey).
+- Gap A: `common/guards/jwt-auth.guard.ts` (ApiKeyGuard emsali), `modules/partners/partners.service.ts` (getDevices/getDeviceDetail — yeniden kullanılır), `modules/alarms/services/alarms.service.ts` (findForPartner), `modules/partners/partner.schema.ts` (apiKey).
 - Gap B/C.1: `apps/simulator/src/main.ts` (provision + run → `FleetManager`/`commands/provision.ts` refaktörü), `apps/simulator/src/virtual-device.ts`, `apps/simulator/simulator.config.json`, yeni `apps/simulator/src/fleet-manager.ts` + `src/control-server.ts`.
 - Gap C.2: `apps/admin/src/components/sidebar/NavMain.tsx`, `apps/admin/src/routes/{paths.ts,AppRoutes.tsx}`, yeni `apps/admin/src/features/simulator/**`.

@@ -57,7 +57,7 @@ export const devicesService = {
     return data;
   },
 
-  unassignFromFirm: async (id: string): Promise<AdminDevice> => {
+  unassignFromPartner: async (id: string): Promise<AdminDevice> => {
     const { data } = await http.post<AdminDevice>(`/admin/devices/${id}/unassign`, {});
     return data;
   },

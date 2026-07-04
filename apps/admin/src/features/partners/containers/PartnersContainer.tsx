@@ -1,43 +1,43 @@
+import { partnerDetailPath } from '@/routes/paths';
+import { Button, DataTable, PageHeader } from '@repo/ui';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { Button, PageHeader, DataTable } from '@repo/ui';
 import { createPartnerColumns } from '../components/PartnerColumns';
 import { PartnerFormSheet } from '../components/PartnerFormSheet';
-import { useCreateFirm, usePartners, useUpdateFirmInfo } from '../hooks/usePartners';
-import type { FirmCreateInput, FirmEditInput } from '../schemas/partnerSchema';
+import { useCreatePartner, usePartners, useUpdatePartnerInfo } from '../hooks/usePartners';
+import type { PartnerCreateInput, PartnerEditInput } from '../schemas/partnerSchema';
 import type { PartnerListItem } from '../types/partnerTypes';
-import { partnerDetailPath } from '@/routes/paths';
 
 export function PartnersContainer() {
   const navigate = useNavigate();
   const { data: partners = [], isError } = usePartners();
-  const createFirm = useCreateFirm();
-  const updateFirm = useUpdateFirmInfo();
+  const createPartner = useCreatePartner();
+  const updatePartner = useUpdatePartnerInfo();
   const [formOpen, setFormOpen] = useState(false);
-  const [editFirm, setEditFirm] = useState<PartnerListItem | null>(null);
+  const [editPartner, setEditPartner] = useState<PartnerListItem | null>(null);
 
   const columns = createPartnerColumns({
     onDetail: (id) => navigate(partnerDetailPath(id)),
     onEdit: (partner) => {
-      setEditFirm(partner);
+      setEditPartner(partner);
       setFormOpen(true);
     },
   });
 
   function handleFormOpenChange(open: boolean) {
     setFormOpen(open);
-    if (!open) setEditFirm(null);
+    if (!open) setEditPartner(null);
   }
 
-  function handleCreate(values: FirmCreateInput) {
-    createFirm.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+  function handleCreate(values: PartnerCreateInput) {
+    createPartner.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
   }
 
-  function handleUpdate(values: FirmEditInput) {
-    if (!editFirm) return;
-    updateFirm.mutate(
-      { id: editFirm._id, input: values },
+  function handleUpdate(values: PartnerEditInput) {
+    if (!editPartner) return;
+    updatePartner.mutate(
+      { id: editPartner._id, input: values },
       { onSuccess: () => handleFormOpenChange(false) },
     );
   }
@@ -45,11 +45,11 @@ export function PartnersContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Partnerlar"
+        title="Partnerler"
         description="Partner oluşturun, cihaz atayın ve API anahtarlarını yönetin."
       />
       {isError ? (
-        <p className="text-destructive">Partnerlar yüklenemedi.</p>
+        <p className="text-destructive">Partnerler yüklenemedi.</p>
       ) : (
         <DataTable
           columns={columns}
@@ -59,7 +59,7 @@ export function PartnersContainer() {
           toolbarActions={
             <Button
               onClick={() => {
-                setEditFirm(null);
+                setEditPartner(null);
                 setFormOpen(true);
               }}
             >
@@ -70,11 +70,11 @@ export function PartnersContainer() {
       )}
 
       <PartnerFormSheet
-        key={editFirm?._id ?? 'create'}
+        key={editPartner?._id ?? 'create'}
         open={formOpen}
         onOpenChange={handleFormOpenChange}
-        partner={editFirm}
-        loading={createFirm.isPending || updateFirm.isPending}
+        partner={editPartner}
+        loading={createPartner.isPending || updatePartner.isPending}
         onCreate={handleCreate}
         onUpdate={handleUpdate}
       />

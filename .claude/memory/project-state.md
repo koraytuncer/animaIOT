@@ -15,7 +15,7 @@ Son guncelleme: 2026-06-30. Detayli README'ler: kok `README.md`, `apps/*/README.
 | App | Port | Rol |
 |-----|------|-----|
 | `apps/api` | 3000 | NestJS REST + MQTT |
-| `apps/web` | 5173 | Bireysel ciftci + firma UI |
+| `apps/web` | 5173 | Bireysel ciftci + partner UI |
 | `apps/admin` | 5174 | Yonetim paneli |
 
 Paylasimli: `@repo/types`, `@repo/ui`
@@ -38,12 +38,12 @@ Calistirma: `npm run api` | `npm run web` | `npm run admin`
 - `RefreshTokenService` — issue, rotate (transaction), revoke, reuse detection
 - Endpoint'ler: `POST /auth/refresh`, `POST /auth/logout`
 - Env: `JWT_EXPIRES_IN=15m`, `JWT_REFRESH_EXPIRES_DAYS=30`
-- Firma girisi de ayni servisi kullanir (`FirmsService`)
+- Partner girisi de ayni servisi kullanir (`PartnersService`)
 
 **Frontend (web + admin):**
 - Store: `token` + `refreshToken` persist
 - 401 → sessiz `POST /api/auth/refresh` → retry; basarisiz → logout
-- Web: `createHttpClient.ts` (`http` + `firmaHttp`)
+- Web: `createHttpClient.ts` (`http` + `partnerHttp`)
 - Admin: `apps/admin/src/core/api/http.ts` (ayni mantik)
 - Logout: refresh token sunucuda revoke
 
@@ -55,7 +55,7 @@ Calistirma: `npm run api` | `npm run web` | `npm run admin`
 
 ### 4. Admin panel (ayri app)
 
-- Feature-based yapi (firms, devices, firmware, OTA, tickets, admin-users, audit-logs, integrations, settings, config-profiles, alarm-rules)
+- Feature-based yapi (partners, devices, firmware, OTA, tickets, admin-users, audit-logs, integrations, settings, config-profiles, alarm-rules)
 - Admin route'lari API'de ilgili modulde `admin-*.controller.ts` (god `admin` modulu kaldirildi)
 - Sabit Turkce (`x-lang: tr`)
 

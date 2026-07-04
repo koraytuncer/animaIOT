@@ -21,7 +21,7 @@ const secret = () => `whsec_${randomBytes(24).toString('hex')}`;
  * Partner + admin + cihaz + ticket demo verisi.
  * Yeni partner/admin akışının ilk açılışta dolu görünmesi için.
  */
-export const seedFirmsAdmin: Migration = {
+export const seedPartnersAdmin: Migration = {
   name: '20260625120000-seed-partners-admin',
   async up(db) {
     const now = new Date();

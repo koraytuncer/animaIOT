@@ -7,19 +7,19 @@ import type {
   PartnerListItem,
 } from '../types/partnerTypes';
 import type {
-  FirmConfigInput,
-  FirmCreateInput,
-  FirmEditInput,
-  FirmSettingsInput,
+  PartnerConfigInput,
+  PartnerCreateInput,
+  PartnerEditInput,
+  PartnerSettingsInput,
 } from '../schemas/partnerSchema';
 
-export const firmsService = {
+export const partnersService = {
   getAll: async (signal?: AbortSignal): Promise<PartnerListItem[]> => {
     const { data } = await http.get<PartnerListItem[]>('/admin/partners', { signal });
     return data;
   },
 
-  create: async (input: FirmCreateInput): Promise<Partner> => {
+  create: async (input: PartnerCreateInput): Promise<Partner> => {
     const { data } = await http.post<Partner>('/admin/partners', input);
     return data;
   },
@@ -34,17 +34,17 @@ export const firmsService = {
     return data;
   },
 
-  update: async (id: string, input: FirmSettingsInput): Promise<Partner> => {
+  update: async (id: string, input: PartnerSettingsInput): Promise<Partner> => {
     const { data } = await http.put<Partner>(`/admin/partners/${id}`, input);
     return data;
   },
 
-  updateInfo: async (id: string, input: FirmEditInput): Promise<Partner> => {
+  updateInfo: async (id: string, input: PartnerEditInput): Promise<Partner> => {
     const { data } = await http.put<Partner>(`/admin/partners/${id}/info`, input);
     return data;
   },
 
-  updateConfigTemplate: async (id: string, input: FirmConfigInput): Promise<Partner> => {
+  updateConfigTemplate: async (id: string, input: PartnerConfigInput): Promise<Partner> => {
     const { data } = await http.put<Partner>(`/admin/partners/${id}`, {
       deviceDefaults: input,
     });

@@ -1,7 +1,7 @@
 {
   "success": {
     "created": "Partner erstellt",
-    "registered": "Firmenregistrierung erhalten; Anmeldung nach Admin-Freigabe möglich",
+    "registered": "Partnerenregistrierung erhalten; Anmeldung nach Admin-Freigabe möglich",
     "settingsUpdated": "Einstellungen aktualisiert",
     "approved": "Partner genehmigt",
     "updated": "Partner aktualisiert",
@@ -12,8 +12,8 @@
   },
   "error": {
     "notFound": "Partner nicht gefunden",
-    "pendingApproval": "Ihr Firmenkonto ist noch nicht freigegeben",
-    "suspended": "Ihr Firmenkonto ist gesperrt",
+    "pendingApproval": "Ihr Partnerenkonto ist noch nicht freigegeben",
+    "suspended": "Ihr Partnerenkonto ist gesperrt",
     "invalidApiKey": "Ungültiger oder fehlender API-Schlüssel"
   }
 }

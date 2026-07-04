@@ -17,41 +17,41 @@ import { bulkDeviceConfigSchema, type BulkDeviceConfigInput } from '@/features/d
 import type { AdminDevice, PartnerRef } from '@/features/devices/types/deviceTypes';
 import { usePartners } from '@/features/partners/hooks/usePartners';
 import {
-  DEVICE_PROTOCOL_LABEL,
-  DEVICE_TARGET_TYPE_LABEL,
+    DEVICE_PROTOCOL_LABEL,
+    DEVICE_TARGET_TYPE_LABEL,
 } from '@/lib/labels';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  DEVICE_PROTOCOL_VALUES,
-  DEVICE_TARGET_TYPE_VALUES,
-  DeviceProtocol,
-  DeviceTargetType,
-  CONFIG_APPLY_MODE_VALUES,
-  ConfigApplyMode,
+    CONFIG_APPLY_MODE_VALUES,
+    ConfigApplyMode,
+    DEVICE_PROTOCOL_VALUES,
+    DEVICE_TARGET_TYPE_VALUES,
+    DeviceProtocol,
+    DeviceTargetType,
 } from '@repo/types';
 import {
-  Badge,
-  Button,
-  ConfirmDialog,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Separator,
-  cn,
+    Badge,
+    Button,
+    ConfirmDialog,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    Input,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    Separator,
+    cn,
 } from '@repo/ui';
 import { Check, CheckSquare, Cpu, Filter, Search, Settings2, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -70,7 +70,7 @@ interface DeviceConfigDialogProps {
 
 // ─── Yardımcı: Partner adı çözümleme ───────────────────────────────────────────
 
-function resolveFirmName(device: AdminDevice): string {
+function resolvePartnerName(device: AdminDevice): string {
   if (!device.assignedToPartnerId) return '—';
   if (typeof device.assignedToPartnerId === 'string') return device.assignedToPartnerId;
   return (device.assignedToPartnerId as PartnerRef).name ?? '—';
@@ -86,20 +86,20 @@ function resolvePartnerId(device: AdminDevice): string | undefined {
 
 interface FilterBarProps {
   partners: { _id: string; name: string }[];
-  firmFilter: string;
+  partnerFilter: string;
   codeFilter: string;
   firmwareFilter: string;
-  onFirmChange: (v: string) => void;
+  onPartnerChange: (v: string) => void;
   onCodeChange: (v: string) => void;
   onFirmwareChange: (v: string) => void;
 }
 
 function FilterBar({
   partners,
-  firmFilter,
+  partnerFilter,
   codeFilter,
   firmwareFilter,
-  onFirmChange,
+  onPartnerChange,
   onCodeChange,
   onFirmwareChange,
 }: FilterBarProps) {
@@ -111,12 +111,12 @@ function FilterBar({
       </div>
       <div className="grid grid-cols-3 gap-2">
         {/* Partner filtresi */}
-        <Select value={firmFilter} onValueChange={onFirmChange}>
+        <Select value={partnerFilter} onValueChange={onPartnerChange}>
           <SelectTrigger>
             <SelectValue placeholder="Partner" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tüm Partnerlar</SelectItem>
+            <SelectItem value="all">Tüm Partnerler</SelectItem>
             <SelectItem value="unassigned">Atanmamış</SelectItem>
             {partners.map((f) => (
               <SelectItem key={f._id} value={f._id}>
@@ -195,7 +195,7 @@ function DeviceRow({ device, selected, onToggle, className }: DeviceRowProps) {
 
       <div className="min-w-0 flex-1">
         <p className="truncate font-mono text-xs font-semibold">{device.deviceCode}</p>
-        <p className="truncate text-[11px] text-muted-foreground">{resolveFirmName(device)}</p>
+        <p className="truncate text-[11px] text-muted-foreground">{resolvePartnerName(device)}</p>
       </div>
       {device.firmwareVersion && (
         <Badge variant="outline" className="shrink-0 text-[10px] font-normal">
@@ -471,7 +471,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
   const bulkUpdate = useBulkUpdateDeviceConfig();
 
   // ── Filtre state ──
-  const [firmFilter, setFirmFilter] = useState<string>('all');
+  const [partnerFilter, setPartnerFilter] = useState<string>('all');
   const [codeFilter, setCodeFilter] = useState('');
   const [firmwareFilter, setFirmwareFilter] = useState('');
 
@@ -531,9 +531,9 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
   // ── Filtreleme ──
   const filteredDevices = useMemo<AdminDevice[]>(() => {
     const list = allDevices.filter((d) => {
-      if (firmFilter === 'unassigned' && d.assignedToPartnerId) return false;
-      if (firmFilter !== 'all' && firmFilter !== 'unassigned') {
-        if (resolvePartnerId(d) !== firmFilter) return false;
+      if (partnerFilter === 'unassigned' && d.assignedToPartnerId) return false;
+      if (partnerFilter !== 'all' && partnerFilter !== 'unassigned') {
+        if (resolvePartnerId(d) !== partnerFilter) return false;
       }
       if (codeFilter && !d.deviceCode.toLowerCase().includes(codeFilter.toLowerCase()))
         return false;
@@ -550,7 +550,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
     return [...list].sort((a, b) =>
       a.deviceCode.localeCompare(b.deviceCode, undefined, { numeric: true, sensitivity: 'base' })
     );
-  }, [allDevices, firmFilter, codeFilter, firmwareFilter]);
+  }, [allDevices, partnerFilter, codeFilter, firmwareFilter]);
 
   // ── Seçim işlemleri ──
   function toggleDevice(id: string) {
@@ -576,7 +576,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
   // ── Dialog kapanınca sıfırla ──
   function handleOpenChange(v: boolean) {
     if (!v) {
-      setFirmFilter('all');
+      setPartnerFilter('all');
       setCodeFilter('');
       setFirmwareFilter('');
       setSelectedIds(new Set());
@@ -685,10 +685,10 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
               <div className="w-[65%] flex flex-col gap-3 p-5 overflow-hidden">
                 <FilterBar
                   partners={partners}
-                  firmFilter={firmFilter}
+                  partnerFilter={partnerFilter}
                   codeFilter={codeFilter}
                   firmwareFilter={firmwareFilter}
-                  onFirmChange={setFirmFilter}
+                  onPartnerChange={setPartnerFilter}
                   onCodeChange={setCodeFilter}
                   onFirmwareChange={setFirmwareFilter}
                 />

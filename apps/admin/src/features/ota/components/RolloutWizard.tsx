@@ -220,24 +220,24 @@ function FirmwareCard({ fw, selected, onSelect }: {
   );
 }
 
-interface FirmOption {
+interface PartnerOption {
   _id: string;
   name: string;
 }
 
-function FirmMultiSelect({
+function PartnerMultiSelect({
   partners,
   selectedIds,
   onToggle,
   getDeviceLabel,
 }: {
-  partners: FirmOption[];
+  partners: PartnerOption[];
   selectedIds: string[];
   onToggle: (id: string) => void;
   getDeviceLabel: (partnerId: string) => string;
 }) {
   const [open, setOpen] = useState(false);
-  const selectedFirms = partners.filter(f => selectedIds.includes(f._id));
+  const selectedPartners = partners.filter(f => selectedIds.includes(f._id));
 
   return (
     <div className="space-y-2">
@@ -282,9 +282,9 @@ function FirmMultiSelect({
         </PopoverContent>
       </Popover>
 
-      {selectedFirms.length > 0 && (
+      {selectedPartners.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {selectedFirms.map(f => (
+          {selectedPartners.map(f => (
             <Badge key={f._id} variant="secondary" className="gap-1 py-1 pr-1 font-normal">
               {f.name}
               <button
@@ -395,12 +395,12 @@ export function RolloutWizard({
     // partner eklenince cihazları varsayılan olarak seçili gelir, kaldırılınca
     // yalnızca o partnerya ait cihazlar listeden çıkar (kullanıcının diğer
     // partnerlardaki manuel seçimleri korunur).
-    const firmDeviceIds = compatibleDevices.filter(d => getDevicePartnerId(d) === id).map(d => d._id);
+    const partnerDeviceIds = compatibleDevices.filter(d => getDevicePartnerId(d) === id).map(d => d._id);
     const currentDeviceIds = form.getValues('targetDeviceIds') ?? [];
     if (next.includes(id)) {
-      form.setValue('targetDeviceIds', Array.from(new Set([...currentDeviceIds, ...firmDeviceIds])));
+      form.setValue('targetDeviceIds', Array.from(new Set([...currentDeviceIds, ...partnerDeviceIds])));
     } else {
-      form.setValue('targetDeviceIds', currentDeviceIds.filter(did => !firmDeviceIds.includes(did)));
+      form.setValue('targetDeviceIds', currentDeviceIds.filter(did => !partnerDeviceIds.includes(did)));
     }
   }
 
@@ -416,7 +416,7 @@ export function RolloutWizard({
       })
     : devices;
 
-  const firmTargetDevices = useMemo(
+  const partnerTargetDevices = useMemo(
     () => compatibleDevices.filter(d => {
       const partnerId = getDevicePartnerId(d);
       return partnerId ? watchedTargetPartnerIds.includes(partnerId) : false;
@@ -430,7 +430,7 @@ export function RolloutWizard({
     [compatibleDevices],
   );
 
-  const firmTargetDevicesTotal = useMemo(
+  const partnerTargetDevicesTotal = useMemo(
     () => devices.filter(d => {
       const partnerId = getDevicePartnerId(d);
       return partnerId ? watchedTargetPartnerIds.includes(partnerId) : false;
@@ -560,16 +560,16 @@ export function RolloutWizard({
                 {watchedTargetType === 'partners' && (
                   <div className="space-y-3">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Partner Seç</p>
-                    <FirmMultiSelect
+                    <PartnerMultiSelect
                       partners={partners}
                       selectedIds={watchedTargetPartnerIds}
                       onToggle={togglePartnerId}
                       getDeviceLabel={(partnerId) => {
-                        const firmTotalCount = devices.filter(d => getDevicePartnerId(d) === partnerId).length;
-                        const firmCompatibleCount = compatibleDevices.filter(d => getDevicePartnerId(d) === partnerId).length;
-                        if (firmTotalCount === 0) return '0 cihaz';
-                        if (firmCompatibleCount === firmTotalCount) return `${firmTotalCount} cihaz`;
-                        return `${firmCompatibleCount}/${firmTotalCount} uyumlu`;
+                        const partnerTotalCount = devices.filter(d => getDevicePartnerId(d) === partnerId).length;
+                        const partnerCompatibleCount = compatibleDevices.filter(d => getDevicePartnerId(d) === partnerId).length;
+                        if (partnerTotalCount === 0) return '0 cihaz';
+                        if (partnerCompatibleCount === partnerTotalCount) return `${partnerTotalCount} cihaz`;
+                        return `${partnerCompatibleCount}/${partnerTotalCount} uyumlu`;
                       }}
                     />
                     {form.formState.errors.targetPartnerIds && (
@@ -584,18 +584,18 @@ export function RolloutWizard({
                         {form.formState.errors.targetDeviceIds && (
                           <p className="text-sm text-destructive">{form.formState.errors.targetDeviceIds.message}</p>
                         )}
-                        {firmTargetDevices.length === 0 ? (
+                        {partnerTargetDevices.length === 0 ? (
                           <div className="flex items-center gap-2 rounded-lg border border-dashed p-4 text-muted-foreground">
                             <AlertCircle className="size-4 shrink-0" />
                             <span className="text-sm">
-                              {firmTargetDevicesTotal === 0
+                              {partnerTargetDevicesTotal === 0
                                 ? 'Seçilen partner(lar)a atanmış cihaz bulunmuyor.'
-                                : `Seçilen partner(lar)ın ${firmTargetDevicesTotal} cihazı var ancak hiçbiri bu firmware'in donanım tipiyle uyumlu değil.`}
+                                : `Seçilen partner(lar)ın ${partnerTargetDevicesTotal} cihazı var ancak hiçbiri bu firmware'in donanım tipiyle uyumlu değil.`}
                             </span>
                           </div>
                         ) : (
                           <DeviceSelectionTable
-                            devices={firmTargetDevices}
+                            devices={partnerTargetDevices}
                             selectedIds={watchedTargetDeviceIds}
                             onSelectionChange={(ids) => form.setValue('targetDeviceIds', ids)}
                           />

@@ -137,7 +137,7 @@ export function DeviceFormSheet({
     onBulkCreate(values);
   }
 
-  const firmOptions = partners.map((f) => ({ code: f._id, label: f.name }));
+  const partnerOptions = partners.map((f) => ({ code: f._id, label: f.name }));
 
   const activeForm = mode === 'single' ? singleForm : bulkForm;
   const onSubmit = mode === 'single'
@@ -452,7 +452,7 @@ export function DeviceFormSheet({
                       </FieldLabel>
                       <FormControl>
                         <SearchableSelect
-                          options={firmOptions}
+                          options={partnerOptions}
                           value={field.value ?? ''}
                           onValueChange={field.onChange}
                           placeholder="Partner seçin (opsiyonel)"

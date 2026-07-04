@@ -31,22 +31,22 @@ import {
   DEVICE_TARGET_TYPE_LABEL,
   FIRMWARE_MODE_LABEL,
 } from '@/lib/labels';
-import { firmConfigSchema, type FirmConfigInput } from '../schemas/partnerSchema';
+import { partnerConfigSchema, type PartnerConfigInput } from '../schemas/partnerSchema';
 import type { PartnerDeviceDefaults } from '../types/partnerTypes';
 
-interface FirmConfigTemplateFormProps {
+interface PartnerConfigTemplateFormProps {
   defaults?: PartnerDeviceDefaults;
   loading?: boolean;
-  onSubmit: (values: FirmConfigInput) => void;
+  onSubmit: (values: PartnerConfigInput) => void;
 }
 
-export function FirmConfigTemplateForm({
+export function PartnerConfigTemplateForm({
   defaults,
   loading,
   onSubmit,
-}: FirmConfigTemplateFormProps) {
-  const form = useForm<FirmConfigInput>({
-    resolver: zodResolver(firmConfigSchema),
+}: PartnerConfigTemplateFormProps) {
+  const form = useForm<PartnerConfigInput>({
+    resolver: zodResolver(partnerConfigSchema),
     defaultValues: {
       protocol: defaults?.protocol,
       targetType: defaults?.targetType,

@@ -9,7 +9,7 @@ import { addDistrictIds } from './scripts/20260617115000-add-district-ids';
 import { farmLocationToObjectId } from './scripts/20260617120000-farm-location-to-objectid';
 import { seedMultiCountryCities } from './scripts/20260618100000-seed-multi-country-cities';
 import { updateAnimalBreeds } from './scripts/20260618110000-update-animal-breeds';
-import { seedFirmsAdmin } from './scripts/20260625120000-seed-partners-admin';
+import { seedPartnersAdmin } from './scripts/20260625120000-seed-partners-admin';
 import { dropPartnerSector } from './scripts/20260625130000-drop-partner-sector';
 import { deviceConfigFirmwareRefactor } from './scripts/20260629120000-device-config-firmware-refactor';
 import { iotPlatformHardening } from './scripts/20260630120000-iot-platform-hardening';
@@ -22,6 +22,7 @@ import { softDeleteIndexes } from './scripts/20260704150000-soft-delete-indexes'
 import { telemetryTimeseries } from './scripts/20260704160000-telemetry-timeseries';
 import { alarmRulePartnerScopeIndex } from './scripts/20260704170000-alarm-rule-partner-scope-index';
 import { collapseForceOtaPolicy } from './scripts/20260704180000-collapse-force-ota-policy';
+import { renamePartnerToPartner } from './scripts/20260705120000-rename-partner-to-partner';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -35,7 +36,7 @@ export const migrations: Migration[] = [
   farmLocationToObjectId,
   seedMultiCountryCities,
   updateAnimalBreeds,
-  seedFirmsAdmin,
+  seedPartnersAdmin,
   dropPartnerSector,
   deviceConfigFirmwareRefactor,
   iotPlatformHardening,
@@ -48,4 +49,5 @@ export const migrations: Migration[] = [
   telemetryTimeseries,
   alarmRulePartnerScopeIndex,
   collapseForceOtaPolicy,
+  renamePartnerToPartner,
 ];

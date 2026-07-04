@@ -2,7 +2,7 @@
 
 ## Bağlam
 
-Gerçek IoT tasma cihazları gelmeden önce sistemin uçtan uca test edilmesi gerekiyor: bootstrap, telemetri kaydı, alarm tetikleme, firma webhook'u, dashboard canlı güncelleme, config/OTA senkronizasyonu. Monorepo'ya `apps/simulator` eklenecek — gerçek firmware gibi davranan bir filo simülatörü.
+Gerçek IoT tasma cihazları gelmeden önce sistemin uçtan uca test edilmesi gerekiyor: bootstrap, telemetri kaydı, alarm tetikleme, partner webhook'u, dashboard canlı güncelleme, config/OTA senkronizasyonu. Monorepo'ya `apps/simulator` eklenecek — gerçek firmware gibi davranan bir filo simülatörü.
 
 **Kritik kısıt:** Simülatör kaldırılıp gerçek cihaz bağlandığında sistem aynen çalışmalı. Bu yüzden simülatör API'ye özel hiçbir şey kullanmaz; API'de eksik olan **gerçek cihaz sözleşmesi** tamamlanır, simülatör sadece o sözleşmeyi konuşur.
 
@@ -19,7 +19,7 @@ Gerçek IoT tasma cihazları gelmeden önce sistemin uçtan uca test edilmesi ge
 1. Bootstrap/config endpoint'i YOK — cihaz config'ini hiçbir zaman çekemiyor
 2. HTTP telemetri ingest YOK (sadece MQTT; oysa device.protocol default `http`)
 3. Alarm değerlendirme YOK — alarm-rules modülü sadece config saklıyor; eşik alanları (humidity) gerçek metriklerle uyuşmuyor
-4. Webhook gönderici YOK — firma webhookUrl/webhookSecret alanları var ama HTTP dispatch + HMAC imzalama kodu hiç yok
+4. Webhook gönderici YOK — partner webhookUrl/webhookSecret alanları var ama HTTP dispatch + HMAC imzalama kodu hiç yok
 5. Dashboard'lar MOCK veri gösteriyor (`common/mock-telemetry.ts` + animals.service inline mock) — gerçek Telemetry koleksiyonu okunmuyor; canlı güncelleme de yok (refetchInterval hiçbir yerde kullanılmamış)
 6. Cihazı offline işaretleyen sunucu tarafı mekanizma YOK (status sadece ingest'te online olur)
 
@@ -58,22 +58,22 @@ Gerçek IoT tasma cihazları gelmeden önce sistemin uçtan uca test edilmesi ge
 
 ## Faz B — Dashboard'lar gerçek telemetri okur
 
-- `TelemetryService`'e `getLatestByDevice(deviceId)` + `getHistoryByDevice(deviceId, hours)` eklenir (firma cihazı görür, assignment penceresi gerekmez)
-- `firms.service.ts getDeviceDetail` (satır ~117): mock yerine gerçek veri; alan eşleme `bloodOxygen←bloodOxygenLevel, activity←animalActivity, rumination←ruminationActivity, signalStrength←metrics.signalStrength ?? null`. Veri yoksa `telemetry: null, history: []`
+- `TelemetryService`'e `getLatestByDevice(deviceId)` + `getHistoryByDevice(deviceId, hours)` eklenir (partner cihazı görür, assignment penceresi gerekmez)
+- `partners.service.ts getDeviceDetail` (satır ~117): mock yerine gerçek veri; alan eşleme `bloodOxygen←bloodOxygenLevel, activity←animalActivity, rumination←ruminationActivity, signalStrength←metrics.signalStrength ?? null`. Veri yoksa `telemetry: null, history: []`
 - `animals.service.ts getDetail/getHistory`: inline mock'lar yerine mevcut `TelemetryService.getLatest/getHistory` (zaten assignment-scoped)
 - `apps/api/src/common/mock-telemetry.ts` SİLİNİR (iki çağrı yeri de gidince)
-- Frontend: `useFirmaDeviceDetail`, `useFirmaDevices`, animal detail/history hook'larına `refetchInterval: 10_000`; firma cihaz detayında "veri bekleniyor" boş durumu (`firmaDeviceTypes.ts`'ten `stepCount` çıkar, `signalStrength` nullable; `FirmaTelemetryGrid/Chart` uyarlanır; yeni i18n key'leri 5 web diline)
+- Frontend: `usePartnerDeviceDetail`, `usePartnerDevices`, animal detail/history hook'larına `refetchInterval: 10_000`; partner cihaz detayında "veri bekleniyor" boş durumu (`partnerDeviceTypes.ts`'ten `stepCount` çıkar, `signalStrength` nullable; `PartnerTelemetryGrid/Chart` uyarlanır; yeni i18n key'leri 5 web diline)
 
-**Test:** tek curl telemetri POST → firma cihaz detayı 10 sn içinde gerçek değeri gösterir.
+**Test:** tek curl telemetri POST → partner cihaz detayı 10 sn içinde gerçek değeri gösterir.
 
 ## Faz C — Alarm pipeline'ı
 
 - `packages/types/src/enums.ts`: `AlarmType` (`high_temperature, low_temperature, high_heart_rate, low_heart_rate, low_battery, cover_open`), `AlarmStatus` (`active, resolved`)
 - Eşik remap: `alarm-rule.constants.ts` yeni alanlar + default'lar (mock-telemetry'deki sağlıklı aralıklardan: 37.0–39.7°C, 48–100 bpm, batteryMin 15, coverOpenAlert true). Migration `20260702120000-remap-alarm-thresholds.ts` (`migrations/registry.ts`'e eklenir): batteryMin taşınır, humidity $unset, yeniler default. Admin panel alarm-rules formu güncellenir
 - Yeni modül `apps/api/src/modules/alarms/`:
-  - `alarm.schema.ts`: `{deviceId, farmId?, firmaId?, animalId?, type, metric, value, threshold, status, resolvedAt?}`, index `{deviceId, type, status}`
+  - `alarm.schema.ts`: `{deviceId, farmId?, partnerId?, animalId?, type, metric, value, threshold, status, resolvedAt?}`, index `{deviceId, type, status}`
   - `alarm-evaluation.service.ts`: `TelemetryService.save` içinden çağrılır; efektif kural (device→farm→system fallback), dedup + auto-resolve; webhook dispatcher'a direkt servis çağrısı
-  - Liste endpoint'leri: `GET /api/admin/alarms`, `GET /api/firms/alarms` (firmaId scoped), `GET /api/alarms?farmId=` — minimal
+  - Liste endpoint'leri: `GET /api/admin/alarms`, `GET /api/partners/alarms` (partnerId scoped), `GET /api/alarms?farmId=` — minimal
 - i18n: `MESSAGES.alarms.*` + 6 backend dilinde `alarms.json`
 
 **Test:** `fever` senaryosu → alarm satırı oluşur; ikinci ateşli okuma duplike ETMEZ; normale dönünce resolve.
@@ -81,9 +81,9 @@ Gerçek IoT tasma cihazları gelmeden önce sistemin uçtan uca test edilmesi ge
 ## Faz D — Webhook dispatcher
 
 - `webhooks/services/webhook-dispatcher.service.ts` (yeni):
-  - `dispatchToFirma(firmaId, event, payload)`: firma.webhookUrl yoksa sessiz geç; body `{event, timestamp, data}`; header'lar `x-heyeio-event`, `x-heyeio-signature: sha256=<hmac-sha256(webhookSecret, rawBody)>`
+  - `dispatchToPartner(partnerId, event, payload)`: partner.webhookUrl yoksa sessiz geç; body `{event, timestamp, data}`; header'lar `x-heyeio-event`, `x-heyeio-signature: sha256=<hmac-sha256(webhookSecret, rawBody)>`
   - Mevcut `WebhooksService.test()` gerçek POST atacak şekilde yeniden yazılır (şu an sadece pending satır ekliyor)
-  - Her deneme `WebhookDelivery` satırı (şemada `webhookId` optional yapılır + `firmaId?` eklenir — additive, migration gerekmez)
+  - Her deneme `WebhookDelivery` satırı (şemada `webhookId` optional yapılır + `partnerId?` eklenir — additive, migration gerekmez)
   - Native fetch, 10sn timeout, 1 retry (30sn sonra); telemetri yoluna asla hata fırlatmaz. Env: `WEBHOOK_TIMEOUT_MS`, `WEBHOOK_RETRY_DELAY_MS`
 - Çağrı noktaları: alarm created/resolved (Faz C) + `device.online`/`device.offline` geçişleri (status monitor + updateLastSeen)
 
@@ -119,14 +119,14 @@ apps/simulator/
 
 **Senaryolar** (cihaz başına, çalışırken `scenario` komutuyla değiştirilebilir — komut dosyası izleme ile, REST portu yok): `normal`, `fever` (5 tick'te 40.5°C'ye rampa), `low-battery` (<15'e hızlı düşüş), `cover-open`, `offline` (göndermeyi durdur), `ota-fail` (ack success=false → 3 denemede failed), `flappy` (rastgele sessizlikler).
 
-**Provision:** `npm run sim -- provision --count 10 --prefix SIM --batch A [--firm <id>]` → admin login → bulk create → response'taki deviceSecret'larla `devices.json` yazılır. Firma/çiftlik/hayvan ataması admin panelinden yapılır — simülatör provision sonrası yalnızca cihaz endpoint'lerini kullanır.
+**Provision:** `npm run sim -- provision --count 10 --prefix SIM --batch A [--partner <id>]` → admin login → bulk create → response'taki deviceSecret'larla `devices.json` yazılır. Partner/çiftlik/hayvan ataması admin panelinden yapılır — simülatör provision sonrası yalnızca cihaz endpoint'lerini kullanır.
 
 ---
 
 ## i18n / Migration / Env özeti
 
 - **Backend i18n (6 dil: tr,en,az,es,ru,de):** `devices.error.invalidCredentials`, `MESSAGES.alarms.*` (yeni `alarms.json` namespace)
-- **Frontend i18n (5 dil):** firma cihaz detayı boş durum, alarm etiketleri; admin panel tr
+- **Frontend i18n (5 dil):** partner cihaz detayı boş durum, alarm etiketleri; admin panel tr
 - **Migration:** `20260702120000-remap-alarm-thresholds.ts` → `registry.ts`
 - **Yeni env (apps/api/.env + .env.example):** `DEVICE_OFFLINE_CHECK_INTERVAL_MS`, `DEVICE_OFFLINE_GRACE_SEC`, `WEBHOOK_TIMEOUT_MS`, `WEBHOOK_RETRY_DELAY_MS`
 - **Cihaz sözleşmesi dokümanı:** `apps/api/src/modules/device-gateway/README.md` — gerçek firmware için spec (modül README konvansiyonu mevcut)
@@ -134,9 +134,9 @@ apps/simulator/
 ## Doğrulama — kullanıcının 6 test hedefi
 
 1. **Bootstrap:** provision + run → admin cihaz listesinde offline→online; profil değişikliği → cihaz yeni intervalSec ile gönderir
-2. **Telemetri kaydı:** `telemetries` koleksiyonu büyür; firma cihaz detayı + hayvan detayı gerçek değerleri gösterir (mock dosyası silindiği için sahte veri sızamaz)
+2. **Telemetri kaydı:** `telemetries` koleksiyonu büyür; partner cihaz detayı + hayvan detayı gerçek değerleri gösterir (mock dosyası silindiği için sahte veri sızamaz)
 3. **Alarm:** `fever` → aktif alarm; duplike yok; `normal` → resolved; `low-battery` → batteryMin alarmı
-4. **Firma webhook:** `webhook-listen` + firma webhookUrl → imzalı POST, HMAC doğrulanır, delivery kaydı düşer; `offline` senaryosu → `device.offline` eventi
+4. **Partner webhook:** `webhook-listen` + partner webhookUrl → imzalı POST, HMAC doğrulanır, delivery kaydı düşer; `offline` senaryosu → `device.offline` eventi
 5. **Dashboard canlı:** 10sn polling ile fever rampası sayfa yenilenmeden görünür; offline cihaz ~2 dk'da grileşir
 6. **Config/OTA sync:** assign vs snapshot modu farkı davranışta görünür; rollout → indir/doğrula/ack; `ota-fail` → 3 denemede failed (admin firmware sayfasında)
 7. **Gerçek cihaz garantisi:** API'de simülatöre özel tek satır kod yok — simülatör yalnızca `@Public` cihaz endpoint'leri + MQTT kullanır. `npx tsc --noEmit` api+web temiz.
@@ -145,4 +145,4 @@ apps/simulator/
 
 A → B → C → D → E; her faz kendi başına curl/simülatörle test edilebilir. E'nin iskeleti (provision + normal senaryo HTTP) A biter bitmez başlayabilir.
 
-**Kritik dosyalar:** `devices/services/device-config.service.ts` (profileToRuntime), `ota/ota.service.ts`, `telemetry/telemetry.service.ts`, `firms/firms.service.ts`, `packages/types/src/enums.ts`
+**Kritik dosyalar:** `devices/services/device-config.service.ts` (profileToRuntime), `ota/ota.service.ts`, `telemetry/telemetry.service.ts`, `partners/partners.service.ts`, `packages/types/src/enums.ts`

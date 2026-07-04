@@ -2,17 +2,17 @@
 
 ## Amaç
 
-IoT cihazlarını kullanan **partner (company)** hesaplarının girişi, profil onboarding'i ve kendi cihazlarını görüntülemesini yönetir. Partnerlar **admin paneli** üzerinden oluşturulur (self-registration yoktur) ve doğrudan `active` başlar.
+IoT cihazlarını kullanan **partner (company)** hesaplarının girişi, profil onboarding'i ve kendi cihazlarını görüntülemesini yönetir. Partnerler **admin paneli** üzerinden oluşturulur (self-registration yoktur) ve doğrudan `active` başlar.
 
 ## Bağlı Modüller
 
-| Modül | İlişki |
-|-------|--------|
-| [Auth](../auth/README.md) | Aynı `User` koleksiyonu; partner `accountType: company` |
-| [Admin](../admin/README.md) | Partner onayı, cihaz atama, API key |
-| [Devices](../devices/README.md) | Cihaz kaynağı; partner `assignedToPartnerId` ile filtreler |
-| [Tickets](../tickets/README.md) | Partner destek talepleri `partners/tickets` altında |
-| [Assignments](../assignments/README.md) | Cihazın hangi hayvana takılı olduğu detayda |
+| Modül                                   | İlişki                                                     |
+| --------------------------------------- | ---------------------------------------------------------- |
+| [Auth](../auth/README.md)               | Aynı `User` koleksiyonu; partner `accountType: company`    |
+| [Admin](../admin/README.md)             | Partner onayı, cihaz atama, API key                        |
+| [Devices](../devices/README.md)         | Cihaz kaynağı; partner `assignedToPartnerId` ile filtreler |
+| [Tickets](../tickets/README.md)         | Partner destek talepleri `partners/tickets` altında        |
+| [Assignments](../assignments/README.md) | Cihazın hangi hayvana takılı olduğu detayda                |
 
 ## Veri Modeli
 
@@ -32,17 +32,17 @@ flowchart LR
 
 ## Endpoint'ler
 
-| Method | Path | Auth | Rol | Açıklama |
-|--------|------|------|-----|----------|
-| `POST` | `/api/admin/partners` | JWT | Admin | Partner oluştur (yetkili + geçici şifre) |
-| `POST` | `/api/partners/login` | Hayır | — | Partner girişi |
-| `GET` | `/api/partners/me` | JWT | Company | Partner profili |
-| `PUT` | `/api/partners/me/settings` | JWT | Company | Ayarlar / onboarding (lokasyon doğrulanır) |
-| `GET` | `/api/partners/devices` | JWT | Company | Atanan cihaz listesi |
-| `GET` | `/api/partners/devices/:id` | JWT | Company | Cihaz detayı + hayvan |
-| `GET` | `/api/v1/devices` | `x-api-key` | — | Entegrasyon (pull): atanan cihazlar |
-| `GET` | `/api/v1/devices/:id` | `x-api-key` | — | Entegrasyon (pull): cihaz + telemetri |
-| `GET` | `/api/v1/alarms` | `x-api-key` | — | Entegrasyon (pull): partnere ait alarmlar |
+| Method | Path                        | Auth        | Rol     | Açıklama                                   |
+| ------ | --------------------------- | ----------- | ------- | ------------------------------------------ |
+| `POST` | `/api/admin/partners`       | JWT         | Admin   | Partner oluştur (yetkili + geçici şifre)   |
+| `POST` | `/api/partners/login`       | Hayır       | —       | Partner girişi                             |
+| `GET`  | `/api/partners/me`          | JWT         | Company | Partner profili                            |
+| `PUT`  | `/api/partners/me/settings` | JWT         | Company | Ayarlar / onboarding (lokasyon doğrulanır) |
+| `GET`  | `/api/partners/devices`     | JWT         | Company | Atanan cihaz listesi                       |
+| `GET`  | `/api/partners/devices/:id` | JWT         | Company | Cihaz detayı + hayvan                      |
+| `GET`  | `/api/v1/devices`           | `x-api-key` | —       | Entegrasyon (pull): atanan cihazlar        |
+| `GET`  | `/api/v1/devices/:id`       | `x-api-key` | —       | Entegrasyon (pull): cihaz + telemetri      |
+| `GET`  | `/api/v1/alarms`            | `x-api-key` | —       | Entegrasyon (pull): partnere ait alarmlar  |
 
 ### POST `/api/admin/partners`
 

@@ -1,19 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  Input,
-  Checkbox,
+    Button,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+    Checkbox,
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+    Input,
 } from '@repo/ui';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -59,7 +59,7 @@ export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRul
         <CardTitle>Varsayılan Alarm Kuralları</CardTitle>
         <CardDescription>
           Sistem geneli fabrika ayarıdır: cihaz, çiftlik veya partner özel kuralı yoksa bu
-          eşikler uygulanır. Partnerlar kendi varsayılanlarını partner panelinden yönetir.
+          eşikler uygulanır. Partnerler kendi varsayılanlarını partner panelinden yönetir.
         </CardDescription>
       </CardHeader>
       <CardContent>

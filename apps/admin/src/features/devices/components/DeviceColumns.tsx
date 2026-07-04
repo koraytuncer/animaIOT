@@ -11,10 +11,10 @@ interface DeviceColumnsDeps {
   onDelete?: (id: string) => void;
   onUnassign?: (device: AdminDevice) => void;
   /** Partner detay sayfası gibi tek partner bağlamında "Partner" kolonu anlamsızdır — varsayılan true. */
-  showFirmColumn?: boolean;
+  showPartnerColumn?: boolean;
 }
 
-function firmName(device: AdminDevice): string {
+function partnerName(device: AdminDevice): string {
   const ref = device.assignedToPartnerId;
   if (!ref) return '—';
   return typeof ref === 'object' ? ref.name : '—';
@@ -39,7 +39,7 @@ export function createDeviceColumns({
   onEdit,
   onDelete,
   onUnassign,
-  showFirmColumn = true,
+  showPartnerColumn = true,
 }: DeviceColumnsDeps): ColumnDef<AdminDevice>[] {
   return [
     {
@@ -106,12 +106,12 @@ export function createDeviceColumns({
         );
       },
     },
-    ...(showFirmColumn
+    ...(showPartnerColumn
       ? [
           {
             id: 'partner',
             header: 'Partner',
-            cell: ({ row }: { row: { original: AdminDevice } }) => firmName(row.original),
+            cell: ({ row }: { row: { original: AdminDevice } }) => partnerName(row.original),
           } satisfies ColumnDef<AdminDevice>,
         ]
       : []),

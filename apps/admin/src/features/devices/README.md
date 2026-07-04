@@ -60,7 +60,7 @@ sequenceDiagram
 | `remove` | `DELETE` | `/api/admin/devices/:id` |
 | `updateConfig` | `PUT` | `/api/admin/devices/:id/config` |
 | `updateFirmware` | `POST` | `/api/admin/devices/:id/firmware` |
-| `unassignFromFirm` | `POST` | `/api/admin/devices/:id/unassign` |
+| `unassignFromPartner` | `POST` | `/api/admin/devices/:id/unassign` |
 | `bulkUpdateConfig` | `PUT` | `/api/admin/devices/bulk-config` |
 
 ## Ana Bileşenler
@@ -72,7 +72,7 @@ sequenceDiagram
 
 ## React Query Hooks
 
-`useDevices`, `useDevice`, `useUnassignedDevices`, `useCreateDevice`, `useBulkCreateDevice`, `useUpdateDevice`, `useDeleteDevice`, `useUnassignDeviceFromFirm`
+`useDevices`, `useDevice`, `useUnassignedDevices`, `useCreateDevice`, `useBulkCreateDevice`, `useUpdateDevice`, `useDeleteDevice`, `useUnassignDeviceFromPartner`
 
 ## İş Kuralları
 
