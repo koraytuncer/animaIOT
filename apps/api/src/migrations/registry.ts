@@ -51,3 +51,4 @@ export const migrations: Migration[] = [
   collapseForceOtaPolicy,
   renameFirmaToPartner,
 ];
+
