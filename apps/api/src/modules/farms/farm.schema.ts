@@ -1,7 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../common/database/soft-delete.plugin';
 
-export type FarmDocument = Farm & Document;
+export type FarmDocument = Farm & SoftDeleteFields & Document;
 
 @Schema({ timestamps: true })
 export class Farm {
@@ -22,3 +26,7 @@ export class Farm {
 }
 
 export const FarmSchema = SchemaFactory.createForClass(Farm);
+FarmSchema.plugin(softDeletePlugin);
+
+// Kullanicinin ciftliklerini listeleme sorgusu (FarmsService.findAll)
+FarmSchema.index({ userId: 1 });

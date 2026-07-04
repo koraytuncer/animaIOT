@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { ConfigProfile, ConfigProfileDocument } from '../schemas/config-profile.schema';
 import { CreateConfigProfileDto, UpdateConfigProfileDto } from '../dto/config-profile.dto';
+import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 
 @Injectable()
 export class ConfigProfilesService {
@@ -52,7 +53,7 @@ export class ConfigProfilesService {
   }
 
   async removeProfile(id: string) {
-    const profile = await this.configProfileModel.findByIdAndDelete(id);
+    const profile = await this.configProfileModel.findByIdAndUpdate(id, softDeletePatch());
     if (!profile) {
       throw new NotFoundException('Profil bulunamadı');
     }

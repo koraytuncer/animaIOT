@@ -1,8 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { AccountType, ACCOUNT_TYPE_VALUES, AdminRole, ADMIN_ROLE_VALUES } from '@repo/types';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../common/database/soft-delete.plugin';
 
-export type UserDocument = User & Document;
+export type UserDocument = User & SoftDeleteFields & Document;
 
 @Schema({ timestamps: true })
 export class User {
@@ -12,7 +16,7 @@ export class User {
   @Prop({ required: true })
   lastName: string;
 
-  @Prop({ required: true, unique: true, lowercase: true })
+  @Prop({ required: true, lowercase: true })
   email: string;
 
   @Prop()
@@ -49,3 +53,13 @@ export class User {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+UserSchema.plugin(softDeletePlugin);
+
+// Firmanin kullanicilarini listeleme sorgusu (admin-firms.service)
+UserSchema.index({ firmaId: 1, accountType: 1 });
+
+// email benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
+UserSchema.index(
+  { email: 1 },
+  { unique: true, partialFilterExpression: { deletedAt: null }, name: 'email_active_unique' },
+);

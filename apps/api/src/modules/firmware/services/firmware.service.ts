@@ -16,6 +16,7 @@ import type { FirmwareUploadFile } from '../types/firmware-upload.types';
 import { FirmwareStorageService } from './firmware-storage.service';
 import { RolloutService } from './rollout.service';
 import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-version.schema';
+import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 import { FirmwareRollout, FirmwareRolloutDocument } from '../schemas/firmware-rollout.schema';
 import { FirmwareUpdateRecord, FirmwareUpdateRecordDocument } from '../schemas/firmware-update-record.schema';
 import { FirmwareUploadDto } from '../dto/firmware.dto';
@@ -138,14 +139,12 @@ export class FirmwareService {
   }
 
   async removeFirmware(id: string) {
-    const firmware = await this.firmwareVersionModel.findByIdAndDelete(id);
+    const firmware = await this.firmwareVersionModel.findByIdAndUpdate(id, softDeletePatch());
     if (!firmware) {
       throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.notFound);
     }
-
-    if (firmware.storageKey) {
-      await this.firmwareStorage.delete(firmware.storageKey);
-    }
+    // Soft delete: kayit ve storage blob'u korunur (geri getirilebilirlik).
+    // Fiziksel blob temizligi ileride ayri bir GC gorevine birakildi.
   }
 
   async listAllRollouts() {

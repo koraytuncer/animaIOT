@@ -8,8 +8,12 @@ import {
   UPDATE_POLICY_VALUES,
   UPDATE_CHANNEL_VALUES,
 } from '@repo/types';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../../common/database/soft-delete.plugin';
 
-export type ConfigProfileDocument = ConfigProfile & Document;
+export type ConfigProfileDocument = ConfigProfile & SoftDeleteFields & Document;
 
 /** Yalnizca cihazin calisirken kullandigi konfigurasyon sablonu. OTA alani icermez. */
 @Schema({ timestamps: true })
@@ -66,3 +70,4 @@ export class ConfigProfile {
 }
 
 export const ConfigProfileSchema = SchemaFactory.createForClass(ConfigProfile);
+ConfigProfileSchema.plugin(softDeletePlugin);

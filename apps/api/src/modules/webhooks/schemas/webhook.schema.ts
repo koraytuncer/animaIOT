@@ -1,7 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../../common/database/soft-delete.plugin';
 
-export type WebhookDocument = Webhook & Document;
+export type WebhookDocument = Webhook & SoftDeleteFields & Document;
 
 @Schema({ timestamps: true })
 export class Webhook {
@@ -25,3 +29,4 @@ export class Webhook {
 }
 
 export const WebhookSchema = SchemaFactory.createForClass(Webhook);
+WebhookSchema.plugin(softDeletePlugin);

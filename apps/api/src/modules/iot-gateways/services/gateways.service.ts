@@ -5,6 +5,7 @@ import { MESSAGES } from '../../../common/messages';
 import { Gateway, GatewayDocument } from '../schemas/gateway.schema';
 import { Device, DeviceDocument } from '../../devices/device.schema';
 import { CreateGatewayDto, UpdateGatewayDto } from '../dto/gateways.dto';
+import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 
 @Injectable()
 export class GatewaysService {
@@ -53,7 +54,7 @@ export class GatewaysService {
   }
 
   async remove(id: string) {
-    const gateway = await this.gatewayModel.findByIdAndDelete(id);
+    const gateway = await this.gatewayModel.findByIdAndUpdate(id, softDeletePatch());
     if (!gateway) {
       throw new NotFoundException(MESSAGES.admin.gateways.error.notFound);
     }

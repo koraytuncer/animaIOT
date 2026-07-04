@@ -5,8 +5,12 @@ import {
   UPDATE_CHANNEL_VALUES,
   type UpdateChannel,
 } from './firmware-version.constants';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../../common/database/soft-delete.plugin';
 
-export type FirmwareVersionDocument = FirmwareVersion & Document;
+export type FirmwareVersionDocument = FirmwareVersion & SoftDeleteFields & Document;
 
 @Schema({ timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } })
 export class FirmwareVersion {
@@ -48,7 +52,17 @@ export class FirmwareVersion {
 }
 
 export const FirmwareVersionSchema = SchemaFactory.createForClass(FirmwareVersion);
-FirmwareVersionSchema.index({ version: 1, hardwareType: 1 }, { unique: true });
+FirmwareVersionSchema.plugin(softDeletePlugin);
+
+// {version,hardwareType} benzersizligi yalnizca silinmemis kayitlar arasinda
+FirmwareVersionSchema.index(
+  { version: 1, hardwareType: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { deletedAt: null },
+    name: 'version_hardwareType_active_unique',
+  },
+);
 
 FirmwareVersionSchema.virtual('description').get(function (this: FirmwareVersionDocument) {
   return this.releaseNote;

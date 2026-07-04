@@ -113,10 +113,12 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   [AuditAction.FirmSuspended]: 'Firma Askıya Alındı',
   [AuditAction.DeviceAssigned]: 'Cihaz Atandı',
   [AuditAction.DeviceUnassigned]: 'Cihaz Ataması Kaldırıldı',
+  [AuditAction.DeviceDeleted]: 'Cihaz Silindi',
   [AuditAction.ApiKeyRegenerated]: 'API Anahtarı Yenilendi',
   [AuditAction.FirmwareDeployed]: 'Firmware Dağıtıldı',
   [AuditAction.AdminCreated]: 'Yönetici Oluşturuldu',
   [AuditAction.AdminUpdated]: 'Yönetici Güncellendi',
+  [AuditAction.AdminDeleted]: 'Yönetici Silindi',
   [AuditAction.SettingsChanged]: 'Ayarlar Değiştirildi',
 };
 

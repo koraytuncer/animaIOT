@@ -12,6 +12,7 @@ import { CreateAdminUserDto, UpdateAdminUserDto } from '../dto/users.dto';
 import { MESSAGES } from '../../../common/messages';
 import { RefreshTokenService } from '../../auth/refresh-token.service';
 import { runInTransaction } from '../../../common/database/transaction.helper';
+import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 
 @Injectable()
 export class UsersService {
@@ -82,8 +83,10 @@ export class UsersService {
 
   async removeAdminUser(id: string) {
     await runInTransaction(this.connection, async (session) => {
-      const user = await this.userModel.findOneAndDelete(
+      // Soft delete — kayit korunur, sorgulardan otomatik dislanir
+      const user = await this.userModel.findOneAndUpdate(
         { _id: id, accountType: AccountType.Admin },
+        softDeletePatch(),
         { session },
       );
 

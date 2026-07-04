@@ -13,6 +13,7 @@ import { MESSAGES } from '../../common/messages';
 import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
 import { Device, DeviceDocument } from '../devices/device.schema';
 import { Telemetry, TelemetryDocument } from '../telemetry/telemetry.schema';
+import { softDeletePatch } from '../../common/database/soft-delete.plugin';
 
 @Injectable()
 export class AnimalsService {
@@ -183,6 +184,7 @@ export class AnimalsService {
 
   async remove(id: string, userId: string) {
     await this.findOne(id, userId);
-    await this.animalModel.findByIdAndDelete(id);
+    // Soft delete — kayit korunur, sorgulardan otomatik dislanir
+    await this.animalModel.findByIdAndUpdate(id, softDeletePatch(userId));
   }
 }

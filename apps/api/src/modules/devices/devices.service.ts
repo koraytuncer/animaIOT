@@ -7,6 +7,7 @@ import { Assignment, AssignmentDocument } from '../assignments/assignment.schema
 import { FarmsService } from '../farms/farms.service';
 import { MESSAGES } from '../../common/messages';
 import { generateDeviceSecret } from './utils/device-secret.util';
+import { softDeletePatch } from '../../common/database/soft-delete.plugin';
 
 @Injectable()
 export class DevicesService {
@@ -71,7 +72,8 @@ export class DevicesService {
     if (hasActiveAssignment) {
       throw new BadRequestException(MESSAGES.devices.error.hasActiveAssignment);
     }
-    await this.deviceModel.findByIdAndDelete(id);
+    // Soft delete — kayit korunur, sorgulardan otomatik dislanir
+    await this.deviceModel.findByIdAndUpdate(id, softDeletePatch(userId));
   }
 
   async updateLastSeen(deviceCode: string) {

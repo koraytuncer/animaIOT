@@ -8,6 +8,7 @@ import { MESSAGES } from '../../../common/messages';
 import { DeviceConfigService } from './device-config.service';
 import { generateDeviceSecret } from '../utils/device-secret.util';
 import { runInTransaction } from '../../../common/database/transaction.helper';
+import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 import {
   AdminBulkCreateDeviceDto,
   AdminCreateDeviceDto,
@@ -139,8 +140,34 @@ export class AdminDevicesService {
         throw new ConflictException(MESSAGES.devices.error.hasActiveAssignment);
       }
 
-      await this.deviceModel.findByIdAndDelete(id, { session });
+      // Soft delete — kayit korunur, sorgulardan otomatik dislanir
+      await this.deviceModel.findByIdAndUpdate(id, softDeletePatch(), { session });
     });
+  }
+
+  async bulkRemoveDevices(ids: string[]) {
+    const objectIds = ids.map((id) => new Types.ObjectId(id));
+
+    const activeAssignments = await this.assignmentModel
+      .find({ deviceId: { $in: objectIds }, endDate: null })
+      .select('deviceId');
+    const blockedIds = new Set(activeAssignments.map((a) => a.deviceId.toString()));
+
+    const deletableIds = objectIds.filter((id) => !blockedIds.has(id.toString()));
+    let deletedCount = 0;
+    if (deletableIds.length > 0) {
+      await runInTransaction(this.connection, async (session) => {
+        // Soft delete — kayitlar korunur, sorgulardan otomatik dislanir
+        const result = await this.deviceModel.updateMany(
+          { _id: { $in: deletableIds } },
+          softDeletePatch(),
+          { session },
+        );
+        deletedCount = result.modifiedCount ?? 0;
+      });
+    }
+
+    return { deletedCount, failedIds: Array.from(blockedIds) };
   }
 
   async updateConfig(id: string, dto: DeviceConfigDto) {

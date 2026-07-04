@@ -19,7 +19,6 @@ export interface RolloutTarget {
   firmIds?: Types.ObjectId[];
   hardwareType?: string;
   configProfileId?: Types.ObjectId;
-  deviceGroupId?: Types.ObjectId;
 }
 
 @Schema({ timestamps: true })

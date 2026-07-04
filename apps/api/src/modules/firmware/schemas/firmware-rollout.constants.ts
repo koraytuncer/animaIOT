@@ -7,7 +7,6 @@ export const ROLLOUT_TARGET_TYPE_VALUES = [
   'firms',
   'hardware_type',
   'config_profile',
-  'device_group',
   'all',
 ] as const;
 
@@ -18,7 +17,6 @@ export const RolloutTargetTypes = {
   Firms: 'firms',
   HardwareType: 'hardware_type',
   ConfigProfile: 'config_profile',
-  DeviceGroup: 'device_group',
   All: 'all',
 } as const satisfies Record<string, RolloutTargetType>;
 
@@ -64,7 +62,6 @@ export interface RolloutTargetInput {
   firmIds?: string[];
   hardwareType?: string;
   configProfileId?: string;
-  deviceGroupId?: string;
 }
 
 export interface FirmwareRolloutInput {

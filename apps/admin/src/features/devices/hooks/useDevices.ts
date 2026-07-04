@@ -76,6 +76,17 @@ export function useDeleteDevice() {
   });
 }
 
+export function useBulkDeleteDevices() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (deviceIds: string[]) => devicesService.bulkRemove(deviceIds),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: DEVICES_KEY });
+      qc.invalidateQueries({ queryKey: FIRMS_KEY });
+    },
+  });
+}
+
 export function useUnassignDeviceFromFirm() {
   const qc = useQueryClient();
   return useMutation({

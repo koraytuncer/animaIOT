@@ -4,6 +4,7 @@ import { AuthModule } from '../auth/auth.module';
 import { CitiesModule } from '../cities/cities.module';
 import { TelemetryModule } from '../telemetry/telemetry.module';
 import { AlarmsModule } from '../alarms/alarms.module';
+import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 import { Firma, FirmaSchema } from './firma.schema';
 import { User, UserSchema } from '../auth/user.schema';
 import { Device, DeviceSchema } from '../devices/device.schema';
@@ -25,6 +26,7 @@ import { ApiKeyGuard } from '../../common/guards/api-key.guard';
     CitiesModule,
     TelemetryModule,
     AlarmsModule,
+    AuditLogsModule,
   ],
   controllers: [FirmsController, AdminFirmsController, FirmaIntegrationController],
   providers: [FirmsService, AdminFirmsService, ApiKeyGuard],

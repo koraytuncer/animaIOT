@@ -10,6 +10,7 @@ import { DeviceConfigDialog } from '@/features/firmware/components/DeviceConfigD
 import {
   useCreateDevice,
   useBulkCreateDevice,
+  useBulkDeleteDevices,
   useDeleteDevice,
   useDevices,
   useUpdateDevice,
@@ -23,6 +24,7 @@ export function DevicesContainer() {
   const bulkCreateDevice = useBulkCreateDevice();
   const updateDevice = useUpdateDevice();
   const deleteDevice = useDeleteDevice();
+  const bulkDeleteDevices = useBulkDeleteDevices();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editDevice, setEditDevice] = useState<AdminDevice | null>(null);
@@ -65,13 +67,15 @@ export function DevicesContainer() {
     if (!bulkDeleteIds) return;
     const ids = bulkDeleteIds;
     setBulkDeleteIds(null);
-    const results = await Promise.allSettled(ids.map((id) => deleteDevice.mutateAsync(id)));
-    const failed = results.filter((r) => r.status === 'rejected').length;
-    const succeeded = results.length - failed;
-    if (failed === 0) {
-      toast.success(`${succeeded} cihaz silindi.`);
-    } else {
-      toast.error(`${succeeded} cihaz silindi, ${failed} cihaz silinemedi.`);
+    try {
+      const { deletedCount, failedIds } = await bulkDeleteDevices.mutateAsync(ids);
+      if (failedIds.length === 0) {
+        toast.success(`${deletedCount} cihaz silindi.`);
+      } else {
+        toast.error(`${deletedCount} cihaz silindi, ${failedIds.length} cihaz silinemedi (aktif atama var).`);
+      }
+    } catch {
+      toast.error('Cihazlar silinemedi.');
     }
   }
 

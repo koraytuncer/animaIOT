@@ -8,8 +8,12 @@ import {
   FirmwareMode,
   UpdatePolicy,
 } from '@repo/types';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../common/database/soft-delete.plugin';
 
-export type FirmaDocument = Firma & Document;
+export type FirmaDocument = Firma & SoftDeleteFields & Document;
 
 /** Firmaya atanan cihazlar için varsayılan config şablonu (admin yönetir). */
 export interface FirmaDeviceDefaults {
@@ -29,7 +33,7 @@ export class Firma {
   @Prop({ required: true })
   name: string;
 
-  @Prop({ required: true, unique: true, lowercase: true })
+  @Prop({ required: true, lowercase: true })
   email: string;
 
   @Prop({ required: true })
@@ -91,3 +95,10 @@ export class Firma {
 }
 
 export const FirmaSchema = SchemaFactory.createForClass(Firma);
+FirmaSchema.plugin(softDeletePlugin);
+
+// email benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
+FirmaSchema.index(
+  { email: 1 },
+  { unique: true, partialFilterExpression: { deletedAt: null }, name: 'email_active_unique' },
+);

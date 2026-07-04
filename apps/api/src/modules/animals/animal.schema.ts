@@ -1,8 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { AnimalStatus, AnimalGender } from './animal.enums';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../common/database/soft-delete.plugin';
 
-export type AnimalDocument = Animal & Document;
+export type AnimalDocument = Animal & SoftDeleteFields & Document;
 
 export { AnimalStatus, AnimalGender } from './animal.enums';
 
@@ -11,7 +15,7 @@ export class Animal {
   @Prop({ type: Types.ObjectId, required: true, ref: 'Farm' })
   farmId: Types.ObjectId;
 
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true })
   earTag: string;
 
   @Prop()
@@ -34,3 +38,10 @@ export class Animal {
 }
 
 export const AnimalSchema = SchemaFactory.createForClass(Animal);
+AnimalSchema.plugin(softDeletePlugin);
+
+// earTag benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
+AnimalSchema.index(
+  { earTag: 1 },
+  { unique: true, partialFilterExpression: { deletedAt: null }, name: 'earTag_active_unique' },
+);

@@ -243,6 +243,12 @@ export class DeviceConfigDto {
   timeoutSec?: number;
 }
 
+export class BulkDeleteDeviceDto {
+  @IsArray()
+  @IsMongoId({ each: true, message: MESSAGES.common.invalidId })
+  deviceIds: string[];
+}
+
 export class BulkDeviceConfigDto {
   @IsArray()
   @IsMongoId({ each: true, message: MESSAGES.common.invalidId })

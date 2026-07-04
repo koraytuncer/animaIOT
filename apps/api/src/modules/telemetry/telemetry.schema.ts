@@ -1,5 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import {
+  TELEMETRY_GRANULARITY,
+  TELEMETRY_META_FIELD,
+  TELEMETRY_RETENTION_SECONDS,
+  TELEMETRY_TIME_FIELD,
+} from './telemetry.constants';
 
 export type TelemetryDocument = Telemetry & Document;
 
@@ -22,7 +28,16 @@ export class TelemetryDeviceInfo {
   @Prop() ssid: string;
 }
 
-@Schema()
+// MongoDB Time Series koleksiyonu — append-only sensor verisi icin optimize.
+// metaField=deviceId, timeField=timestamp; expireAfterSeconds ile otomatik retention.
+@Schema({
+  timeseries: {
+    timeField: TELEMETRY_TIME_FIELD,
+    metaField: TELEMETRY_META_FIELD,
+    granularity: TELEMETRY_GRANULARITY,
+  },
+  expireAfterSeconds: TELEMETRY_RETENTION_SECONDS,
+})
 export class Telemetry {
   @Prop({ type: Types.ObjectId, required: true, ref: 'Device' })
   deviceId: Types.ObjectId;

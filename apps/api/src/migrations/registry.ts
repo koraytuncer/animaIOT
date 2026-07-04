@@ -15,6 +15,11 @@ import { deviceConfigFirmwareRefactor } from './scripts/20260629120000-device-co
 import { iotPlatformHardening } from './scripts/20260630120000-iot-platform-hardening';
 import { migrateAlarmThresholds } from './scripts/20260701120000-migrate-alarm-thresholds';
 import { remapAlarmThresholds } from './scripts/20260702120000-remap-alarm-thresholds';
+import { fixMissingAdminRole } from './scripts/20260704120000-fix-missing-admin-role';
+import { dropDeadCollections } from './scripts/20260704130000-drop-dead-collections';
+import { addPerformanceIndexes } from './scripts/20260704140000-add-performance-indexes';
+import { softDeleteIndexes } from './scripts/20260704150000-soft-delete-indexes';
+import { telemetryTimeseries } from './scripts/20260704160000-telemetry-timeseries';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -34,4 +39,9 @@ export const migrations: Migration[] = [
   iotPlatformHardening,
   migrateAlarmThresholds,
   remapAlarmThresholds,
+  fixMissingAdminRole,
+  dropDeadCollections,
+  addPerformanceIndexes,
+  softDeleteIndexes,
+  telemetryTimeseries,
 ];

@@ -39,6 +39,14 @@ export const devicesService = {
     await http.delete(`/admin/devices/${id}`);
   },
 
+  bulkRemove: async (deviceIds: string[]): Promise<{ deletedCount: number; failedIds: string[] }> => {
+    const { data } = await http.delete<{ deletedCount: number; failedIds: string[] }>(
+      '/admin/devices/bulk',
+      { data: { deviceIds } },
+    );
+    return data;
+  },
+
   updateConfig: async (id: string, input: DeviceConfigInput): Promise<AdminDevice> => {
     const { data } = await http.put<AdminDevice>(`/admin/devices/${id}/config`, input);
     return data;

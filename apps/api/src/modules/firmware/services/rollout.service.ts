@@ -4,10 +4,6 @@ import { ClientSession, Connection, Model, Types } from 'mongoose';
 import { ADMIN_FIRMWARE_MESSAGES } from '../../../common/messages';
 import { runInTransaction } from '../../../common/database/transaction.helper';
 import { Device, DeviceDocument } from '../../devices/device.schema';
-import {
-  DeviceGroup,
-  DeviceGroupDocument,
-} from '../../devices/schemas/device-group.schema';
 import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-version.schema';
 import { FirmwareRollout, FirmwareRolloutDocument } from '../schemas/firmware-rollout.schema';
 import { FirmwareUpdateRecord, FirmwareUpdateRecordDocument } from '../schemas/firmware-update-record.schema';
@@ -22,7 +18,6 @@ import {
   DEFAULT_ROLLOUT_SCHEDULE_TYPE,
   FirmwareUpdateStatuses,
   RolloutScheduleTypes,
-  RolloutTargetTypes,
   type RolloutScheduleType,
 } from '../schemas/firmware-rollout.constants';
 
@@ -37,8 +32,6 @@ export class RolloutService {
     private firmwareUpdateRecordModel: Model<FirmwareUpdateRecordDocument>,
     @InjectModel(Device.name)
     private deviceModel: Model<DeviceDocument>,
-    @InjectModel(DeviceGroup.name)
-    private deviceGroupModel: Model<DeviceGroupDocument>,
     @InjectConnection() private connection: Connection,
   ) {}
 
@@ -62,14 +55,12 @@ export class RolloutService {
     }
 
     const resolved = resolveRolloutTarget(dto);
-    const deviceGroupDeviceIds = await this.resolveDeviceGroupIds(resolved);
 
     const targetDeviceIds = await resolveTargetDeviceIds(
       this.deviceModel,
       resolved,
       dto.targetFirmIds?.map((id) => new Types.ObjectId(id)),
       dto.targetDeviceIds?.map((id) => new Types.ObjectId(id)),
-      deviceGroupDeviceIds,
     );
 
     // configProfileId populate edilir — profil tabanli OTA politikasi/kanali cozulebilsin
@@ -120,22 +111,6 @@ export class RolloutService {
       eligible: eligible.length,
       skipped: targetDeviceIds.length - eligible.length,
     };
-  }
-
-  private async resolveDeviceGroupIds(
-    resolved: ReturnType<typeof resolveRolloutTarget>,
-  ): Promise<Types.ObjectId[] | undefined> {
-    if (resolved.targetType !== RolloutTargetTypes.DeviceGroup) {
-      return undefined;
-    }
-
-    const groupId = resolved.target?.deviceGroupId;
-    if (!groupId) return [];
-
-    const group = await this.deviceGroupModel.findById(groupId).lean();
-    if (!group) return [];
-
-    return group.deviceIds ?? [];
   }
 
   private async createPendingUpdateRecords(

@@ -1,10 +1,15 @@
 import { Controller, Get, Post, Put, Body, Param, UseGuards } from '@nestjs/common';
-import { AccountType } from '@repo/types';
+import { AccountType, AuditAction } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
+import { CurrentAuditActor } from '../../../common/decorators/current-audit-actor.decorator';
 import { MESSAGES } from '../../../common/messages';
 import { AdminFirmsService } from '../services/admin-firms.service';
+import {
+  AuditLogsService,
+  type AuditActor,
+} from '../../audit-logs/services/audit-logs.service';
 import {
   CreateFirmDto,
   UpdateFirmDto,
@@ -16,7 +21,10 @@ import {
 @UseGuards(JwtAuthGuard)
 @Roles(AccountType.Admin)
 export class AdminFirmsController {
-  constructor(private readonly adminFirmsService: AdminFirmsService) {}
+  constructor(
+    private readonly adminFirmsService: AdminFirmsService,
+    private readonly auditLogs: AuditLogsService,
+  ) {}
 
   @Get()
   listFirms() {
@@ -36,8 +44,19 @@ export class AdminFirmsController {
 
   @Post(':id/approve')
   @ResponseMessage(MESSAGES.firms.success.approved)
-  approveFirm(@Param('id') id: string) {
-    return this.adminFirmsService.approveFirm(id);
+  async approveFirm(
+    @Param('id') id: string,
+    @CurrentAuditActor() actor: AuditActor,
+  ) {
+    const firma = await this.adminFirmsService.approveFirm(id);
+    await this.auditLogs.record({
+      action: AuditAction.FirmApproved,
+      actor,
+      targetEntity: 'firma',
+      targetId: id,
+      targetLabel: (firma as { name?: string })?.name,
+    });
+    return firma;
   }
 
   @Put(':id/info')
@@ -54,13 +73,35 @@ export class AdminFirmsController {
 
   @Post(':id/apikey')
   @ResponseMessage(MESSAGES.firms.success.apiKeyRegenerated)
-  regenerateApiKey(@Param('id') id: string) {
-    return this.adminFirmsService.regenerateApiKey(id);
+  async regenerateApiKey(
+    @Param('id') id: string,
+    @CurrentAuditActor() actor: AuditActor,
+  ) {
+    const result = await this.adminFirmsService.regenerateApiKey(id);
+    await this.auditLogs.record({
+      action: AuditAction.ApiKeyRegenerated,
+      actor,
+      targetEntity: 'firma',
+      targetId: id,
+    });
+    return result;
   }
 
   @Post(':id/assign-devices')
   @ResponseMessage(MESSAGES.firms.success.devicesAssigned)
-  assignDevices(@Param('id') id: string, @Body() dto: AssignDevicesDto) {
-    return this.adminFirmsService.assignDevices(id, dto);
+  async assignDevices(
+    @Param('id') id: string,
+    @Body() dto: AssignDevicesDto,
+    @CurrentAuditActor() actor: AuditActor,
+  ) {
+    const result = await this.adminFirmsService.assignDevices(id, dto);
+    await this.auditLogs.record({
+      action: AuditAction.DeviceAssigned,
+      actor,
+      targetEntity: 'firma',
+      targetId: id,
+      details: { deviceCount: dto.deviceIds?.length ?? 0 },
+    });
+    return result;
   }
 }

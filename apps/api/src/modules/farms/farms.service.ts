@@ -10,6 +10,7 @@ import { Farm, FarmDocument } from './farm.schema';
 import { CreateFarmDto, UpdateFarmDto } from './farms.dto';
 import { CitiesService } from '../cities/cities.service';
 import { MESSAGES } from '../../common/messages';
+import { softDeletePatch } from '../../common/database/soft-delete.plugin';
 
 @Injectable()
 export class FarmsService {
@@ -107,6 +108,7 @@ export class FarmsService {
 
   async remove(id: string, userId: string) {
     await this.findOne(id, userId);
-    await this.farmModel.findByIdAndDelete(id);
+    // Soft delete — kayit korunur, sorgulardan otomatik dislanir
+    await this.farmModel.findByIdAndUpdate(id, softDeletePatch(userId));
   }
 }

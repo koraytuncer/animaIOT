@@ -38,3 +38,6 @@ export class WebhookDelivery {
 }
 
 export const WebhookDeliverySchema = SchemaFactory.createForClass(WebhookDelivery);
+
+// Webhook bazli teslimat gecmisi (en yeni once)
+WebhookDeliverySchema.index({ webhookId: 1, createdAt: -1 });

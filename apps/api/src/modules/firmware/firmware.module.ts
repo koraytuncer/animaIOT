@@ -13,11 +13,13 @@ import { FirmwareStorageService } from './services/firmware-storage.service';
 import { DeployFirmwareUseCase } from './use-cases/deploy-firmware.use-case';
 import { AdminFirmwareController } from './controllers/admin-firmware.controller';
 import { AuthModule } from '../auth/auth.module';
+import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 
 @Module({
   imports: [
     DevicesModule,
     AuthModule,
+    AuditLogsModule,
     MongooseModule.forFeature([
       { name: FirmwareVersion.name, schema: FirmwareVersionSchema },
       { name: FirmwareRollout.name, schema: FirmwareRolloutSchema },

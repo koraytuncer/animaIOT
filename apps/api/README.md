@@ -22,7 +22,7 @@ users ──────────────► Admin kullanıcı CRUD      
 firms ──────────────► Firma + admin firma yönetimi  @Controller('admin/firms')
 farms ──────────────► Farm
 animals ────────────► Animal, AnimalType
-devices ────────────► Device, DeviceGroup           @Controller('admin/devices')
+devices ────────────► Device                         @Controller('admin/devices')
 config-profiles ────► ConfigProfile şablonları      @Controller('admin/config-profiles')
 firmware ───────────► Firmware, Rollout           @Controller('admin/firmware')
 ota ────────────────► Cihaz OTA check/download

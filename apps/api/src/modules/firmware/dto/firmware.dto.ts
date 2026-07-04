@@ -69,10 +69,6 @@ export class RolloutTargetDto {
   @IsOptional()
   @IsMongoId()
   configProfileId?: string;
-
-  @IsOptional()
-  @IsMongoId()
-  deviceGroupId?: string;
 }
 
 export class FirmwareRolloutDto {

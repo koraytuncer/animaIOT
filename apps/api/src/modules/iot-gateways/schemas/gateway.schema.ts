@@ -1,12 +1,16 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { GatewayStatus, GATEWAY_STATUS_VALUES } from '@repo/types';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../../common/database/soft-delete.plugin';
 
-export type GatewayDocument = Gateway & Document;
+export type GatewayDocument = Gateway & SoftDeleteFields & Document;
 
 @Schema({ timestamps: true })
 export class Gateway {
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true })
   gatewayCode: string;
 
   @Prop({ required: true })
@@ -35,3 +39,13 @@ export class Gateway {
 }
 
 export const GatewaySchema = SchemaFactory.createForClass(Gateway);
+GatewaySchema.plugin(softDeletePlugin);
+
+// Firma bazli gateway listeleme
+GatewaySchema.index({ firmId: 1 });
+
+// gatewayCode benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
+GatewaySchema.index(
+  { gatewayCode: 1 },
+  { unique: true, partialFilterExpression: { deletedAt: null }, name: 'gatewayCode_active_unique' },
+);

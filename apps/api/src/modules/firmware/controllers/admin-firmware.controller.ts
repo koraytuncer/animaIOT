@@ -12,14 +12,19 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { AccountType, AdminRole } from '@repo/types';
+import { AccountType, AdminRole, AuditAction } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { MinAdminRole } from '../../../common/decorators/admin-role.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
+import { CurrentAuditActor } from '../../../common/decorators/current-audit-actor.decorator';
 import { MESSAGES } from '../../../common/messages';
 import { FirmwareService } from '../services/firmware.service';
 import { DeployFirmwareUseCase } from '../use-cases/deploy-firmware.use-case';
+import {
+  AuditLogsService,
+  type AuditActor,
+} from '../../audit-logs/services/audit-logs.service';
 import { FirmwareUploadDto, FirmwareRolloutDto } from '../dto/firmware.dto';
 import {
   createFirmwareUploadOptions,
@@ -34,6 +39,7 @@ export class AdminFirmwareController {
   constructor(
     private readonly firmwareService: FirmwareService,
     private readonly deployFirmwareUseCase: DeployFirmwareUseCase,
+    private readonly auditLogs: AuditLogsService,
   ) {}
 
   @Get()
@@ -104,8 +110,20 @@ export class AdminFirmwareController {
   @Post(':id/rollout')
   @ResponseMessage(MESSAGES.admin.firmware.success.rolloutCreated)
   @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
-  createRollout(@Param('id') id: string, @Body() dto: FirmwareRolloutDto) {
-    return this.deployFirmwareUseCase.execute({ ...dto, firmwareId: id });
+  async createRollout(
+    @Param('id') id: string,
+    @Body() dto: FirmwareRolloutDto,
+    @CurrentAuditActor() actor: AuditActor,
+  ) {
+    const result = await this.deployFirmwareUseCase.execute({ ...dto, firmwareId: id });
+    await this.auditLogs.record({
+      action: AuditAction.FirmwareDeployed,
+      actor,
+      targetEntity: 'firmware',
+      targetId: id,
+      details: { targetType: dto.targetType },
+    });
+    return result;
   }
 }
 

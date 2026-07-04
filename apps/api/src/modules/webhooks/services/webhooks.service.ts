@@ -7,6 +7,7 @@ import { Webhook, WebhookDocument } from '../schemas/webhook.schema';
 import { WebhookDelivery, WebhookDeliveryDocument } from '../schemas/webhook-delivery.schema';
 import { CreateWebhookDto, UpdateWebhookDto } from '../dto/webhooks.dto';
 import { WebhookDispatcherService } from './webhook-dispatcher.service';
+import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 
 @Injectable()
 export class WebhooksService {
@@ -56,7 +57,7 @@ export class WebhooksService {
   }
 
   async remove(id: string) {
-    const webhook = await this.webhookModel.findByIdAndDelete(id);
+    const webhook = await this.webhookModel.findByIdAndUpdate(id, softDeletePatch());
     if (!webhook) {
       throw new NotFoundException(MESSAGES.admin.webhooks.error.notFound);
     }

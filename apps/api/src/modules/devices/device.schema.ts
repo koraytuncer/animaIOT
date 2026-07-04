@@ -16,8 +16,12 @@ import {
   UnassignReason,
   UNASSIGN_REASON_VALUES,
 } from '@repo/types';
+import {
+  softDeletePlugin,
+  type SoftDeleteFields,
+} from '../../common/database/soft-delete.plugin';
 
-export type DeviceDocument = Device & Document;
+export type DeviceDocument = Device & SoftDeleteFields & Document;
 
 export { DeviceStatus } from '@repo/types';
 
@@ -41,10 +45,10 @@ export class Device {
   @Prop({ type: Types.ObjectId, ref: 'Farm', index: true })
   farmId?: Types.ObjectId;
 
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true })
   deviceCode: string;
 
-  @Prop({ unique: true, sparse: true })
+  @Prop()
   hardwareId?: string;
 
   /** OTA/telemetri isteklerinde cihaz kimligini dogrulamak icin kullanilan paylasilan sir. */
@@ -69,7 +73,7 @@ export class Device {
   @Prop({ type: String, enum: DEVICE_STATUS_VALUES, default: DeviceStatus.Offline })
   status: DeviceStatus;
 
-  @Prop({ type: Types.ObjectId, ref: 'Firma', index: true })
+  @Prop({ type: Types.ObjectId, ref: 'Firma' })
   assignedToFirmId?: Types.ObjectId;
 
   // --- Calisma konfigurasyonu ---
@@ -124,6 +128,26 @@ export class Device {
 }
 
 export const DeviceSchema = SchemaFactory.createForClass(Device);
+DeviceSchema.plugin(softDeletePlugin);
+
+// Firma bazli, duruma gore cihaz listeleme (online/offline filtreleri)
+// — assignedToFirmId prefix'i tekil sorgulari da karsilar.
+DeviceSchema.index({ assignedToFirmId: 1, status: 1 });
+
+// deviceCode/hardwareId benzersizligi yalnizca silinmemis kayitlar arasinda
+DeviceSchema.index(
+  { deviceCode: 1 },
+  { unique: true, partialFilterExpression: { deletedAt: null }, name: 'deviceCode_active_unique' },
+);
+DeviceSchema.index(
+  { hardwareId: 1 },
+  {
+    unique: true,
+    // sparse davranisi: yalnizca hardwareId'si olan ve silinmemis kayitlar
+    partialFilterExpression: { hardwareId: { $type: 'string' }, deletedAt: null },
+    name: 'hardwareId_active_unique',
+  },
+);
 
 DeviceSchema.virtual('firmwareVersion').get(function (this: DeviceDocument) {
   return this.currentFirmwareVersion;

@@ -100,7 +100,6 @@ export const RolloutTargetType = {
   Firms: 'firms',
   HardwareType: 'hardware_type',
   ConfigProfile: 'config_profile',
-  DeviceGroup: 'device_group',
   All: 'all',
 } as const;
 export type RolloutTargetType = (typeof RolloutTargetType)[keyof typeof RolloutTargetType];
@@ -187,10 +186,12 @@ export const AuditAction = {
   FirmSuspended: 'firm_suspended',
   DeviceAssigned: 'device_assigned',
   DeviceUnassigned: 'device_unassigned',
+  DeviceDeleted: 'device_deleted',
   ApiKeyRegenerated: 'apikey_regenerated',
   FirmwareDeployed: 'firmware_deployed',
   AdminCreated: 'admin_created',
   AdminUpdated: 'admin_updated',
+  AdminDeleted: 'admin_deleted',
   SettingsChanged: 'settings_changed',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];

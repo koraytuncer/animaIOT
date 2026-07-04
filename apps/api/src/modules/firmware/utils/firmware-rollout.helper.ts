@@ -34,9 +34,6 @@ function normalizeTargetDto(target?: RolloutTargetInput): RolloutTarget | undefi
     configProfileId: target.configProfileId
       ? new Types.ObjectId(target.configProfileId)
       : undefined,
-    deviceGroupId: target.deviceGroupId
-      ? new Types.ObjectId(target.deviceGroupId)
-      : undefined,
   };
 }
 
@@ -67,7 +64,6 @@ export async function resolveTargetDeviceIds(
   resolved: ResolvedRolloutTarget,
   legacyFirmIds?: Types.ObjectId[],
   legacyDeviceIds?: Types.ObjectId[],
-  deviceGroupDeviceIds?: Types.ObjectId[],
 ): Promise<Types.ObjectId[]> {
   const filter: Record<string, unknown> = {};
 
@@ -99,11 +95,6 @@ export async function resolveTargetDeviceIds(
       if (!resolved.target?.configProfileId) return [];
       filter.configProfileId = resolved.target.configProfileId;
       break;
-    case RolloutTargetTypes.DeviceGroup:
-      if (deviceGroupDeviceIds?.length) {
-        return deviceGroupDeviceIds;
-      }
-      return [];
     default:
       return [];
   }
