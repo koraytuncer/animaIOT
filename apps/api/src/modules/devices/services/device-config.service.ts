@@ -57,8 +57,7 @@ export class DeviceConfigService {
     const applyMode = dto.applyMode ?? ConfigApplyMode.Assign;
 
     if (dto.configProfileId) {
-      const profileId = new Types.ObjectId(dto.configProfileId);
-      updates.configProfileId = profileId;
+      updates.configProfileId = dto.configProfileId;
 
       if (applyMode === ConfigApplyMode.Snapshot) {
         const profile = await this.configProfileModel.findById(dto.configProfileId);

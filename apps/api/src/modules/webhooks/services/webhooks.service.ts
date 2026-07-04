@@ -1,13 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
 import { randomBytes } from 'crypto';
-import { MESSAGES } from '../../../common/messages';
-import { Webhook, WebhookDocument } from '../schemas/webhook.schema';
-import { WebhookDelivery, WebhookDeliveryDocument } from '../schemas/webhook-delivery.schema';
-import { CreateWebhookDto, UpdateWebhookDto } from '../dto/webhooks.dto';
-import { WebhookDispatcherService } from './webhook-dispatcher.service';
+import { Model } from 'mongoose';
 import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
+import { MESSAGES } from '../../../common/messages';
+import { CreateWebhookDto, UpdateWebhookDto } from '../dto/webhooks.dto';
+import {
+  WebhookDelivery,
+  WebhookDeliveryDocument,
+} from '../schemas/webhook-delivery.schema';
+import { Webhook, WebhookDocument } from '../schemas/webhook.schema';
+import { WebhookDispatcherService } from './webhook-dispatcher.service';
 
 @Injectable()
 export class WebhooksService {
@@ -57,7 +60,10 @@ export class WebhooksService {
   }
 
   async remove(id: string) {
-    const webhook = await this.webhookModel.findByIdAndUpdate(id, softDeletePatch());
+    const webhook = await this.webhookModel.findByIdAndUpdate(
+      id,
+      softDeletePatch(),
+    );
     if (!webhook) {
       throw new NotFoundException(MESSAGES.admin.webhooks.error.notFound);
     }
@@ -65,7 +71,7 @@ export class WebhooksService {
 
   async getDeliveries(webhookId: string) {
     return this.webhookDeliveryModel
-      .find({ webhookId: new Types.ObjectId(webhookId) })
+      .find({ webhookId })
       .sort({ createdAt: -1 });
   }
 

@@ -56,14 +56,7 @@ export function AdminUsersContainer() {
     if (!bulkDeleteIds) return;
     const ids = bulkDeleteIds;
     setBulkDeleteIds(null);
-    const results = await Promise.allSettled(ids.map((id) => deleteUser.mutateAsync(id)));
-    const failed = results.filter((r) => r.status === 'rejected').length;
-    const succeeded = results.length - failed;
-    if (failed === 0) {
-      toast.success(`${succeeded} kullanici silindi.`);
-    } else {
-      toast.error(`${succeeded} kullanici silindi, ${failed} kullanici silinemedi.`);
-    }
+    await Promise.allSettled(ids.map((id) => deleteUser.mutateAsync(id)));
   }
 
   const columns = createAdminUserColumns({

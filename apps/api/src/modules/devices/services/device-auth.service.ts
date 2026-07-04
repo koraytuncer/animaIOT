@@ -5,12 +5,9 @@ import { Device, DeviceDocument } from '../device.schema';
 import { isDeviceSecretValid } from '../utils/device-secret.util';
 import { MESSAGES } from '../../../common/messages';
 import { WebhookDispatcherService } from '../../webhooks/services/webhook-dispatcher.service';
+import type { ReportedDeviceState } from '../types/device-auth.types';
 
-export interface ReportedDeviceState {
-  hardwareType?: string;
-  bootloaderVersion?: string;
-  firmwareVersion?: string;
-}
+export type { ReportedDeviceState } from '../types/device-auth.types';
 
 /** Cihaz-tarafi (device-secret ile) kimlik dogrulamasi — OTA, device-gateway ortak kullanir. */
 @Injectable()

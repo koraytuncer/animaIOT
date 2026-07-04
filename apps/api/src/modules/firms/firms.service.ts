@@ -6,7 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { AccountType, FirmaStatus } from '@repo/types';
 import { Firma, FirmaDocument } from './firma.schema';
@@ -66,11 +66,9 @@ export class FirmsService {
     const update: Record<string, unknown> = { ...dto };
     if (dto.cityId !== undefined) {
       await this.assertLocation({ cityId: dto.cityId, districtId: dto.districtId });
-      update.cityId = new Types.ObjectId(dto.cityId);
+      update.cityId = dto.cityId;
       update.countryCode = await this.resolveCountryCode(dto.cityId);
-      update.districtId = dto.districtId
-        ? new Types.ObjectId(dto.districtId)
-        : undefined;
+      update.districtId = dto.districtId ?? undefined;
     }
 
     const firma = await this.firmaModel.findByIdAndUpdate(firmaId, update, {
@@ -107,15 +105,15 @@ export class FirmsService {
   /** Firmaya atanmış cihazlar (read-only liste). */
   async getDevices(firmaId: string) {
     return this.deviceModel
-      .find({ assignedToFirmId: new Types.ObjectId(firmaId) })
+      .find({ assignedToFirmId: firmaId })
       .sort({ createdAt: -1 });
   }
 
   /** Cihaz detayı + gerçek telemetri (firma sahipliği doğrulanır, hayvan atamasından bağımsız). */
   async getDeviceDetail(firmaId: string, deviceId: string) {
     const device = await this.deviceModel.findOne({
-      _id: new Types.ObjectId(deviceId),
-      assignedToFirmId: new Types.ObjectId(firmaId),
+      _id: deviceId,
+      assignedToFirmId: firmaId,
     });
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
 

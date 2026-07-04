@@ -1,44 +1,42 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { createFirmwareColumns } from '@/features/firmware/components/FirmwareColumns';
+import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStatusBadge';
+import { FirmwareUploadSheet } from '@/features/firmware/components/FirmwareUploadSheet';
 import {
+  useCreateRollout,
+  useDeleteFirmware,
+  useFirmwareList,
+  useRolloutList,
+  useUploadFirmware,
+} from '@/features/firmware/hooks/useFirmware';
+import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
+import type { FirmwareRollout, FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
+import { formatDateTime } from '@/lib/date';
+import { firmwareDetailPath } from '@/routes/paths';
+import { FirmwareUpdateStatus } from '@repo/types';
+import {
+  Badge,
   Button,
+  Card,
   DataTable,
   PageHeader,
-  Badge,
-  Card,
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger,
-  TabsContent,
 } from '@repo/ui';
-import {
-  Rocket,
-  Package,
-  Upload,
-  ChevronRight,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  Loader2,
-} from 'lucide-react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { createFirmwareColumns } from '@/features/firmware/components/FirmwareColumns';
 import {
-  useFirmwareList,
-  useUploadFirmware,
-  useDeleteFirmware,
-  useCreateRollout,
-  useRolloutList,
-} from '@/features/firmware/hooks/useFirmware';
-import { FirmwareUploadSheet } from '@/features/firmware/components/FirmwareUploadSheet';
+  CheckCircle2,
+  ChevronRight,
+  Loader2,
+  Package,
+  Rocket,
+  Upload,
+  XCircle,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { RolloutWizard } from '../components/RolloutWizard';
-import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStatusBadge';
-import type { FirmwareRollout, FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
-import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
-import { firmwareDetailPath } from '@/routes/paths';
-import { formatDateTime } from '@/lib/date';
-import { FirmwareUpdateStatus } from '@repo/types';
 
 const OTA_DETAIL_PATH = (id: string) => `/ota/${id}`;
 
@@ -132,9 +130,7 @@ export function OtaContainer() {
     uploadFirmware.mutate({ input: values, file }, {
       onSuccess: () => {
         setUploadOpen(false);
-        toast.success('Firmware başarıyla yüklendi');
       },
-      onError: () => toast.error('Firmware yükleme başarısız'),
     });
   }
 
@@ -147,7 +143,6 @@ export function OtaContainer() {
     createRollout.mutate(input, {
       onSuccess: (result) => {
         setLastResult(result);
-        toast.success(`Rollout başlatıldı — ${result.eligible} uyumlu cihaz`);
         clearTimeout(closeWizardTimeoutRef.current);
         closeWizardTimeoutRef.current = setTimeout(() => {
           setWizardOpen(false);
@@ -155,17 +150,13 @@ export function OtaContainer() {
           setPrefillFirmwareId(undefined);
         }, 2500);
       },
-      onError: () => toast.error('Rollout oluşturulamadı'),
     });
   }
 
   const firmwareColumns = createFirmwareColumns({
     onDetail: (fw) => navigate(firmwareDetailPath(fw._id)),
     onDelete: (id) => {
-      deleteFirmware.mutate(id, {
-        onSuccess: () => toast.success('Firmware silindi'),
-        onError: () => toast.error('Silinemedi'),
-      });
+      deleteFirmware.mutate(id);
     },
     onDeploy: handleDeploy,
   });

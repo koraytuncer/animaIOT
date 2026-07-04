@@ -9,11 +9,9 @@ import { User, UserDocument } from './user.schema';
 import { RefreshToken, RefreshTokenDocument } from './schemas/refresh-token.schema';
 import { MESSAGES } from '../../common/messages';
 import { runInTransaction } from '../../common/database/transaction.helper';
+import type { TokenPair } from './types/token.types';
 
-export interface TokenPair {
-  access_token: string;
-  refresh_token: string;
-}
+export type { TokenPair } from './types/token.types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

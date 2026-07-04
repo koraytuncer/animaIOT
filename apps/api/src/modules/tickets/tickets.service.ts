@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { Ticket, TicketDocument } from './ticket.schema';
 import { CreateTicketDto, UpdateTicketDto } from './tickets.dto';
 import { MESSAGES } from '../../common/messages';
@@ -14,11 +14,11 @@ export class TicketsService {
   /** Firma yeni talep açar. */
   async create(firmaId: string, userId: string, dto: CreateTicketDto) {
     return this.ticketModel.create({
-      firmaId: new Types.ObjectId(firmaId),
-      createdBy: new Types.ObjectId(userId),
+      firmaId,
+      createdBy: userId,
       subject: dto.subject,
       message: dto.message,
-      deviceId: dto.deviceId ? new Types.ObjectId(dto.deviceId) : undefined,
+      deviceId: dto.deviceId ?? undefined,
       priority: dto.priority,
     });
   }
@@ -26,7 +26,7 @@ export class TicketsService {
   /** Firmanın kendi talepleri. */
   async listForFirma(firmaId: string) {
     return this.ticketModel
-      .find({ firmaId: new Types.ObjectId(firmaId) })
+      .find({ firmaId })
       .sort({ createdAt: -1 })
       .populate('deviceId', 'deviceCode');
   }

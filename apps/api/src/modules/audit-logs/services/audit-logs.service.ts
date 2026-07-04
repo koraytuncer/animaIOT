@@ -1,31 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
-import type { AuditAction } from '@repo/types';
+import { Model } from 'mongoose';
 import { AuditLog, AuditLogDocument } from '../schemas/audit-log.schema';
+import type {
+  AuditLogFilters,
+  RecordAuditParams,
+} from '../types/audit-log.types';
 
-interface AuditLogFilters {
-  action?: string;
-  adminUserId?: string;
-  startDate?: string;
-  endDate?: string;
-}
-
-/** Denetim kaydinin aktoru — controller'da req.user'dan alinir. */
-export interface AuditActor {
-  userId: string;
-  email: string;
-  ipAddress?: string;
-}
-
-export interface RecordAuditParams {
-  action: AuditAction;
-  actor: AuditActor;
-  targetEntity: string;
-  targetId: string;
-  targetLabel?: string;
-  details?: Record<string, unknown>;
-}
+export type {
+  AuditActor,
+  AuditLogFilters,
+  RecordAuditParams,
+} from '../types/audit-log.types';
 
 @Injectable()
 export class AuditLogsService {
@@ -44,7 +30,7 @@ export class AuditLogsService {
     try {
       await this.auditLogModel.create({
         action: params.action,
-        adminUserId: new Types.ObjectId(params.actor.userId),
+        adminUserId: params.actor.userId,
         adminUserName: params.actor.email,
         targetEntity: params.targetEntity,
         targetId: params.targetId,
@@ -53,7 +39,10 @@ export class AuditLogsService {
         ipAddress: params.actor.ipAddress,
       });
     } catch (err) {
-      this.logger.error(`Denetim kaydi yazilamadi (${params.action})`, err as Error);
+      this.logger.error(
+        `Denetim kaydi yazilamadi (${params.action})`,
+        err as Error,
+      );
     }
   }
 

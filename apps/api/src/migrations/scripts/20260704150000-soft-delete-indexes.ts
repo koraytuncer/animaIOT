@@ -117,7 +117,7 @@ export const softDeleteIndexes: Migration = {
         await coll.dropIndex(conv.legacyIndexName);
         console.log(`  → ${conv.collection}: eski index dusuruldu (${conv.legacyIndexName})`);
       }
-      if (!names.has(conv.options.name!)) {
+      if (!names.has(conv.options.name)) {
         await coll.createIndex(conv.spec, conv.options);
         console.log(`  → ${conv.collection}: partial unique index kuruldu (${conv.options.name})`);
       }

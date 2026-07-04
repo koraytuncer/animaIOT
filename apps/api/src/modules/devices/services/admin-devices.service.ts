@@ -44,9 +44,7 @@ export class AdminDevicesService {
       hardwareId: dto.hardwareId,
       status: dto.status || 'offline',
       hardwareType: dto.hardwareType,
-      assignedToFirmId: dto.assignedToFirmId
-        ? new Types.ObjectId(dto.assignedToFirmId)
-        : undefined,
+      assignedToFirmId: dto.assignedToFirmId ?? undefined,
       targetEndpoint: dto.targetEndpoint,
       deviceSecret: generateDeviceSecret(),
     });
@@ -71,7 +69,7 @@ export class AdminDevicesService {
     }
 
     const startIndex = maxNum + 1;
-    const devicesToCreate: Partial<Device>[] = [];
+    const devicesToCreate: any[] = [];
 
     for (let i = 0; i < count; i++) {
       const currentNum = startIndex + i;
@@ -81,9 +79,7 @@ export class AdminDevicesService {
       devicesToCreate.push({
         deviceCode,
         status: 'offline',
-        assignedToFirmId: assignedToFirmId
-          ? new Types.ObjectId(assignedToFirmId)
-          : undefined,
+        assignedToFirmId: assignedToFirmId ?? undefined,
         hardwareType,
         targetEndpoint,
         deviceSecret: generateDeviceSecret(),
@@ -116,10 +112,10 @@ export class AdminDevicesService {
   async updateDevice(id: string, dto: AdminUpdateDeviceDto) {
     const updates = this.normalizeDeviceFields(dto);
     if (dto.assignedToFirmId) {
-      updates.assignedToFirmId = new Types.ObjectId(dto.assignedToFirmId);
+      updates.assignedToFirmId = dto.assignedToFirmId;
     }
     if (dto.currentFirmwareId) {
-      updates.currentFirmwareId = new Types.ObjectId(dto.currentFirmwareId);
+      updates.currentFirmwareId = dto.currentFirmwareId;
     }
     const device = await this.deviceModel.findByIdAndUpdate(id, updates, {
       returnDocument: 'after',

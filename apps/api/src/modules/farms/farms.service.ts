@@ -47,7 +47,7 @@ export class FarmsService {
   }
 
   async findAll(userId: string) {
-    return this.farmModel.find({ userId: new Types.ObjectId(userId) });
+    return this.farmModel.find({ userId });
   }
 
   async findOne(id: string, userId: string) {
@@ -60,7 +60,7 @@ export class FarmsService {
 
   async getUserFarmIds(userId: string): Promise<Types.ObjectId[]> {
     const farms = await this.farmModel
-      .find({ userId: new Types.ObjectId(userId) })
+      .find({ userId })
       .select('_id');
     return farms.map((farm) => farm._id);
   }
@@ -69,13 +69,11 @@ export class FarmsService {
     await this.assertLocation(dto);
     const countryCode = await this.resolveCountryCode(dto.cityId);
     return this.farmModel.create({
-      userId: new Types.ObjectId(userId),
+      userId,
       name: dto.name,
       countryCode,
-      cityId: new Types.ObjectId(dto.cityId),
-      districtId: dto.districtId
-        ? new Types.ObjectId(dto.districtId)
-        : undefined,
+      cityId: dto.cityId,
+      districtId: dto.districtId ?? undefined,
     });
   }
 
@@ -94,13 +92,11 @@ export class FarmsService {
     const update: Record<string, unknown> = {};
     if (dto.name !== undefined) update.name = dto.name;
     if (dto.cityId !== undefined) {
-      update.cityId = new Types.ObjectId(dto.cityId);
+      update.cityId = dto.cityId;
       update.countryCode = await this.resolveCountryCode(dto.cityId);
     }
     if (dto.districtId !== undefined) {
-      update.districtId = dto.districtId
-        ? new Types.ObjectId(dto.districtId)
-        : undefined;
+      update.districtId = dto.districtId ?? undefined;
     }
 
     return this.farmModel.findByIdAndUpdate(id, update, { returnDocument: 'after' });

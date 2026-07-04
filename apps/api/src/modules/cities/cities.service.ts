@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { City, CityDocument } from './city.schema';
 import type { CityTaxonomy } from './city-taxonomy.types';
 
@@ -37,7 +37,7 @@ export class CitiesService {
 
   async assertLocation(input: { cityId: string; districtId?: string }) {
     const city = await this.cityModel
-      .findOne({ _id: new Types.ObjectId(input.cityId), active: true })
+      .findOne({ _id: input.cityId, active: true })
       .lean();
     if (!city) throw new Error('INVALID_CITY');
 
@@ -51,7 +51,7 @@ export class CitiesService {
 
   async getCountryCodeByCityId(cityId: string): Promise<string | null> {
     const city = await this.cityModel
-      .findOne({ _id: new Types.ObjectId(cityId) })
+      .findOne({ _id: cityId })
       .select('countryCode')
       .lean();
     return city?.countryCode ?? null;

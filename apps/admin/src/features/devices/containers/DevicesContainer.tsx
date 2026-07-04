@@ -1,22 +1,21 @@
-import { useState } from 'react';
-import { Plus, Trash2, Settings2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
-import { createDeviceColumns } from '../components/DeviceColumns';
-import { DeviceFormSheet } from '../components/DeviceFormSheet';
-import { DeviceDetailDialog } from '../components/DeviceDetailDialog';
 import { DeviceConfigDialog } from '@/features/firmware/components/DeviceConfigDialog';
+import { Button, ConfirmDialog, DataTable, PageHeader } from '@repo/ui';
+import { Plus, Settings2, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { createDeviceColumns } from '../components/DeviceColumns';
+import { DeviceDetailDialog } from '../components/DeviceDetailDialog';
+import { DeviceFormSheet } from '../components/DeviceFormSheet';
 
 import {
-  useCreateDevice,
   useBulkCreateDevice,
   useBulkDeleteDevices,
+  useCreateDevice,
   useDeleteDevice,
   useDevices,
   useUpdateDevice,
 } from '../hooks/useDevices';
+import type { DeviceBulkCreateInput, DeviceCreateInput } from '../schemas/deviceSchema';
 import type { AdminDevice } from '../types/deviceTypes';
-import type { DeviceCreateInput, DeviceBulkCreateInput } from '../schemas/deviceSchema';
 
 export function DevicesContainer() {
   const { data: devices = [], isError } = useDevices();
@@ -63,20 +62,11 @@ export function DevicesContainer() {
     deleteDevice.mutate(deleteId, { onSuccess: () => setDeleteId(null) });
   }
 
-  async function handleConfirmBulkDelete() {
+  function handleConfirmBulkDelete() {
     if (!bulkDeleteIds) return;
     const ids = bulkDeleteIds;
     setBulkDeleteIds(null);
-    try {
-      const { deletedCount, failedIds } = await bulkDeleteDevices.mutateAsync(ids);
-      if (failedIds.length === 0) {
-        toast.success(`${deletedCount} cihaz silindi.`);
-      } else {
-        toast.error(`${deletedCount} cihaz silindi, ${failedIds.length} cihaz silinemedi (aktif atama var).`);
-      }
-    } catch {
-      toast.error('Cihazlar silinemedi.');
-    }
+    bulkDeleteDevices.mutate(ids);
   }
 
   const columns = createDeviceColumns({

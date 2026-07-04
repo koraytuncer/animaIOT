@@ -9,6 +9,7 @@ import {
   HeaderResolver,
   QueryResolver,
 } from 'nestjs-i18n';
+import * as fs from 'fs';
 import * as path from 'path';
 import { RolesGuard } from './common/guards/roles.guard';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -42,7 +43,25 @@ import { ensureReplicaSet } from './common/database/ensure-replica-set';
     I18nModule.forRoot({
       fallbackLanguage: 'tr',
       loaderOptions: {
-        path: path.join(__dirname, '/i18n/'),
+        path: (() => {
+          const paths = [
+            path.join(__dirname, '/i18n/'),
+            path.join(process.cwd(), 'dist/i18n'),
+            path.join(process.cwd(), 'src/i18n'),
+            path.join(process.cwd(), 'apps/api/dist/i18n'),
+            path.join(process.cwd(), 'apps/api/src/i18n'),
+          ];
+          for (const p of paths) {
+            try {
+              if (fs.existsSync(p)) {
+                return p;
+              }
+            } catch {
+              // Ignore errors (e.g. permission issues or invalid paths) and try next path
+            }
+          }
+          return paths[0];
+        })(),
         watch: true,
       },
       resolvers: [

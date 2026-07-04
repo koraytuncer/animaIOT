@@ -21,7 +21,6 @@ import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStat
 import { formatDateTime } from '@/lib/date';
 import type { FirmwareUpdateRecord } from '@/features/firmware/types/firmwareTypes';
 import { FirmwareUpdateStatus } from '@repo/types';
-import { toast } from 'sonner';
 
 const TARGET_TYPE_LABELS: Record<string, string> = {
   all: 'Tüm Cihazlar',
@@ -117,10 +116,7 @@ export function OtaDetailContainer() {
   const cancelRollout = useCancelRollout();
 
   function handleCancel() {
-    cancelRollout.mutate(id, {
-      onSuccess: () => toast.success('Rollout iptal edildi'),
-      onError: () => toast.error('İptal işlemi başarısız'),
-    });
+    cancelRollout.mutate(id);
   }
 
   if (isLoading) {

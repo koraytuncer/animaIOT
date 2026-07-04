@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { Device, DeviceDocument, DeviceStatus } from './device.schema';
 import { CreateDeviceDto, UpdateDeviceDto } from './dto/devices.dto';
 import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
@@ -21,7 +21,7 @@ export class DevicesService {
   async findAll(userId: string, farmId?: string) {
     if (farmId) {
       await this.farmsService.findOne(farmId, userId);
-      return this.deviceModel.find({ farmId: new Types.ObjectId(farmId) });
+      return this.deviceModel.find({ farmId });
     }
     const farmIds = await this.farmsService.getUserFarmIds(userId);
     return this.deviceModel.find({ farmId: { $in: farmIds } });
@@ -45,7 +45,7 @@ export class DevicesService {
     await this.farmsService.findOne(dto.farmId, userId);
     return this.deviceModel.create({
       ...dto,
-      farmId: new Types.ObjectId(dto.farmId),
+      farmId: dto.farmId,
       status: dto.status ?? DeviceStatus.Offline,
       deviceSecret: generateDeviceSecret(),
     });
@@ -58,7 +58,7 @@ export class DevicesService {
     if (farmId) {
       // Devredilen çiftlik de aynı kullanıcıya ait olmalı
       await this.farmsService.findOne(farmId, userId);
-      updates.farmId = new Types.ObjectId(farmId);
+      updates.farmId = farmId;
     }
     return this.deviceModel.findByIdAndUpdate(id, updates, { returnDocument: 'after' });
   }
@@ -66,7 +66,7 @@ export class DevicesService {
   async remove(id: string, userId: string) {
     await this.findOne(id, userId);
     const hasActiveAssignment = await this.assignmentModel.exists({
-      deviceId: new Types.ObjectId(id),
+      deviceId: id,
       endDate: null,
     });
     if (hasActiveAssignment) {

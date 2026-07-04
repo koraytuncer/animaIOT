@@ -155,12 +155,12 @@ export function filterOtaEligibleDevices(
       d.configProfileId &&
       typeof d.configProfileId === 'object' &&
       'updatePolicy' in d.configProfileId
-        ? (d.configProfileId as { updatePolicy?: string; updateChannel?: string })
+        ? (d.configProfileId)
         : null;
     const updatePolicy = profile?.updatePolicy ?? d.updatePolicy;
     const updateChannel = profile?.updateChannel ?? d.updateChannel;
 
-    if (!isOtaUpdatePolicy(updatePolicy as never)) return false;
+    if (!isOtaUpdatePolicy(updatePolicy)) return false;
     if (!isFirmwareHardwareCompatible(d.hardwareType, firmware)) return false;
     if (!isBootloaderCompatible(d.bootloaderVersion, firmware.minimumBootloader)) {
       return false;

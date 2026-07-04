@@ -617,14 +617,10 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
       },
       {
         onSuccess: (newProfile) => {
-          toast.success(`"${newProfileName}" profili başarıyla kaydedildi.`);
           setShowSaveProfileForm(false);
           setNewProfileName('');
           setNewProfileDesc('');
           setSelectedProfileId(newProfile._id);
-        },
-        onError: () => {
-          toast.error('Profil kaydedilirken hata oluştu.');
         },
       },
     );
@@ -656,8 +652,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
     setConfirmOpen(false);
 
     bulkUpdate.mutate(pendingPayload, {
-      onSuccess: (res) => {
-        toast.success(`${res.updated} cihaz başarıyla güncellendi.`);
+      onSuccess: () => {
         setPendingPayload(null);
         handleOpenChange(false);
       },

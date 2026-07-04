@@ -79,14 +79,12 @@ export class RolloutService {
           {
             firmwareId: firmware._id,
             firmwareVersion: firmware.version,
-            rollbackFirmwareId: dto.rollbackFirmwareId
-              ? new Types.ObjectId(dto.rollbackFirmwareId)
-              : undefined,
-            createdBy: dto.createdBy ? new Types.ObjectId(dto.createdBy) : undefined,
+            rollbackFirmwareId: dto.rollbackFirmwareId ?? undefined,
+            createdBy: dto.createdBy ?? undefined,
             targetType: resolved.targetType,
             target: resolved.target,
-            targetFirmIds: dto.targetFirmIds?.map((id) => new Types.ObjectId(id)),
-            targetDeviceIds: dto.targetDeviceIds?.map((id) => new Types.ObjectId(id)),
+            targetFirmIds: dto.targetFirmIds,
+            targetDeviceIds: dto.targetDeviceIds,
             scheduleType,
             scheduledAt,
             startedAt: due ? now : undefined,

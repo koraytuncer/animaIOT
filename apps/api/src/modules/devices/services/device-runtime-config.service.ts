@@ -1,35 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { ConfigSource } from '@repo/types';
 import { createHash } from 'crypto';
-import { ConfigSource, UpdatePolicy, UpdateChannel } from '@repo/types';
-import { DeviceDocument } from '../device.schema';
+import { Model } from 'mongoose';
 import {
   ConfigProfile,
   ConfigProfileDocument,
 } from '../../config-profiles/schemas/config-profile.schema';
+import { DeviceDocument } from '../device.schema';
+import type {
+  EffectiveDeviceConfig,
+  EffectiveOtaPolicy,
+} from '../types/device-config.types';
 import { profileToRuntime } from '../utils/runtime-config.util';
 
-export interface EffectiveOtaPolicy {
-  updatePolicy: UpdatePolicy;
-  updateChannel: UpdateChannel;
-}
-
-export interface EffectiveDeviceConfig {
-  deviceCode: string;
-  protocol?: string;
-  targetType?: string;
-  targetEndpoint?: string;
-  intervalSec?: number;
-  lora?: unknown;
-  mqtt?: unknown;
-  payload?: Record<string, unknown>;
-  retry?: number;
-  timeoutSec?: number;
-  updatePolicy: UpdatePolicy;
-  updateChannel: UpdateChannel;
-  configHash: string;
-}
+export type {
+  EffectiveDeviceConfig,
+  EffectiveOtaPolicy,
+} from '../types/device-config.types';
 
 /**
  * Cihazin efektif calisma konfigurasyonunu ve OTA politikasini cozer.
@@ -43,12 +31,19 @@ export class DeviceRuntimeConfigService {
     private readonly configProfileModel: Model<ConfigProfileDocument>,
   ) {}
 
-  async getEffectiveOtaPolicy(device: DeviceDocument): Promise<EffectiveOtaPolicy> {
+  async getEffectiveOtaPolicy(
+    device: DeviceDocument,
+  ): Promise<EffectiveOtaPolicy> {
     let updatePolicy = device.updatePolicy;
     let updateChannel = device.updateChannel;
 
-    if (device.configSource === ConfigSource.Profile && device.configProfileId) {
-      const profile = await this.configProfileModel.findById(device.configProfileId);
+    if (
+      device.configSource === ConfigSource.Profile &&
+      device.configProfileId
+    ) {
+      const profile = await this.configProfileModel.findById(
+        device.configProfileId,
+      );
       if (profile) {
         updatePolicy = profile.updatePolicy ?? updatePolicy;
         updateChannel = profile.updateChannel ?? updateChannel;
@@ -58,8 +53,11 @@ export class DeviceRuntimeConfigService {
     return { updatePolicy, updateChannel };
   }
 
-  async getEffectiveConfig(device: DeviceDocument): Promise<EffectiveDeviceConfig> {
-    const { updatePolicy, updateChannel } = await this.getEffectiveOtaPolicy(device);
+  async getEffectiveConfig(
+    device: DeviceDocument,
+  ): Promise<EffectiveDeviceConfig> {
+    const { updatePolicy, updateChannel } =
+      await this.getEffectiveOtaPolicy(device);
 
     let runtime: Record<string, unknown> = {
       protocol: device.protocol,
@@ -73,8 +71,13 @@ export class DeviceRuntimeConfigService {
       timeoutSec: device.timeoutSec,
     };
 
-    if (device.configSource === ConfigSource.Profile && device.configProfileId) {
-      const profile = await this.configProfileModel.findById(device.configProfileId);
+    if (
+      device.configSource === ConfigSource.Profile &&
+      device.configProfileId
+    ) {
+      const profile = await this.configProfileModel.findById(
+        device.configProfileId,
+      );
       if (profile) {
         runtime = profileToRuntime(profile);
       }
@@ -96,6 +99,9 @@ export class DeviceRuntimeConfigService {
    * insertion order'a bagli oldugundan deterministiktir.
    */
   private hashConfig(config: Record<string, unknown>): string {
-    return createHash('sha256').update(JSON.stringify(config)).digest('hex').slice(0, 16);
+    return createHash('sha256')
+      .update(JSON.stringify(config))
+      .digest('hex')
+      .slice(0, 16);
   }
 }

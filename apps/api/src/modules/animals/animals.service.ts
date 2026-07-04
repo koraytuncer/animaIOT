@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { Animal, AnimalDocument } from './animal.schema';
 import { AnimalTypesService } from './animal-types.service';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
@@ -50,7 +50,7 @@ export class AnimalsService {
     if (farmId) {
       // Çiftlik bu kullanıcıya ait mi? (404/403 farmsService'ten gelir)
       await this.farmsService.findOne(farmId, userId);
-      return this.animalModel.find({ farmId: new Types.ObjectId(farmId) });
+      return this.animalModel.find({ farmId });
     }
     const farmIds = await this.farmsService.getUserFarmIds(userId);
     return this.animalModel.find({ farmId: { $in: farmIds } });
@@ -67,7 +67,7 @@ export class AnimalsService {
   async checkEarTag(earTag: string, excludeId?: string) {
     const query: Record<string, unknown> = { earTag };
     if (excludeId) {
-      query._id = { $ne: new Types.ObjectId(excludeId) };
+      query._id = { $ne: excludeId };
     }
     const exists = await this.animalModel.exists(query);
     return { exists: Boolean(exists) };
@@ -76,7 +76,7 @@ export class AnimalsService {
   /** Hayvanin su anki aktif atamasi (varsa) — cihaz yoksa null. */
   private async findActiveAssignment(animalId: string) {
     return this.assignmentModel.findOne({
-      animalId: new Types.ObjectId(animalId),
+      animalId,
       endDate: null,
     });
   }
@@ -130,7 +130,7 @@ export class AnimalsService {
     await this.findOne(id, userId);
 
     const assignments = await this.assignmentModel
-      .find({ animalId: new Types.ObjectId(id) })
+      .find({ animalId: id })
       .sort({ startDate: 1 });
     if (!assignments.length) return [];
 
@@ -167,7 +167,7 @@ export class AnimalsService {
     await this.assertTaxonomy(dto);
     return this.animalModel.create({
       ...dto,
-      farmId: new Types.ObjectId(dto.farmId),
+      farmId: dto.farmId,
     });
   }
 
