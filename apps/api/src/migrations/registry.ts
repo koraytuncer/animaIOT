@@ -22,6 +22,7 @@ import { softDeleteIndexes } from './scripts/20260704150000-soft-delete-indexes'
 import { telemetryTimeseries } from './scripts/20260704160000-telemetry-timeseries';
 import { alarmRulePartnerScopeIndex } from './scripts/20260704170000-alarm-rule-partner-scope-index';
 import { collapseForceOtaPolicy } from './scripts/20260704180000-collapse-force-ota-policy';
+import { renameFirmaToPartner } from './scripts/20260705120000-rename-firma-to-partner';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -48,4 +49,6 @@ export const migrations: Migration[] = [
   telemetryTimeseries,
   alarmRulePartnerScopeIndex,
   collapseForceOtaPolicy,
+  renameFirmaToPartner,
 ];
+
