@@ -6,7 +6,7 @@ import type {
   DeviceUpdateInput,
   BulkDeviceConfigInput,
 } from '../schemas/deviceSchema';
-import { FIRMS_KEY, firmDetailKey } from '@/features/firms/hooks/useFirms';
+import { FIRMS_KEY, partnerDetailKey } from '@/features/partners/hooks/usePartners';
 
 export const DEVICES_KEY = ['admin', 'devices'] as const;
 
@@ -25,7 +25,7 @@ export function useUnassignedDevices() {
   const query = useDevices();
   return {
     ...query,
-    data: (query.data ?? []).filter((d) => !d.assignedToFirmId),
+    data: (query.data ?? []).filter((d) => !d.assignedToPartnerId),
   };
 }
 
@@ -90,12 +90,12 @@ export function useBulkDeleteDevices() {
 export function useUnassignDeviceFromFirm() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id }: { id: string; firmId: string }) =>
+    mutationFn: ({ id }: { id: string; partnerId: string }) =>
       devicesService.unassignFromFirm(id),
-    onSuccess: (_data, { id, firmId }) => {
+    onSuccess: (_data, { id, partnerId }) => {
       qc.invalidateQueries({ queryKey: DEVICES_KEY });
       qc.invalidateQueries({ queryKey: deviceDetailKey(id) });
-      qc.invalidateQueries({ queryKey: firmDetailKey(firmId) });
+      qc.invalidateQueries({ queryKey: partnerDetailKey(partnerId) });
       qc.invalidateQueries({ queryKey: FIRMS_KEY });
     },
   });

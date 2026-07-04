@@ -7,7 +7,7 @@ export interface Webhook {
   secret: string;
   events: string[];
   isActive: boolean;
-  firmId?: string;
+  partnerId?: string;
   firmName?: string;
   createdAt: string;
   updatedAt: string;

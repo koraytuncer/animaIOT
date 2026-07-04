@@ -32,7 +32,7 @@ export const NAMESPACES = [
   'animals',
   'devices',
   'dashboard',
-  'firma',
+  'partner',
   'tickets',
 ] as const;
 

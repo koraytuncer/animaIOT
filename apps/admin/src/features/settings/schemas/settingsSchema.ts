@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const systemSettingsSchema = z.object({
-  maxDevicesPerFirm: z.number().min(1),
+  maxDevicesPerPartner: z.number().min(1),
   sessionTimeoutMinutes: z.number().min(5),
 });
 

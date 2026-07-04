@@ -5,10 +5,10 @@ import { citiesService } from '../services/citiesService';
  * countryCode verilirse o ülkenin şehirlerini çeker (form modu).
  * Verilmezse tüm şehirleri çeker (tablo/görüntüleme modu).
  */
-export function useCities(countryCode?: string, useFirmaClient = false) {
+export function useCities(countryCode?: string, usePartnerClient = false) {
   return useQuery({
-    queryKey: ['cities', countryCode ?? 'all', useFirmaClient],
-    queryFn: () => citiesService.getTaxonomy(countryCode, useFirmaClient),
+    queryKey: ['cities', countryCode ?? 'all', usePartnerClient],
+    queryFn: () => citiesService.getTaxonomy(countryCode, usePartnerClient),
     staleTime: Infinity,
   });
 }

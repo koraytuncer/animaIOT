@@ -7,7 +7,7 @@ import {
 } from '@repo/types';
 import { MESSAGES } from '../../common/messages';
 
-/** Firma destek talebi açar. */
+/** Partner destek talebi açar. */
 export class CreateTicketDto {
   @IsString()
   subject: string;

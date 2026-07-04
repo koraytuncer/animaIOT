@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@repo/ui';
-import { useFirms } from '@/features/firms/hooks/useFirms';
+import { usePartners } from '@/features/partners/hooks/usePartners';
 import type { ProvisionPayload } from '../services/simulatorControlService';
 
 const provisionSchema = z.object({
@@ -31,12 +31,12 @@ const provisionSchema = z.object({
   batch: z.string().trim().min(1, 'Parti kodu zorunlu'),
   count: z.coerce.number().int().min(1, 'En az 1').max(500, 'En fazla 500'),
   hw: z.string().trim().min(1, 'Donanim tipi zorunlu'),
-  firmId: z.string().optional(),
+  partnerId: z.string().optional(),
 });
 
 type ProvisionValues = z.infer<typeof provisionSchema>;
 
-const NONE_FIRM = '__none__';
+const NONE_PARTNER = '__none__';
 
 interface ProvisionDialogProps {
   open: boolean;
@@ -46,17 +46,17 @@ interface ProvisionDialogProps {
 }
 
 export function ProvisionDialog({ open, onOpenChange, loading, onSubmit }: ProvisionDialogProps) {
-  const { data: firms = [] } = useFirms();
+  const { data: partners = [] } = usePartners();
 
   const form = useForm<ProvisionValues>({
     resolver: zodResolver(provisionSchema),
-    defaultValues: { prefix: 'HYO', batch: 'A26', count: 5, hw: 'ESP32', firmId: NONE_FIRM },
+    defaultValues: { prefix: 'HYO', batch: 'A26', count: 5, hw: 'ESP32', partnerId: NONE_PARTNER },
   });
 
   // Dialog acilirken formu sifirla (CLAUDE.md: reset acilista)
   useEffect(() => {
     if (open) {
-      form.reset({ prefix: 'HYO', batch: 'A26', count: 5, hw: 'ESP32', firmId: NONE_FIRM });
+      form.reset({ prefix: 'HYO', batch: 'A26', count: 5, hw: 'ESP32', partnerId: NONE_PARTNER });
     }
   }, [open, form]);
 
@@ -66,7 +66,7 @@ export function ProvisionDialog({ open, onOpenChange, loading, onSubmit }: Provi
       batch: values.batch,
       count: values.count,
       hw: values.hw,
-      firmId: values.firmId && values.firmId !== NONE_FIRM ? values.firmId : undefined,
+      partnerId: values.partnerId && values.partnerId !== NONE_PARTNER ? values.partnerId : undefined,
     });
   }
 
@@ -84,7 +84,7 @@ export function ProvisionDialog({ open, onOpenChange, loading, onSubmit }: Provi
                 name="prefix"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Prefix (firma)</FormLabel>
+                    <FormLabel>Prefix (partner)</FormLabel>
                     <FormControl>
                       <Input placeholder="HYO" {...field} />
                     </FormControl>
@@ -138,19 +138,19 @@ export function ProvisionDialog({ open, onOpenChange, loading, onSubmit }: Provi
 
             <FormField
               control={form.control}
-              name="firmId"
+              name="partnerId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Firma (opsiyonel)</FormLabel>
+                  <FormLabel>Partner (opsiyonel)</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Firma secilmedi" />
+                        <SelectValue placeholder="Partner secilmedi" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NONE_FIRM}>Firma secilmedi</SelectItem>
-                      {firms.map((f) => (
+                      <SelectItem value={NONE_PARTNER}>Partner secilmedi</SelectItem>
+                      {partners.map((f) => (
                         <SelectItem key={f._id} value={f._id}>
                           {f.name}
                         </SelectItem>

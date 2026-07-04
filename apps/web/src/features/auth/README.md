@@ -9,7 +9,7 @@
 | Modül | İlişki |
 |-------|--------|
 | [Farms](../farms/README.md) | İlk giriş sonrası `/onboarding` |
-| [Firma Auth](../firma-auth/README.md) | Ayrı namespace (`/firma/login`) |
+| [Partner Auth](../partner-auth/README.md) | Ayrı namespace (`/partner/login`) |
 | [API Auth](../../../../api/src/modules/auth/README.md) | `POST /auth/*` |
 
 ## Route'lar
@@ -74,7 +74,7 @@ sequenceDiagram
 
 ## İş Kuralları
 
-- `accountType: individual` beklenir (firma hesapları reddedilmeli — client kontrolü opsiyonel).
+- `accountType: individual` beklenir (partner hesapları reddedilmeli — client kontrolü opsiyonel).
 - Access token `http` interceptor ile gönderilir; süresi dolunca refresh otomatik.
 - Login sonrası `user.language` ile i18n senkronize edilir.
 - Tüm metinler i18n: `apps/web/src/core/i18n/locales/*/auth.json`

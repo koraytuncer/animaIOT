@@ -73,7 +73,7 @@ sequenceDiagram
 - **LoginForm** — Zod `loginSchema`, submit → `useLogin` mutation
 - **LoginContainer** — form + layout sarmalayıcı
 - **useLogout** — `authService.logout(refreshToken)` + store temizleme
-- **AdminAccessDeniedError** — firma/bireysel hesapla giriş denemesinde toast
+- **AdminAccessDeniedError** — partner/bireysel hesapla giriş denemesinde toast
 
 ## İş Kuralları
 

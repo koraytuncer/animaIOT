@@ -1,28 +1,28 @@
 # AnimaIOT Web
 
-Bireysel çiftçi ve **firma (kurumsal)** kullanıcıları için React 19 + Vite frontend. İki ayrı namespace: bireysel (`/`) ve firma (`/firma/*`).
+Bireysel çiftçi ve **partner (kurumsal)** kullanıcıları için React 19 + Vite frontend. İki ayrı namespace: bireysel (`/`) ve partner (`/partner/*`).
 
 ## Genel Kurallar
 
 | Konu | Açıklama |
 |------|----------|
 | Routing | React Router DOM v7 — `src/routes/AppRoutes.tsx` |
-| State | Zustand (`farmStore`, `firmaAuthStore`), TanStack React Query |
+| State | Zustand (`farmStore`, `partnerAuthStore`), TanStack React Query |
 | Form | React Hook Form + Zod v4 |
 | UI | `@repo/ui` (shadcn tabanlı) |
-| HTTP | `http` (bireysel JWT), `firmaHttp` (firma JWT) — ortak `createHttpClient` factory |
+| HTTP | `http` (bireysel JWT), `partnerHttp` (partner JWT) — ortak `createHttpClient` factory |
 | Auth | JWT access + refresh token; 401'de sessiz refresh |
 | i18n | `react-i18next` — tüm kullanıcı metinleri `t('key')` |
 
 ## İki Kullanıcı Alanı
 
 ```
-Bireysel (individual)          Firma (company)
+Bireysel (individual)          Partner (company)
 ─────────────────────          ─────────────────
-/auth/login, /register         /firma/login, /register
-/onboarding (ilk çiftlik)      /firma/onboarding
-/  dashboard                   /firma/devices
-/farms, /animals, /devices     /firma/tickets, /settings
+/auth/login, /register         /partner/login, /register
+/onboarding (ilk çiftlik)      /partner/onboarding
+/  dashboard                   /partner/devices
+/farms, /animals, /devices     /partner/tickets, /settings
 ```
 
 ## Feature Haritası
@@ -38,14 +38,14 @@ Bireysel (individual)          Firma (company)
 | Dashboard | [features/dashboard/README.md](src/features/dashboard/README.md) | `/` |
 | Cities | [features/cities/README.md](src/features/cities/README.md) | *(paylaşımlı bileşen)* |
 
-### Firma
+### Partner
 
 | Feature | README | Route |
 |---------|--------|-------|
-| Firma Auth | [features/firma-auth/README.md](src/features/firma-auth/README.md) | `/firma/login`, `/register`, `/onboarding` |
-| Firma Devices | [features/firma-devices/README.md](src/features/firma-devices/README.md) | `/firma/devices`, `/firma/devices/:id` |
-| Firma Tickets | [features/firma-tickets/README.md](src/features/firma-tickets/README.md) | `/firma/tickets` |
-| Firma Settings | [features/firma-settings/README.md](src/features/firma-settings/README.md) | `/firma/settings` |
+| Partner Auth | [features/partner-auth/README.md](src/features/partner-auth/README.md) | `/partner/login`, `/register`, `/onboarding` |
+| Partner Devices | [features/partner-devices/README.md](src/features/partner-devices/README.md) | `/partner/devices`, `/partner/devices/:id` |
+| Partner Tickets | [features/partner-tickets/README.md](src/features/partner-tickets/README.md) | `/partner/tickets` |
+| Partner Settings | [features/partner-settings/README.md](src/features/partner-settings/README.md) | `/partner/settings` |
 
 ## Koruma Katmanları
 
@@ -53,14 +53,14 @@ Bireysel (individual)          Firma (company)
 |---------|-----|
 | `ProtectedRoute` | Bireysel JWT |
 | `RequireFarm` | Çiftlik yoksa `/onboarding` |
-| `ProtectedFirmaRoute` | Firma JWT |
-| `RequireFirmaProfile` | Profil eksikse `/firma/onboarding` |
+| `ProtectedPartnerRoute` | Partner JWT |
+| `RequirePartnerProfile` | Profil eksikse `/partner/onboarding` |
 
 ## HTTP ve oturum
 
 - `apps/web/src/core/api/createHttpClient.ts` — zarf açma, toast, 401 refresh, login yönlendirme
-- `http` → `useAuthStore` (bireysel), `firmaHttp` → `useFirmaAuthStore` (firma)
-- Store: `access_token` + `refresh_token` persist (`heyeio-auth`, `heyeio-firma-auth`)
+- `http` → `useAuthStore` (bireysel), `partnerHttp` → `usePartnerAuthStore` (partner)
+- Store: `access_token` + `refresh_token` persist (`heyeio-auth`, `heyeio-partner-auth`)
 
 ## Form dialog konvansiyonu
 

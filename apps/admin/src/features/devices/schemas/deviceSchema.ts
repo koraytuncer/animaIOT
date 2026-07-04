@@ -13,7 +13,7 @@ export const deviceCreateSchema = z.object({
   hardwareId: z.string().optional(),
   hardwareType: z.string().optional(),
   status: z.enum(DEVICE_STATUS_VALUES as [string, ...string[]]).optional(),
-  assignedToFirmId: z.string().optional(),
+  assignedToPartnerId: z.string().optional(),
   targetEndpoint: z.string().optional(),
 });
 
@@ -23,7 +23,7 @@ export const deviceBulkCreateSchema = z.object({
   prefix: z.string().min(1, 'Önek zorunlu'),
   batchCode: z.string().min(1, 'Parti kodu zorunlu'),
   count: z.number().min(1, 'En az 1 adet olmalı'),
-  assignedToFirmId: z.string().optional(),
+  assignedToPartnerId: z.string().optional(),
   hardwareType: z.string().optional(),
   targetEndpoint: z.string().optional(),
 });

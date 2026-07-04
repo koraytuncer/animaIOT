@@ -2,11 +2,11 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { RequireFarm } from '@/components/common/RequireFarm';
-import { ProtectedFirmaRoute } from '@/components/common/ProtectedFirmaRoute';
-import { RequireFirmaProfile } from '@/components/common/RequireFirmaProfile';
+import { ProtectedPartnerRoute } from '@/components/common/ProtectedPartnerRoute';
+import { RequirePartnerProfile } from '@/components/common/RequirePartnerProfile';
 import { AuthLayout } from '@/core/layouts/AuthLayout';
 import { MainLayout } from '@/core/layouts/MainLayout';
-import { FirmaLayout } from '@/core/layouts/FirmaLayout';
+import { PartnerLayout } from '@/core/layouts/PartnerLayout';
 import { LoginContainer } from '@/features/auth/containers/LoginContainer';
 import { RegisterContainer } from '@/features/auth/containers/RegisterContainer';
 import { OnboardingContainer } from '@/features/farms/containers/OnboardingContainer';
@@ -15,19 +15,19 @@ import { AnimalsContainer } from '@/features/animals/containers/AnimalsContainer
 import { AnimalDetailContainer } from '@/features/animals/containers/AnimalDetailContainer';
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
 import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
-import { FirmaLoginContainer } from '@/features/firma-auth/containers/FirmaLoginContainer';
-import { FirmaOnboardingContainer } from '@/features/firma-auth/containers/FirmaOnboardingContainer';
-import { FirmaDevicesContainer } from '@/features/firma-devices/containers/FirmaDevicesContainer';
-import { FirmaDeviceDetailContainer } from '@/features/firma-devices/containers/FirmaDeviceDetailContainer';
-import { FirmaSettingsContainer } from '@/features/firma-settings/containers/FirmaSettingsContainer';
-import { FirmaAlarmRulesContainer } from '@/features/firma-alarm-rules/containers/FirmaAlarmRulesContainer';
-import { FirmaTicketsContainer } from '@/features/firma-tickets/containers/FirmaTicketsContainer';
-import { FirmaTicketDetailContainer } from '@/features/firma-tickets/containers/FirmaTicketDetailContainer';
-import { ROUTES, FIRMA_ROUTES } from './paths';
+import { PartnerLoginContainer } from '@/features/partner-auth/containers/PartnerLoginContainer';
+import { PartnerOnboardingContainer } from '@/features/partner-auth/containers/PartnerOnboardingContainer';
+import { PartnerDevicesContainer } from '@/features/partner-devices/containers/PartnerDevicesContainer';
+import { PartnerDeviceDetailContainer } from '@/features/partner-devices/containers/PartnerDeviceDetailContainer';
+import { PartnerSettingsContainer } from '@/features/partner-settings/containers/PartnerSettingsContainer';
+import { PartnerAlarmRulesContainer } from '@/features/partner-alarm-rules/containers/PartnerAlarmRulesContainer';
+import { PartnerTicketsContainer } from '@/features/partner-tickets/containers/PartnerTicketsContainer';
+import { PartnerTicketDetailContainer } from '@/features/partner-tickets/containers/PartnerTicketDetailContainer';
+import { ROUTES, PARTNER_ROUTES } from './paths';
 
 export function AppRoutes() {
   const { t } = useTranslation('auth');
-  const { t: tf } = useTranslation('firma');
+  const { t: tf } = useTranslation('partner');
 
   return (
     <Routes>
@@ -39,9 +39,9 @@ export function AppRoutes() {
         <Route path={ROUTES.register} element={<RegisterContainer />} />
       </Route>
 
-      {/* Auth — firma (kayıt yalnızca admin tarafından; self-registration yok) */}
+      {/* Auth — partner (kayıt yalnızca admin tarafından; self-registration yok) */}
       <Route element={<AuthLayout title={tf('auth.loginTitle')} />}>
-        <Route path={FIRMA_ROUTES.login} element={<FirmaLoginContainer />} />
+        <Route path={PARTNER_ROUTES.login} element={<PartnerLoginContainer />} />
       </Route>
 
       {/* Onboarding — çiftliği olmayan kullanıcılar */}
@@ -54,13 +54,13 @@ export function AppRoutes() {
         }
       />
 
-      {/* Firma onboarding — profil tamamlanmamış firma */}
+      {/* Partner onboarding — profil tamamlanmamış partner */}
       <Route
-        path={FIRMA_ROUTES.onboarding}
+        path={PARTNER_ROUTES.onboarding}
         element={
-          <ProtectedFirmaRoute>
-            <FirmaOnboardingContainer />
-          </ProtectedFirmaRoute>
+          <ProtectedPartnerRoute>
+            <PartnerOnboardingContainer />
+          </ProtectedPartnerRoute>
         }
       />
 
@@ -81,23 +81,23 @@ export function AppRoutes() {
         <Route path={ROUTES.devices} element={<DevicesContainer />} />
       </Route>
 
-      {/* Firma korumalı alanı — profil eksikse onboarding'e yönlendirir */}
+      {/* Partner korumalı alanı — profil eksikse onboarding'e yönlendirir */}
       <Route
         element={
-          <ProtectedFirmaRoute>
-            <RequireFirmaProfile>
-              <FirmaLayout />
-            </RequireFirmaProfile>
-          </ProtectedFirmaRoute>
+          <ProtectedPartnerRoute>
+            <RequirePartnerProfile>
+              <PartnerLayout />
+            </RequirePartnerProfile>
+          </ProtectedPartnerRoute>
         }
       >
-        <Route path="/firma" element={<Navigate to={FIRMA_ROUTES.devices} replace />} />
-        <Route path={FIRMA_ROUTES.devices} element={<FirmaDevicesContainer />} />
-        <Route path={FIRMA_ROUTES.deviceDetail} element={<FirmaDeviceDetailContainer />} />
-        <Route path={FIRMA_ROUTES.tickets} element={<FirmaTicketsContainer />} />
-        <Route path={FIRMA_ROUTES.ticketDetail} element={<FirmaTicketDetailContainer />} />
-        <Route path={FIRMA_ROUTES.alarmRules} element={<FirmaAlarmRulesContainer />} />
-        <Route path={FIRMA_ROUTES.settings} element={<FirmaSettingsContainer />} />
+        <Route path="/partner" element={<Navigate to={PARTNER_ROUTES.devices} replace />} />
+        <Route path={PARTNER_ROUTES.devices} element={<PartnerDevicesContainer />} />
+        <Route path={PARTNER_ROUTES.deviceDetail} element={<PartnerDeviceDetailContainer />} />
+        <Route path={PARTNER_ROUTES.tickets} element={<PartnerTicketsContainer />} />
+        <Route path={PARTNER_ROUTES.ticketDetail} element={<PartnerTicketDetailContainer />} />
+        <Route path={PARTNER_ROUTES.alarmRules} element={<PartnerAlarmRulesContainer />} />
+        <Route path={PARTNER_ROUTES.settings} element={<PartnerSettingsContainer />} />
       </Route>
 
       <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

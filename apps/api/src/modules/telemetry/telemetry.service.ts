@@ -89,12 +89,12 @@ export class TelemetryService {
     return this.telemetryModel.find(filter).sort({ timestamp: -1 }).limit(1000);
   }
 
-  /** Firma cihaz detayi icin — hayvan atamasindan bagimsiz, dogrudan cihazin son okumasi. */
+  /** Partner cihaz detayi icin — hayvan atamasindan bagimsiz, dogrudan cihazin son okumasi. */
   async getLatestByDevice(deviceId: Types.ObjectId) {
     return this.telemetryModel.findOne({ deviceId }).sort({ timestamp: -1 });
   }
 
-  /** Firma cihaz detayi icin — son `hours` saatlik cihaz gecmisi. */
+  /** Partner cihaz detayi icin — son `hours` saatlik cihaz gecmisi. */
   async getHistoryByDevice(deviceId: Types.ObjectId, hours = 24) {
     const from = new Date(Date.now() - hours * 3600_000);
     return this.telemetryModel

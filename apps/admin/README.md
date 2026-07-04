@@ -18,7 +18,7 @@ React 19 + Vite + TypeScript yönetim paneli. Tüm API istekleri `/api` proxy ü
 ```
 auth ──────────► JWT oturum, ProtectedRoute
 dashboard ─────► Ana sayfa, modül kartları
-firms ─────────► Firma onay, atama, API key
+partners ─────────► Partner onay, atama, API key
 devices ───────► Cihaz envanteri, config dialog
 firmware ──────► OTA deposu, rollout, DeviceConfigDialog
 config-profiles► Runtime config şablonları
@@ -45,7 +45,7 @@ users ─────────► Yer tutucu (route yok)
 |---------|--------|-------|
 | Auth | [features/auth/README.md](src/features/auth/README.md) | `/login` |
 | Dashboard | [features/dashboard/README.md](src/features/dashboard/README.md) | `/` |
-| Firms | [features/firms/README.md](src/features/firms/README.md) | `/firms`, `/firms/:id` |
+| Partners | [features/partners/README.md](src/features/partners/README.md) | `/partners`, `/partners/:id` |
 | Devices | [features/devices/README.md](src/features/devices/README.md) | `/devices` |
 | Tickets | [features/tickets/README.md](src/features/tickets/README.md) | `/tickets`, `/tickets/:id` |
 | Firmware | [features/firmware/README.md](src/features/firmware/README.md) | `/firmware`, `/firmware/:id` |

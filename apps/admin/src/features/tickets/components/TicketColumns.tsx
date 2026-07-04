@@ -21,9 +21,9 @@ export function createTicketColumns({
       ),
     },
     {
-      id: 'firma',
-      header: 'Firma',
-      cell: ({ row }) => row.original.firmaId?.name ?? '—',
+      id: 'partner',
+      header: 'Partner',
+      cell: ({ row }) => row.original.partnerId?.name ?? '—',
     },
     {
       id: 'device',

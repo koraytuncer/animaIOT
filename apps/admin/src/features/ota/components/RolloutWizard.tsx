@@ -62,16 +62,16 @@ import {
 import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
 import type { FirmwareRolloutInput, RolloutTargetType } from '@/features/firmware/schemas/firmwareSchema';
 import { firmwareRolloutSchema } from '@/features/firmware/schemas/firmwareSchema';
-import { useFirms } from '@/features/firms/hooks/useFirms';
+import { usePartners } from '@/features/partners/hooks/usePartners';
 import { useDevices } from '@/features/devices/hooks/useDevices';
 import type { AdminDevice } from '@/features/devices/types/deviceTypes';
 import { usePermission } from '@/hooks/usePermission';
 
-function getDeviceFirmId(device: AdminDevice): string | null {
-  if (!device.assignedToFirmId) return null;
-  return typeof device.assignedToFirmId === 'object'
-    ? device.assignedToFirmId._id
-    : device.assignedToFirmId;
+function getDevicePartnerId(device: AdminDevice): string | null {
+  if (!device.assignedToPartnerId) return null;
+  return typeof device.assignedToPartnerId === 'object'
+    ? device.assignedToPartnerId._id
+    : device.assignedToPartnerId;
 }
 
 /**
@@ -104,7 +104,7 @@ const STEPS = [
 
 const TARGET_TYPE_OPTIONS: { value: RolloutTargetType; label: string; icon: React.ElementType; description: string }[] = [
   { value: 'all', label: 'Tüm Cihazlar', icon: Globe, description: 'Seçili firmware ile uyumlu tüm OTA-aktif cihazlar' },
-  { value: 'firms', label: 'Firmaya Göre', icon: Building2, description: 'Belirli firmalara ait cihazlar' },
+  { value: 'partners', label: 'Partnerya Göre', icon: Building2, description: 'Belirli partnerlara ait cihazlar' },
   { value: 'devices', label: 'Belirli Cihazlar', icon: Cpu, description: 'Tek tek seçilen cihazlar' },
 ];
 
@@ -226,18 +226,18 @@ interface FirmOption {
 }
 
 function FirmMultiSelect({
-  firms,
+  partners,
   selectedIds,
   onToggle,
   getDeviceLabel,
 }: {
-  firms: FirmOption[];
+  partners: FirmOption[];
   selectedIds: string[];
   onToggle: (id: string) => void;
-  getDeviceLabel: (firmId: string) => string;
+  getDeviceLabel: (partnerId: string) => string;
 }) {
   const [open, setOpen] = useState(false);
-  const selectedFirms = firms.filter(f => selectedIds.includes(f._id));
+  const selectedFirms = partners.filter(f => selectedIds.includes(f._id));
 
   return (
     <div className="space-y-2">
@@ -251,18 +251,18 @@ function FirmMultiSelect({
             className="w-full justify-between font-normal"
           >
             <span className="text-muted-foreground">
-              {selectedIds.length > 0 ? `${selectedIds.length} firma seçili` : 'Firma ara ve seç...'}
+              {selectedIds.length > 0 ? `${selectedIds.length} partner seçili` : 'Partner ara ve seç...'}
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
           <Command>
-            <CommandInput placeholder="Firma ara..." />
+            <CommandInput placeholder="Partner ara..." />
             <CommandList>
-              <CommandEmpty>Firma bulunamadı.</CommandEmpty>
+              <CommandEmpty>Partner bulunamadı.</CommandEmpty>
               <CommandGroup>
-                {firms.map(f => {
+                {partners.map(f => {
                   const isChecked = selectedIds.includes(f._id);
                   return (
                     <CommandItem
@@ -313,7 +313,7 @@ export function RolloutWizard({
 }: RolloutWizardProps) {
   const [step, setStep] = useState(1);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { data: firms = [] } = useFirms();
+  const { data: partners = [] } = usePartners();
   const { data: devices = [] } = useDevices();
   const { canManage } = usePermission();
 
@@ -323,7 +323,7 @@ export function RolloutWizard({
       firmwareId: defaultFirmwareId ?? '',
       targetType: 'all',
       scheduleType: 'immediate',
-      targetFirmIds: [],
+      targetPartnerIds: [],
       targetDeviceIds: [],
     },
   });
@@ -331,7 +331,7 @@ export function RolloutWizard({
   const watchedFirmwareId = form.watch('firmwareId');
   const watchedTargetType = form.watch('targetType');
   const watchedScheduleType = form.watch('scheduleType');
-  const watchedTargetFirmIds = form.watch('targetFirmIds') ?? [];
+  const watchedTargetPartnerIds = form.watch('targetPartnerIds') ?? [];
   const watchedTargetDeviceIds = form.watch('targetDeviceIds') ?? [];
 
   const selectedFirmware = firmwares.find(f => f._id === watchedFirmwareId);
@@ -348,13 +348,13 @@ export function RolloutWizard({
       return;
     }
     if (step === 2) {
-      if (watchedTargetType === 'firms') {
-        if (watchedTargetFirmIds.length === 0) {
-          form.setError('targetFirmIds', { message: 'En az bir firma seçilmeli' });
+      if (watchedTargetType === 'partners') {
+        if (watchedTargetPartnerIds.length === 0) {
+          form.setError('targetPartnerIds', { message: 'En az bir partner seçilmeli' });
           return;
         }
         if (watchedTargetDeviceIds.length === 0) {
-          form.setError('targetDeviceIds', { message: 'Seçili firma(lar)ın en az bir cihazı seçili olmalı' });
+          form.setError('targetDeviceIds', { message: 'Seçili partner(lar)ın en az bir cihazı seçili olmalı' });
           return;
         }
       }
@@ -377,25 +377,25 @@ export function RolloutWizard({
   function handleConfirmedSubmit() {
     setConfirmOpen(false);
     const values = form.getValues();
-    // "Firmaya Göre" modunda hedef, kullanıcının firma listesinden tek tek
+    // "Partnerya Göre" modunda hedef, kullanıcının partner listesinden tek tek
     // seçip/kaldırdığı cihazlardır — backend'e somut cihaz listesiyle gönderilir.
-    if (values.targetType === 'firms') {
+    if (values.targetType === 'partners') {
       onSubmit({ ...values, targetType: 'devices', targetDeviceIds: values.targetDeviceIds ?? [] });
     } else {
       onSubmit(values);
     }
   }
 
-  function toggleFirmId(id: string) {
-    const current = watchedTargetFirmIds;
+  function togglePartnerId(id: string) {
+    const current = watchedTargetPartnerIds;
     const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
-    form.setValue('targetFirmIds', next);
+    form.setValue('targetPartnerIds', next);
 
-    // Firma seçimi değiştiğinde cihaz seçimini otomatik senkronize et:
-    // firma eklenince cihazları varsayılan olarak seçili gelir, kaldırılınca
-    // yalnızca o firmaya ait cihazlar listeden çıkar (kullanıcının diğer
-    // firmalardaki manuel seçimleri korunur).
-    const firmDeviceIds = compatibleDevices.filter(d => getDeviceFirmId(d) === id).map(d => d._id);
+    // Partner seçimi değiştiğinde cihaz seçimini otomatik senkronize et:
+    // partner eklenince cihazları varsayılan olarak seçili gelir, kaldırılınca
+    // yalnızca o partnerya ait cihazlar listeden çıkar (kullanıcının diğer
+    // partnerlardaki manuel seçimleri korunur).
+    const firmDeviceIds = compatibleDevices.filter(d => getDevicePartnerId(d) === id).map(d => d._id);
     const currentDeviceIds = form.getValues('targetDeviceIds') ?? [];
     if (next.includes(id)) {
       form.setValue('targetDeviceIds', Array.from(new Set([...currentDeviceIds, ...firmDeviceIds])));
@@ -418,10 +418,10 @@ export function RolloutWizard({
 
   const firmTargetDevices = useMemo(
     () => compatibleDevices.filter(d => {
-      const firmId = getDeviceFirmId(d);
-      return firmId ? watchedTargetFirmIds.includes(firmId) : false;
+      const partnerId = getDevicePartnerId(d);
+      return partnerId ? watchedTargetPartnerIds.includes(partnerId) : false;
     }),
-    [compatibleDevices, watchedTargetFirmIds],
+    [compatibleDevices, watchedTargetPartnerIds],
   );
 
   // Donanim-uyumlu ama OTA politikasi kapali (Manuel) cihazlar — bunlara guncelleme gitmez
@@ -432,10 +432,10 @@ export function RolloutWizard({
 
   const firmTargetDevicesTotal = useMemo(
     () => devices.filter(d => {
-      const firmId = getDeviceFirmId(d);
-      return firmId ? watchedTargetFirmIds.includes(firmId) : false;
+      const partnerId = getDevicePartnerId(d);
+      return partnerId ? watchedTargetPartnerIds.includes(partnerId) : false;
     }).length,
-    [devices, watchedTargetFirmIds],
+    [devices, watchedTargetPartnerIds],
   );
 
   return (
@@ -556,27 +556,27 @@ export function RolloutWizard({
                   </div>
                 )}
 
-                {/* Firma seçimi */}
-                {watchedTargetType === 'firms' && (
+                {/* Partner seçimi */}
+                {watchedTargetType === 'partners' && (
                   <div className="space-y-3">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Firma Seç</p>
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Partner Seç</p>
                     <FirmMultiSelect
-                      firms={firms}
-                      selectedIds={watchedTargetFirmIds}
-                      onToggle={toggleFirmId}
-                      getDeviceLabel={(firmId) => {
-                        const firmTotalCount = devices.filter(d => getDeviceFirmId(d) === firmId).length;
-                        const firmCompatibleCount = compatibleDevices.filter(d => getDeviceFirmId(d) === firmId).length;
+                      partners={partners}
+                      selectedIds={watchedTargetPartnerIds}
+                      onToggle={togglePartnerId}
+                      getDeviceLabel={(partnerId) => {
+                        const firmTotalCount = devices.filter(d => getDevicePartnerId(d) === partnerId).length;
+                        const firmCompatibleCount = compatibleDevices.filter(d => getDevicePartnerId(d) === partnerId).length;
                         if (firmTotalCount === 0) return '0 cihaz';
                         if (firmCompatibleCount === firmTotalCount) return `${firmTotalCount} cihaz`;
                         return `${firmCompatibleCount}/${firmTotalCount} uyumlu`;
                       }}
                     />
-                    {form.formState.errors.targetFirmIds && (
-                      <p className="text-sm text-destructive">{form.formState.errors.targetFirmIds.message}</p>
+                    {form.formState.errors.targetPartnerIds && (
+                      <p className="text-sm text-destructive">{form.formState.errors.targetPartnerIds.message}</p>
                     )}
 
-                    {watchedTargetFirmIds.length > 0 && (
+                    {watchedTargetPartnerIds.length > 0 && (
                       <div className="space-y-2 pt-1">
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                           Etkilenecek Cihazlar — istemediğinizi kaldırabilirsiniz
@@ -589,8 +589,8 @@ export function RolloutWizard({
                             <AlertCircle className="size-4 shrink-0" />
                             <span className="text-sm">
                               {firmTargetDevicesTotal === 0
-                                ? 'Seçilen firma(lar)a atanmış cihaz bulunmuyor.'
-                                : `Seçilen firma(lar)ın ${firmTargetDevicesTotal} cihazı var ancak hiçbiri bu firmware'in donanım tipiyle uyumlu değil.`}
+                                ? 'Seçilen partner(lar)a atanmış cihaz bulunmuyor.'
+                                : `Seçilen partner(lar)ın ${firmTargetDevicesTotal} cihazı var ancak hiçbiri bu firmware'in donanım tipiyle uyumlu değil.`}
                             </span>
                           </div>
                         ) : (
@@ -783,8 +783,8 @@ export function RolloutWizard({
                     </div>
                     <SummaryRow label="Hedef">
                       {TARGET_TYPE_OPTIONS.find(o => o.value === watchedTargetType)?.label ?? watchedTargetType}
-                      {watchedTargetType === 'firms' && watchedTargetFirmIds.length > 0 && (
-                        <span className="ml-1 text-muted-foreground">({watchedTargetFirmIds.length} firma)</span>
+                      {watchedTargetType === 'partners' && watchedTargetPartnerIds.length > 0 && (
+                        <span className="ml-1 text-muted-foreground">({watchedTargetPartnerIds.length} partner)</span>
                       )}
                       {watchedTargetType === 'devices' && watchedTargetDeviceIds.length > 0 && (
                         <span className="ml-1 text-muted-foreground">({watchedTargetDeviceIds.length} cihaz)</span>

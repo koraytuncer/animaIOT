@@ -1,5 +1,5 @@
 export interface SystemSettings {
-  maxDevicesPerFirm: number;
+  maxDevicesPerPartner: number;
   sessionTimeoutMinutes: number;
 }
 

@@ -1,5 +1,5 @@
 import {
-  FirmaStatus,
+  PartnerStatus,
   DeviceStatus,
   DeviceProtocol,
   DeviceTargetType,
@@ -19,10 +19,10 @@ import {
 
 // Admin paneli i18n kullanmaz — enum etiketleri burada düz Türkçe tutulur.
 
-export const FIRMA_STATUS_LABEL: Record<FirmaStatus, string> = {
-  [FirmaStatus.Pending]: 'Onay Bekliyor',
-  [FirmaStatus.Active]: 'Aktif',
-  [FirmaStatus.Suspended]: 'Askıda',
+export const PARTNER_STATUS_LABEL: Record<PartnerStatus, string> = {
+  [PartnerStatus.Pending]: 'Onay Bekliyor',
+  [PartnerStatus.Active]: 'Aktif',
+  [PartnerStatus.Suspended]: 'Askıda',
 };
 
 export const DEVICE_STATUS_LABEL: Record<DeviceStatus, string> = {
@@ -108,8 +108,8 @@ export const ADMIN_ROLE_LABEL: Record<AdminRole, string> = {
 };
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
-  [AuditAction.FirmApproved]: 'Firma Onaylandı',
-  [AuditAction.FirmSuspended]: 'Firma Askıya Alındı',
+  [AuditAction.PartnerApproved]: 'Partner Onaylandı',
+  [AuditAction.PartnerSuspended]: 'Partner Askıya Alındı',
   [AuditAction.DeviceAssigned]: 'Cihaz Atandı',
   [AuditAction.DeviceUnassigned]: 'Cihaz Ataması Kaldırıldı',
   [AuditAction.DeviceDeleted]: 'Cihaz Silindi',

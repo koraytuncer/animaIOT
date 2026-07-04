@@ -22,7 +22,7 @@ export function TicketsContainer() {
     <div className="p-4 lg:p-6">
       <PageHeader
         title="Destek Talepleri"
-        description="Firma destek taleplerini görüntüleyin ve yanıtlayın."
+        description="Partner destek taleplerini görüntüleyin ve yanıtlayın."
       />
 
       {isLoading ? (

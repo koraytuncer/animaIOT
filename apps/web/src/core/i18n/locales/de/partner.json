@@ -1,0 +1,142 @@
+{
+  "appName": "HeyeIO Partner",
+  "nav": {
+    "menu": "Menü",
+    "devices": "Geräte",
+    "alarmRules": "Alarmregeln",
+    "tickets": "Support-Tickets",
+    "account": "Mein Konto",
+    "settings": "Mein Konto"
+  },
+  "actions": {
+    "logout": "Abmelden"
+  },
+  "auth": {
+    "loginTitle": "Firmen-Login",
+    "registerTitle": "Firmen-Registrierung",
+    "email": "E-Mail",
+    "emailPlaceholder": "beispiel@partner.com",
+    "password": "Passwort",
+    "passwordPlaceholder": "••••••••",
+    "name": "Firmenname",
+    "namePlaceholder": "Firmenbezeichnung",
+    "phone": "Telefon",
+    "phonePlaceholder": "+49 xxx xxxxxxx",
+    "loginSubmit": "Anmelden",
+    "loginSubmitting": "Anmeldung…",
+    "registerSubmit": "Registrieren",
+    "registerSubmitting": "Speichern…",
+    "noAccount": "Kein Firmenkonto?",
+    "registerLink": "Registrieren",
+    "haveAccount": "Bereits ein Konto?",
+    "loginLink": "Anmelden",
+    "validation": {
+      "validEmail": "Gültige E-Mail eingeben",
+      "passwordRequired": "Passwort erforderlich",
+      "minPassword": "Passwort muss mindestens 6 Zeichen haben",
+      "nameRequired": "Firmenname erforderlich",
+      "phoneRequired": "Telefon erforderlich"
+    },
+    "pendingTitle": "Registrierung erhalten",
+    "pendingMessage": "Ihr Firmenkonto wartet auf die Freigabe durch den Administrator. Nach der Freigabe können Sie sich anmelden.",
+    "backToLogin": "Zurück zum Login"
+  },
+  "devices": {
+    "title": "Geräte",
+    "subtitle": "Ihrer Partner zugewiesene Geräte",
+    "deviceCode": "Gerätecode",
+    "status": "Status",
+    "lastSeen": "Zuletzt gesehen",
+    "firmware": "Firmware",
+    "protocol": "Protokoll",
+    "noDevices": "Noch keine zugewiesenen Geräte",
+    "detailTitle": "Gerätedetails",
+    "back": "Zurück",
+    "openTicket": "Support-Ticket öffnen"
+  },
+  "deviceStatus": {
+    "online": "Online",
+    "offline": "Offline",
+    "unknown": "Unbekannt"
+  },
+  "telemetry": {
+    "bodyTemperature": "Körpertemperatur",
+    "heartRate": "Herzfrequenz",
+    "bloodOxygen": "Blutsauerstoff",
+    "activity": "Aktivität",
+    "rumination": "Aufsprungaktivität",
+    "stepCount": "Schritte",
+    "battery": "Batterie",
+    "signal": "Signal",
+    "updatedAt": "Zuletzt aktualisiert",
+    "chartTitle": "Telemetrie-Verlauf (24 Std.)",
+    "noData": "Keine Daten",
+    "all": "Alle"
+  },
+  "settings": {
+    "title": "Mein Konto",
+    "subtitle": "Vervollständigen Sie Ihr Firmenprofil und verwalten Sie die Integration.",
+    "incompleteHint": "Bitte füllen Sie zum Vervollständigen Ihres Profils Steuernummer, Finanzamt, Stadt und Bezirk aus.",
+    "profileSection": "Firmendaten",
+    "name": "Firmenname",
+    "phone": "Telefon",
+    "taxNumber": "Steuernummer",
+    "taxOffice": "Finanzamt",
+    "billingAddress": "Rechnungsadresse",
+    "contactName": "Ansprechpartner",
+    "country": "Land",
+    "city": "Stadt",
+    "website": "Webseite",
+    "logoUrl": "Logo-URL",
+    "webhookUrl": "Webhook-URL",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "integrationSection": "Integration",
+    "apiKey": "API-Schlüssel",
+    "webhookSecret": "Webhook-Secret",
+    "endpointsSection": "API-Endpunkte",
+    "telemetryEndpoint": "Telemetrie-Endpunkt",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "readonlyNote": "Diese Werte werden vom System generiert und sind schreibgeschützt.",
+    "validation": {
+      "invalidUrl": "Geben Sie eine gültige URL ein (muss mit https:// beginnen)",
+      "invalidPhone": "Geben Sie eine gültige Telefonnummer ein"
+    }
+  },
+  "alarmRules": {
+    "title": "Alarmregeln",
+    "subtitle": "Die Telemetrie Ihrer Geräte wird anhand dieser Schwellenwerte ausgewertet, um Alarme auszulösen.",
+    "cardTitle": "Firmen-Standardschwellenwerte",
+    "cardDescription": "Sofern keine hof- oder gerätespezifische Regel existiert, gelten diese Schwellenwerte für alle Geräte Ihrer Partner.",
+    "inheritedHint": "Derzeit werden die Systemstandards verwendet. Beim Speichern werden firmenspezifische Regeln erstellt.",
+    "bodyTemperatureMin": "Min. Körpertemperatur (°C)",
+    "bodyTemperatureMax": "Max. Körpertemperatur (°C)",
+    "heartRateMin": "Min. Herzfrequenz (bpm)",
+    "heartRateMax": "Max. Herzfrequenz (bpm)",
+    "batteryMin": "Min. Batteriestand (%)",
+    "coverOpenAlert": "Alarm bei offener Abdeckung",
+    "coverOpenAlertHint": "Alarm auslösen, wenn die Geräteabdeckung geöffnet wird",
+    "enabled": "Alarme aktiviert",
+    "enabledHint": "Wenn deaktiviert, werden für die Geräte Ihrer Partner keine Alarme erzeugt",
+    "save": "Speichern",
+    "reset": "Auf Systemstandard zurücksetzen",
+    "validation": {
+      "required": "Geben Sie eine gültige Zahl ein",
+      "maxGreaterThanMin": "Maximum muss größer als Minimum sein"
+    }
+  },
+  "onboarding": {
+    "title": "Firmendaten Vervollständigen",
+    "description": "Füllen Sie die folgenden Informationen aus, um das System nutzen zu können.",
+    "submit": "Informationen Speichern",
+    "saving": "Speichern…",
+    "preparingDevices": "Geräte werden vorbereitet…",
+    "ready": "Fertig!",
+    "validation": {
+      "taxNumberRequired": "Steuernummer ist erforderlich",
+      "taxOfficeRequired": "Finanzamt ist erforderlich",
+      "districtRequired": "Bezirk ist erforderlich"
+    }
+  }
+}

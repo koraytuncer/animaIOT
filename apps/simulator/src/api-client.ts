@@ -57,7 +57,7 @@ export class ApiClient {
       prefix: string;
       batchCode: string;
       count: number;
-      assignedToFirmId?: string;
+      assignedToPartnerId?: string;
       hardwareType?: string;
     },
   ): Promise<any[]> {

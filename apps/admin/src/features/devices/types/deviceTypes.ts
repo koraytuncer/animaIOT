@@ -24,7 +24,7 @@ export interface DeviceMqttConfig {
   qos?: number;
 }
 
-export interface FirmaRef {
+export interface PartnerRef {
   _id: string;
   name: string;
   email?: string;
@@ -63,7 +63,7 @@ export interface AdminDevice {
   retry?: number;
   timeoutSec?: number;
   status: DeviceStatus;
-  assignedToFirmId?: string | FirmaRef | null;
+  assignedToPartnerId?: string | PartnerRef | null;
   createdAt: string;
   updatedAt: string;
 }

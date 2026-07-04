@@ -15,7 +15,7 @@ Saha cihazlarının **firmware güncelleme** döngüsü: güncelleme kontrolü (
 ## Veri Modeli
 
 - **FirmwareVersion** — binary, `version`, `channel`, `supportedHardware[]`, `minimumBootloader`
-- **FirmwareRollout** — hedef (`devices`, `firms`, `tags`, …), zamanlama
+- **FirmwareRollout** — hedef (`devices`, `partners`, `tags`, …), zamanlama
 - **FirmwareUpdateRecord** — cihaz başına güncelleme denemesi (`attempt`)
 
 ## Akış

@@ -17,14 +17,14 @@ export const AccountType = {
 export type AccountType = (typeof AccountType)[keyof typeof AccountType];
 export const ACCOUNT_TYPE_VALUES = Object.values(AccountType);
 
-// Firma onay/durum
-export const FirmaStatus = {
+// Partner onay/durum
+export const PartnerStatus = {
   Pending: 'pending',
   Active: 'active',
   Suspended: 'suspended',
 } as const;
-export type FirmaStatus = (typeof FirmaStatus)[keyof typeof FirmaStatus];
-export const FIRMA_STATUS_VALUES = Object.values(FirmaStatus);
+export type PartnerStatus = (typeof PartnerStatus)[keyof typeof PartnerStatus];
+export const PARTNER_STATUS_VALUES = Object.values(PartnerStatus);
 
 // Cihaz canli durumu
 export const DeviceStatus = {
@@ -96,7 +96,7 @@ export const UPDATE_CHANNEL_VALUES = Object.values(UpdateChannel);
 // Rollout hedef tipi
 export const RolloutTargetType = {
   Devices: 'devices',
-  Firms: 'firms',
+  Partners: 'partners',
   HardwareType: 'hardware_type',
   ConfigProfile: 'config_profile',
   All: 'all',
@@ -181,8 +181,8 @@ export const ADMIN_ROLE_VALUES = Object.values(AdminRole);
 
 // Denetim gunlugu aksiyon tipi
 export const AuditAction = {
-  FirmApproved: 'firm_approved',
-  FirmSuspended: 'firm_suspended',
+  PartnerApproved: 'partner_approved',
+  PartnerSuspended: 'partner_suspended',
   DeviceAssigned: 'device_assigned',
   DeviceUnassigned: 'device_unassigned',
   DeviceDeleted: 'device_deleted',

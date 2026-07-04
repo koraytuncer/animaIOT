@@ -5,7 +5,7 @@ import { AlarmsService } from './services/alarms.service';
 import { AlarmEvaluationService } from './services/alarm-evaluation.service';
 import { AlarmsController } from './controllers/alarms.controller';
 import { AdminAlarmsController } from './controllers/admin-alarms.controller';
-import { FirmAlarmsController } from './controllers/firm-alarms.controller';
+import { PartnerAlarmsController } from './controllers/partner-alarms.controller';
 import { FarmsModule } from '../farms/farms.module';
 import { AlarmRulesModule } from '../alarm-rules/alarm-rules.module';
 import { WebhooksModule } from '../webhooks/webhooks.module';
@@ -25,7 +25,7 @@ import { Assignment, AssignmentSchema } from '../assignments/assignment.schema';
     WebhooksModule,
     AuthModule,
   ],
-  controllers: [AlarmsController, AdminAlarmsController, FirmAlarmsController],
+  controllers: [AlarmsController, AdminAlarmsController, PartnerAlarmsController],
   providers: [AlarmsService, AlarmEvaluationService],
   exports: [AlarmsService, AlarmEvaluationService],
 })

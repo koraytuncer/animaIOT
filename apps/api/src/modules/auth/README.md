@@ -4,13 +4,13 @@
 
 Bireysel (`individual`) ve admin (`admin`) kullanıcıların kayıt, giriş ve profil yönetimini sağlar. **JWT access token** + **opaque refresh token** çifti üretir.
 
-> `accountType: company` kullanıcılar bu uç noktayı **kullanamaz** — `login()` onları reddedip `/firms/login`'e yönlendiren bir hata döner (bkz. İş Kuralları).
+> `accountType: company` kullanıcılar bu uç noktayı **kullanamaz** — `login()` onları reddedip `/partners/login`'e yönlendiren bir hata döner (bkz. İş Kuralları).
 
 ## Bağlı Modüller
 
 | Modül | İlişki |
 |-------|--------|
-| [Firms](../firms/README.md) | Firma kullanıcıları `firms/login` kullanır; aynı `RefreshTokenService` paylaşılır |
+| [Partners](../partners/README.md) | Partner kullanıcıları `partners/login` kullanır; aynı `RefreshTokenService` paylaşılır |
 | [Users](../users/README.md) | Admin kullanıcı silme → `revokeAllForUser` |
 | `RefreshTokenService` | `refresh-token.service.ts` — issuance, rotation, revocation |
 | `User` şeması | `apps/api/src/modules/auth/user.schema.ts` |
@@ -18,7 +18,7 @@ Bireysel (`individual`) ve admin (`admin`) kullanıcıların kayıt, giriş ve p
 
 ## Veri Modeli
 
-**User** — `firstName`, `lastName`, `email`, `passwordHash`, `accountType`, `country`, `language`, `role?` (admin), `firmaId?` (company)
+**User** — `firstName`, `lastName`, `email`, `passwordHash`, `accountType`, `country`, `language`, `role?` (admin), `partnerId?` (company)
 
 **RefreshToken** — `userId`, `tokenHash` (SHA-256), `expiresAt`, `revokedAt?`
 
@@ -80,7 +80,7 @@ sequenceDiagram
 
 **Body:** `{ "email", "password" }`
 
-**Response `data`:** `{ access_token, refresh_token, user }` — Admin paneli ayrıca frontend'de `accountType === 'admin'` kontrolü yapar. Backend `accountType === 'company'` kullanıcıları `401 useFirmaLogin` ile reddeder.
+**Response `data`:** `{ access_token, refresh_token, user }` — Admin paneli ayrıca frontend'de `accountType === 'admin'` kontrolü yapar. Backend `accountType === 'company'` kullanıcıları `401 usePartnerLogin` ile reddeder.
 
 ### POST `/api/auth/refresh`
 
@@ -112,4 +112,4 @@ JWT zorunlu. PATCH alanları: `firstName`, `lastName`, `phone` (opsiyonel).
 - **Reuse detection:** İptal edilmiş refresh token tekrar gelirse kullanıcının tüm refresh token'ları revoke edilir.
 - Rotation `runInTransaction()` ile yapılır — replica set gerekir.
 - Admin kullanıcılar `accountType: admin` ile oluşturulur (seed veya admin-users modülü).
-- Firma (company) hesapları `/auth/login` ile giriş yapamaz — `/firms/login` kullanmalı. Aksi halde bireysel uygulamada çiftliği olmayan kullanıcı gibi onboarding'e düşerlerdi.
+- Partner (company) hesapları `/auth/login` ile giriş yapamaz — `/partners/login` kullanmalı. Aksi halde bireysel uygulamada çiftliği olmayan kullanıcı gibi onboarding'e düşerlerdi.

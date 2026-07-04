@@ -4,7 +4,7 @@ export class UpdateSystemSettingsDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  maxDevicesPerFirm?: number;
+  maxDevicesPerPartner?: number;
 
   @IsOptional()
   @IsInt()

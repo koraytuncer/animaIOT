@@ -5,7 +5,7 @@ import { Button } from '@repo/ui';
 import { useLogin } from '../hooks/useAuthMutations';
 import { LoginForm } from '../components/LoginForm';
 import type { LoginInput } from '../schemas/authSchema';
-import { ROUTES, FIRMA_ROUTES } from '@/routes/paths';
+import { ROUTES, PARTNER_ROUTES } from '@/routes/paths';
 
 export function LoginContainer() {
   const { t } = useTranslation('auth');
@@ -34,9 +34,9 @@ export function LoginContainer() {
         <div className="h-px flex-1 bg-border" />
       </div>
       <Button variant="outline" className="mt-3 w-full" asChild>
-        <Link to={FIRMA_ROUTES.login}>
+        <Link to={PARTNER_ROUTES.login}>
           <Building2 className="mr-2 h-4 w-4" />
-          {t('login.firmaLogin')}
+          {t('login.partnerLogin')}
         </Link>
       </Button>
     </>

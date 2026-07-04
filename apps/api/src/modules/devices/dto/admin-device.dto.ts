@@ -39,7 +39,7 @@ export class AdminCreateDeviceDto {
 
   @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
-  assignedToFirmId?: string;
+  assignedToPartnerId?: string;
 
   @IsOptional()
   @IsIn(DEVICE_STATUS_VALUES)
@@ -67,7 +67,7 @@ export class AdminBulkCreateDeviceDto {
 
   @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
-  assignedToFirmId?: string;
+  assignedToPartnerId?: string;
 
   @IsOptional()
   @IsString()
@@ -109,7 +109,7 @@ export class AdminUpdateDeviceDto {
 
   @IsOptional()
   @IsMongoId({ message: MESSAGES.common.invalidId })
-  assignedToFirmId?: string;
+  assignedToPartnerId?: string;
 
   @IsOptional()
   @IsIn(DEVICE_PROTOCOL_VALUES)

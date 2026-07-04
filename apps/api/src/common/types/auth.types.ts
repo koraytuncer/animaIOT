@@ -6,7 +6,7 @@ export interface AuthUser {
   email: string;
   accountType: AccountType;
   /** Yalnız company hesaplarında dolu. */
-  firmaId?: string;
+  partnerId?: string;
   /** Yalnız admin hesaplarında dolu. */
   role?: AdminRole;
 }

@@ -1,14 +1,14 @@
 # AnimaIOT (HeyeIO)
 
-Büyükbaş hayvancılık IoT yönetim platformu. NestJS REST API + iki React arayüzü (çiftçi/firma + admin), MongoDB, MQTT telemetri.
+Büyükbaş hayvancılık IoT yönetim platformu. NestJS REST API + iki React arayüzü (çiftçi/partner + admin), MongoDB, MQTT telemetri.
 
 ## Mimari
 
 ```
 apps/
   api/    → NestJS backend (REST API, MQTT consumer)
-  web/    → Bireysel çiftçi + firma kullanıcı arayüzü (Vite + React + shadcn/ui)
-  admin/  → Yönetim paneli (cihaz envanteri, OTA, firmalar, destek)
+  web/    → Bireysel çiftçi + partner kullanıcı arayüzü (Vite + React + shadcn/ui)
+  admin/  → Yönetim paneli (cihaz envanteri, OTA, partnerlar, destek)
 packages/
   types/  → Paylaşılan tipler (@repo/types)
   ui/     → Paylaşımlı shadcn bileşenleri (@repo/ui)
@@ -19,13 +19,13 @@ packages/
 | Tip | Arayüz | Giriş |
 |-----|--------|-------|
 | Bireysel çiftçi | `apps/web` (`/login`) | `POST /api/auth/login` |
-| Firma (kurumsal) | `apps/web` (`/firma/login`) | `POST /api/firms/login` |
+| Partner (kurumsal) | `apps/web` (`/partner/login`) | `POST /api/partners/login` |
 | Admin | `apps/admin` (`/login`) | `POST /api/auth/login` (`accountType: admin`) |
 
 ### Backend modülleri (özet)
 
 - **auth** — bireysel/admin kayıt, giriş, JWT + refresh token
-- **firms** — firma kayıt/giriş, cihaz görüntüleme
+- **partners** — partner kayıt/giriş, cihaz görüntüleme
 - **farms / animals / devices / assignments** — çiftlik operasyonları
 - **telemetry** — MQTT consumer
 - **firmware / ota / config-profiles** — OTA ve cihaz konfigürasyonu
@@ -57,7 +57,7 @@ cp apps/web/.env.example apps/web/.env
 # Backend (http://localhost:3000/api)
 npm run api
 
-# Çiftçi/firma frontend (http://localhost:5173)
+# Çiftçi/partner frontend (http://localhost:5173)
 npm run web
 
 # Admin panel (http://localhost:5174)

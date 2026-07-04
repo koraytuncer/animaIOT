@@ -44,11 +44,11 @@ export class UpdateSystemAlarmRuleDto {
 }
 
 /**
- * Firma sadece sayisal esikleri (vucut sicakligi, nabiz, pil) yonetir.
+ * Partner sadece sayisal esikleri (vucut sicakligi, nabiz, pil) yonetir.
  * coverOpenAlert ve enabled (alarmlarin tamamen kapatilmasi) idari kararlardir,
- * admin panelinden sistem varsayilani uzerinden yonetilir — firma bunlari degistiremez.
+ * admin panelinden sistem varsayilani uzerinden yonetilir — partner bunlari degistiremez.
  */
-export class FirmaAlarmThresholdsDto {
+export class PartnerAlarmThresholdsDto {
   @IsNumber()
   bodyTemperatureMin: number;
 
@@ -69,8 +69,8 @@ export class FirmaAlarmThresholdsDto {
   batteryMin: number;
 }
 
-export class UpdateFirmaAlarmRuleDto {
+export class UpdatePartnerAlarmRuleDto {
   @ValidateNested()
-  @Type(() => FirmaAlarmThresholdsDto)
-  thresholds: FirmaAlarmThresholdsDto;
+  @Type(() => PartnerAlarmThresholdsDto)
+  thresholds: PartnerAlarmThresholdsDto;
 }

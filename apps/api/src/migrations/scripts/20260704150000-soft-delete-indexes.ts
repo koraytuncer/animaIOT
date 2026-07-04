@@ -16,7 +16,7 @@ import type { Db, IndexSpecification, CreateIndexesOptions } from 'mongodb';
 // Soft delete uygulanan tum koleksiyonlar — hepsinde deletedAt:null backfill'i yapilir
 const SOFT_DELETE_COLLECTIONS = [
   'users',
-  'firmas',
+  'partners',
   'devices',
   'animals',
   'farms',
@@ -42,7 +42,7 @@ const INDEX_CONVERSIONS: IndexConversion[] = [
     options: { unique: true, partialFilterExpression: { deletedAt: null }, name: 'email_active_unique' },
   },
   {
-    collection: 'firmas',
+    collection: 'partners',
     legacyIndexName: 'email_1',
     spec: { email: 1 },
     options: { unique: true, partialFilterExpression: { deletedAt: null }, name: 'email_active_unique' },

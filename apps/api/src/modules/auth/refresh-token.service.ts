@@ -17,7 +17,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Refresh token issuance/rotation/revocation — hem bireysel/admin girişi (AuthService)
- * hem firma girişi (FirmsService) aynı User koleksiyonunu kullandığı için paylaşılır.
+ * hem partner girişi (PartnersService) aynı User koleksiyonunu kullandığı için paylaşılır.
  */
 @Injectable()
 export class RefreshTokenService {
@@ -39,7 +39,7 @@ export class RefreshTokenService {
       sub: user._id.toString(),
       email: user.email,
       accountType: user.accountType ?? AccountType.Individual,
-      firmaId: user.firmaId?.toString(),
+      partnerId: user.partnerId?.toString(),
       role: user.role,
     };
   }

@@ -1,4 +1,4 @@
-import { useFirms } from '@/features/firms/hooks/useFirms';
+import { usePartners } from '@/features/partners/hooks/usePartners';
 import {
   DEVICE_STATUS_LABEL,
   HARDWARE_TYPES,
@@ -72,7 +72,7 @@ export function DeviceFormSheet({
   onUpdate,
 }: DeviceFormSheetProps) {
   const isEdit = !!device;
-  const { data: firms = [] } = useFirms();
+  const { data: partners = [] } = usePartners();
   const [internalMode, setInternalMode] = useState<'single' | 'bulk'>('single');
   const [prevOpen, setPrevOpen] = useState(open);
 
@@ -97,7 +97,7 @@ export function DeviceFormSheet({
       batchCode: 'A26',
       count: 1,
       targetEndpoint: '',
-      assignedToFirmId: '',
+      assignedToPartnerId: '',
       hardwareType: '',
     },
   });
@@ -111,8 +111,8 @@ export function DeviceFormSheet({
         hardwareType: device.hardwareType ?? '',
         status: device.status,
         targetEndpoint: device.targetEndpoint ?? '',
-        assignedToFirmId: device.assignedToFirmId
-          ? (device.assignedToFirmId as { _id: string })._id
+        assignedToPartnerId: device.assignedToPartnerId
+          ? (device.assignedToPartnerId as { _id: string })._id
           : undefined,
       });
     } else {
@@ -122,7 +122,7 @@ export function DeviceFormSheet({
         batchCode: 'A26',
         count: 1,
         targetEndpoint: '',
-        assignedToFirmId: undefined,
+        assignedToPartnerId: undefined,
         hardwareType: undefined,
       });
     }
@@ -137,7 +137,7 @@ export function DeviceFormSheet({
     onBulkCreate(values);
   }
 
-  const firmOptions = firms.map((f) => ({ code: f._id, label: f.name }));
+  const firmOptions = partners.map((f) => ({ code: f._id, label: f.name }));
 
   const activeForm = mode === 'single' ? singleForm : bulkForm;
   const onSubmit = mode === 'single'
@@ -429,12 +429,12 @@ export function DeviceFormSheet({
                   name="targetEndpoint"
                   render={({ field }) => (
                     <FormItem>
-                      <FieldLabel hint="Cihazın telemetri verisini göndereceği URL. Boş bırakılırsa cihaz atandığı profildeki veya firmanın varsayılan endpoint'ini kullanır.">
+                      <FieldLabel hint="Cihazın telemetri verisini göndereceği URL. Boş bırakılırsa cihaz atandığı profildeki veya partnernın varsayılan endpoint'ini kullanır.">
                         Hedef Endpoint
                       </FieldLabel>
                       <FormControl>
                         <Input
-                          placeholder="https://api.firma.com/telemetry"
+                          placeholder="https://api.partner.com/telemetry"
                           {...field}
                           value={field.value ?? ''}
                         />
@@ -444,18 +444,18 @@ export function DeviceFormSheet({
                   )}
                 />
                 <FormField
-                  name="assignedToFirmId"
+                  name="assignedToPartnerId"
                   render={({ field }) => (
                     <FormItem>
-                      <FieldLabel hint="Cihazın hangi firmaya ait olacağı. Boş bırakılırsa cihaz stokta (atanmamış) kalır.">
-                        Firmaya Ata
+                      <FieldLabel hint="Cihazın hangi partnerya ait olacağı. Boş bırakılırsa cihaz stokta (atanmamış) kalır.">
+                        Partnerya Ata
                       </FieldLabel>
                       <FormControl>
                         <SearchableSelect
                           options={firmOptions}
                           value={field.value ?? ''}
                           onValueChange={field.onChange}
-                          placeholder="Firma seçin (opsiyonel)"
+                          placeholder="Partner seçin (opsiyonel)"
                         />
                       </FormControl>
                       <FormMessage />

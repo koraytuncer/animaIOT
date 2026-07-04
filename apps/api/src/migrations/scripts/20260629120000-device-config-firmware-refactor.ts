@@ -58,20 +58,20 @@ export const deviceConfigFirmwareRefactor: Migration = {
     );
     console.log(`  → firmwareversions.channel varsayilan (${channelFw.modifiedCount} kayit)`);
 
-    const firmas = db.collection('firmas');
-    const firmasWithMode = await firmas
+    const partners = db.collection('partners');
+    const partnersWithMode = await partners
       .find({ 'deviceDefaults.firmwareMode': { $exists: true } })
       .toArray();
-    for (const firma of firmasWithMode) {
-      const defaults = firma.deviceDefaults as Record<string, unknown>;
-      await firmas.updateOne(
-        { _id: firma._id },
+    for (const partner of partnersWithMode) {
+      const defaults = partner.deviceDefaults as Record<string, unknown>;
+      await partners.updateOne(
+        { _id: partner._id },
         {
           $set: { 'deviceDefaults.updatePolicy': defaults.firmwareMode },
           $unset: { 'deviceDefaults.firmwareMode': '' },
         },
       );
     }
-    console.log(`  → firmas.deviceDefaults.updatePolicy (${firmasWithMode.length} kayit)`);
+    console.log(`  → partners.deviceDefaults.updatePolicy (${partnersWithMode.length} kayit)`);
   },
 };

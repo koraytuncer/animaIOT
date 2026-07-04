@@ -34,7 +34,7 @@ export class AdminDevicesService {
     return this.deviceModel
       .find()
       .sort({ createdAt: -1 })
-      .populate('assignedToFirmId', 'name')
+      .populate('assignedToPartnerId', 'name')
       .populate('configProfileId', 'profileName updatePolicy updateChannel');
   }
 
@@ -44,14 +44,14 @@ export class AdminDevicesService {
       hardwareId: dto.hardwareId,
       status: dto.status || 'offline',
       hardwareType: dto.hardwareType,
-      assignedToFirmId: dto.assignedToFirmId ?? undefined,
+      assignedToPartnerId: dto.assignedToPartnerId ?? undefined,
       targetEndpoint: dto.targetEndpoint,
       deviceSecret: generateDeviceSecret(),
     });
   }
 
   async bulkCreateDevices(dto: AdminBulkCreateDeviceDto) {
-    const { prefix, batchCode, count, assignedToFirmId, hardwareType, targetEndpoint } = dto;
+    const { prefix, batchCode, count, assignedToPartnerId, hardwareType, targetEndpoint } = dto;
 
     const existingDevices = await this.deviceModel.find(
       { deviceCode: new RegExp(`^${prefix}-${batchCode}-\\d+$`) },
@@ -79,7 +79,7 @@ export class AdminDevicesService {
       devicesToCreate.push({
         deviceCode,
         status: 'offline',
-        assignedToFirmId: assignedToFirmId ?? undefined,
+        assignedToPartnerId: assignedToPartnerId ?? undefined,
         hardwareType,
         targetEndpoint,
         deviceSecret: generateDeviceSecret(),
@@ -92,7 +92,7 @@ export class AdminDevicesService {
   async getDevice(id: string) {
     const device = await this.deviceModel
       .findById(id)
-      .populate('assignedToFirmId', 'name email')
+      .populate('assignedToPartnerId', 'name email')
       .populate('configProfileId', 'profileName updatePolicy updateChannel');
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
 
@@ -111,8 +111,8 @@ export class AdminDevicesService {
 
   async updateDevice(id: string, dto: AdminUpdateDeviceDto) {
     const updates = this.normalizeDeviceFields(dto);
-    if (dto.assignedToFirmId) {
-      updates.assignedToFirmId = dto.assignedToFirmId;
+    if (dto.assignedToPartnerId) {
+      updates.assignedToPartnerId = dto.assignedToPartnerId;
     }
     if (dto.currentFirmwareId) {
       updates.currentFirmwareId = dto.currentFirmwareId;
@@ -184,14 +184,14 @@ export class AdminDevicesService {
     return this.deviceConfigService.applyBulk(dto);
   }
 
-  async unassignFromFirm(deviceId: string, dto: UnassignDeviceDto) {
+  async unassignFromPartner(deviceId: string, dto: UnassignDeviceDto) {
     const device = await this.deviceModel.findById(deviceId);
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
-    if (!device.assignedToFirmId) {
-      throw new NotFoundException(MESSAGES.devices.error.notAssignedToFirm);
+    if (!device.assignedToPartnerId) {
+      throw new NotFoundException(MESSAGES.devices.error.notAssignedToPartner);
     }
 
-    device.assignedToFirmId = undefined;
+    device.assignedToPartnerId = undefined;
     if (dto.reason) device.unassignReason = dto.reason;
     device.unassignedAt = new Date();
     await device.save();

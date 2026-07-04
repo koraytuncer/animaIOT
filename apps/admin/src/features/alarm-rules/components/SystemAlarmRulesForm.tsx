@@ -58,8 +58,8 @@ export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRul
       <CardHeader>
         <CardTitle>Varsayılan Alarm Kuralları</CardTitle>
         <CardDescription>
-          Sistem geneli fabrika ayarıdır: cihaz, çiftlik veya firma özel kuralı yoksa bu
-          eşikler uygulanır. Firmalar kendi varsayılanlarını firma panelinden yönetir.
+          Sistem geneli fabrika ayarıdır: cihaz, çiftlik veya partner özel kuralı yoksa bu
+          eşikler uygulanır. Partnerlar kendi varsayılanlarını partner panelinden yönetir.
         </CardDescription>
       </CardHeader>
       <CardContent>

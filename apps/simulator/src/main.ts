@@ -41,7 +41,7 @@ program
   .option('--count <number>', 'Olusturulacak cihaz sayisi')
   .option('--prefix <string>', 'Cihaz kodu prefixi (varsayilan: simulator.config.json)')
   .option('--batch <string>', 'Cihaz kodu batch/parti kodu (varsayilan: simulator.config.json)')
-  .option('--firm <string>', 'Otomatik atanacak Firma ID (opsiyonel)')
+  .option('--partner <string>', 'Otomatik atanacak Partner ID (opsiyonel)')
   .option('--hw <string>', 'Hardware Tipi (varsayilan: simulator.config.json)')
   .action(async (options: any) => {
     try {
@@ -50,7 +50,7 @@ program
           prefix: options.prefix,
           batch: options.batch,
           count: options.count !== undefined ? parseInt(options.count, 10) : undefined,
-          firmId: options.firm,
+          partnerId: options.partner,
           hw: options.hw,
         },
         logger,

@@ -5,7 +5,7 @@ import { ROUTES } from '@/routes/paths';
 // Route → başlık eşleştirmesi
 const PAGE_TITLES: Record<string, string> = {
   [ROUTES.home]: 'Genel Bakış',
-  [ROUTES.firms]: 'Firmalar',
+  [ROUTES.partners]: 'Partnerlar',
   [ROUTES.devices]: 'Cihazlar',
   [ROUTES.tickets]: 'Destek Talepleri',
   [ROUTES.account]: 'Hesabım',

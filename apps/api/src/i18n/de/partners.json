@@ -1,0 +1,19 @@
+{
+  "success": {
+    "created": "Partner erstellt",
+    "registered": "Firmenregistrierung erhalten; Anmeldung nach Admin-Freigabe möglich",
+    "settingsUpdated": "Einstellungen aktualisiert",
+    "approved": "Partner genehmigt",
+    "updated": "Partner aktualisiert",
+    "apiKeyRegenerated": "API-Schlüssel neu generiert",
+    "devicesAssigned": "Geräte der Partner zugewiesen",
+    "alarmRulesUpdated": "Alarmregeln aktualisiert",
+    "alarmRulesReset": "Alarmregeln auf Systemstandard zurückgesetzt"
+  },
+  "error": {
+    "notFound": "Partner nicht gefunden",
+    "pendingApproval": "Ihr Firmenkonto ist noch nicht freigegeben",
+    "suspended": "Ihr Firmenkonto ist gesperrt",
+    "invalidApiKey": "Ungültiger oder fehlender API-Schlüssel"
+  }
+}

@@ -253,7 +253,7 @@ export function ConfigProfileFormSheet({
                       Hedef Endpoint
                     </FieldLabel>
                     <FormControl>
-                      <Input placeholder="https://api.firma.com/telemetry" {...field} />
+                      <Input placeholder="https://api.partner.com/telemetry" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

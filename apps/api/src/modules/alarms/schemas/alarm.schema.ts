@@ -12,8 +12,8 @@ export class Alarm {
   @Prop({ type: Types.ObjectId, ref: 'Farm', index: true })
   farmId?: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Firma', index: true })
-  firmaId?: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Partner', index: true })
+  partnerId?: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: 'Animal', index: true })
   animalId?: Types.ObjectId;

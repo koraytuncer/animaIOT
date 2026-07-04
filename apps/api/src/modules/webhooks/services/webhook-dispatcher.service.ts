@@ -5,7 +5,7 @@ import { createHmac } from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { Webhook, WebhookDocument } from '../schemas/webhook.schema';
 import { WebhookDelivery, WebhookDeliveryDocument } from '../schemas/webhook-delivery.schema';
-import { Firma, FirmaDocument } from '../../firms/firma.schema';
+import { Partner, PartnerDocument } from '../../partners/partner.schema';
 
 @Injectable()
 export class WebhookDispatcherService {
@@ -14,41 +14,41 @@ export class WebhookDispatcherService {
   constructor(
     @InjectModel(Webhook.name) private readonly webhookModel: Model<WebhookDocument>,
     @InjectModel(WebhookDelivery.name) private readonly webhookDeliveryModel: Model<WebhookDeliveryDocument>,
-    @InjectModel(Firma.name) private readonly firmaModel: Model<FirmaDocument>,
+    @InjectModel(Partner.name) private readonly partnerModel: Model<PartnerDocument>,
     private readonly config: ConfigService,
   ) {}
 
   /**
-   * Belirli bir firmaya ve o firma ile ilişkili admin tanımlı webhook'lara event'i gönderir.
+   * Belirli bir partnere ve o partner ile ilişkili admin tanımlı webhook'lara event'i gönderir.
    */
-  async dispatchToFirma(firmaId: Types.ObjectId, event: string, payload: unknown): Promise<void> {
-    const firmaIdStr = firmaId.toString();
+  async dispatchToPartner(partnerId: Types.ObjectId, event: string, payload: unknown): Promise<void> {
+    const partnerIdStr = partnerId.toString();
 
-    // 1. Firma detayını al
-    const firma = await this.firmaModel.findById(firmaId);
-    if (!firma) {
-      this.logger.warn(`Webhook gonderimi icin firma bulunamadi: ${firmaIdStr}`);
+    // 1. Partner detayını al
+    const partner = await this.partnerModel.findById(partnerId);
+    if (!partner) {
+      this.logger.warn(`Webhook gonderimi icin partner bulunamadi: ${partnerIdStr}`);
       return;
     }
 
-    // 2. Firmanın kendi webhook entegrasyonu varsa gönder
-    if (firma.webhookUrl) {
+    // 2. Partnerin kendi webhook entegrasyonu varsa gönder
+    if (partner.webhookUrl) {
       this.dispatch({
-        url: firma.webhookUrl,
-        secret: firma.webhookSecret || '',
+        url: partner.webhookUrl,
+        secret: partner.webhookSecret || '',
         event,
         payload,
-        firmaId: firma._id,
+        partnerId: partner._id,
       }).catch((err) =>
-        this.logger.error(`Firma webhook gonderim hatasi (firma: ${firmaIdStr}, event: ${event}):`, err),
+        this.logger.error(`Partner webhook gonderim hatasi (partner: ${partnerIdStr}, event: ${event}):`, err),
       );
     }
 
-    // 3. Admin'in bu firma için (veya global) tanımladığı aktif webhook'ları bul ve gönder
+    // 3. Admin'in bu partner için (veya global) tanımladığı aktif webhook'ları bul ve gönder
     const adminWebhooks = await this.webhookModel.find({
       isActive: true,
       events: event,
-      $or: [{ firmId: null }, { firmId: firma._id }],
+      $or: [{ partnerId: null }, { partnerId: partner._id }],
     });
 
     for (const webhook of adminWebhooks) {
@@ -76,9 +76,9 @@ export class WebhookDispatcherService {
     event: string;
     payload: unknown;
     webhookId?: Types.ObjectId;
-    firmaId?: Types.ObjectId;
+    partnerId?: Types.ObjectId;
   }): Promise<WebhookDeliveryDocument> {
-    const { url, event, payload, webhookId, firmaId } = options;
+    const { url, event, payload, webhookId, partnerId } = options;
 
     const rawBody = JSON.stringify({
       event,
@@ -89,7 +89,7 @@ export class WebhookDispatcherService {
     // Delivery kaydı oluştur (Pending)
     const delivery = await this.webhookDeliveryModel.create({
       webhookId,
-      firmaId,
+      partnerId,
       event,
       url,
       requestBody: rawBody,

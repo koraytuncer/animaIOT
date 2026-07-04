@@ -9,8 +9,8 @@ export class WebhookDelivery {
   @Prop({ type: Types.ObjectId, ref: 'Webhook' })
   webhookId?: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Firma', index: true })
-  firmaId?: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Partner', index: true })
+  partnerId?: Types.ObjectId;
 
   @Prop({ required: true })
   event: string;

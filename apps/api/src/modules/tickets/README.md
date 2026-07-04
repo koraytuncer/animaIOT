@@ -2,19 +2,19 @@
 
 ## Amaç
 
-**Firma destek talepleri**: firma kullanıcıları sorun bildirir; admin paneli yanıtlar ve durum günceller.
+**Partner destek talepleri**: partner kullanıcıları sorun bildirir; admin paneli yanıtlar ve durum günceller.
 
 ## Bağlı Modüller
 
 | Modül | İlişki |
 |-------|--------|
-| [Firms](../firms/README.md) | Talep `firmaId` ile oluşturulur |
+| [Partners](../partners/README.md) | Talep `partnerId` ile oluşturulur |
 | [Devices](../devices/README.md) | Opsiyonel `deviceId` referansı |
 | [Admin](../admin/README.md) | `GET/PUT /admin/tickets` — tüm talepler |
 
 ## Veri Modeli
 
-**Ticket** — `firmaId`, `subject`, `message`, `status`, `priority`, `deviceId?`, `adminResponse?`, `createdAt`
+**Ticket** — `partnerId`, `subject`, `message`, `status`, `priority`, `deviceId?`, `adminResponse?`, `createdAt`
 
 Durumlar: `open`, `in_progress`, `resolved`, `closed` (enum `@repo/types`)
 
@@ -22,26 +22,26 @@ Durumlar: `open`, `in_progress`, `resolved`, `closed` (enum `@repo/types`)
 
 ```mermaid
 sequenceDiagram
-  participant F as Firma
+  participant F as Partner
   participant TC as TicketsController
   participant AD as Admin
 
-  F->>TC: POST /firms/tickets
+  F->>TC: POST /partners/tickets
   AD->>AD: GET /admin/tickets
   AD->>AD: PUT /admin/tickets/:id
-  F->>TC: GET /firms/tickets
+  F->>TC: GET /partners/tickets
 ```
 
-## Endpoint'ler — Firma Tarafı
+## Endpoint'ler — Partner Tarafı
 
-Base: `/api/firms/tickets` — JWT + `AccountType.Company`
+Base: `/api/partners/tickets` — JWT + `AccountType.Company`
 
 | Method | Path | Açıklama |
 |--------|------|----------|
-| `GET` | `/api/firms/tickets` | Firmanın talepleri |
-| `POST` | `/api/firms/tickets` | Yeni talep |
+| `GET` | `/api/partners/tickets` | Partnerin talepleri |
+| `POST` | `/api/partners/tickets` | Yeni talep |
 
-### POST `/api/firms/tickets` — `CreateTicketDto`
+### POST `/api/partners/tickets` — `CreateTicketDto`
 
 ```json
 {
@@ -67,5 +67,5 @@ Base: `/api/firms/tickets` — JWT + `AccountType.Company`
 
 ## İş Kuralları
 
-- Firma yalnızca kendi `firmaId` taleplerini görür.
+- Partner yalnızca kendi `partnerId` taleplerini görür.
 - Admin tüm talepleri listeler ve günceller.

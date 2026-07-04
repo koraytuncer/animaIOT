@@ -11,7 +11,7 @@ export type FirmwareUploadInput = z.infer<typeof firmwareUploadSchema>;
 
 export const ROLLOUT_TARGET_TYPE_VALUES = [
   'all',
-  'firms',
+  'partners',
   'devices',
   'hardware_type',
 ] as const;
@@ -21,7 +21,7 @@ export const firmwareRolloutSchema = z
   .object({
     firmwareId: z.string().min(1, 'Firmware secimi zorunlu'),
     targetType: z.enum(ROLLOUT_TARGET_TYPE_VALUES),
-    targetFirmIds: z.array(z.string()).optional(),
+    targetPartnerIds: z.array(z.string()).optional(),
     targetDeviceIds: z.array(z.string()).optional(),
     targetHardwareType: z.string().optional(),
     scheduleType: z.enum(['immediate', 'scheduled']),
@@ -37,11 +37,11 @@ export const firmwareRolloutSchema = z
         message: 'Zamanlanmis dagitim icin baslangic zamani zorunlu',
       });
     }
-    if (data.targetType === 'firms' && (!data.targetFirmIds || data.targetFirmIds.length === 0)) {
+    if (data.targetType === 'partners' && (!data.targetPartnerIds || data.targetPartnerIds.length === 0)) {
       ctx.addIssue({
         code: 'custom',
-        path: ['targetFirmIds'],
-        message: 'En az bir firma secilmeli',
+        path: ['targetPartnerIds'],
+        message: 'En az bir partner secilmeli',
       });
     }
     if (data.targetType === 'devices' && (!data.targetDeviceIds || data.targetDeviceIds.length === 0)) {

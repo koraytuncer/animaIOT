@@ -84,8 +84,8 @@ export function TicketDetailContainer() {
       sidebar={
         <Card className="gap-0 overflow-hidden p-0">
           <div className="divide-y divide-border/60 px-5 py-1">
-            <InfoRow label="Firma" value={ticket.firmaId?.name ?? '—'} />
-            <InfoRow label="E-posta" value={ticket.firmaId?.email ?? '—'} />
+            <InfoRow label="Partner" value={ticket.partnerId?.name ?? '—'} />
+            <InfoRow label="E-posta" value={ticket.partnerId?.email ?? '—'} />
             <InfoRow label="Cihaz" value={ticket.deviceId?.deviceCode ?? '—'} />
             <InfoRow label="Oluşturulma" value={formatDateTime(ticket.createdAt)} />
             <InfoRow label="Durum" value={TICKET_STATUS_LABEL[ticket.status]} />
@@ -141,14 +141,14 @@ export function TicketDetailContainer() {
 
         {/* Sohbet akışı */}
         <div className="flex flex-col gap-5 p-6">
-          {/* Firma mesajı */}
+          {/* Partner mesajı */}
           <div className="flex gap-3">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
               <Building2 className="size-4 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
-                <span className="text-sm font-medium">{ticket.firmaId?.name ?? 'Firma'}</span>
+                <span className="text-sm font-medium">{ticket.partnerId?.name ?? 'Partner'}</span>
                 <span className="text-xs text-muted-foreground">
                   {formatDateTime(ticket.createdAt)}
                 </span>
@@ -159,7 +159,7 @@ export function TicketDetailContainer() {
             </div>
           </div>
 
-          {/* Admin yanıtı (varsa) — firma mesajıyla aynı düzen */}
+          {/* Admin yanıtı (varsa) — partner mesajıyla aynı düzen */}
           {hasResponse && (
             <div className="flex gap-3">
               <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10">

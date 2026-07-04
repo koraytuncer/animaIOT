@@ -9,20 +9,20 @@ export const ROUTES = {
   devices: '/devices',
 } as const;
 
-/** Firma (kurumsal) alanı — bireysel kullanıcıdan ayrı namespace. */
-export const FIRMA_ROUTES = {
-  login: '/firma/login',
-  onboarding: '/firma/onboarding',
-  devices: '/firma/devices',
-  deviceDetail: '/firma/devices/:id',
-  tickets: '/firma/tickets',
-  ticketDetail: '/firma/tickets/:id',
-  alarmRules: '/firma/alarm-rules',
-  settings: '/firma/settings',
+/** Partner (kurumsal) alanı — bireysel kullanıcıdan ayrı namespace. */
+export const PARTNER_ROUTES = {
+  login: '/partner/login',
+  onboarding: '/partner/onboarding',
+  devices: '/partner/devices',
+  deviceDetail: '/partner/devices/:id',
+  tickets: '/partner/tickets',
+  ticketDetail: '/partner/tickets/:id',
+  alarmRules: '/partner/alarm-rules',
+  settings: '/partner/settings',
 } as const;
 
-/** :id parametreli firma cihaz detayı yolu üretir. */
-export const firmaDeviceDetailPath = (id: string) => `/firma/devices/${id}`;
+/** :id parametreli partner cihaz detayı yolu üretir. */
+export const partnerDeviceDetailPath = (id: string) => `/partner/devices/${id}`;
 
-/** :id parametreli firma ticket detayı yolu üretir. */
-export const firmaTicketDetailPath = (id: string) => `/firma/tickets/${id}`;
+/** :id parametreli partner ticket detayı yolu üretir. */
+export const partnerTicketDetailPath = (id: string) => `/partner/tickets/${id}`;

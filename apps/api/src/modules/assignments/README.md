@@ -10,7 +10,7 @@
 |-------|--------|
 | [Animals](../animals/README.md) | `animalId` |
 | [Devices](../devices/README.md) | `deviceId` |
-| [Firms](../firms/README.md) | Firma cihaz detayında aktif assignment |
+| [Partners](../partners/README.md) | Partner cihaz detayında aktif assignment |
 | [Telemetry](../telemetry/README.md) | `deviceCode` → assignment → `animalId` |
 
 ## Veri Modeli
