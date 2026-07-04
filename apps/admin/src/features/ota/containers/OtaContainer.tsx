@@ -178,23 +178,24 @@ export function OtaContainer() {
     r.status === FirmwareUpdateStatus.InProgress || r.status === FirmwareUpdateStatus.Pending
   ).length;
 
+  const toolbarActions = (
+    <div className="flex items-center gap-2">
+      <Button variant="outline" onClick={() => setUploadOpen(true)}>
+        <Upload className="size-4" />
+        Firmware Yükle
+      </Button>
+      <Button onClick={() => { setPrefillFirmwareId(undefined); setWizardOpen(true); }}>
+        <Rocket className="size-4" />
+        Yeni OTA Başlat
+      </Button>
+    </div>
+  );
+
   return (
     <div className="p-4 lg:p-6 space-y-6">
       <PageHeader
         title="OTA Güncellemeleri"
         description="Firmware dağıtımlarını yönetin. Yeni bir rollout başlatın veya mevcut dağıtımları takip edin."
-        action={
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setUploadOpen(true)}>
-              <Upload className="size-4 mr-1.5" />
-              Firmware Yükle
-            </Button>
-            <Button size="sm" onClick={() => { setPrefillFirmwareId(undefined); setWizardOpen(true); }}>
-              <Rocket className="size-4 mr-1.5" />
-              Yeni OTA Başlat
-            </Button>
-          </div>
-        }
       />
 
       {/* Stats strip */}
@@ -251,6 +252,7 @@ export function OtaContainer() {
               data={rollouts}
               emptyMessage="Henüz rollout başlatılmadı."
               searchPlaceholder="Firmware sürümü ara..."
+              toolbarActions={toolbarActions}
             />
           )}
         </TabsContent>
@@ -264,6 +266,7 @@ export function OtaContainer() {
               data={firmwares}
               emptyMessage="Henüz yüklenmiş firmware yok."
               searchPlaceholder="Sürüm ara..."
+              toolbarActions={toolbarActions}
             />
           )}
         </TabsContent>

@@ -14,6 +14,7 @@ import { Device, DeviceDocument } from '../../devices/device.schema';
 import { FIRMWARE_ALLOWED_EXTENSIONS } from '../config/firmware-upload.config';
 import type { FirmwareUploadFile } from '../types/firmware-upload.types';
 import { FirmwareStorageService } from './firmware-storage.service';
+import { RolloutService } from './rollout.service';
 import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-version.schema';
 import { FirmwareRollout, FirmwareRolloutDocument } from '../schemas/firmware-rollout.schema';
 import { FirmwareUpdateRecord, FirmwareUpdateRecordDocument } from '../schemas/firmware-update-record.schema';
@@ -34,6 +35,7 @@ export class FirmwareService {
     private deviceModel: Model<DeviceDocument>,
     @InjectConnection() private connection: Connection,
     private readonly firmwareStorage: FirmwareStorageService,
+    private readonly rolloutService: RolloutService,
   ) {}
 
   async listFirmware() {
@@ -147,10 +149,22 @@ export class FirmwareService {
   }
 
   async listAllRollouts() {
-    return this.firmwareRolloutModel
+    const rollouts = await this.firmwareRolloutModel
       .find()
       .sort({ createdAt: -1 })
       .limit(200);
+
+    await Promise.all(
+      rollouts
+        .filter(
+          (r) =>
+            r.status === FirmwareUpdateStatuses.InProgress ||
+            r.status === FirmwareUpdateStatuses.Pending,
+        )
+        .map((r) => this.rolloutService.syncRolloutProgress(r._id)),
+    );
+
+    return this.firmwareRolloutModel.find().sort({ createdAt: -1 }).limit(200);
   }
 
   async getRolloutDetail(rolloutId: string) {
@@ -159,11 +173,14 @@ export class FirmwareService {
       throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.rolloutNotFound);
     }
 
+    await this.rolloutService.syncRolloutProgress(rollout._id);
+
+    const synced = await this.firmwareRolloutModel.findById(rolloutId);
     const records = await this.firmwareUpdateRecordModel
       .find({ rolloutId: rollout._id })
       .sort({ createdAt: -1 });
 
-    return { rollout, records };
+    return { rollout: synced ?? rollout, records };
   }
 
   async cancelRollout(rolloutId: string) {

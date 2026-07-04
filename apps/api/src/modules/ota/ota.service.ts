@@ -16,6 +16,7 @@ import {
   isFirmwareHardwareCompatible,
   MAX_OTA_ATTEMPTS,
 } from '../firmware/utils/firmware-rollout.helper';
+import { RolloutService } from '../firmware/services/rollout.service';
 import { OtaCheckDto } from './ota.dto';
 
 @Injectable()
@@ -28,6 +29,7 @@ export class OtaService {
     private readonly firmwareStorage: FirmwareStorageService,
     private readonly deviceAuth: DeviceAuthService,
     private readonly runtimeConfig: DeviceRuntimeConfigService,
+    private readonly rolloutService: RolloutService,
   ) {}
 
   /** Cihaz OTA polling — tek updatePolicy enum ile karar verir; ayni cagri heartbeat olarak da calisir. */
@@ -114,11 +116,19 @@ export class OtaService {
     };
   }
 
-  async acknowledgeUpdate(deviceCode: string, deviceSecret: string, version: string, success: boolean) {
+  async acknowledgeUpdate(
+    deviceCode: string,
+    deviceSecret: string,
+    version: string,
+    success: boolean,
+    errorMessage?: string,
+  ) {
     const device = await this.deviceAuth.tryAuthenticate(deviceCode, deviceSecret);
     if (!device) {
       return { ok: false };
     }
+
+    let rolloutId: string | undefined;
 
     if (success) {
       const record = await this.firmwareUpdateRecordModel.findOneAndUpdate(
@@ -127,10 +137,12 @@ export class OtaService {
           toVersion: version,
           status: { $in: ACTIVE_UPDATE_STATUSES },
         },
-        { status: FirmwareUpdateStatus.Success, completedAt: new Date() },
+        { status: FirmwareUpdateStatus.Success, completedAt: new Date(), errorMessage: undefined },
         { new: true },
       );
       if (!record) return { ok: true };
+
+      rolloutId = record.rolloutId?.toString();
 
       const firmware = await this.firmwareVersionModel.findById(record.firmwareId);
       device.currentFirmwareVersion = version;
@@ -138,39 +150,46 @@ export class OtaService {
         device.currentFirmwareId = firmware._id;
       }
       await device.save();
+      await this.rolloutService.syncRolloutProgress(rolloutId);
       return { ok: true, attempt: record.attempt };
     }
 
     const incremented = await this.firmwareUpdateRecordModel.findOneAndUpdate(
-      {
-        deviceId: device._id,
-        toVersion: version,
-        status: { $in: ACTIVE_UPDATE_STATUSES },
-      },
-      { $inc: { attempt: 1 } },
-      { new: true },
-    );
-    if (!incremented) return { ok: false };
+        {
+          deviceId: device._id,
+          toVersion: version,
+          status: { $in: ACTIVE_UPDATE_STATUSES },
+        },
+        { $inc: { attempt: 1 } },
+        { new: true },
+      );
+      if (!incremented) return { ok: false };
 
-    if (incremented.attempt < MAX_OTA_ATTEMPTS) {
+      rolloutId = incremented.rolloutId?.toString();
+      const attemptMsg =
+        errorMessage?.trim() || `Deneme ${incremented.attempt} başarısız`;
+
+      if (incremented.attempt < MAX_OTA_ATTEMPTS) {
+        await this.firmwareUpdateRecordModel.updateOne(
+          { _id: incremented._id, attempt: incremented.attempt },
+          {
+            status: FirmwareUpdateStatus.Pending,
+            errorMessage: attemptMsg,
+          },
+        );
+        await this.rolloutService.syncRolloutProgress(rolloutId);
+        return { ok: false, retry: true, attempt: incremented.attempt };
+      }
+
       await this.firmwareUpdateRecordModel.updateOne(
         { _id: incremented._id, attempt: incremented.attempt },
         {
-          status: FirmwareUpdateStatus.Pending,
-          errorMessage: `Attempt ${incremented.attempt} failed`,
+          status: FirmwareUpdateStatus.Failed,
+          completedAt: new Date(),
+          errorMessage: errorMessage?.trim() || `Maksimum deneme (${MAX_OTA_ATTEMPTS}) aşıldı`,
         },
       );
-      return { ok: false, retry: true, attempt: incremented.attempt };
-    }
-
-    await this.firmwareUpdateRecordModel.updateOne(
-      { _id: incremented._id, attempt: incremented.attempt },
-      {
-        status: FirmwareUpdateStatus.Failed,
-        completedAt: new Date(),
-        errorMessage: `Max attempts (${MAX_OTA_ATTEMPTS}) exceeded`,
-      },
-    );
-    return { ok: false, retry: false, attempt: incremented.attempt };
+      await this.rolloutService.syncRolloutProgress(rolloutId);
+      return { ok: false, retry: false, attempt: incremented.attempt };
   }
 }

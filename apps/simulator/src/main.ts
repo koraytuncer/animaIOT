@@ -1,9 +1,10 @@
 import { Command } from 'commander';
 import * as fs from 'fs';
 import * as path from 'path';
-import { ApiClient } from './api-client.js';
-import { saveDevices, loadDevices, DeviceState } from './state.js';
-import { VirtualDevice } from './virtual-device.js';
+import { loadDevices, saveDevices } from './state.js';
+import { FleetManager } from './fleet-manager.js';
+import { provisionDevices } from './commands/provision.js';
+import { startControlServer } from './control-server.js';
 import { startWebhookListener } from './webhook-listener.js';
 import { SCENARIOS, Scenario } from './scenarios.js';
 import { Logger } from './logger.js';
@@ -33,50 +34,27 @@ program
   .description('animalOT Filo Cihaz Simulatoru ve Test Araci');
 
 // 1. PROVISION Komutu
+// Not: varsayilanlar simulator.config.json'dan gelir (prefix=HYO vb.); CLI verilirse o kazanir.
 program
   .command('provision')
   .description('Admin API araciligiyla toplu (bulk) cihaz olusturur ve credentials dosyasına yazar.')
-  .option('--count <number>', 'Olusturulacak cihaz sayisi', '10')
-  .option('--prefix <string>', 'Cihaz kodu prefixi', 'SIM')
-  .option('--batch <string>', 'Cihaz kodu batch kodu', 'A')
+  .option('--count <number>', 'Olusturulacak cihaz sayisi')
+  .option('--prefix <string>', 'Cihaz kodu prefixi (varsayilan: simulator.config.json)')
+  .option('--batch <string>', 'Cihaz kodu batch/parti kodu (varsayilan: simulator.config.json)')
   .option('--firm <string>', 'Otomatik atanacak Firma ID (opsiyonel)')
-  .option('--hw <string>', 'Hardware Tipi (opsiyonel)', 'ESP32')
+  .option('--hw <string>', 'Hardware Tipi (varsayilan: simulator.config.json)')
   .action(async (options: any) => {
     try {
-      const email = process.env.ADMIN_EMAIL || 'admin@heyeio.com';
-      const password = process.env.ADMIN_PASSWORD || 'admin123';
-      const count = parseInt(options.count, 10);
-
-      logger.log(`Admin girisi yapiliyor (${email})...`);
-      const client = new ApiClient();
-      const token = await client.adminLogin(email, password);
-      logger.log('Giris basarili. Bulk cihaz olusturuluyor...');
-
-      const result = await client.bulkCreateDevices(token, {
-        prefix: options.prefix,
-        batchCode: options.batch,
-        count,
-        assignedToFirmId: options.firm,
-        hardwareType: options.hw,
-      });
-
-      logger.log(`API response: ${result.length} cihaz olusturuldu.`);
-
-      const devices: DeviceState[] = result.map((d: any) => ({
-        deviceCode: d.deviceCode,
-        deviceSecret: d.deviceSecret,
-        hardwareType: d.hardwareType || options.hw,
-        firmwareVersion: d.firmwareVersion || '1.0.0',
-      }));
-
-      // Mevcut cihazları koru, çakışanları güncelle veya üzerine ekle
-      const existing = loadDevices();
-      const mergedMap = new Map<string, DeviceState>();
-      for (const d of existing) mergedMap.set(d.deviceCode, d);
-      for (const d of devices) mergedMap.set(d.deviceCode, d);
-
-      saveDevices(Array.from(mergedMap.values()));
-      logger.log(`devices.json dosyasi guncellendi. Toplam kayitli cihaz: ${mergedMap.size}`);
+      await provisionDevices(
+        {
+          prefix: options.prefix,
+          batch: options.batch,
+          count: options.count !== undefined ? parseInt(options.count, 10) : undefined,
+          firmId: options.firm,
+          hw: options.hw,
+        },
+        logger,
+      );
     } catch (err: any) {
       logger.error(`Provision hatasi: ${err.message}`);
     }
@@ -91,62 +69,72 @@ program
   .action(async (options: any) => {
     const devices = loadDevices();
     if (devices.length === 0) {
-      logger.warn('Urun baslatilamadi: devices.json bulunamadi veya ici bos. Once "provision" komutunu calistirin.');
+      logger.warn('Uygulama baslatilamadi: devices.json bulunamadi veya ici bos. Once "provision" komutunu calistirin.');
       return;
     }
 
     const timeScale = parseFloat(process.env.TIME_SCALE || options.scale);
     logger.log(`Toplam ${devices.length} cihaz yuklendi. Zaman katsayisi: ${timeScale}x`);
 
-    const runningDevices: { code: string; instance: VirtualDevice }[] = [];
+    const fleet = new FleetManager(timeScale);
+    fleet.loadFromState();
 
-    // Cihazları başlat
+    // devices.json'da senaryo yoksa CLI baslangic senaryosunu uygula
     for (const d of devices) {
-      // devices.json'da scenario alanı varsa onu kullan, yoksa CLI argümanını kullan
-      const sc = (d as any).scenario || options.scenario;
-      const vd = new VirtualDevice(
-        d.deviceCode,
-        d.deviceSecret,
-        d.hardwareType,
-        d.firmwareVersion,
-        timeScale,
-      );
-      vd.setScenario(sc);
-      runningDevices.push({ code: d.deviceCode, instance: vd });
-      await vd.start();
-      // Bootstrap isteklerini hafifçe yaymak için aralara küçük bekleme koy
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      if (!d.scenario && options.scenario) {
+        fleet.applyScenario(d.deviceCode, options.scenario);
+      }
     }
 
-    // devices.json dosyasını izle (scenario değişiklikleri için)
+    await fleet.start();
+
+    // devices.json dosyasını izle (scenario CLI komutuyla degistirilince uygula)
     const stateFile = path.join(process.cwd(), 'devices.json');
     logger.log(`Senaryo takibi icin ${stateFile} dosyasi izleniyor...`);
 
     fs.watch(stateFile, (eventType) => {
       if (eventType === 'change') {
-        try {
-          // Dosya yazımının tamamlanması için hafifçe bekle
-          setTimeout(() => {
-            const updated = loadDevices();
-            for (const u of updated) {
-              const runDev = runningDevices.find((r) => r.code === u.deviceCode);
-              if (runDev && (u as any).scenario) {
-                runDev.instance.setScenario((u as any).scenario);
-              }
+        // Dosya yazımının tamamlanması için hafifçe bekle
+        setTimeout(() => {
+          try {
+            for (const u of loadDevices()) {
+              if (u.scenario) fleet.applyScenario(u.deviceCode, u.scenario);
             }
-          }, 100);
-        } catch (err: any) {
-          logger.error(`Dosya degisikligi okuma hatasi: ${err.message}`);
-        }
+          } catch (err: any) {
+            logger.error(`Dosya degisikligi okuma hatasi: ${err.message}`);
+          }
+        }, 100);
       }
     });
 
     // Kapatma işlemi (Graceful Shutdown)
     process.on('SIGINT', () => {
       logger.log('Durdurma sinyali alindi (SIGINT). Tum sanal cihazlar kapatiliyor...');
-      for (const rd of runningDevices) {
-        rd.instance.stop();
-      }
+      fleet.stopAll();
+      process.exit(0);
+    });
+  });
+
+// 2b. SERVE Komutu — admin panelinin kontrol edecegi HTTP sunucusu
+program
+  .command('serve')
+  .description('Admin panelinin uzaktan kontrol edecegi simulator kontrol sunucusunu baslatir.')
+  .option('--port <number>', 'Kontrol sunucusu portu', '3005')
+  .option('--scale <number>', 'Zaman hizlandirma katsayisi (TIME_SCALE)', '1')
+  .action((options: any) => {
+    const port = parseInt(options.port, 10);
+    const timeScale = parseFloat(process.env.TIME_SCALE || options.scale);
+
+    const fleet = new FleetManager(timeScale);
+    fleet.loadFromState();
+    logger.log(`Kontrol modu baslatildi (zaman katsayisi: ${timeScale}x). Cihazlar admin panelinden yonetilecek.`);
+
+    const server = startControlServer(port, fleet);
+
+    process.on('SIGINT', () => {
+      logger.log('Durdurma sinyali alindi (SIGINT). Kapatiliyor...');
+      fleet.stopAll();
+      server.close();
       process.exit(0);
     });
   });
@@ -170,7 +158,7 @@ program
       return;
     }
 
-    (devices[index] as any).scenario = scenario;
+    devices[index].scenario = scenario;
     saveDevices(devices);
     logger.log(`Cihaz ${deviceCode} senaryosu '${scenario}' olarak devices.json dosyasina kaydedildi.`);
   });

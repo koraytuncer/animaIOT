@@ -11,6 +11,7 @@
   "error": {
     "notFound": "Şirkət tapılmadı",
     "pendingApproval": "Şirkət hesabınız hələ təsdiqlənməyib",
-    "suspended": "Şirkət hesabınız dayandırılıb"
+    "suspended": "Şirkət hesabınız dayandırılıb",
+    "invalidApiKey": "Yanlış və ya çatışmayan API açarı"
   }
 }

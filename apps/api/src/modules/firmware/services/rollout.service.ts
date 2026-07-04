@@ -72,7 +72,11 @@ export class RolloutService {
       deviceGroupDeviceIds,
     );
 
-    const devices = await this.deviceModel.find({ _id: { $in: targetDeviceIds } });
+    // configProfileId populate edilir — profil tabanli OTA politikasi/kanali cozulebilsin
+    // (configSource='profile' cihazlarda efektif politika profilden gelir)
+    const devices = await this.deviceModel
+      .find({ _id: { $in: targetDeviceIds } })
+      .populate('configProfileId', 'updatePolicy updateChannel');
     const eligible = filterOtaEligibleDevices(devices, firmware, firmware.channel);
 
     const due = isRolloutDue(scheduleType, scheduledAt);
@@ -162,5 +166,41 @@ export class RolloutService {
     });
 
     await this.firmwareUpdateRecordModel.insertMany(records, { session });
+  }
+
+  /** Kayit durumlarindan rollout sayaclarini ve bitis durumunu gunceller. */
+  async syncRolloutProgress(rolloutId: Types.ObjectId | string | undefined): Promise<void> {
+    if (!rolloutId) return;
+
+    const rollout = await this.firmwareRolloutModel.findById(rolloutId);
+    if (!rollout || rollout.status === FirmwareUpdateStatuses.Cancelled) return;
+
+    const records = await this.firmwareUpdateRecordModel
+      .find({ rolloutId: rollout._id })
+      .select('status')
+      .lean();
+
+    if (records.length === 0) return;
+
+    const successCount = records.filter((r) => r.status === FirmwareUpdateStatuses.Success).length;
+    const failedCount = records.filter((r) => r.status === FirmwareUpdateStatuses.Failed).length;
+    const activeCount = records.filter(
+      (r) =>
+        r.status === FirmwareUpdateStatuses.Pending ||
+        r.status === FirmwareUpdateStatuses.InProgress,
+    ).length;
+
+    rollout.successCount = successCount;
+    rollout.failedCount = failedCount;
+
+    if (activeCount === 0) {
+      if (!rollout.finishedAt) rollout.finishedAt = new Date();
+      rollout.status =
+        failedCount === 0 ? FirmwareUpdateStatuses.Success : FirmwareUpdateStatuses.Failed;
+    } else if (rollout.status === FirmwareUpdateStatuses.Pending) {
+      rollout.status = FirmwareUpdateStatuses.InProgress;
+    }
+
+    await rollout.save();
   }
 }

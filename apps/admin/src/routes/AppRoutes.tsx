@@ -21,6 +21,7 @@ import { ConfigProfilesContainer } from '@/features/config-profiles/containers/C
 import { AlarmRulesContainer } from '@/features/alarm-rules/containers/AlarmRulesContainer';
 import { OtaContainer } from '@/features/ota/containers/OtaContainer';
 import { OtaDetailContainer } from '@/features/ota/containers/OtaDetailContainer';
+import { SimulatorContainer } from '@/features/simulator/containers/SimulatorContainer';
 
 // TODO: Gateway modülü aktif edilecek
 // import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
@@ -59,6 +60,7 @@ export function AppRoutes() {
         <Route path={ROUTES.ota} element={<OtaContainer />} />
         <Route path={ROUTES.otaDetail} element={<OtaDetailContainer />} />
         <Route path={ROUTES.alarmRules} element={<AlarmRulesContainer />} />
+        <Route path={ROUTES.simulator} element={<SimulatorContainer />} />
 
         {/* TODO: Gateway modülü aktif edilecek */}
         {/* <Route path={ROUTES.gateways} element={<GatewaysContainer />} /> */}

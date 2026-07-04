@@ -11,6 +11,7 @@
   "error": {
     "notFound": "Firma nicht gefunden",
     "pendingApproval": "Ihr Firmenkonto ist noch nicht freigegeben",
-    "suspended": "Ihr Firmenkonto ist gesperrt"
+    "suspended": "Ihr Firmenkonto ist gesperrt",
+    "invalidApiKey": "Ungültiger oder fehlender API-Schlüssel"
   }
 }

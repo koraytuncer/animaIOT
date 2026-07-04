@@ -50,6 +50,7 @@ export class OtaController {
       dto.deviceSecret,
       dto.version,
       dto.success !== false,
+      dto.errorMessage,
     );
   }
 

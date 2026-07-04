@@ -3,6 +3,7 @@ import {
   Bell,
   Building2,
   Cpu,
+  FlaskConical,
   HardDrive,
   LayoutDashboard,
   LifeBuoy,
@@ -63,6 +64,12 @@ const groups: NavGroup[] = [
       { title: 'Sistem Ayarlari', url: ROUTES.settings, icon: Settings },
       { title: 'Entegrasyonlar', url: ROUTES.integrations, icon: Webhook },
       { title: 'Aktivite Loglari', url: ROUTES.auditLogs, icon: ScrollText },
+    ],
+  },
+  {
+    label: 'Gelistirme',
+    items: [
+      { title: 'Cihaz Simulatoru', url: ROUTES.simulator, icon: FlaskConical },
     ],
   },
 ];

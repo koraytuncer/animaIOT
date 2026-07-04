@@ -73,6 +73,17 @@ function getDeviceFirmId(device: AdminDevice): string | null {
     : device.assignedToFirmId;
 }
 
+/**
+ * Cihazin efektif OTA politikasi OTA-acik mi? (profil override'i dahil).
+ * Backend rollout'ta yalnizca ota/force_ota cihazlar hedeflenir — Manuel cihazlar elenir.
+ */
+function isDeviceOtaEligible(device: AdminDevice): boolean {
+  const policy = device.configSource === 'profile'
+    ? device.configProfileId?.updatePolicy
+    : device.updatePolicy;
+  return policy === 'ota' || policy === 'force_ota';
+}
+
 interface RolloutWizardProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -412,6 +423,12 @@ export function RolloutWizard({
     [compatibleDevices, watchedTargetFirmIds],
   );
 
+  // Donanim-uyumlu ama OTA politikasi kapali (Manuel) cihazlar — bunlara guncelleme gitmez
+  const otaDisabledCount = useMemo(
+    () => compatibleDevices.filter(d => !isDeviceOtaEligible(d)).length,
+    [compatibleDevices],
+  );
+
   const firmTargetDevicesTotal = useMemo(
     () => devices.filter(d => {
       const firmId = getDeviceFirmId(d);
@@ -505,6 +522,20 @@ export function RolloutWizard({
                     );
                   })}
                 </div>
+
+                {/* OTA politikasi kapali cihaz uyarisi — bunlar backend'de elenir */}
+                {otaDisabledCount > 0 && (
+                  <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3">
+                    <AlertCircle className="mt-0.5 size-4 shrink-0 text-warning" />
+                    <p className="text-sm">
+                      <span className="font-medium text-warning">{otaDisabledCount} cihazın güncelleme politikası OTA değil.</span>{' '}
+                      <span className="text-muted-foreground">
+                        Bu cihazlara güncelleme gönderilmez (Manuel politika). Cihaz konfigürasyonundan
+                        veya bir profilden bu cihazları OTA politikasına alın.
+                      </span>
+                    </p>
+                  </div>
+                )}
 
                 {/* Tüm Cihazlar seçili iken etkilenecek cihazlar listesi */}
                 {watchedTargetType === 'all' && (

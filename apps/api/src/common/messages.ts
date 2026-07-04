@@ -199,6 +199,7 @@ export const MESSAGES = {
       notFound: 'firms.error.notFound',
       pendingApproval: 'firms.error.pendingApproval',
       suspended: 'firms.error.suspended',
+      invalidApiKey: 'firms.error.invalidApiKey',
     },
   },
   tickets: {

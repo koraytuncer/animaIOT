@@ -61,6 +61,14 @@ export function useRolloutList() {
   return useQuery({
     queryKey: ROLLOUT_KEY,
     queryFn: ({ signal }) => firmwareService.getRollouts(signal),
+    refetchInterval: (query) => {
+      const rollouts = query.state.data;
+      const hasActive = rollouts?.some(
+        (r) =>
+          r.status === 'in_progress' || r.status === 'pending',
+      );
+      return hasActive ? 10_000 : false;
+    },
   });
 }
 

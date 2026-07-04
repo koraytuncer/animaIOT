@@ -6,6 +6,8 @@ export interface DeviceState {
   deviceSecret: string;
   hardwareType: string;
   firmwareVersion: string;
+  /** Son atanan senaryo (devices.json'da kalici, run/serve baslangicinda uygulanir). */
+  scenario?: string;
 }
 
 const STATE_FILE = path.join(process.cwd(), 'devices.json');

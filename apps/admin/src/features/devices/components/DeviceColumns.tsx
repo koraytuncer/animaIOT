@@ -51,32 +51,42 @@ export function createDeviceColumns({
     },
     {
       accessorKey: 'firmwareVersion',
-      header: 'Firmware & OTA',
+      header: 'Firmware',
       cell: ({ row }) => {
         const d = row.original;
-        const version = d.currentFirmwareVersion ?? d.firmwareVersion ?? '—';
+        const version = d.currentFirmwareVersion ?? d.firmwareVersion;
+        return version ? (
+          <span className="font-mono text-xs font-semibold">{version}</span>
+        ) : (
+          <span className="text-muted-foreground/60 text-xs">—</span>
+        );
+      },
+    },
+    {
+      id: 'ota',
+      header: 'OTA',
+      cell: ({ row }) => {
+        const d = row.original;
         const policy = getActiveUpdatePolicy(d);
         const channel = getActiveUpdateChannel(d);
+        const isOta = policy === 'ota' || policy === 'force_ota';
 
         return (
-          <div className="flex flex-col gap-1">
-            <span className="font-mono text-xs font-semibold">{version}</span>
-            <div className="flex items-center gap-1">
-              <Badge variant="outline" className={`text-[10px] px-1 py-0 leading-none h-4 ${
-                policy === 'ota' || policy === 'force_ota'
-                  ? 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400'
-                  : policy === 'disabled'
-                    ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
-                    : 'border-muted bg-muted text-muted-foreground'
-              }`}>
-                {UPDATE_POLICY_LABEL[policy as UpdatePolicy] ?? policy}
+          <div className="flex items-center gap-1">
+            <Badge variant="outline" className={`text-[10px] px-1 py-0 leading-none h-4 ${
+              isOta
+                ? 'border-success/30 bg-success/10 text-success'
+                : policy === 'disabled'
+                  ? 'border-destructive/30 bg-destructive/10 text-destructive'
+                  : 'border-muted bg-muted text-muted-foreground'
+            }`}>
+              {UPDATE_POLICY_LABEL[policy as UpdatePolicy] ?? policy}
+            </Badge>
+            {isOta && (
+              <Badge variant="outline" className="text-[10px] px-1 py-0 leading-none h-4 border-info/30 bg-info/10 text-info">
+                {channel}
               </Badge>
-              {(policy === 'ota' || policy === 'force_ota') && (
-                <Badge variant="outline" className="text-[10px] px-1 py-0 leading-none h-4 border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                  {channel}
-                </Badge>
-              )}
-            </div>
+            )}
           </div>
         );
       },
@@ -86,7 +96,6 @@ export function createDeviceColumns({
       header: 'Profil',
       cell: ({ row }) => {
         const name = row.original.configProfileId?.profileName;
-        console.log('Row Device:', row.original.deviceCode, row.original.configProfileId);
         return name ? (
           <span className="font-medium text-xs">{name}</span>
         ) : (

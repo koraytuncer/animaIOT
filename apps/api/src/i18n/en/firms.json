@@ -11,6 +11,7 @@
   "error": {
     "notFound": "Company not found",
     "pendingApproval": "Your company account is not approved yet",
-    "suspended": "Your company account is suspended"
+    "suspended": "Your company account is suspended",
+    "invalidApiKey": "Invalid or missing API key"
   }
 }

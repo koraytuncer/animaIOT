@@ -16,14 +16,16 @@ export interface BootstrapResponse {
   configHash: string;
 }
 
+/** API /ota/check yaniti — DUZ alanlar (ota.service.check ile birebir). */
 export interface OtaCheckResponse {
   update: boolean;
-  firmware?: {
-    id: string;
-    version: string;
-    fileUrl: string;
-    checksum: string;
-  };
+  version?: string;
+  firmwareId?: string;
+  /** Indirme yolu — or. /ota/firmware/<id>/download */
+  url?: string;
+  sha256?: string;
+  forced?: boolean;
+  attempt?: number;
   configHash: string;
 }
 
@@ -136,37 +138,36 @@ export class ApiClient {
     return json.data || json;
   }
 
-  async downloadFirmware(fileUrl: string): Promise<string> {
-    // URL or relative URL? If URL starts with http, use it directly, else prepend base URL
-    const url = fileUrl.startsWith('http')
+  async downloadFirmware(
+    fileUrl: string,
+    deviceCode: string,
+    deviceSecret: string,
+  ): Promise<string> {
+    // Goreli URL apiUrl (/api) tabanina eklenir — global prefix'i silme (404 olur)
+    const base = fileUrl.startsWith('http')
       ? fileUrl
-      : `${this.apiUrl.replace('/api', '')}${fileUrl}`;
+      : `${this.apiUrl.replace(/\/$/, '')}${fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`}`;
+    const sep = base.includes('?') ? '&' : '?';
+    const url = `${base}${sep}deviceCode=${encodeURIComponent(deviceCode)}&deviceSecret=${encodeURIComponent(deviceSecret)}`;
+
     const res = await fetch(url);
     if (!res.ok) {
       throw new Error(`Firmware download failed: ${res.status}`);
     }
-    // We just return dummy mock firmware content or check the sha256 checksum
-    const text = await res.text();
-    return text;
+    return res.text();
   }
 
   async ackOta(
     deviceCode: string,
     deviceSecret: string,
-    updateRecordId: string,
+    version: string,
     success: boolean,
     errorMessage?: string,
   ): Promise<void> {
     const res = await fetch(`${this.apiUrl}/ota/ack`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        deviceCode,
-        deviceSecret,
-        updateRecordId,
-        success,
-        errorMessage,
-      }),
+      body: JSON.stringify({ deviceCode, deviceSecret, version, success, errorMessage }),
     });
     if (!res.ok) {
       const errText = await res.text();

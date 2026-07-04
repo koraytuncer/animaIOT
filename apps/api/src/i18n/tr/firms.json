@@ -11,6 +11,7 @@
   "error": {
     "notFound": "Firma bulunamadı",
     "pendingApproval": "Firma hesabınız henüz onaylanmadı",
-    "suspended": "Firma hesabınız askıya alındı"
+    "suspended": "Firma hesabınız askıya alındı",
+    "invalidApiKey": "Geçersiz veya eksik API anahtarı"
   }
 }

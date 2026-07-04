@@ -10,6 +10,7 @@
     "api": "npm run start:dev --workspace=apps/api",
     "web": "npm run dev --workspace=apps/web",
     "admin": "npm run dev --workspace=apps/admin",
-    "sim": "npm run dev --workspace=apps/simulator --"
+    "sim": "npm run dev --workspace=apps/simulator --",
+    "sim:serve": "npm run dev --workspace=apps/simulator -- serve"
   }
 }

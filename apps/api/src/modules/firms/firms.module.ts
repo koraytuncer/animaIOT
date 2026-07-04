@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import { CitiesModule } from '../cities/cities.module';
 import { TelemetryModule } from '../telemetry/telemetry.module';
+import { AlarmsModule } from '../alarms/alarms.module';
 import { Firma, FirmaSchema } from './firma.schema';
 import { User, UserSchema } from '../auth/user.schema';
 import { Device, DeviceSchema } from '../devices/device.schema';
@@ -10,6 +11,8 @@ import { FirmsService } from './firms.service';
 import { AdminFirmsService } from './services/admin-firms.service';
 import { FirmsController } from './firms.controller';
 import { AdminFirmsController } from './controllers/admin-firms.controller';
+import { FirmaIntegrationController } from './controllers/firma-integration.controller';
+import { ApiKeyGuard } from '../../common/guards/api-key.guard';
 
 @Module({
   imports: [
@@ -21,9 +24,10 @@ import { AdminFirmsController } from './controllers/admin-firms.controller';
     AuthModule,
     CitiesModule,
     TelemetryModule,
+    AlarmsModule,
   ],
-  controllers: [FirmsController, AdminFirmsController],
-  providers: [FirmsService, AdminFirmsService],
+  controllers: [FirmsController, AdminFirmsController, FirmaIntegrationController],
+  providers: [FirmsService, AdminFirmsService, ApiKeyGuard],
   exports: [FirmsService, AdminFirmsService],
 })
 export class FirmsModule {}

@@ -1,4 +1,4 @@
-import { ApiClient, BootstrapResponse } from './api-client.js';
+import { ApiClient, BootstrapResponse, OtaCheckResponse } from './api-client.js';
 import { Logger } from './logger.js';
 import { createInitialState, generateTelemetryData, DeviceTelemetryState } from './telemetry-model.js';
 import { MqttTransport } from './transports/mqtt.js';
@@ -16,7 +16,8 @@ export class VirtualDevice {
   private telemetryTimer?: ReturnType<typeof setInterval>;
   private otaTimer?: ReturnType<typeof setInterval>;
 
-  private otaAttempts = 0;
+  private running = false;
+  private lastTelemetryAt: string | null = null;
 
   constructor(
     private readonly deviceCode: string,
@@ -38,14 +39,32 @@ export class VirtualDevice {
     this.logger.log(`Senaryo değiştirildi: ${scenario}`);
   }
 
+  /** Kontrol sunucusu /sim/status için anlık cihaz durumu. */
+  getStatus() {
+    return {
+      deviceCode: this.deviceCode,
+      scenario: this.state.scenario,
+      running: this.running,
+      lastTelemetryAt: this.lastTelemetryAt,
+      firmwareVersion: this.firmwareVersion,
+      hardwareType: this.hardwareType,
+    };
+  }
+
+  isRunning(): boolean {
+    return this.running;
+  }
+
   async start(): Promise<void> {
     this.logger.log(`Sanal cihaz başlatılıyor (Firmware: ${this.firmwareVersion}, Hardware: ${this.hardwareType})`);
+    this.running = true;
     await this.boot();
   }
 
   stop(): void {
     if (this.telemetryTimer) clearInterval(this.telemetryTimer);
     if (this.otaTimer) clearInterval(this.otaTimer);
+    this.running = false;
     this.logger.log(`Sanal cihaz durduruldu.`);
   }
 
@@ -101,10 +120,12 @@ export class VirtualDevice {
       if (targetType === 'mqtt' && this.config.mqtt) {
         this.logger.log(`Telemetri gönderiliyor (MQTT)...`);
         await this.mqttTransport.publish(this.config.mqtt, payload);
+        this.lastTelemetryAt = new Date().toISOString();
         this.logger.log(`Telemetri yayını başarılı.`);
       } else {
         this.logger.log(`Telemetri gönderiliyor (HTTP)...`);
         const res = await this.apiClient.sendTelemetry(this.deviceCode, this.deviceSecret, payload);
+        this.lastTelemetryAt = new Date().toISOString();
         this.logger.log(`Telemetri gönderimi başarılı. Sunucu ConfigHash: ${res.configHash}`);
         await this.checkHash(res.configHash);
       }
@@ -127,9 +148,9 @@ export class VirtualDevice {
 
       await this.checkHash(res.configHash);
 
-      if (res.update && res.firmware) {
-        this.logger.log(`Yeni güncelleme bulundu: ${res.firmware.version}. Indiriliyor...`);
-        await this.runOtaFlow(res.firmware);
+      if (res.update && res.version && res.url) {
+        this.logger.log(`Yeni güncelleme bulundu: ${res.version}. Indiriliyor...`);
+        await this.runOtaFlow(res);
       } else {
         this.logger.log(`Cihaz güncel.`);
       }
@@ -138,14 +159,15 @@ export class VirtualDevice {
     }
   }
 
-  private async runOtaFlow(firmware: any): Promise<void> {
+  private async runOtaFlow(update: OtaCheckResponse): Promise<void> {
+    const version = update.version!;
     // Döngüleri durdur
     if (this.telemetryTimer) clearInterval(this.telemetryTimer);
     if (this.otaTimer) clearInterval(this.otaTimer);
 
     try {
-      // 1. İndir
-      const content = await this.apiClient.downloadFirmware(firmware.fileUrl);
+      // 1. İndir (indirme ucu deviceCode/deviceSecret ile auth ister)
+      const content = await this.apiClient.downloadFirmware(update.url!, this.deviceCode, this.deviceSecret);
       this.logger.log(`Firmware dosyası indirildi (Boyut: ${content.length} karakter).`);
 
       // 2. Flash simülasyonu (5 saniye)
@@ -155,29 +177,17 @@ export class VirtualDevice {
       // 3. Senaryoya göre başarılı veya hatalı ack ver
       if (this.state.scenario === 'ota-fail') {
         this.logger.error(`OTA senaryosu 'ota-fail' etkin. Ack FAILED veriliyor.`);
-        await this.apiClient.ackOta(
-          this.deviceCode,
-          this.deviceSecret,
-          firmware.id,
-          false,
-          'Flash verification failed (Simulated failure)',
-        );
+        await this.apiClient.ackOta(this.deviceCode, this.deviceSecret, version, false, 'ota-fail senaryosu');
         this.logger.log(`OTA Ack hatası bildirildi. Cihaz eski firmware ile açılıyor.`);
       } else {
-        await this.apiClient.ackOta(this.deviceCode, this.deviceSecret, firmware.id, true);
+        await this.apiClient.ackOta(this.deviceCode, this.deviceSecret, version, true);
         this.logger.log(`OTA Ack başarı bildirildi.`);
-        this.firmwareVersion = firmware.version;
+        this.firmwareVersion = version;
       }
     } catch (err: any) {
       this.logger.error(`OTA yükleme akışı başarısız oldu: ${err.message}`);
       try {
-        await this.apiClient.ackOta(
-          this.deviceCode,
-          this.deviceSecret,
-          firmware.id,
-          false,
-          err.message,
-        );
+        await this.apiClient.ackOta(this.deviceCode, this.deviceSecret, version, false, err.message);
       } catch (ackErr: any) {
         this.logger.error(`OTA ack gönderilemedi: ${ackErr.message}`);
       }

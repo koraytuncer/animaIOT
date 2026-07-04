@@ -148,21 +148,30 @@ export function filterOtaEligibleDevices(
   firmwareChannel: string,
 ): DeviceDocument[] {
   return devices.filter((device) => {
-    const {
-      updatePolicy,
-      hardwareType,
-      bootloaderVersion,
-      updateChannel,
-    } = device as {
+    const d = device as {
       updatePolicy: string;
       hardwareType?: string;
       bootloaderVersion?: string;
       updateChannel?: string;
+      configSource?: string;
+      configProfileId?: { updatePolicy?: string; updateChannel?: string } | Types.ObjectId | null;
     };
 
-    if (!isOtaUpdatePolicy(updatePolicy)) return false;
-    if (!isFirmwareHardwareCompatible(hardwareType, firmware)) return false;
-    if (!isBootloaderCompatible(bootloaderVersion, firmware.minimumBootloader)) {
+    // Profil override'ini coz — cihaz configSource='profile' ise efektif politika/kanal
+    // profilden gelir (OTA check endpoint'iyle ayni kural; ham device.updatePolicy Manuel kalabilir).
+    const profile =
+      d.configSource === 'profile' &&
+      d.configProfileId &&
+      typeof d.configProfileId === 'object' &&
+      'updatePolicy' in d.configProfileId
+        ? (d.configProfileId as { updatePolicy?: string; updateChannel?: string })
+        : null;
+    const updatePolicy = profile?.updatePolicy ?? d.updatePolicy;
+    const updateChannel = profile?.updateChannel ?? d.updateChannel;
+
+    if (!isOtaUpdatePolicy(updatePolicy as never)) return false;
+    if (!isFirmwareHardwareCompatible(d.hardwareType, firmware)) return false;
+    if (!isBootloaderCompatible(d.bootloaderVersion, firmware.minimumBootloader)) {
       return false;
     }
     if (updateChannel && updateChannel !== firmwareChannel) return false;

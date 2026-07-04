@@ -21,6 +21,7 @@ export const ROUTES = {
   ota: '/ota',
   otaDetail: '/ota/:id',
   alarmRules: '/alarm-rules',
+  simulator: '/simulator',
 } as const;
 
 export const firmDetailPath = (id: string) => `/firms/${id}`;

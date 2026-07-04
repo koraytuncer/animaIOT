@@ -37,4 +37,8 @@ export class OtaAckDto {
 
   @IsOptional()
   success?: boolean;
+
+  @IsOptional()
+  @IsString()
+  errorMessage?: string;
 }

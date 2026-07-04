@@ -11,6 +11,7 @@
   "error": {
     "notFound": "Empresa no encontrada",
     "pendingApproval": "Su cuenta de empresa aún no está aprobada",
-    "suspended": "Su cuenta de empresa está suspendida"
+    "suspended": "Su cuenta de empresa está suspendida",
+    "invalidApiKey": "Clave API inválida o ausente"
   }
 }
