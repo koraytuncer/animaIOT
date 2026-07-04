@@ -42,3 +42,6 @@ export class UpdateSystemAlarmRuleDto {
   @IsBoolean()
   enabled?: boolean;
 }
+
+/** Firma varsayilan kurali — sistem kurali ile ayni govde. */
+export class UpdateFirmaAlarmRuleDto extends UpdateSystemAlarmRuleDto {}

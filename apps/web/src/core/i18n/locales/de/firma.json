@@ -3,6 +3,7 @@
   "nav": {
     "menu": "Menü",
     "devices": "Geräte",
+    "alarmRules": "Alarmregeln",
     "tickets": "Support-Tickets",
     "account": "Mein Konto",
     "settings": "Mein Konto"
@@ -101,6 +102,28 @@
     "validation": {
       "invalidUrl": "Geben Sie eine gültige URL ein (muss mit https:// beginnen)",
       "invalidPhone": "Geben Sie eine gültige Telefonnummer ein"
+    }
+  },
+  "alarmRules": {
+    "title": "Alarmregeln",
+    "subtitle": "Die Telemetrie Ihrer Geräte wird anhand dieser Schwellenwerte ausgewertet, um Alarme auszulösen.",
+    "cardTitle": "Firmen-Standardschwellenwerte",
+    "cardDescription": "Sofern keine hof- oder gerätespezifische Regel existiert, gelten diese Schwellenwerte für alle Geräte Ihrer Firma.",
+    "inheritedHint": "Derzeit werden die Systemstandards verwendet. Beim Speichern werden firmenspezifische Regeln erstellt.",
+    "bodyTemperatureMin": "Min. Körpertemperatur (°C)",
+    "bodyTemperatureMax": "Max. Körpertemperatur (°C)",
+    "heartRateMin": "Min. Herzfrequenz (bpm)",
+    "heartRateMax": "Max. Herzfrequenz (bpm)",
+    "batteryMin": "Min. Batteriestand (%)",
+    "coverOpenAlert": "Alarm bei offener Abdeckung",
+    "coverOpenAlertHint": "Alarm auslösen, wenn die Geräteabdeckung geöffnet wird",
+    "enabled": "Alarme aktiviert",
+    "enabledHint": "Wenn deaktiviert, werden für die Geräte Ihrer Firma keine Alarme erzeugt",
+    "save": "Speichern",
+    "reset": "Auf Systemstandard zurücksetzen",
+    "validation": {
+      "required": "Geben Sie eine gültige Zahl ein",
+      "maxGreaterThanMin": "Maximum muss größer als Minimum sein"
     }
   },
   "onboarding": {

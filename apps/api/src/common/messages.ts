@@ -194,6 +194,8 @@ export const MESSAGES = {
       updated: 'firms.success.updated',
       apiKeyRegenerated: 'firms.success.apiKeyRegenerated',
       devicesAssigned: 'firms.success.devicesAssigned',
+      alarmRulesUpdated: 'firms.success.alarmRulesUpdated',
+      alarmRulesReset: 'firms.success.alarmRulesReset',
     },
     error: {
       notFound: 'firms.error.notFound',

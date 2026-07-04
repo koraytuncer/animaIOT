@@ -20,6 +20,7 @@ import { dropDeadCollections } from './scripts/20260704130000-drop-dead-collecti
 import { addPerformanceIndexes } from './scripts/20260704140000-add-performance-indexes';
 import { softDeleteIndexes } from './scripts/20260704150000-soft-delete-indexes';
 import { telemetryTimeseries } from './scripts/20260704160000-telemetry-timeseries';
+import { alarmRuleFirmaScopeIndex } from './scripts/20260704170000-alarm-rule-firma-scope-index';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -44,4 +45,5 @@ export const migrations: Migration[] = [
   addPerformanceIndexes,
   softDeleteIndexes,
   telemetryTimeseries,
+  alarmRuleFirmaScopeIndex,
 ];

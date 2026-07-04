@@ -6,7 +6,9 @@
     "approved": "Company approved",
     "updated": "Company updated",
     "apiKeyRegenerated": "API key regenerated",
-    "devicesAssigned": "Devices assigned to company"
+    "devicesAssigned": "Devices assigned to company",
+    "alarmRulesUpdated": "Alarm rules updated",
+    "alarmRulesReset": "Alarm rules reset to system defaults"
   },
   "error": {
     "notFound": "Company not found",

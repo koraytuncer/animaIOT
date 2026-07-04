@@ -6,7 +6,9 @@
     "approved": "Empresa aprobada",
     "updated": "Empresa actualizada",
     "apiKeyRegenerated": "Clave API regenerada",
-    "devicesAssigned": "Dispositivos asignados a la empresa"
+    "devicesAssigned": "Dispositivos asignados a la empresa",
+    "alarmRulesUpdated": "Reglas de alarma actualizadas",
+    "alarmRulesReset": "Reglas de alarma restablecidas a los valores del sistema"
   },
   "error": {
     "notFound": "Empresa no encontrada",

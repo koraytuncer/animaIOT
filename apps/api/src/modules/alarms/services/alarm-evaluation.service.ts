@@ -40,6 +40,7 @@ export class AlarmEvaluationService {
     const thresholds = await this.alarmRulesService.getEffectiveThresholds(
       device._id,
       device.farmId,
+      device.assignedToFirmId,
     );
 
     if (!thresholds.enabled) {

@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Cpu, LifeBuoy, Settings, type LucideIcon } from 'lucide-react';
+import { BellRing, Cpu, LifeBuoy, Settings, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   SidebarGroup,
@@ -18,6 +18,7 @@ interface NavItem {
 
 const items: NavItem[] = [
   { titleKey: 'nav.devices', url: FIRMA_ROUTES.devices, icon: Cpu },
+  { titleKey: 'nav.alarmRules', url: FIRMA_ROUTES.alarmRules, icon: BellRing },
   { titleKey: 'nav.tickets', url: FIRMA_ROUTES.tickets, icon: LifeBuoy },
   { titleKey: 'nav.account', url: FIRMA_ROUTES.settings, icon: Settings },
 ];

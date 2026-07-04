@@ -1,9 +1,10 @@
-export const ALARM_RULE_SCOPE_VALUES = ['system', 'farm', 'device'] as const;
+export const ALARM_RULE_SCOPE_VALUES = ['system', 'firma', 'farm', 'device'] as const;
 
 export type AlarmRuleScope = (typeof ALARM_RULE_SCOPE_VALUES)[number];
 
 export const AlarmRuleScopes = {
   System: 'system',
+  Firma: 'firma',
   Farm: 'farm',
   Device: 'device',
 } as const satisfies Record<string, AlarmRuleScope>;

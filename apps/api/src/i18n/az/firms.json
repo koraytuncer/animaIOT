@@ -6,7 +6,9 @@
     "approved": "Şirkət təsdiqləndi",
     "updated": "Şirkət yeniləndi",
     "apiKeyRegenerated": "API açarı yeniləndi",
-    "devicesAssigned": "Cihazlar şirkətə təyin edildi"
+    "devicesAssigned": "Cihazlar şirkətə təyin edildi",
+    "alarmRulesUpdated": "Alarm qaydaları yeniləndi",
+    "alarmRulesReset": "Alarm qaydaları sistem defoltuna qaytarıldı"
   },
   "error": {
     "notFound": "Şirkət tapılmadı",

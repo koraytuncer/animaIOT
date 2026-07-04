@@ -3,6 +3,7 @@
   "nav": {
     "menu": "Menü",
     "devices": "Cihazlar",
+    "alarmRules": "Alarm Kuralları",
     "tickets": "Destek Talepleri",
     "account": "Hesabım",
     "settings": "Hesabım"
@@ -118,6 +119,28 @@
     "validation": {
       "invalidUrl": "Geçerli bir URL girin (https:// ile başlamalı)",
       "invalidPhone": "Geçerli bir telefon numarası girin"
+    }
+  },
+  "alarmRules": {
+    "title": "Alarm Kuralları",
+    "subtitle": "Cihazlarınızdan gelen telemetri bu eşiklere göre değerlendirilir ve alarm üretilir.",
+    "cardTitle": "Firma Varsayılan Eşikleri",
+    "cardDescription": "Çiftlik veya cihaz özel kuralı yoksa firmanızın tüm cihazları için bu eşikler uygulanır.",
+    "inheritedHint": "Şu an sistem varsayılanları kullanılıyor. Kaydettiğinizde firmanıza özel kurallar oluşturulur.",
+    "bodyTemperatureMin": "Min. Vücut Sıcaklığı (°C)",
+    "bodyTemperatureMax": "Maks. Vücut Sıcaklığı (°C)",
+    "heartRateMin": "Min. Nabız (bpm)",
+    "heartRateMax": "Maks. Nabız (bpm)",
+    "batteryMin": "Min. Pil Seviyesi (%)",
+    "coverOpenAlert": "Kapak Açık Alarmı",
+    "coverOpenAlertHint": "Cihaz kapağı açıldığında alarm tetiklensin",
+    "enabled": "Alarmlar Etkin",
+    "enabledHint": "Kapatılırsa firmanızın cihazları için hiçbir alarm üretilmez",
+    "save": "Kaydet",
+    "reset": "Sistem Varsayılanına Dön",
+    "validation": {
+      "required": "Geçerli bir sayı girin",
+      "maxGreaterThanMin": "Maksimum değer minimumdan büyük olmalı"
     }
   },
   "onboarding": {

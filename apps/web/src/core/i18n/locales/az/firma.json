@@ -3,6 +3,7 @@
   "nav": {
     "menu": "Menyu",
     "devices": "Cihazlar",
+    "alarmRules": "Alarm Qaydaları",
     "tickets": "Dəstək Sorğuları",
     "account": "Hesabım",
     "settings": "Hesabım"
@@ -118,6 +119,28 @@
     "validation": {
       "invalidUrl": "Düzgün bir URL daxil edin (https:// ilə başlamalı)",
       "invalidPhone": "Düzgün bir telefon nömrəsi daxil edin"
+    }
+  },
+  "alarmRules": {
+    "title": "Alarm Qaydaları",
+    "subtitle": "Cihazlarınızdan gələn telemetriya bu hədlərə əsasən qiymətləndirilir və alarm yaradılır.",
+    "cardTitle": "Şirkət Defolt Hədləri",
+    "cardDescription": "Ferma və ya cihaz üçün xüsusi qayda yoxdursa, şirkətinizin bütün cihazlarına bu hədlər tətbiq olunur.",
+    "inheritedHint": "Hazırda sistem defoltları istifadə olunur. Yadda saxladıqda şirkətinizə xüsusi qaydalar yaradılacaq.",
+    "bodyTemperatureMin": "Min. Bədən Temperaturu (°C)",
+    "bodyTemperatureMax": "Maks. Bədən Temperaturu (°C)",
+    "heartRateMin": "Min. Nəbz (bpm)",
+    "heartRateMax": "Maks. Nəbz (bpm)",
+    "batteryMin": "Min. Batareya Səviyyəsi (%)",
+    "coverOpenAlert": "Qapaq Açıq Alarmı",
+    "coverOpenAlertHint": "Cihaz qapağı açıldıqda alarm yaradılsın",
+    "enabled": "Alarmlar Aktiv",
+    "enabledHint": "Deaktiv edilsə, şirkətinizin cihazları üçün heç bir alarm yaradılmır",
+    "save": "Yadda saxla",
+    "reset": "Sistem Defoltuna Qayıt",
+    "validation": {
+      "required": "Düzgün rəqəm daxil edin",
+      "maxGreaterThanMin": "Maksimum dəyər minimumdan böyük olmalıdır"
     }
   },
   "onboarding": {

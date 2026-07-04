@@ -6,7 +6,9 @@
     "approved": "Firma onaylandı",
     "updated": "Firma güncellendi",
     "apiKeyRegenerated": "API anahtarı yenilendi",
-    "devicesAssigned": "Cihazlar firmaya atandı"
+    "devicesAssigned": "Cihazlar firmaya atandı",
+    "alarmRulesUpdated": "Alarm kuralları güncellendi",
+    "alarmRulesReset": "Alarm kuralları sistem varsayılanına döndürüldü"
   },
   "error": {
     "notFound": "Firma bulunamadı",

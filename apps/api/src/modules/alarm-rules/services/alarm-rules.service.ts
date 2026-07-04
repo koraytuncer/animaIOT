@@ -5,6 +5,7 @@ import { AlarmRule, AlarmRuleDocument } from '../schemas/alarm-rule.schema';
 import {
   AlarmRuleScopes,
   DEFAULT_ALARM_THRESHOLDS,
+  type AlarmRuleScope,
 } from '../schemas/alarm-rule.constants';
 import { UpdateSystemAlarmRuleDto } from '../dto/alarm-rules.dto';
 
@@ -42,30 +43,67 @@ export class AlarmRulesService {
     );
   }
 
-  /** Cihaz ve ciftlik ozelinde etkin olan esikleri coz (cihaz -> ciftlik -> sistem). */
+  /** Firma varsayilan kuralini getir; override yoksa sistem kurali miras alinir. */
+  async getFirmaRule(firmaId: Types.ObjectId) {
+    const rule = await this.alarmRuleModel.findOne({
+      scope: AlarmRuleScopes.Firma,
+      entityId: firmaId,
+    });
+    if (rule) {
+      return { thresholds: rule.thresholds, enabled: rule.enabled, inherited: false };
+    }
+    const systemRule = await this.getSystemRule();
+    return {
+      thresholds: systemRule.thresholds,
+      enabled: systemRule.enabled,
+      inherited: true,
+    };
+  }
+
+  /** Firma varsayilan kuralini olustur/guncelle (upsert). */
+  async updateFirmaRule(firmaId: Types.ObjectId, dto: UpdateSystemAlarmRuleDto) {
+    const rule = await this.alarmRuleModel.findOneAndUpdate(
+      { scope: AlarmRuleScopes.Firma, entityId: firmaId },
+      {
+        $set: {
+          thresholds: dto.thresholds,
+          ...(dto.enabled !== undefined ? { enabled: dto.enabled } : {}),
+        },
+      },
+      { returnDocument: 'after', upsert: true },
+    );
+    return { thresholds: rule.thresholds, enabled: rule.enabled, inherited: false };
+  }
+
+  /** Firma override'ini kaldir — sistem varsayilanina geri doner. */
+  async resetFirmaRule(firmaId: Types.ObjectId) {
+    await this.alarmRuleModel.deleteOne({
+      scope: AlarmRuleScopes.Firma,
+      entityId: firmaId,
+    });
+    return this.getFirmaRule(firmaId);
+  }
+
+  /** Etkin esikleri coz: cihaz -> ciftlik -> firma -> sistem (ilk bulunan kazanir). */
   async getEffectiveThresholds(
     deviceId: Types.ObjectId,
     farmId?: Types.ObjectId,
+    firmaId?: Types.ObjectId,
   ): Promise<typeof DEFAULT_ALARM_THRESHOLDS & { enabled: boolean }> {
-    let rule = await this.alarmRuleModel.findOne({
-      scope: AlarmRuleScopes.Device,
-      entityId: deviceId,
-    });
-    if (rule) {
-      return { ...rule.thresholds, enabled: rule.enabled };
-    }
+    const scopes: Array<{ scope: AlarmRuleScope; entityId: Types.ObjectId }> = [
+      { scope: AlarmRuleScopes.Device, entityId: deviceId },
+    ];
+    if (farmId) scopes.push({ scope: AlarmRuleScopes.Farm, entityId: farmId });
+    if (firmaId) scopes.push({ scope: AlarmRuleScopes.Firma, entityId: firmaId });
 
-    if (farmId) {
-      rule = await this.alarmRuleModel.findOne({
-        scope: AlarmRuleScopes.Farm,
-        entityId: farmId,
-      });
+    for (const query of scopes) {
+      const rule = await this.alarmRuleModel.findOne(query);
       if (rule) {
         return { ...rule.thresholds, enabled: rule.enabled };
       }
     }
 
-    rule = await this.getSystemRule();
-    return { ...rule.thresholds, enabled: rule.enabled };
+    const systemRule = await this.getSystemRule();
+    return { ...systemRule.thresholds, enabled: systemRule.enabled };
   }
 }

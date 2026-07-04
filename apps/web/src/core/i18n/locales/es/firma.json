@@ -3,6 +3,7 @@
   "nav": {
     "menu": "Menú",
     "devices": "Dispositivos",
+    "alarmRules": "Reglas de Alarma",
     "tickets": "Tickets de Soporte",
     "account": "Mi cuenta",
     "settings": "Mi cuenta"
@@ -118,6 +119,28 @@
     "validation": {
       "invalidUrl": "Introduzca una URL válida (debe comenzar con https://)",
       "invalidPhone": "Introduzca un número de teléfono válido"
+    }
+  },
+  "alarmRules": {
+    "title": "Reglas de Alarma",
+    "subtitle": "La telemetría de sus dispositivos se evalúa según estos umbrales para generar alarmas.",
+    "cardTitle": "Umbrales Predeterminados de la Empresa",
+    "cardDescription": "Si no existe una regla específica de granja o dispositivo, estos umbrales se aplican a todos los dispositivos de su empresa.",
+    "inheritedHint": "Actualmente se usan los valores predeterminados del sistema. Al guardar se crearán reglas específicas para su empresa.",
+    "bodyTemperatureMin": "Temperatura Corporal Mín. (°C)",
+    "bodyTemperatureMax": "Temperatura Corporal Máx. (°C)",
+    "heartRateMin": "Frecuencia Cardíaca Mín. (lpm)",
+    "heartRateMax": "Frecuencia Cardíaca Máx. (lpm)",
+    "batteryMin": "Nivel de Batería Mín. (%)",
+    "coverOpenAlert": "Alarma de Tapa Abierta",
+    "coverOpenAlertHint": "Generar una alarma cuando se abra la tapa del dispositivo",
+    "enabled": "Alarmas Activadas",
+    "enabledHint": "Si se desactiva, no se generan alarmas para los dispositivos de su empresa",
+    "save": "Guardar",
+    "reset": "Restablecer Valores del Sistema",
+    "validation": {
+      "required": "Introduzca un número válido",
+      "maxGreaterThanMin": "El máximo debe ser mayor que el mínimo"
     }
   },
   "onboarding": {

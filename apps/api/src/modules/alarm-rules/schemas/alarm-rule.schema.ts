@@ -14,7 +14,7 @@ export class AlarmRule {
   @Prop({ type: String, enum: ALARM_RULE_SCOPE_VALUES, required: true })
   scope: AlarmRuleScope;
 
-  /** farm veya device scope icin hedef kayit */
+  /** firma, farm veya device scope icin hedef kayit */
   @Prop({ type: Types.ObjectId })
   entityId?: Types.ObjectId;
 
@@ -33,5 +33,8 @@ AlarmRuleSchema.index(
 );
 AlarmRuleSchema.index(
   { scope: 1, entityId: 1 },
-  { unique: true, partialFilterExpression: { scope: { $in: ['farm', 'device'] } } },
+  {
+    unique: true,
+    partialFilterExpression: { scope: { $in: ['firma', 'farm', 'device'] } },
+  },
 );

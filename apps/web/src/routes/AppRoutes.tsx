@@ -20,6 +20,7 @@ import { FirmaOnboardingContainer } from '@/features/firma-auth/containers/Firma
 import { FirmaDevicesContainer } from '@/features/firma-devices/containers/FirmaDevicesContainer';
 import { FirmaDeviceDetailContainer } from '@/features/firma-devices/containers/FirmaDeviceDetailContainer';
 import { FirmaSettingsContainer } from '@/features/firma-settings/containers/FirmaSettingsContainer';
+import { FirmaAlarmRulesContainer } from '@/features/firma-alarm-rules/containers/FirmaAlarmRulesContainer';
 import { FirmaTicketsContainer } from '@/features/firma-tickets/containers/FirmaTicketsContainer';
 import { FirmaTicketDetailContainer } from '@/features/firma-tickets/containers/FirmaTicketDetailContainer';
 import { ROUTES, FIRMA_ROUTES } from './paths';
@@ -95,6 +96,7 @@ export function AppRoutes() {
         <Route path={FIRMA_ROUTES.deviceDetail} element={<FirmaDeviceDetailContainer />} />
         <Route path={FIRMA_ROUTES.tickets} element={<FirmaTicketsContainer />} />
         <Route path={FIRMA_ROUTES.ticketDetail} element={<FirmaTicketDetailContainer />} />
+        <Route path={FIRMA_ROUTES.alarmRules} element={<FirmaAlarmRulesContainer />} />
         <Route path={FIRMA_ROUTES.settings} element={<FirmaSettingsContainer />} />
       </Route>
 

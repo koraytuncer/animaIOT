@@ -6,7 +6,9 @@
     "approved": "Компания одобрена",
     "updated": "Компания обновлена",
     "apiKeyRegenerated": "API-ключ перевыпущен",
-    "devicesAssigned": "Устройства назначены компании"
+    "devicesAssigned": "Устройства назначены компании",
+    "alarmRulesUpdated": "Правила тревог обновлены",
+    "alarmRulesReset": "Правила тревог сброшены к системным настройкам"
   },
   "error": {
     "notFound": "Компания не найдена",

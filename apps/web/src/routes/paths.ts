@@ -17,6 +17,7 @@ export const FIRMA_ROUTES = {
   deviceDetail: '/firma/devices/:id',
   tickets: '/firma/tickets',
   ticketDetail: '/firma/tickets/:id',
+  alarmRules: '/firma/alarm-rules',
   settings: '/firma/settings',
 } as const;
 

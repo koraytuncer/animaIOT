@@ -3,6 +3,7 @@
   "nav": {
     "menu": "Menu",
     "devices": "Devices",
+    "alarmRules": "Alarm Rules",
     "tickets": "Support Tickets",
     "account": "My Account",
     "settings": "My Account"
@@ -118,6 +119,28 @@
     "validation": {
       "invalidUrl": "Enter a valid URL (must start with https://)",
       "invalidPhone": "Enter a valid phone number"
+    }
+  },
+  "alarmRules": {
+    "title": "Alarm Rules",
+    "subtitle": "Telemetry from your devices is evaluated against these thresholds to raise alarms.",
+    "cardTitle": "Company Default Thresholds",
+    "cardDescription": "Unless a farm or device specific rule exists, these thresholds apply to all of your company's devices.",
+    "inheritedHint": "System defaults are currently in use. Saving will create rules specific to your company.",
+    "bodyTemperatureMin": "Min. Body Temperature (°C)",
+    "bodyTemperatureMax": "Max. Body Temperature (°C)",
+    "heartRateMin": "Min. Heart Rate (bpm)",
+    "heartRateMax": "Max. Heart Rate (bpm)",
+    "batteryMin": "Min. Battery Level (%)",
+    "coverOpenAlert": "Cover Open Alarm",
+    "coverOpenAlertHint": "Trigger an alarm when the device cover is opened",
+    "enabled": "Alarms Enabled",
+    "enabledHint": "If disabled, no alarms are raised for your company's devices",
+    "save": "Save",
+    "reset": "Reset to System Defaults",
+    "validation": {
+      "required": "Enter a valid number",
+      "maxGreaterThanMin": "Maximum must be greater than minimum"
     }
   },
   "onboarding": {
