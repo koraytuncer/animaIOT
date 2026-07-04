@@ -77,7 +77,12 @@ export function useRolloutDetail(rolloutId: string) {
     queryKey: rolloutDetailKey(rolloutId),
     queryFn: ({ signal }) => firmwareService.getRolloutDetail(rolloutId, signal),
     enabled: !!rolloutId,
-    refetchInterval: 10_000, // Auto-refresh every 10s for live progress
+    // Rollout devam ederken canlı ilerleme için sık yenile; bitmiş/iptal rollout'ta polling'i durdur.
+    refetchInterval: (query) => {
+      const status = query.state.data?.rollout.status;
+      const isActive = status === 'in_progress' || status === 'pending';
+      return isActive ? 5_000 : false;
+    },
   });
 }
 

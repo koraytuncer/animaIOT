@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@repo/ui';
+import { getDateLocale } from '@/core/i18n/dateLocale';
 import { EarTagInput } from './EarTagInput';
 import {
   animalCreateSchema,
@@ -189,7 +190,11 @@ export function AnimalFormDialog({
                     <FormItem>
                       <FormLabel>{t('birthDate')}</FormLabel>
                       <FormControl>
-                        <DatePicker value={field.value} onChange={field.onChange} />
+                        <DatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                          locale={getDateLocale()}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -274,7 +279,11 @@ export function AnimalFormDialog({
                     <FormItem>
                       <FormLabel>{t('birthDate')}</FormLabel>
                       <FormControl>
-                        <DatePicker value={field.value} onChange={field.onChange} />
+                        <DatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                          locale={getDateLocale()}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

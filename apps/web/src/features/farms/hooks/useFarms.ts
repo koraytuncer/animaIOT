@@ -12,10 +12,10 @@ export function useFarms() {
   });
 }
 
-export function useCreateFarm() {
+export function useCreateFarm(options?: { silentSuccess?: boolean }) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: FarmFormValues) => farmsService.create(input),
+    mutationFn: (input: FarmFormValues) => farmsService.create(input, options?.silentSuccess),
     onSuccess: () => qc.invalidateQueries({ queryKey: FARMS_KEY }),
   });
 }

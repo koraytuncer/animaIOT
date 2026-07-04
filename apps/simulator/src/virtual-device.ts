@@ -15,6 +15,7 @@ export class VirtualDevice {
   private config?: BootstrapResponse;
   private telemetryTimer?: ReturnType<typeof setInterval>;
   private otaTimer?: ReturnType<typeof setInterval>;
+  private otaInitialTimer?: ReturnType<typeof setTimeout>;
 
   private running = false;
   private lastTelemetryAt: string | null = null;
@@ -64,6 +65,7 @@ export class VirtualDevice {
   stop(): void {
     if (this.telemetryTimer) clearInterval(this.telemetryTimer);
     if (this.otaTimer) clearInterval(this.otaTimer);
+    if (this.otaInitialTimer) clearTimeout(this.otaInitialTimer);
     this.running = false;
     this.logger.log(`Sanal cihaz durduruldu.`);
   }
@@ -85,6 +87,7 @@ export class VirtualDevice {
   private scheduleLoops(): void {
     if (this.telemetryTimer) clearInterval(this.telemetryTimer);
     if (this.otaTimer) clearInterval(this.otaTimer);
+    if (this.otaInitialTimer) clearTimeout(this.otaInitialTimer);
 
     if (!this.config) return;
 
@@ -93,9 +96,17 @@ export class VirtualDevice {
     this.logger.log(`Telemetri döngüsü zamanlandı: ${this.config.intervalSec / this.timeScale}s (${intervalMs}ms)`);
     this.telemetryTimer = setInterval(() => this.sendTelemetryStep(), intervalMs);
 
-    // OTA kontrol döngüsü (Hızlandırmadan bağımsız, statik 30 saniyede bir)
+    // OTA kontrol döngüsü (Hızlandırmadan bağımsız, statik 30 saniyede bir).
+    // İlk kontrol rastgele bir gecikmeyle (jitter) başlar — aksi halde aynı anda
+    // provision edilen tüm cihazlar polling'i aynı saniyede tetikler ve rollout
+    // ilerlemesi admin ekranında kademeli akmak yerine tek seferde 0'dan %100'e
+    // zıplar (gerçek filo davranışını yansıtmaz).
     const otaIntervalMs = 30000;
-    this.otaTimer = setInterval(() => this.checkOtaStep(), otaIntervalMs);
+    const initialJitterMs = Math.random() * otaIntervalMs;
+    this.otaInitialTimer = setTimeout(() => {
+      void this.checkOtaStep();
+      this.otaTimer = setInterval(() => this.checkOtaStep(), otaIntervalMs);
+    }, initialJitterMs);
   }
 
   private async sendTelemetryStep(): Promise<void> {

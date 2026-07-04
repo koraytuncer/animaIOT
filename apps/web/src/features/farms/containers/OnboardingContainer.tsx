@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Warehouse, LoaderCircle } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   Button,
   Input,
@@ -77,7 +76,7 @@ function TransitionScreen() {
 export function OnboardingContainer() {
   const { t } = useTranslation('farms');
   const navigate = useNavigate();
-  const createFarm = useCreateFarm();
+  const createFarm = useCreateFarm({ silentSuccess: true });
   const setActiveFarm = useFarmStore((s) => s.setActiveFarm);
   const [showTransition, setShowTransition] = useState(false);
 
@@ -87,7 +86,6 @@ export function OnboardingContainer() {
   });
 
   const goToDashboard = useCallback(() => {
-    toast.success(t('onboarding.success'));
     navigate(ROUTES.home, { replace: true });
   }, [navigate]);
 

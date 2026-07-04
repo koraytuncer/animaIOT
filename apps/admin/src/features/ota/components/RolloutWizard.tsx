@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { tr } from 'date-fns/locale/tr';
 import {
   Button,
   Dialog,
@@ -669,6 +670,7 @@ export function RolloutWizard({
                                         const timeStr = field.value && field.value.includes('T') ? field.value.split('T')[1] : '12:00';
                                         field.onChange(dateStr ? `${dateStr}T${timeStr}` : '');
                                       }}
+                                      locale={tr}
                                     />
                                   </div>
                                   <div className="w-28">

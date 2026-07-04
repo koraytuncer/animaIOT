@@ -8,8 +8,8 @@ export const farmsService = {
     return data;
   },
 
-  create: async (input: FarmFormValues): Promise<Farm> => {
-    const { data } = await http.post<Farm>('/farms', input);
+  create: async (input: FarmFormValues, silentSuccess = false): Promise<Farm> => {
+    const { data } = await http.post<Farm>('/farms', input, { silentSuccess });
     return data;
   },
 
