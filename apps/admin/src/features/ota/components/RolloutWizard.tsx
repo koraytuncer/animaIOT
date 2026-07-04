@@ -75,13 +75,13 @@ function getDeviceFirmId(device: AdminDevice): string | null {
 
 /**
  * Cihazin efektif OTA politikasi OTA-acik mi? (profil override'i dahil).
- * Backend rollout'ta yalnizca ota/force_ota cihazlar hedeflenir — Manuel cihazlar elenir.
+ * Backend rollout'ta yalnizca OTA politikali cihazlar hedeflenir — Manuel cihazlar elenir.
  */
 function isDeviceOtaEligible(device: AdminDevice): boolean {
   const policy = device.configSource === 'profile'
     ? device.configProfileId?.updatePolicy
     : device.updatePolicy;
-  return policy === 'ota' || policy === 'force_ota';
+  return policy === 'ota';
 }
 
 interface RolloutWizardProps {

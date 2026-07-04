@@ -66,14 +66,13 @@ export const UpdatePolicy = {
   Disabled: 'disabled',
   Manual: 'manual',
   Ota: 'ota',
-  ForceOta: 'force_ota',
 } as const;
 export type UpdatePolicy = (typeof UpdatePolicy)[keyof typeof UpdatePolicy];
 export const UPDATE_POLICY_VALUES = Object.values(UpdatePolicy);
 
 /** OTA polling ile guncelleme alabilir mi */
 export function isOtaUpdatePolicy(policy: UpdatePolicy): boolean {
-  return policy === UpdatePolicy.Ota || policy === UpdatePolicy.ForceOta;
+  return policy === UpdatePolicy.Ota;
 }
 
 // Konfigurasyon kaynagi — cihaz hangi modda calisiyor

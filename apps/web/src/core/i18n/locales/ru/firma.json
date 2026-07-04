@@ -65,8 +65,7 @@
     "updatePolicyValues": {
       "disabled": "Отключено",
       "manual": "Вручную (USB)",
-      "ota": "OTA",
-      "force_ota": "Принудительное OTA"
+      "ota": "OTA"
     }
   },
   "deviceStatus": {

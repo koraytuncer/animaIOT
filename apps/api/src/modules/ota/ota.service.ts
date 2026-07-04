@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { UpdatePolicy, isOtaUpdatePolicy, FirmwareUpdateStatus, UpdateChannel } from '@repo/types';
+import { isOtaUpdatePolicy, FirmwareUpdateStatus, UpdateChannel } from '@repo/types';
 import { DeviceAuthService } from '../devices/services/device-auth.service';
 import { DeviceRuntimeConfigService } from '../devices/services/device-runtime-config.service';
 import { FirmwareVersion, FirmwareVersionDocument } from '../firmware/schemas/firmware-version.schema';
@@ -87,7 +87,7 @@ export class OtaService {
       url: `/ota/firmware/${firmware._id.toString()}/download`,
       sha256: firmware.checksum,
       attempt: pending.attempt,
-      forced: updatePolicy === UpdatePolicy.ForceOta,
+      forced: true,
       configHash,
     };
   }

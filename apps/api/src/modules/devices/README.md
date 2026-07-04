@@ -68,5 +68,5 @@ Detay: [Admin README](../admin/README.md)
 ## İş Kuralları
 
 - `deviceCode` benzersiz.
-- `updatePolicy`: `disabled`, `manual`, `ota`, `force_ota` — [OTA](../ota/README.md) eligibility.
+- `updatePolicy`: `disabled`, `manual`, `ota` — [OTA](../ota/README.md) eligibility.
 - `configSource`: `profile` \| `snapshot` \| `manual`

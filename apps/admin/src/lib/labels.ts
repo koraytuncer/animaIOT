@@ -51,8 +51,7 @@ export const FIRMWARE_MODE_LABEL: Record<FirmwareMode, string> = {
 export const UPDATE_POLICY_LABEL: Record<UpdatePolicy, string> = {
   [UpdatePolicy.Disabled]: 'Kapalı',
   [UpdatePolicy.Manual]: 'Manuel (USB)',
-  [UpdatePolicy.Ota]: 'OTA',
-  [UpdatePolicy.ForceOta]: 'Zorunlu OTA',
+  [UpdatePolicy.Ota]: 'OTA (Uzaktan Güncelleme)',
 };
 
 export const CONFIG_SOURCE_LABEL: Record<ConfigSource, string> = {

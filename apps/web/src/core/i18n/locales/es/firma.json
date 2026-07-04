@@ -65,8 +65,7 @@
     "updatePolicyValues": {
       "disabled": "Desactivado",
       "manual": "Manual (USB)",
-      "ota": "OTA",
-      "force_ota": "OTA Forzado"
+      "ota": "OTA"
     }
   },
   "deviceStatus": {

@@ -54,7 +54,7 @@ export const FirmwareUpdateStatuses = {
 export const DEFAULT_FIRMWARE_UPDATE_STATUS: FirmwareUpdateStatus = 'pending';
 
 export function isOtaUpdatePolicy(policy: string): boolean {
-  return policy === 'ota' || policy === 'force_ota';
+  return policy === 'ota';
 }
 
 export interface RolloutTargetInput {

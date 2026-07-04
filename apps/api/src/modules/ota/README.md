@@ -83,7 +83,7 @@ sequenceDiagram
 
 ## Eligibility Kuralları
 
-1. `updatePolicy` — `ota` veya `force_ota` olmalı (`disabled` / `manual` → güncelleme yok)
+1. `updatePolicy` — `ota` olmalı (`disabled` / `manual` → güncelleme yok)
 2. `supportedHardware` — cihaz donanımı uyumlu olmalı
 3. `minimumBootloader` — bootloader sürümü yeterli olmalı
 4. Aktif rollout veya pending `FirmwareUpdateRecord`

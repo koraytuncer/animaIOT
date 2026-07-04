@@ -65,8 +65,7 @@
     "updatePolicyValues": {
       "disabled": "Deaktiv",
       "manual": "Manual (USB)",
-      "ota": "OTA",
-      "force_ota": "Məcburi OTA"
+      "ota": "OTA"
     }
   },
   "deviceStatus": {

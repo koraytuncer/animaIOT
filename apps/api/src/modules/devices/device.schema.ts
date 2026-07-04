@@ -153,14 +153,12 @@ DeviceSchema.virtual('firmwareVersion').get(function (this: DeviceDocument) {
   return this.currentFirmwareVersion;
 });
 
-/** Geriye donuk: manual/disabled -> manual, ota/force_ota -> ota */
+/** Geriye donuk: manual/disabled -> manual, ota -> ota */
 DeviceSchema.virtual('firmwareMode').get(function (this: DeviceDocument) {
-  return this.updatePolicy === UpdatePolicy.Ota || this.updatePolicy === UpdatePolicy.ForceOta
-    ? 'ota'
-    : 'manual';
+  return this.updatePolicy === UpdatePolicy.Ota ? 'ota' : 'manual';
 });
 
 /** Geriye donuk boolean — yeni kod updatePolicy kullanmali */
 DeviceSchema.virtual('otaEnabled').get(function (this: DeviceDocument) {
-  return this.updatePolicy === UpdatePolicy.Ota || this.updatePolicy === UpdatePolicy.ForceOta;
+  return this.updatePolicy === UpdatePolicy.Ota;
 });

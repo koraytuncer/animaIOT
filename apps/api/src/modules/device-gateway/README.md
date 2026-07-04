@@ -38,7 +38,7 @@ Yanıt (`data`):
   "intervalSec": 3600,
   "mqtt": { "host": "...", "port": 1883, "topic": "...", "username": "...", "password": "...", "qos": 0 },
   "lora": { "...": "..." },
-  "updatePolicy": "disabled|manual|ota|force_ota",
+  "updatePolicy": "disabled|manual|ota",
   "updateChannel": "stable|beta|dev",
   "configHash": "16 hex karakter"
 }

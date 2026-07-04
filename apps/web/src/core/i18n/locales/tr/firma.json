@@ -65,8 +65,7 @@
     "updatePolicyValues": {
       "disabled": "Devre Dışı",
       "manual": "Manuel (USB)",
-      "ota": "OTA",
-      "force_ota": "Zorunlu OTA"
+      "ota": "OTA"
     }
   },
   "deviceStatus": {

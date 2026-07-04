@@ -21,6 +21,7 @@ import { addPerformanceIndexes } from './scripts/20260704140000-add-performance-
 import { softDeleteIndexes } from './scripts/20260704150000-soft-delete-indexes';
 import { telemetryTimeseries } from './scripts/20260704160000-telemetry-timeseries';
 import { alarmRuleFirmaScopeIndex } from './scripts/20260704170000-alarm-rule-firma-scope-index';
+import { collapseForceOtaPolicy } from './scripts/20260704180000-collapse-force-ota-policy';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -46,4 +47,5 @@ export const migrations: Migration[] = [
   softDeleteIndexes,
   telemetryTimeseries,
   alarmRuleFirmaScopeIndex,
+  collapseForceOtaPolicy,
 ];

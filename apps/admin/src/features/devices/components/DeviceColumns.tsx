@@ -69,7 +69,7 @@ export function createDeviceColumns({
         const d = row.original;
         const policy = getActiveUpdatePolicy(d);
         const channel = getActiveUpdateChannel(d);
-        const isOta = policy === 'ota' || policy === 'force_ota';
+        const isOta = policy === 'ota';
 
         return (
           <div className="flex items-center gap-1">
