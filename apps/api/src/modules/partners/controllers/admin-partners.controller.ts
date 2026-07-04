@@ -50,7 +50,7 @@ export class AdminPartnersController {
   ) {
     const partner = await this.adminPartnersService.approvePartner(id);
     await this.auditLogs.record({
-      action: AuditAction.FirmApproved,
+      action: AuditAction.PartnerApproved,
       actor,
       targetEntity: 'partner',
       targetId: id,

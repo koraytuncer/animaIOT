@@ -96,7 +96,7 @@ export const UPDATE_CHANNEL_VALUES = Object.values(UpdateChannel);
 // Rollout hedef tipi
 export const RolloutTargetType = {
   Devices: 'devices',
-  Firms: 'firms',
+  Partners: 'partners',
   HardwareType: 'hardware_type',
   ConfigProfile: 'config_profile',
   All: 'all',
@@ -181,8 +181,8 @@ export const ADMIN_ROLE_VALUES = Object.values(AdminRole);
 
 // Denetim gunlugu aksiyon tipi
 export const AuditAction = {
-  FirmApproved: 'firm_approved',
-  FirmSuspended: 'firm_suspended',
+  PartnerApproved: 'partner_approved',
+  PartnerSuspended: 'partner_suspended',
   DeviceAssigned: 'device_assigned',
   DeviceUnassigned: 'device_unassigned',
   DeviceDeleted: 'device_deleted',

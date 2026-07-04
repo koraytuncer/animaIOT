@@ -20,7 +20,7 @@ export interface FirmwareRollout {
   firmwareId: string;
   firmwareVersion: string;
   targetType: string;
-  targetFirmIds?: string[];
+  targetPartnerIds?: string[];
   targetDeviceIds?: string[];
   scheduleType: string;
   scheduledAt?: string;

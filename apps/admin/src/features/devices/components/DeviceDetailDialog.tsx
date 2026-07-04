@@ -5,7 +5,7 @@ import {
   UPDATE_CHANNEL_LABEL,
   CONFIG_SOURCE_LABEL,
 } from '@/lib/labels';
-import { firmDetailPath } from '@/routes/paths';
+import { partnerDetailPath } from '@/routes/paths';
 import { DeviceProtocol, isOtaUpdatePolicy } from '@repo/types';
 import {
   Button,
@@ -42,8 +42,8 @@ export function DeviceDetailDialog({
 
   const current = data?.device ?? device;
   const animal = data?.animal ?? null;
-  const firma = current?.assignedToFirmId && typeof current.assignedToFirmId === 'object'
-    ? current.assignedToFirmId
+  const partner = current?.assignedToPartnerId && typeof current.assignedToPartnerId === 'object'
+    ? current.assignedToPartnerId
     : null;
   const fwVersion = current?.currentFirmwareVersion ?? current?.firmwareVersion;
   const updatePolicy = current?.configSource === 'profile'
@@ -146,18 +146,18 @@ export function DeviceDetailDialog({
           gridCols: 'grid-cols-2',
           fields: [
             {
-              label: 'Firma',
-              children: firma ? (
+              label: 'Partner',
+              children: partner ? (
                 <Button
                   type="button"
                   variant="link"
                   className="h-auto p-0 text-left text-sm font-semibold text-primary underline-offset-4 hover:underline"
                   onClick={() => {
                     onOpenChange(false);
-                    navigate(firmDetailPath(firma._id));
+                    navigate(partnerDetailPath(partner._id));
                   }}
                 >
-                  {firma.name}
+                  {partner.name}
                 </Button>
               ) : (
                 <span className="text-muted-foreground font-normal">Atanmamış</span>

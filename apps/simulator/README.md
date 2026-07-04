@@ -4,13 +4,13 @@ Gerçek IoT tasma cihazları gelmeden önce sistemi uçtan uca test etmek için 
 
 ## Cihaz kodu düzeni
 
-`HYO-A26-0001` → `{prefix}-{batch}-{sıra}`: **HYO** = firmamız (üretici), **A26** = parti/lot, **0001** = 4 haneli sayaç. Varsayılanlar `simulator.config.json`'dan gelir (`provision` bunu okur; CLI bayrağı verilirse o kazanır).
+`HYO-A26-0001` → `{prefix}-{batch}-{sıra}`: **HYO** = partnermız (üretici), **A26** = parti/lot, **0001** = 4 haneli sayaç. Varsayılanlar `simulator.config.json`'dan gelir (`provision` bunu okur; CLI bayrağı verilirse o kazanır).
 
 ## Komutlar
 
 ```bash
 # Toplu cihaz üret (admin login + bulk create + devices.json'a yaz)
-npm run sim -- provision --prefix HYO --batch A26 --count 10 --hw STM32 [--firm <firmaId>]
+npm run sim -- provision --prefix HYO --batch A26 --count 10 --hw STM32 [--partner <partnerId>]
 # (bayraksız çalışınca simulator.config.json varsayılanları kullanılır)
 
 # Filoyu ayağa kaldır (bootstrap → telemetri → OTA döngüsü)
@@ -22,7 +22,7 @@ npm run sim:serve            # veya: npm run sim -- serve --port 3005
 # Tek cihazın senaryosunu değiştir (CLI)
 npm run sim -- scenario HYO-A26-0003 fever
 
-# Firma webhook'unu lokalde dinle (HMAC doğrular)
+# Partner webhook'unu lokalde dinle (HMAC doğrular)
 npm run sim -- webhook-listen <whsec_...>
 ```
 
@@ -38,7 +38,7 @@ Admin paneli aşağıdaki uçları kullanır (yalnızca `127.0.0.1`, dev aracı;
 |--------|------|----------|
 | GET | `/sim/status` | Çalışan cihazlar + senaryo + son telemetri |
 | GET | `/sim/devices` | `devices.json` içeriği |
-| POST | `/sim/provision` | `{prefix,batch,count,hw,firmId?}` → cihaz üret |
+| POST | `/sim/provision` | `{prefix,batch,count,hw,partnerId?}` → cihaz üret |
 | POST | `/sim/start` | `{deviceCodes?}` → başlat |
 | POST | `/sim/stop` | `{deviceCodes?}` → durdur |
 | POST | `/sim/scenario` | `{deviceCode,scenario}` → canlı senaryo |

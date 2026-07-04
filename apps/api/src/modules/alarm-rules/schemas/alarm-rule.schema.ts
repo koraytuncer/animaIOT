@@ -35,6 +35,6 @@ AlarmRuleSchema.index(
   { scope: 1, entityId: 1 },
   {
     unique: true,
-    partialFilterExpression: { scope: { $in: ['firma', 'farm', 'device'] } },
+    partialFilterExpression: { scope: { $in: ['partner', 'farm', 'device'] } },
   },
 );

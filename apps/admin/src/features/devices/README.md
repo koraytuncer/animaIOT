@@ -2,13 +2,13 @@
 
 ## Amaç
 
-Admin **cihaz envanteri**: oluşturma (tek/toplu), düzenleme, silme, detay görüntüleme, firmadan geri alma. Config dialog [Firmware](../firmware/README.md) feature'ından paylaşılır.
+Admin **cihaz envanteri**: oluşturma (tek/toplu), düzenleme, silme, detay görüntüleme, partnerdan geri alma. Config dialog [Firmware](../firmware/README.md) feature'ından paylaşılır.
 
 ## Bağlı Modüller
 
 | Modül | İlişki |
 |-------|--------|
-| [Firms](../firms/README.md) | Firma detayında cihaz tablosu, atama |
+| [Partners](../partners/README.md) | Partner detayında cihaz tablosu, atama |
 | [Firmware](../firmware/README.md) | `DeviceConfigDialog`, manuel firmware |
 | [Config Profiles](../config-profiles/README.md) | Config atama seçenekleri |
 | [API Devices](../../../../api/src/modules/devices/README.md) | `/admin/devices/*` |
@@ -68,7 +68,7 @@ sequenceDiagram
 - **DevicesContainer** — tablo, toplu silme, config sheet tetikleyici
 - **DeviceFormSheet** — tek kayıt + bulk prefix modu
 - **DeviceDetailDialog** — `updatePolicy`, `configSource`, firmware bilgisi
-- **DeviceColumns** — firma detayında yeniden kullanılır (`onDetail`, `onUnassign`)
+- **DeviceColumns** — partner detayında yeniden kullanılır (`onDetail`, `onUnassign`)
 
 ## React Query Hooks
 

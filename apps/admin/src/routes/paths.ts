@@ -2,8 +2,8 @@ export const ROUTES = {
   login: '/login',
   home: '/',
   account: '/account',
-  firms: '/firms',
-  firmDetail: '/firms/:id',
+  partners: '/partners',
+  partnerDetail: '/partners/:id',
   devices: '/devices',
   tickets: '/tickets',
   ticketDetail: '/tickets/:id',
@@ -24,7 +24,7 @@ export const ROUTES = {
   simulator: '/simulator',
 } as const;
 
-export const firmDetailPath = (id: string) => `/firms/${id}`;
+export const partnerDetailPath = (id: string) => `/partners/${id}`;
 export const ticketDetailPath = (id: string) => `/tickets/${id}`;
 export const firmwareDetailPath = (id: string) => `/firmware/${id}`;
 export const gatewayDetailPath = (id: string) => `/gateways/${id}`;

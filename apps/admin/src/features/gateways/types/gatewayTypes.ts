@@ -17,7 +17,7 @@ export interface Gateway {
   frequency: number;
   connectedDeviceCount: number;
   lastSeenAt?: string;
-  firmId?: string;
+  partnerId?: string;
   firmName?: string;
   createdAt: string;
   updatedAt: string;

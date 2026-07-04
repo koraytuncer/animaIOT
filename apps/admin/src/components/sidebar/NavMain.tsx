@@ -44,7 +44,7 @@ const groups: NavGroup[] = [
     label: 'Operasyon',
     items: [
       { title: 'Cihazlar', url: ROUTES.devices, icon: Cpu },
-      { title: 'Firmalar', url: ROUTES.firms, icon: Building2 },
+      { title: 'Partnerlar', url: ROUTES.partners, icon: Building2 },
       { title: 'Destek', url: ROUTES.tickets, icon: LifeBuoy },
     ],
   },

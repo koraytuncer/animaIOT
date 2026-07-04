@@ -4,8 +4,8 @@ import { AuthLayout } from '@/core/layouts/AuthLayout';
 import { MainLayout } from '@/core/layouts/MainLayout';
 import { LoginContainer } from '@/features/auth/containers/LoginContainer';
 import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
-import { FirmsContainer } from '@/features/firms/containers/FirmsContainer';
-import { FirmDetailContainer } from '@/features/firms/containers/FirmDetailContainer';
+import { PartnersContainer } from '@/features/partners/containers/PartnersContainer';
+import { PartnerDetailContainer } from '@/features/partners/containers/PartnerDetailContainer';
 import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
 import { TicketsContainer } from '@/features/tickets/containers/TicketsContainer';
 import { TicketDetailContainer } from '@/features/tickets/containers/TicketDetailContainer';
@@ -43,8 +43,8 @@ export function AppRoutes() {
         }
       >
         <Route path={ROUTES.home} element={<DashboardContainer />} />
-        <Route path={ROUTES.firms} element={<FirmsContainer />} />
-        <Route path={ROUTES.firmDetail} element={<FirmDetailContainer />} />
+        <Route path={ROUTES.partners} element={<PartnersContainer />} />
+        <Route path={ROUTES.partnerDetail} element={<PartnerDetailContainer />} />
         <Route path={ROUTES.devices} element={<DevicesContainer />} />
         <Route path={ROUTES.tickets} element={<TicketsContainer />} />
         <Route path={ROUTES.ticketDetail} element={<TicketDetailContainer />} />

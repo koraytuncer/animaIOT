@@ -24,7 +24,7 @@ import { FirmwareUpdateStatus } from '@repo/types';
 
 const TARGET_TYPE_LABELS: Record<string, string> = {
   all: 'Tüm Cihazlar',
-  firms: 'Firmaya Göre',
+  partners: 'Partnerya Göre',
   devices: 'Belirli Cihazlar',
   hardware_type: 'Donanım Tipine Göre',
 };

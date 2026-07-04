@@ -29,7 +29,7 @@ interface CreateHttpClientOptions {
  * Standart zarfı ({ success, message, data }) açan, merkezî toast bildirimi,
  * 401'de sessiz refresh deneyen ve başarısız olursa oturumu temizleyip
  * login'e yönlendiren ortak axios istemcisi.
- * `http` ve `firmaHttp` bu factory'nin farklı oturum kaynaklarıyla kurulmuş halleridir.
+ * `http` ve `partnerHttp` bu factory'nin farklı oturum kaynaklarıyla kurulmuş halleridir.
  */
 export function createHttpClient({
   getToken,

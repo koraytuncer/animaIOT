@@ -12,7 +12,7 @@ export class SystemSettings {
   maintenanceMode: boolean;
 
   @Prop({ default: 100 })
-  maxDevicesPerFirm: number;
+  maxDevicesPerPartner: number;
 
   @Prop({ default: 60 })
   sessionTimeoutMinutes: number;

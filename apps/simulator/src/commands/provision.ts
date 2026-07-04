@@ -7,7 +7,7 @@ export interface ProvisionOptions {
   prefix?: string;
   batch?: string;
   count?: number;
-  firmId?: string;
+  partnerId?: string;
   hw?: string;
 }
 
@@ -49,7 +49,7 @@ export async function provisionDevices(
     prefix,
     batchCode: batch,
     count,
-    assignedToFirmId: options.firmId,
+    assignedToPartnerId: options.partnerId,
     hardwareType,
   });
 

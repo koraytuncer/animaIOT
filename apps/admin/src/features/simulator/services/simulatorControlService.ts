@@ -27,7 +27,7 @@ export interface ProvisionPayload {
   batch?: string;
   count?: number;
   hw?: string;
-  firmId?: string;
+  partnerId?: string;
 }
 
 async function request<T>(

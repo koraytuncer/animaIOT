@@ -25,7 +25,7 @@ interface GeneralSettingsFormProps {
 }
 
 const DEFAULTS: SystemSettingsInput = {
-  maxDevicesPerFirm: 100,
+  maxDevicesPerPartner: 100,
   sessionTimeoutMinutes: 60,
 };
 
@@ -50,10 +50,10 @@ export function GeneralSettingsForm({ settings, loading, onSubmit }: GeneralSett
             <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
-                name="maxDevicesPerFirm"
+                name="maxDevicesPerPartner"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Firma Basina Maks. Cihaz</FormLabel>
+                    <FormLabel>Partner Basina Maks. Cihaz</FormLabel>
                     <FormControl>
                       <Input
                         type="number"

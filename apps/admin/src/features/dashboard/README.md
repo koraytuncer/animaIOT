@@ -8,7 +8,7 @@ Giriş sonrası **genel bakış** sayfası: ana modüllere hızlı erişim kartl
 
 | Modül | İlişki |
 |-------|--------|
-| [Firms](../firms/README.md) | Kart linki |
+| [Partners](../partners/README.md) | Kart linki |
 | [Devices](../devices/README.md) | Kart linki |
 | [Tickets](../tickets/README.md) | Kart linki |
 
@@ -29,7 +29,7 @@ dashboard/
 
 ```mermaid
 flowchart LR
-  D[Dashboard /] --> F[/firms]
+  D[Dashboard /] --> F[/partners]
   D --> DV[/devices]
   D --> T[/tickets]
 ```
@@ -40,7 +40,7 @@ flowchart LR
 
 ## Ana Bileşenler
 
-- **DashboardContainer** — `PageHeader` + 3 adet `Card` link (`ROUTES.firms`, `devices`, `tickets`)
+- **DashboardContainer** — `PageHeader` + 3 adet `Card` link (`ROUTES.partners`, `devices`, `tickets`)
 
 ## Geliştirme Notları
 

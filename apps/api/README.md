@@ -19,7 +19,7 @@ Domain modülleri; admin paneli endpoint'leri ilgili modülde `controllers/admin
 ```
 auth ───────────────► User (bireysel + admin girişi)
 users ──────────────► Admin kullanıcı CRUD          @Controller('admin/users')
-firms ──────────────► Firma + admin firma yönetimi  @Controller('admin/firms')
+partners ──────────────► Partner + admin partner yönetimi  @Controller('admin/partners')
 farms ──────────────► Farm
 animals ────────────► Animal, AnimalType
 devices ────────────► Device                         @Controller('admin/devices')
@@ -47,7 +47,7 @@ alarm-rules ────────► Alarm esikleri                @Controlle
 | Modül klasör yapısı | Karmaşıklığa göre — [modules/README.md](src/modules/README.md) |
 | Use case | Sadece orkestrasyon (ör. `DeployFirmwareUseCase`) |
 | Repository | Yok — Mongoose + Service yeterli |
-| RBAC modülü | Yok — `auth` + `users` yeterli (Admin/Firma) |
+| RBAC modülü | Yok — `auth` + `users` yeterli (Admin/Partner) |
 | DeviceConfigService | `devices` domain'inde (profil sadece şablon) |
 
 ## Modül Dokümantasyonları
@@ -57,7 +57,7 @@ Modül klasör yapısı ve yeni modül kuralları: **[src/modules/README.md](src
 | Modül | README | Rol |
 |-------|--------|-----|
 | Auth | [modules/auth/README.md](src/modules/auth/README.md) | Bireysel kullanıcı kayıt/giriş |
-| Firms | [modules/firms/README.md](src/modules/firms/README.md) | Firma kayıt, giriş, admin firma yönetimi |
+| Partners | [modules/partners/README.md](src/modules/partners/README.md) | Partner kayıt, giriş, admin partner yönetimi |
 | Farms | [modules/farms/README.md](src/modules/farms/README.md) | Çiftlik CRUD |
 | Animals | [modules/animals/README.md](src/modules/animals/README.md) | Hayvan CRUD + taksonomi |
 | Devices | [modules/devices/README.md](src/modules/devices/README.md) | Cihaz CRUD + admin cihaz yönetimi |

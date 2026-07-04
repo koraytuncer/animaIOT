@@ -5,10 +5,10 @@ import { ROUTES } from '@/routes/paths';
 
 const modules = [
   {
-    title: 'Firmalar',
+    title: 'Partnerlar',
     description: 'Onay, API anahtarı ve cihaz atama',
     icon: Building2,
-    to: ROUTES.firms,
+    to: ROUTES.partners,
   },
   {
     title: 'Cihazlar',
@@ -18,7 +18,7 @@ const modules = [
   },
   {
     title: 'Destek',
-    description: 'Firma destek talepleri',
+    description: 'Partner destek talepleri',
     icon: LifeBuoy,
     to: ROUTES.tickets,
   },

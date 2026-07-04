@@ -1,6 +1,6 @@
 import type { TicketPriority, TicketStatus } from '@repo/types';
 
-export interface FirmaTicketRef {
+export interface PartnerTicketRef {
   _id: string;
   name: string;
   email: string;
@@ -13,7 +13,7 @@ export interface DeviceTicketRef {
 
 export interface AdminTicket {
   _id: string;
-  firmaId: FirmaTicketRef;
+  partnerId: PartnerTicketRef;
   deviceId?: DeviceTicketRef;
   subject: string;
   message: string;

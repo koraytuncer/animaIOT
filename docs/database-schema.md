@@ -10,17 +10,17 @@
 Veritabanı tasarımında en önemli nokta: sistemde **iki ayrı sahiplik ağacı** var ve bunlar `Assignment` üzerinden kesişiyor.
 
 ```
-Firma (şirket/tenant)                    User (bireysel çiftçi)
+Partner (şirket/tenant)                    User (bireysel çiftçi)
   └─ Device (cihaz filosu)                 └─ Farm (çiftlik)
         │                                        └─ Animal (hayvan, küpe no)
         │                                              │
         └──────────────── Assignment (deviceId ↔ animalId, start/endDate) ────┘
 ```
 
-- **Firma** = şirket hesabı (`accountType=company`). Cihaz filosunu yönetir, webhook/gateway/ticket/rollout gibi B2B özellikleri kullanır.
+- **Partner** = şirket hesabı (`accountType=company`). Cihaz filosunu yönetir, webhook/gateway/ticket/rollout gibi B2B özellikleri kullanır.
 - **Farm/Animal** = bireysel kullanıcı hesabı (`accountType=individual`) kendi çiftliğini ve hayvanlarını yönetir.
-- **Device**'in hem `farmId` (bireysel akış) hem `assignedToFirmId` (firma akışı) alanı var — aynı cihaz modeli iki farklı sahiplik yolunu da destekliyor.
-- İki ağaç birbirine doğrudan bağlı değil; bir firmanın cihazı bir bireysel kullanıcının hayvanına yalnızca `Assignment` kaydı ile eşleşir.
+- **Device**'in hem `farmId` (bireysel akış) hem `assignedToPartnerId` (partner akışı) alanı var — aynı cihaz modeli iki farklı sahiplik yolunu da destekliyor.
+- İki ağaç birbirine doğrudan bağlı değil; bir partnernın cihazı bir bireysel kullanıcının hayvanına yalnızca `Assignment` kaydı ile eşleşir.
 
 Bunun dışında `AccountType.Admin` (rolü `superadmin/admin/support/observer`) sistemi yöneten üçüncü bir kullanıcı sınıfı.
 
@@ -29,7 +29,7 @@ Bunun dışında `AccountType.Admin` (rolü `superadmin/admin/support/observer`)
 | Koleksiyon | Şema dosyası | Durum | Ne işe yarar |
 |---|---|---|---|
 | `users` | `auth/user.schema.ts` | ✅ aktif · soft-delete | Tüm hesap tipleri (individual/company/admin) tek tabloda |
-| `firmas` | `firms/firma.schema.ts` | ✅ aktif · soft-delete | Şirket/tenant kaydı |
+| `partners` | `partners/partner.schema.ts` | ✅ aktif · soft-delete | Şirket/tenant kaydı |
 | `farms` | `farms/farm.schema.ts` | ✅ aktif · soft-delete | Bireysel kullanıcının çiftliği |
 | `animals` | `animals/animal.schema.ts` | ✅ aktif · soft-delete | Hayvan kaydı (küpe no) |
 | `animaltypes` | `animals/animal-type.schema.ts` | ✅ aktif | Tür+ırk taksonomisi (seed data) |
@@ -44,9 +44,9 @@ Bunun dışında `AccountType.Admin` (rolü `superadmin/admin/support/observer`)
 | `firmwarerollouts` | `firmware/schemas/firmware-rollout.schema.ts` | ✅ aktif | OTA dağıtım kampanyası |
 | `firmwareupdaterecords` | `firmware/schemas/firmware-update-record.schema.ts` | ✅ aktif | Cihaz bazlı OTA deneme kaydı |
 | `gateways` | `iot-gateways/schemas/gateway.schema.ts` | ✅ aktif · soft-delete | LoRa gateway envanteri |
-| `webhooks` | `webhooks/schemas/webhook.schema.ts` | ✅ aktif · soft-delete | Firma bazlı webhook aboneliği |
+| `webhooks` | `webhooks/schemas/webhook.schema.ts` | ✅ aktif · soft-delete | Partner bazlı webhook aboneliği |
 | `webhookdeliveries` | `webhooks/schemas/webhook-delivery.schema.ts` | ✅ aktif | Webhook teslim deneme logu |
-| `tickets` | `tickets/ticket.schema.ts` | ✅ aktif | Firma ↔ admin destek talebi |
+| `tickets` | `tickets/ticket.schema.ts` | ✅ aktif | Partner ↔ admin destek talebi |
 | `refreshtokens` | `auth/schemas/refresh-token.schema.ts` | ✅ aktif | JWT refresh token rotasyonu (TTL ile otomatik silinir) |
 | `auditlogs` | `audit-logs/schemas/audit-log.schema.ts` | ✅ aktif | Admin aksiyon denetim günlüğü (**yazma yolu eklendi** — §4) |
 | `smtpsettings` | `system-settings/schemas/smtp-settings.schema.ts` | ✅ aktif | Tekil SMTP config dokümanı |
@@ -59,14 +59,14 @@ Bunun dışında `AccountType.Admin` (rolü `superadmin/admin/support/observer`)
 
 ### users
 Tüm hesap tipleri tek koleksiyonda: `accountType` (`individual` / `company` / `admin`) alanı ayırt eder.
-- `firmaId → firmas._id` (yalnız `company` tipinde dolu)
+- `partnerId → partners._id` (yalnız `company` tipinde dolu)
 - `role` (yalnız `admin` tipinde anlamlı: `superadmin/admin/support/observer`)
 - Referans alan: `farms.userId`, `refreshtokens.userId`, `auditlogs.adminUserId`, `tickets.createdBy`, `firmwarerollouts.createdBy`
 - **Soft delete:** `email` benzersizliği partial unique index ile (yalnız silinmemiş kayıtlar).
 
-### firmas
+### partners
 Şirket/tenant. `cityId → cities._id`, `districtId → cities.districts[]._id` (gömülü alt-belgeye referans).
-Referans alan: `users.firmaId`, `devices.assignedToFirmId`, `tickets.firmaId`, `gateways.firmId`, `webhooks.firmId`, `webhookdeliveries.firmaId`, `firmwarerollouts.targetFirmIds[]`, `alarms.firmaId`. **Soft delete** (`email` partial unique).
+Referans alan: `users.partnerId`, `devices.assignedToPartnerId`, `tickets.partnerId`, `gateways.partnerId`, `webhooks.partnerId`, `webhookdeliveries.partnerId`, `firmwarerollouts.targetPartnerIds[]`, `alarms.partnerId`. **Soft delete** (`email` partial unique).
 
 ### farms
 Bireysel kullanıcının çiftliği. `userId → users._id`, `cityId → cities._id`.
@@ -80,9 +80,9 @@ Referans alan: `assignments.animalId`, `alarms.animalId`. **Soft delete.**
 Salt taksonomi/seed verisi (migration ile dolduruluyor). Embedded alt-diziler: `animaltypes.breeds[]`, `cities.districts[]`. `cities` `autoIndex:false` — `{countryCode,code}` unique index'i migration ile açıkça kuruluyor (§5).
 
 ### devices
-Cihaz kütüğü — merkezi tablo. `farmId → farms._id`, `assignedToFirmId → firmas._id`, `currentFirmwareId → firmwareversions._id`, `configProfileId → configprofiles._id`.
+Cihaz kütüğü — merkezi tablo. `farmId → farms._id`, `assignedToPartnerId → partners._id`, `currentFirmwareId → firmwareversions._id`, `configProfileId → configprofiles._id`.
 Referans alan: `assignments.deviceId`, `telemetries.deviceId`, `alarms.deviceId`, `tickets.deviceId`, `firmwareupdaterecords.deviceId`, `firmwarerollouts.targetDeviceIds[]`.
-**Soft delete.** `deviceCode` ve `hardwareId` partial unique; `{assignedToFirmId,status}` compound index.
+**Soft delete.** `deviceCode` ve `hardwareId` partial unique; `{assignedToPartnerId,status}` compound index.
 
 ### assignments
 Device ↔ Animal join tablosu, zaman aralıklı (`startDate`/`endDate`). Partial unique index `{deviceId}` (`endDate:null`) — bir cihazın aynı anda yalnız bir aktif ataması. **Soft delete yok** (join/geçmiş kaydı).
@@ -91,20 +91,20 @@ Device ↔ Animal join tablosu, zaman aralıklı (`startDate`/`endDate`). Partia
 Cihazdan gelen ham sensör verisi. **Time Series koleksiyonu:** `timeField=timestamp`, `metaField=deviceId`, `granularity=seconds`, `expireAfterSeconds=730 gün` (otomatik retention). Yalnız append (`create`) ile yazılır, `find/sort/limit` ile okunur — bireysel update/delete yok, TS için ideal. Ayarlar: `telemetry/telemetry.constants.ts`.
 
 ### alarms / alarmrules
-`alarms`: tetiklenen olay kaydı; `deviceId` zorunlu, `farmId/firmaId/animalId` denormalize (sorgu hızı için). `alarmrules`: `scope` + `entityId` polymorphic, partial unique index'lerle "bir entity için tek kural". **Soft delete yok** (olay/kural kayıtları).
+`alarms`: tetiklenen olay kaydı; `deviceId` zorunlu, `farmId/partnerId/animalId` denormalize (sorgu hızı için). `alarmrules`: `scope` + `entityId` polymorphic, partial unique index'lerle "bir entity için tek kural". **Soft delete yok** (olay/kural kayıtları).
 
 ### configprofiles / firmwareversions / firmwarerollouts / firmwareupdaterecords
 OTA/konfigürasyon domaini:
 - `configprofiles`: cihaza uygulanabilir hazır config şablonları. **Soft delete.**
 - `firmwareversions`: firmware binary kataloğu, `{version,hardwareType}` partial unique. **Soft delete** (blob storage korunur — geri getirilebilirlik; fiziksel GC ileriye bırakıldı).
-- `firmwarerollouts`: OTA kampanyası — hedefleme 4 şekilde (`devices`/`firms`/`hardware_type`/`config_profile`). `firmwareId → firmwareversions`. *(device_group hedeflemesi kaldırıldı — §4.)*
+- `firmwarerollouts`: OTA kampanyası — hedefleme 4 şekilde (`devices`/`partners`/`hardware_type`/`config_profile`). `firmwareId → firmwareversions`. *(device_group hedeflemesi kaldırıldı — §4.)*
 - `firmwareupdaterecords`: rollout+cihaz başına deneme/sonuç kaydı.
 
 ### gateways / webhooks / webhookdeliveries
-Firma bazlı entegrasyon altyapısı. `gateways` ve `webhooks` **soft delete** (`gatewayCode` partial unique). `webhookdeliveries` teslimat logu — `{webhookId,createdAt}` index'i var.
+Partner bazlı entegrasyon altyapısı. `gateways` ve `webhooks` **soft delete** (`gatewayCode` partial unique). `webhookdeliveries` teslimat logu — `{webhookId,createdAt}` index'i var.
 
 ### tickets
-Firma ↔ admin destek talebi. `firmaId`, `createdBy → users`, `deviceId` opsiyonel.
+Partner ↔ admin destek talebi. `partnerId`, `createdBy → users`, `deviceId` opsiyonel.
 
 ### refreshtokens
 Auth oturum/rotasyon. `expiresAt` TTL index (otomatik silme), `tokenHash` unique (ham token saklanmaz).
@@ -128,7 +128,7 @@ CRUD/UI olmadığı için hiç dolmayan, yalnız rollout hedeflemesince okunan �
 
 ### ✅ `auditlogs` — yazma yolu eklendi
 `AuditLogsService.record()` metodu eklendi ve kritik admin aksiyonlarına controller seviyesinde bağlandı:
-kullanıcı create/update/delete, cihaz delete + bulk-delete, firma approve/apikey/assign-devices,
+kullanıcı create/update/delete, cihaz delete + bulk-delete, partner approve/apikey/assign-devices,
 ayar değişiklikleri, firmware rollout. Aktör (admin kimliği + IP) `@CurrentAuditActor()` decorator'ı ile
 alınır. Denetim yazımı ana işlemi bloklamaz (hata yutulur, loglanır).
 
@@ -136,19 +136,19 @@ alınır. Denetim yazımı ana işlemi bloklamaz (hata yutulur, loglanır).
 
 | Koleksiyon | Index'ler | Not |
 |---|---|---|
-| `users` | `email` **partial unique** (deletedAt:null), `{firmaId,accountType}` | Firma kullanıcı listeleme index'i eklendi |
-| `firmas` | `email` **partial unique** | |
+| `users` | `email` **partial unique** (deletedAt:null), `{partnerId,accountType}` | Partner kullanıcı listeleme index'i eklendi |
+| `partners` | `email` **partial unique** | |
 | `farms` | `userId` | **eklendi** — `FarmsService.findAll` sorgusu |
 | `animals` | `earTag` **partial unique**, `farmId` | |
-| `devices` | `deviceCode` **partial unique**, `hardwareId` **partial unique**, `farmId`, `{assignedToFirmId,status}` | status filtreli firma listeleri için compound **eklendi** |
+| `devices` | `deviceCode` **partial unique**, `hardwareId` **partial unique**, `farmId`, `{assignedToPartnerId,status}` | status filtreli partner listeleri için compound **eklendi** |
 | `assignments` | `{animalId,endDate}`, `{deviceId,endDate}`, `{deviceId}` partial unique | Değişmedi (sağlam) |
 | `telemetries` | Time Series meta+time native + `{deviceId,timestamp:-1}` | Retention: `expireAfterSeconds` |
-| `alarms` | `deviceId`, `farmId`, `firmaId`, `animalId`, `{deviceId,type,status}` | Değişmedi |
+| `alarms` | `deviceId`, `farmId`, `partnerId`, `animalId`, `{deviceId,type,status}` | Değişmedi |
 | `alarmrules` | 2 partial unique | Değişmedi |
 | `refreshtokens` | `userId`, `tokenHash` unique, `expiresAt` TTL | Değişmedi |
 | `firmwareversions` | `{version,hardwareType}` **partial unique** | |
-| `gateways` | `gatewayCode` **partial unique**, `firmId` | firmId index'i **eklendi** |
-| `webhookdeliveries` | `firmaId`, `{webhookId,createdAt:-1}` | compound **eklendi** |
+| `gateways` | `gatewayCode` **partial unique**, `partnerId` | partnerId index'i **eklendi** |
+| `webhookdeliveries` | `partnerId`, `{webhookId,createdAt:-1}` | compound **eklendi** |
 | `cities` | `{countryCode,code}` unique | `autoIndex:false` — migration ile açıkça kuruluyor |
 
 **Not (soft delete + unique):** Soft delete uygulanan koleksiyonlarda tüm benzersizlik kısıtları
@@ -163,15 +163,15 @@ benzersiz değerle yeni kayıt oluşturmayı engellemez.
 - Escape hatch: `.setOptions({ withDeleted: true })` ile silinmişlere erişim (restore/denetim).
 - `softDeletePatch(deletedBy?)` yardımcısı ile delete call-site'ları `findByIdAndUpdate` set'e çevrildi.
 
-**Uygulanan:** devices, animals, farms, firmas, users, gateways, configprofiles, webhooks, firmwareversions.
+**Uygulanan:** devices, animals, farms, partners, users, gateways, configprofiles, webhooks, firmwareversions.
 **Uygulanmayan** (append-only/log/join/sistem): telemetries, alarms, auditlogs, refreshtokens,
 webhookdeliveries, firmwareupdaterecords, assignments, migrations, cities, animaltypes.
 
 ## 7. Uygulanan değişiklikler (2026-07-04 best-practice pass)
 
 1. **Ölü temizlik** — `firmwares` + `devicegroups` koleksiyonları ve `DeviceGroup` dead kodu kaldırıldı.
-2. **Eksik index'ler** — `farms.userId`, `users.{firmaId,accountType}`, `gateways.firmId`,
-   `devices.{assignedToFirmId,status}`, `webhookdeliveries.{webhookId,createdAt}` + `cities` unique garanti.
+2. **Eksik index'ler** — `farms.userId`, `users.{partnerId,accountType}`, `gateways.partnerId`,
+   `devices.{assignedToPartnerId,status}`, `webhookdeliveries.{webhookId,createdAt}` + `cities` unique garanti.
 3. **Soft delete** — plugin + partial unique index dönüşümü + delete call-site'ları (§6).
 4. **Telemetry → Time Series** — retention (2 yıl) ile; DB temizken migrate edildi.
 5. **Audit log yazma yolu** — `record()` + kritik admin aksiyonlarına wiring (§4).
@@ -182,5 +182,5 @@ Migration'lar: `20260704130000`…`20260704160000` (`registry.ts`). Hepsi idempo
 
 1. **User tablosunu bölme** — `accountType` + discriminator single-table yaygın/savunulabilir; bölmek join karmaşıklığı ekler.
 2. **`animalType`/`breed` → ObjectId FK** — kod bilinçli string-kod taksonomi kullanıyor (`GET /animals/taxonomy`); değişim büyük migration, getiri tartışmalı.
-3. **`tenantId` her koleksiyona** — tek "tenant" yok (çift sahiplik kökü); mevcut `farmId`/`firmaId` zaten scope sağlıyor, redundant `tenantId` gürültü olur.
-4. **Device ownership → polymorphic** — açık `farmId`/`assignedToFirmId` alanları okunabilir; refactor orta risk, net kazanç yok.
+3. **`tenantId` her koleksiyona** — tek "tenant" yok (çift sahiplik kökü); mevcut `farmId`/`partnerId` zaten scope sağlıyor, redundant `tenantId` gürültü olur.
+4. **Device ownership → polymorphic** — açık `farmId`/`assignedToPartnerId` alanları okunabilir; refactor orta risk, net kazanç yok.

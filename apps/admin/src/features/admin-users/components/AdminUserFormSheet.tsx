@@ -151,7 +151,7 @@ export function AdminUserFormSheet({
                       E-posta
                     </FieldLabel>
                     <FormControl>
-                      <Input type="email" placeholder="ornek@firma.com" {...field} />
+                      <Input type="email" placeholder="ornek@partner.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

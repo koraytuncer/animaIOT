@@ -2,7 +2,7 @@
  * DeviceConfigDialog
  *
  * OTA & Firmware sayfasından açılan toplu cihaz konfigürasyon diyalogu.
- * Sol panel: firma/kod/firmware filtreli cihaz listesi (çoklu seçim)
+ * Sol panel: partner/kod/firmware filtreli cihaz listesi (çoklu seçim)
  * Sağ panel: konfigürasyon formu (sadece doldurulan alanlar gönderilir)
  *
  * Prensipler:
@@ -14,8 +14,8 @@
 import { useConfigProfiles, useCreateConfigProfile } from '@/features/config-profiles/hooks/useConfigProfiles';
 import { useBulkUpdateDeviceConfig, useDevices } from '@/features/devices/hooks/useDevices';
 import { bulkDeviceConfigSchema, type BulkDeviceConfigInput } from '@/features/devices/schemas/deviceSchema';
-import type { AdminDevice, FirmaRef } from '@/features/devices/types/deviceTypes';
-import { useFirms } from '@/features/firms/hooks/useFirms';
+import type { AdminDevice, PartnerRef } from '@/features/devices/types/deviceTypes';
+import { usePartners } from '@/features/partners/hooks/usePartners';
 import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
@@ -68,24 +68,24 @@ interface DeviceConfigDialogProps {
   initialSelectedIds?: string[];
 }
 
-// ─── Yardımcı: Firma adı çözümleme ───────────────────────────────────────────
+// ─── Yardımcı: Partner adı çözümleme ───────────────────────────────────────────
 
 function resolveFirmName(device: AdminDevice): string {
-  if (!device.assignedToFirmId) return '—';
-  if (typeof device.assignedToFirmId === 'string') return device.assignedToFirmId;
-  return (device.assignedToFirmId as FirmaRef).name ?? '—';
+  if (!device.assignedToPartnerId) return '—';
+  if (typeof device.assignedToPartnerId === 'string') return device.assignedToPartnerId;
+  return (device.assignedToPartnerId as PartnerRef).name ?? '—';
 }
 
-function resolveFirmId(device: AdminDevice): string | undefined {
-  if (!device.assignedToFirmId) return undefined;
-  if (typeof device.assignedToFirmId === 'string') return device.assignedToFirmId;
-  return (device.assignedToFirmId as FirmaRef)._id;
+function resolvePartnerId(device: AdminDevice): string | undefined {
+  if (!device.assignedToPartnerId) return undefined;
+  if (typeof device.assignedToPartnerId === 'string') return device.assignedToPartnerId;
+  return (device.assignedToPartnerId as PartnerRef)._id;
 }
 
 // ─── Alt bileşen: Filtre Çubuğu ───────────────────────────────────────────────
 
 interface FilterBarProps {
-  firms: { _id: string; name: string }[];
+  partners: { _id: string; name: string }[];
   firmFilter: string;
   codeFilter: string;
   firmwareFilter: string;
@@ -95,7 +95,7 @@ interface FilterBarProps {
 }
 
 function FilterBar({
-  firms,
+  partners,
   firmFilter,
   codeFilter,
   firmwareFilter,
@@ -110,15 +110,15 @@ function FilterBar({
         Filtreler
       </div>
       <div className="grid grid-cols-3 gap-2">
-        {/* Firma filtresi */}
+        {/* Partner filtresi */}
         <Select value={firmFilter} onValueChange={onFirmChange}>
           <SelectTrigger>
-            <SelectValue placeholder="Firma" />
+            <SelectValue placeholder="Partner" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tüm Firmalar</SelectItem>
+            <SelectItem value="all">Tüm Partnerlar</SelectItem>
             <SelectItem value="unassigned">Atanmamış</SelectItem>
-            {firms.map((f) => (
+            {partners.map((f) => (
               <SelectItem key={f._id} value={f._id}>
                 {f.name}
               </SelectItem>
@@ -348,7 +348,7 @@ function ConfigPanel({ form, disabled }: ConfigPanelProps) {
             <FormLabel>Hedef Endpoint</FormLabel>
             <FormControl>
               <Input
-                placeholder="https://api.firma.com/telemetry"
+                placeholder="https://api.partner.com/telemetry"
                 {...field}
                 value={field.value ?? ''}
                 disabled={disabled}
@@ -465,7 +465,7 @@ function ConfigPanel({ form, disabled }: ConfigPanelProps) {
 
 export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: DeviceConfigDialogProps) {
   const { data: allDevices = [] } = useDevices();
-  const { data: firms = [] } = useFirms();
+  const { data: partners = [] } = usePartners();
   const { data: profiles = [] } = useConfigProfiles();
   const createProfile = useCreateConfigProfile();
   const bulkUpdate = useBulkUpdateDeviceConfig();
@@ -531,9 +531,9 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
   // ── Filtreleme ──
   const filteredDevices = useMemo<AdminDevice[]>(() => {
     const list = allDevices.filter((d) => {
-      if (firmFilter === 'unassigned' && d.assignedToFirmId) return false;
+      if (firmFilter === 'unassigned' && d.assignedToPartnerId) return false;
       if (firmFilter !== 'all' && firmFilter !== 'unassigned') {
-        if (resolveFirmId(d) !== firmFilter) return false;
+        if (resolvePartnerId(d) !== firmFilter) return false;
       }
       if (codeFilter && !d.deviceCode.toLowerCase().includes(codeFilter.toLowerCase()))
         return false;
@@ -684,7 +684,7 @@ export function DeviceConfigDialog({ open, onOpenChange, initialSelectedIds }: D
               {/* ── Sol Panel: Cihaz Seçimi ── */}
               <div className="w-[65%] flex flex-col gap-3 p-5 overflow-hidden">
                 <FilterBar
-                  firms={firms}
+                  partners={partners}
                   firmFilter={firmFilter}
                   codeFilter={codeFilter}
                   firmwareFilter={firmwareFilter}

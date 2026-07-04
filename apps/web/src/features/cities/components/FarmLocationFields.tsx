@@ -25,7 +25,7 @@ interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
   control: Control<T>;
   watch: UseFormWatch<T>;
   setValue: UseFormSetValue<T>;
-  isFirma?: boolean;
+  isPartner?: boolean;
   /** Dikey boşluk sınıfı — dialoglarda sıkı, sayfalarda geniş kullanım için */
   className?: string;
   /** İl/ilçe grid'inin gap sınıfı */
@@ -36,7 +36,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   control,
   watch,
   setValue,
-  isFirma = false,
+  isPartner = false,
   className,
   gridClassName,
 }: FarmLocationFieldsProps<T>) {
@@ -45,7 +45,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   const cityId = watch('cityId' as FieldPath<T>) as string | undefined;
   const districtId = watch('districtId' as FieldPath<T>) as string | undefined;
 
-  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities(countryCode, isFirma);
+  const { data: cityTaxonomy, isLoading: citiesLoading } = useCities(countryCode, isPartner);
 
   const taxonomy = cityTaxonomy;
   const districts = taxonomy ? getDistrictsFromTaxonomy(taxonomy, cityId) : [];

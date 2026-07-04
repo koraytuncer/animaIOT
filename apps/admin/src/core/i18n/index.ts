@@ -23,7 +23,7 @@ const resources = {
         detail: 'Detay sayfasını aç',
         edit: 'Kaydı düzenle',
         delete: 'Kaydı sil',
-        assign: 'Firmaya cihaz ata',
+        assign: 'Partnerya cihaz ata',
         unassign: 'Cihaz atamasını kaldır',
       },
     },

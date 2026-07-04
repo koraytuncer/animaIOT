@@ -58,7 +58,7 @@ async function route(
         batch: body.batch,
         count: body.count !== undefined ? Number(body.count) : undefined,
         hw: body.hw,
-        firmId: body.firmId,
+        partnerId: body.partnerId,
       },
       undefined,
       token,

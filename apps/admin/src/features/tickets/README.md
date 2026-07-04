@@ -2,14 +2,14 @@
 
 ## Amaç
 
-Firmalardan gelen **destek taleplerini** listeleme ve yanıtlama (admin tarafı).
+Partnerlardan gelen **destek taleplerini** listeleme ve yanıtlama (admin tarafı).
 
 ## Bağlı Modüller
 
 | Modül | İlişki |
 |-------|--------|
-| [Firms](../firms/README.md) | Talep `firmaId` ile ilişkili |
-| [API Tickets](../../../../api/src/modules/tickets/README.md) | Firma oluşturur; admin günceller |
+| [Partners](../partners/README.md) | Talep `partnerId` ile ilişkili |
+| [API Tickets](../../../../api/src/modules/tickets/README.md) | Partner oluşturur; admin günceller |
 | [API Tickets](../../../../api/src/modules/tickets/README.md) | `/admin/tickets` |
 
 ## Route'lar
@@ -37,7 +37,7 @@ tickets/
 
 ```mermaid
 flowchart LR
-  F[Firma POST /firms/tickets] --> L[TicketsContainer]
+  F[Partner POST /partners/tickets] --> L[TicketsContainer]
   L --> D[TicketDetailContainer]
   D --> U[PUT status + adminResponse]
 ```
@@ -58,5 +58,5 @@ flowchart LR
 
 ## İş Kuralları
 
-- Liste tüm firmaların taleplerini içerir.
+- Liste tüm partnerların taleplerini içerir.
 - Durum geçişleri backend enum'una uygun (`open`, `in_progress`, `resolved`, `closed`).

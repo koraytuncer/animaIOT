@@ -1,7 +1,7 @@
 # AnimaIOT - Claude Code Kurallar
 
 ## Proje Yapisi
-- Monorepo: `apps/api` (NestJS), `apps/web` (ciftci/firma UI), `apps/admin` (yonetim paneli)
+- Monorepo: `apps/api` (NestJS), `apps/web` (ciftci/partner UI), `apps/admin` (yonetim paneli)
 - Paylasimli paketler: `@repo/types`, `@repo/ui`
 - Frontend: React 19 + Vite + TypeScript
 - State: Zustand, React Query (TanStack Query)

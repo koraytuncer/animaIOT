@@ -23,7 +23,7 @@ import { OtaModule } from './modules/ota/ota.module';
 import { DeviceGatewayModule } from './modules/device-gateway/device-gateway.module';
 import { CitiesModule } from './modules/cities/cities.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
-import { FirmsModule } from './modules/firms/firms.module';
+import { PartnersModule } from './modules/partners/partners.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
 import { FirmwareModule } from './modules/firmware/firmware.module';
 import { ConfigProfilesModule } from './modules/config-profiles/config-profiles.module';
@@ -95,7 +95,7 @@ import { ensureReplicaSet } from './common/database/ensure-replica-set';
     OtaModule,
     DeviceGatewayModule,
     DashboardModule,
-    FirmsModule,
+    PartnersModule,
     TicketsModule,
     FirmwareModule,
     ConfigProfilesModule,
