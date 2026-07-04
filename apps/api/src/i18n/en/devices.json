@@ -8,7 +8,7 @@
   "error": {
     "notFound": "Device not found",
     "hasActiveAssignment": "Cannot delete device with active assignment; remove the assignment first",
-    "notAssignedToFirm": "Device is not assigned to a company",
+    "notAssignedToPartner": "Device is not assigned to a company",
     "configProfileNotFound": "Profile not found",
     "invalidCredentials": "Invalid device credentials"
   }

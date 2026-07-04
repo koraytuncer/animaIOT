@@ -6,24 +6,24 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { FirmaStatus } from '@repo/types';
-import { Firma, FirmaDocument } from '../../modules/firms/firma.schema';
+import { PartnerStatus } from '@repo/types';
+import { Partner, PartnerDocument } from '../../modules/partners/partner.schema';
 import { MESSAGES } from '../messages';
 
-/** ApiKeyGuard tarafindan dogrulanmis firma bilgisi — req.firma icin. */
+/** ApiKeyGuard tarafindan dogrulanmis partner bilgisi — req.partner icin. */
 export interface ApiKeyRequest {
-  firma: { id: string };
+  partner: { id: string };
 }
 
 /**
- * Firma entegrasyon API'si (pull) icin apiKey ile kimlik dogrulama.
- * `x-api-key` header'ini okur, firmayi bulur ve req.firma'ya iliştirir.
- * JWT yerine kullanilir — firmanin surü yönetim yazilimi bu key ile veri çeker.
+ * Partner entegrasyon API'si (pull) icin apiKey ile kimlik dogrulama.
+ * `x-api-key` header'ini okur, partneri bulur ve req.partner'a iliştirir.
+ * JWT yerine kullanilir — partnerin surü yönetim yazilimi bu key ile veri çeker.
  */
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
   constructor(
-    @InjectModel(Firma.name) private readonly firmaModel: Model<FirmaDocument>,
+    @InjectModel(Partner.name) private readonly partnerModel: Model<PartnerDocument>,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -31,15 +31,15 @@ export class ApiKeyGuard implements CanActivate {
     const apiKey = req.headers['x-api-key'];
 
     if (!apiKey) {
-      throw new UnauthorizedException(MESSAGES.firms.error.invalidApiKey);
+      throw new UnauthorizedException(MESSAGES.partners.error.invalidApiKey);
     }
 
-    const firma = await this.firmaModel.findOne({ apiKey });
-    if (!firma || firma.status !== FirmaStatus.Active) {
-      throw new UnauthorizedException(MESSAGES.firms.error.invalidApiKey);
+    const partner = await this.partnerModel.findOne({ apiKey });
+    if (!partner || partner.status !== PartnerStatus.Active) {
+      throw new UnauthorizedException(MESSAGES.partners.error.invalidApiKey);
     }
 
-    req.firma = { id: firma._id.toString() };
+    req.partner = { id: partner._id.toString() };
     return true;
   }
 }

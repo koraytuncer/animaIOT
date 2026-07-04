@@ -7,24 +7,24 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model, Types } from 'mongoose';
 import { randomBytes } from 'crypto';
 import * as bcrypt from 'bcrypt';
-import { AccountType, FirmaStatus } from '@repo/types';
-import { Firma, FirmaDocument } from '../firma.schema';
+import { AccountType, PartnerStatus } from '@repo/types';
+import { Partner, PartnerDocument } from '../partner.schema';
 import { User, UserDocument } from '../../auth/user.schema';
 import { Device, DeviceDocument } from '../../devices/device.schema';
 import {
-  CreateFirmDto,
-  UpdateFirmDto,
-  UpdateFirmInfoDto,
+  CreatePartnerDto,
+  UpdatePartnerDto,
+  UpdatePartnerInfoDto,
   AssignDevicesDto,
-} from '../dto/admin-firms.dto';
+} from '../dto/admin-partners.dto';
 import { MESSAGES } from '../../../common/messages';
 import { runInTransaction } from '../../../common/database/transaction.helper';
 import { CitiesService } from '../../cities/cities.service';
 
 @Injectable()
-export class AdminFirmsService {
+export class AdminPartnersService {
   constructor(
-    @InjectModel(Firma.name) private firmaModel: Model<FirmaDocument>,
+    @InjectModel(Partner.name) private partnerModel: Model<PartnerDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     @InjectConnection() private connection: Connection,
@@ -32,14 +32,14 @@ export class AdminFirmsService {
   ) {}
 
   /**
-   * Admin firma oluşturur: Firma(Active) + bağlı company User aynı transaction'da.
-   * apiKey/webhookSecret sistem üretir, firma giriş yapınca onboarding'i tamamlar.
+   * Admin partner oluşturur: Partner(Active) + bağlı company User aynı transaction'da.
+   * apiKey/webhookSecret sistem üretir, partner giriş yapınca onboarding'i tamamlar.
    */
-  async createFirm(dto: CreateFirmDto) {
+  async createPartner(dto: CreatePartnerDto) {
     const email = dto.email.toLowerCase();
-    const existingFirma = await this.firmaModel.findOne({ email });
+    const existingPartner = await this.partnerModel.findOne({ email });
     const existingUser = await this.userModel.findOne({ email });
-    if (existingFirma || existingUser) {
+    if (existingPartner || existingUser) {
       throw new ConflictException(MESSAGES.auth.error.emailInUse);
     }
 
@@ -47,7 +47,7 @@ export class AdminFirmsService {
     const contactName = `${dto.contactFirstName} ${dto.contactLastName}`.trim();
 
     return runInTransaction(this.connection, async (session) => {
-      const [firma] = await this.firmaModel.create(
+      const [partner] = await this.partnerModel.create(
         [
           {
             name: dto.name,
@@ -56,7 +56,7 @@ export class AdminFirmsService {
             contactName,
             apiKey: `ak_${randomBytes(24).toString('hex')}`,
             webhookSecret: `whsec_${randomBytes(24).toString('hex')}`,
-            status: FirmaStatus.Active,
+            status: PartnerStatus.Active,
           },
         ],
         { session },
@@ -71,79 +71,79 @@ export class AdminFirmsService {
             phone: dto.phone,
             passwordHash,
             accountType: AccountType.Company,
-            firmaId: firma._id,
+            partnerId: partner._id,
           },
         ],
         { session },
       );
 
-      return firma.toObject();
+      return partner.toObject();
     });
   }
 
-  async listFirms() {
-    const firmas = await this.firmaModel.find().sort({ createdAt: -1 });
+  async listPartners() {
+    const partners = await this.partnerModel.find().sort({ createdAt: -1 });
     return Promise.all(
-      firmas.map(async (f) => ({
-        ...f.toObject(),
+      partners.map(async (p) => ({
+        ...p.toObject(),
         locationLabel: await this.citiesService.resolveLocationLabel(
-          f.cityId?.toString(),
-          f.districtId?.toString(),
+          p.cityId?.toString(),
+          p.districtId?.toString(),
         ),
         deviceCount: await this.deviceModel.countDocuments({
-          assignedToFirmId: f._id,
+          assignedToPartnerId: p._id,
         }),
       })),
     );
   }
 
-  async getFirm(id: string) {
-    const firma = await this.firmaModel.findById(id);
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+  async getPartner(id: string) {
+    const partner = await this.partnerModel.findById(id);
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
     const devices = await this.deviceModel
-      .find({ assignedToFirmId: firma._id })
+      .find({ assignedToPartnerId: partner._id })
       .sort({ createdAt: -1 });
     const locationLabel = await this.citiesService.resolveLocationLabel(
-      firma.cityId?.toString(),
-      firma.districtId?.toString(),
+      partner.cityId?.toString(),
+      partner.districtId?.toString(),
     );
-    return { firma: { ...firma.toObject(), locationLabel }, devices };
+    return { partner: { ...partner.toObject(), locationLabel }, devices };
   }
 
-  async approveFirm(id: string) {
-    const firma = await this.firmaModel.findByIdAndUpdate(
+  async approvePartner(id: string) {
+    const partner = await this.partnerModel.findByIdAndUpdate(
       id,
-      { status: FirmaStatus.Active },
+      { status: PartnerStatus.Active },
       { returnDocument: 'after' },
     );
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
-    return firma;
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+    return partner;
   }
 
-  async updateFirm(id: string, dto: UpdateFirmDto) {
-    const firma = await this.firmaModel.findByIdAndUpdate(id, dto, {
+  async updatePartner(id: string, dto: UpdatePartnerDto) {
+    const partner = await this.partnerModel.findByIdAndUpdate(id, dto, {
       returnDocument: 'after',
     });
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
-    return firma;
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+    return partner;
   }
 
-  /** Firma temel bilgilerini + bağlı company kullanıcıyı aynı transaction'da günceller. */
-  async updateFirmInfo(id: string, dto: UpdateFirmInfoDto) {
-    const firma = await this.firmaModel.findById(id);
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+  /** Partner temel bilgilerini + bağlı company kullanıcıyı aynı transaction'da günceller. */
+  async updatePartnerInfo(id: string, dto: UpdatePartnerInfoDto) {
+    const partner = await this.partnerModel.findById(id);
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
 
     const newEmail = dto.email?.toLowerCase();
-    if (newEmail && newEmail !== firma.email) {
-      const clashFirma = await this.firmaModel.findOne({
+    if (newEmail && newEmail !== partner.email) {
+      const clashPartner = await this.partnerModel.findOne({
         email: newEmail,
-        _id: { $ne: firma._id },
+        _id: { $ne: partner._id },
       });
       const clashUser = await this.userModel.findOne({
         email: newEmail,
-        firmaId: { $ne: firma._id },
+        partnerId: { $ne: partner._id },
       });
-      if (clashFirma || clashUser) {
+      if (clashPartner || clashUser) {
         throw new ConflictException(MESSAGES.auth.error.emailInUse);
       }
     }
@@ -154,15 +154,15 @@ export class AdminFirmsService {
         : undefined;
 
     return runInTransaction(this.connection, async (session) => {
-      const firmaUpdate: Record<string, unknown> = {};
-      if (dto.name !== undefined) firmaUpdate.name = dto.name;
-      if (dto.phone !== undefined) firmaUpdate.phone = dto.phone;
-      if (newEmail !== undefined) firmaUpdate.email = newEmail;
-      if (contactName !== undefined) firmaUpdate.contactName = contactName;
+      const partnerUpdate: Record<string, unknown> = {};
+      if (dto.name !== undefined) partnerUpdate.name = dto.name;
+      if (dto.phone !== undefined) partnerUpdate.phone = dto.phone;
+      if (newEmail !== undefined) partnerUpdate.email = newEmail;
+      if (contactName !== undefined) partnerUpdate.contactName = contactName;
 
-      const updatedFirma = await this.firmaModel.findByIdAndUpdate<FirmaDocument>(
+      const updatedPartner = await this.partnerModel.findByIdAndUpdate<PartnerDocument>(
         id,
-        firmaUpdate,
+        partnerUpdate,
         { returnDocument: 'after', session },
       );
 
@@ -174,18 +174,18 @@ export class AdminFirmsService {
 
       if (Object.keys(userUpdate).length > 0) {
         await this.userModel.updateOne(
-          { firmaId: firma._id, accountType: AccountType.Company },
+          { partnerId: partner._id, accountType: AccountType.Company },
           userUpdate,
           { session },
         );
       }
 
-      return updatedFirma;
+      return updatedPartner;
     });
   }
 
   async regenerateApiKey(id: string) {
-    const firma = await this.firmaModel.findByIdAndUpdate(
+    const partner = await this.partnerModel.findByIdAndUpdate(
       id,
       {
         apiKey: `ak_${randomBytes(24).toString('hex')}`,
@@ -193,17 +193,17 @@ export class AdminFirmsService {
       },
       { returnDocument: 'after' },
     );
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
-    return { apiKey: firma.apiKey, webhookSecret: firma.webhookSecret };
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+    return { apiKey: partner.apiKey, webhookSecret: partner.webhookSecret };
   }
 
-  async assignDevices(firmaId: string, dto: AssignDevicesDto) {
-    const firma = await this.firmaModel.findById(firmaId);
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
+  async assignDevices(partnerId: string, dto: AssignDevicesDto) {
+    const partner = await this.partnerModel.findById(partnerId);
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
     await this.deviceModel.updateMany(
       { _id: { $in: dto.deviceIds.map((d) => new Types.ObjectId(d)) } },
       {
-        $set: { assignedToFirmId: firma._id },
+        $set: { assignedToPartnerId: partner._id },
         $unset: { unassignReason: '', unassignedAt: '' },
       },
     );

@@ -5,20 +5,20 @@ import { CitiesModule } from '../cities/cities.module';
 import { TelemetryModule } from '../telemetry/telemetry.module';
 import { AlarmsModule } from '../alarms/alarms.module';
 import { AuditLogsModule } from '../audit-logs/audit-logs.module';
-import { Firma, FirmaSchema } from './firma.schema';
+import { Partner, PartnerSchema } from './partner.schema';
 import { User, UserSchema } from '../auth/user.schema';
 import { Device, DeviceSchema } from '../devices/device.schema';
-import { FirmsService } from './firms.service';
-import { AdminFirmsService } from './services/admin-firms.service';
-import { FirmsController } from './firms.controller';
-import { AdminFirmsController } from './controllers/admin-firms.controller';
-import { FirmaIntegrationController } from './controllers/firma-integration.controller';
+import { PartnersService } from './partners.service';
+import { AdminPartnersService } from './services/admin-partners.service';
+import { PartnersController } from './partners.controller';
+import { AdminPartnersController } from './controllers/admin-partners.controller';
+import { PartnerIntegrationController } from './controllers/partner-integration.controller';
 import { ApiKeyGuard } from '../../common/guards/api-key.guard';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
-      { name: Firma.name, schema: FirmaSchema },
+      { name: Partner.name, schema: PartnerSchema },
       { name: User.name, schema: UserSchema },
       { name: Device.name, schema: DeviceSchema },
     ]),
@@ -28,8 +28,8 @@ import { ApiKeyGuard } from '../../common/guards/api-key.guard';
     AlarmsModule,
     AuditLogsModule,
   ],
-  controllers: [FirmsController, AdminFirmsController, FirmaIntegrationController],
-  providers: [FirmsService, AdminFirmsService, ApiKeyGuard],
-  exports: [FirmsService, AdminFirmsService],
+  controllers: [PartnersController, AdminPartnersController, PartnerIntegrationController],
+  providers: [PartnersService, AdminPartnersService, ApiKeyGuard],
+  exports: [PartnersService, AdminPartnersService],
 })
-export class FirmsModule {}
+export class PartnersModule {}

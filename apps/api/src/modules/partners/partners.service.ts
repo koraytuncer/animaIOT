@@ -8,20 +8,20 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { AccountType, FirmaStatus } from '@repo/types';
-import { Firma, FirmaDocument } from './firma.schema';
+import { AccountType, PartnerStatus } from '@repo/types';
+import { Partner, PartnerDocument } from './partner.schema';
 import { User, UserDocument } from '../auth/user.schema';
 import { Device, DeviceDocument } from '../devices/device.schema';
-import { FirmaLoginDto, UpdateFirmaSettingsDto } from './firms.dto';
+import { PartnerLoginDto, UpdatePartnerSettingsDto } from './partners.dto';
 import { MESSAGES } from '../../common/messages';
 import { RefreshTokenService } from '../auth/refresh-token.service';
 import { CitiesService } from '../cities/cities.service';
 import { TelemetryService } from '../telemetry/telemetry.service';
 
 @Injectable()
-export class FirmsService {
+export class PartnersService {
   constructor(
-    @InjectModel(Firma.name) private firmaModel: Model<FirmaDocument>,
+    @InjectModel(Partner.name) private partnerModel: Model<PartnerDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     private refreshTokenService: RefreshTokenService,
@@ -29,11 +29,11 @@ export class FirmsService {
     private telemetryService: TelemetryService,
   ) {}
 
-  /** Firma girişi: company kullanıcı + firma.status===active kontrolü. */
-  async login(dto: FirmaLoginDto) {
+  /** Partner girişi: company kullanıcı + partner.status===active kontrolü. */
+  async login(dto: PartnerLoginDto) {
     const email = dto.email.toLowerCase();
     const user = await this.userModel.findOne({ email });
-    if (!user || user.accountType !== AccountType.Company || !user.firmaId) {
+    if (!user || user.accountType !== AccountType.Company || !user.partnerId) {
       throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
     }
 
@@ -42,26 +42,26 @@ export class FirmsService {
       throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
     }
 
-    const firma = await this.firmaModel.findById(user.firmaId);
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
-    if (firma.status === FirmaStatus.Pending) {
-      throw new ForbiddenException(MESSAGES.firms.error.pendingApproval);
+    const partner = await this.partnerModel.findById(user.partnerId);
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+    if (partner.status === PartnerStatus.Pending) {
+      throw new ForbiddenException(MESSAGES.partners.error.pendingApproval);
     }
-    if (firma.status === FirmaStatus.Suspended) {
-      throw new ForbiddenException(MESSAGES.firms.error.suspended);
+    if (partner.status === PartnerStatus.Suspended) {
+      throw new ForbiddenException(MESSAGES.partners.error.suspended);
     }
 
     const tokens = await this.refreshTokenService.issueTokenPair(user);
-    return { ...tokens, firma: this.toProfile(firma) };
+    return { ...tokens, partner: this.toProfile(partner) };
   }
 
-  async getMe(firmaId: string) {
-    const firma = await this.firmaModel.findById(firmaId);
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
-    return this.toProfile(firma);
+  async getMe(partnerId: string) {
+    const partner = await this.partnerModel.findById(partnerId);
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+    return this.toProfile(partner);
   }
 
-  async updateSettings(firmaId: string, dto: UpdateFirmaSettingsDto) {
+  async updateSettings(partnerId: string, dto: UpdatePartnerSettingsDto) {
     // cityId geldiğinde lokasyonu doğrula ve countryCode'u şehir üzerinden çöz
     const update: Record<string, unknown> = { ...dto };
     if (dto.cityId !== undefined) {
@@ -71,11 +71,11 @@ export class FirmsService {
       update.districtId = dto.districtId ?? undefined;
     }
 
-    const firma = await this.firmaModel.findByIdAndUpdate(firmaId, update, {
+    const partner = await this.partnerModel.findByIdAndUpdate(partnerId, update, {
       returnDocument: 'after',
     });
-    if (!firma) throw new NotFoundException(MESSAGES.firms.error.notFound);
-    return this.toProfile(firma);
+    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+    return this.toProfile(partner);
   }
 
   /** Lokasyon doğrulama — farms ile aynı (CitiesService düz Error fırlatır, BadRequest'e çevrilir). */
@@ -102,18 +102,18 @@ export class FirmsService {
     return countryCode;
   }
 
-  /** Firmaya atanmış cihazlar (read-only liste). */
-  async getDevices(firmaId: string) {
+  /** Partnere atanmış cihazlar (read-only liste). */
+  async getDevices(partnerId: string) {
     return this.deviceModel
-      .find({ assignedToFirmId: new Types.ObjectId(firmaId) })
+      .find({ assignedToPartnerId: new Types.ObjectId(partnerId) })
       .sort({ createdAt: -1 });
   }
 
-  /** Cihaz detayı + gerçek telemetri (firma sahipliği doğrulanır, hayvan atamasından bağımsız). */
-  async getDeviceDetail(firmaId: string, deviceId: string) {
+  /** Cihaz detayı + gerçek telemetri (partner sahipliği doğrulanır, hayvan atamasından bağımsız). */
+  async getDeviceDetail(partnerId: string, deviceId: string) {
     const device = await this.deviceModel.findOne({
       _id: deviceId,
-      assignedToFirmId: new Types.ObjectId(firmaId),
+      assignedToPartnerId: new Types.ObjectId(partnerId),
     });
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
 
@@ -153,32 +153,32 @@ export class FirmsService {
     };
   }
 
-  private toDeviceTelemetryPoint(doc: Parameters<FirmsService['toDeviceTelemetry']>[0]) {
+  private toDeviceTelemetryPoint(doc: Parameters<PartnersService['toDeviceTelemetry']>[0]) {
     return { date: doc.timestamp.toISOString(), ...this.toDeviceTelemetry(doc) };
   }
 
-  /** Firma profili — apiKey/secret firma kendi entegrasyonu için görür. */
-  private toProfile(firma: FirmaDocument) {
+  /** Partner profili — apiKey/secret partner kendi entegrasyonu için görür. */
+  private toProfile(partner: PartnerDocument) {
     return {
-      id: firma._id,
-      name: firma.name,
-      email: firma.email,
-      phone: firma.phone,
-      taxNumber: firma.taxNumber,
-      taxOffice: firma.taxOffice,
-      billingAddress: firma.billingAddress,
-      contactName: firma.contactName,
-      country: firma.country,
-      countryCode: firma.countryCode,
-      cityId: firma.cityId,
-      districtId: firma.districtId,
-      city: firma.city,
-      website: firma.website,
-      logoUrl: firma.logoUrl,
-      apiKey: firma.apiKey,
-      webhookUrl: firma.webhookUrl,
-      webhookSecret: firma.webhookSecret,
-      status: firma.status,
+      id: partner._id,
+      name: partner.name,
+      email: partner.email,
+      phone: partner.phone,
+      taxNumber: partner.taxNumber,
+      taxOffice: partner.taxOffice,
+      billingAddress: partner.billingAddress,
+      contactName: partner.contactName,
+      country: partner.country,
+      countryCode: partner.countryCode,
+      cityId: partner.cityId,
+      districtId: partner.districtId,
+      city: partner.city,
+      website: partner.website,
+      logoUrl: partner.logoUrl,
+      apiKey: partner.apiKey,
+      webhookUrl: partner.webhookUrl,
+      webhookSecret: partner.webhookSecret,
+      status: partner.status,
     };
   }
 }

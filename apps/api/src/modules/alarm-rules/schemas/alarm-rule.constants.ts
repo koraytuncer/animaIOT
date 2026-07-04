@@ -4,7 +4,7 @@ export type AlarmRuleScope = (typeof ALARM_RULE_SCOPE_VALUES)[number];
 
 export const AlarmRuleScopes = {
   System: 'system',
-  Firma: 'firma',
+  Partner: 'firma',
   Farm: 'farm',
   Device: 'device',
 } as const satisfies Record<string, AlarmRuleScope>;

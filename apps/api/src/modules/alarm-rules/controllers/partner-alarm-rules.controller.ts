@@ -7,31 +7,31 @@ import { ResponseMessage } from '../../../common/decorators/response-message.dec
 import { MESSAGES } from '../../../common/messages';
 import type { AuthenticatedRequest } from '../../../common/types/auth.types';
 import { AlarmRulesService } from '../services/alarm-rules.service';
-import { UpdateFirmaAlarmRuleDto } from '../dto/alarm-rules.dto';
+import { UpdatePartnerAlarmRuleDto } from '../dto/alarm-rules.dto';
 
-@Controller('firms/alarm-rules')
+@Controller('partners/alarm-rules')
 @UseGuards(JwtAuthGuard)
 @Roles(AccountType.Company)
-export class FirmAlarmRulesController {
+export class PartnerAlarmRulesController {
   constructor(private readonly alarmRulesService: AlarmRulesService) {}
 
   @Get()
   getRule(@Request() req: AuthenticatedRequest) {
-    return this.alarmRulesService.getFirmaRule(new Types.ObjectId(req.user.firmaId!));
+    return this.alarmRulesService.getPartnerRule(new Types.ObjectId(req.user.partnerId!));
   }
 
   @Put()
-  @ResponseMessage(MESSAGES.firms.success.alarmRulesUpdated)
-  updateRule(@Request() req: AuthenticatedRequest, @Body() dto: UpdateFirmaAlarmRuleDto) {
-    return this.alarmRulesService.updateFirmaRule(
-      new Types.ObjectId(req.user.firmaId!),
+  @ResponseMessage(MESSAGES.partners.success.alarmRulesUpdated)
+  updateRule(@Request() req: AuthenticatedRequest, @Body() dto: UpdatePartnerAlarmRuleDto) {
+    return this.alarmRulesService.updatePartnerRule(
+      new Types.ObjectId(req.user.partnerId!),
       dto,
     );
   }
 
   @Delete()
-  @ResponseMessage(MESSAGES.firms.success.alarmRulesReset)
+  @ResponseMessage(MESSAGES.partners.success.alarmRulesReset)
   resetRule(@Request() req: AuthenticatedRequest) {
-    return this.alarmRulesService.resetFirmaRule(new Types.ObjectId(req.user.firmaId!));
+    return this.alarmRulesService.resetPartnerRule(new Types.ObjectId(req.user.partnerId!));
   }
 }

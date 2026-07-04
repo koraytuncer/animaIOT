@@ -57,9 +57,9 @@ export class DeviceStatusMonitorService implements OnModuleInit, OnModuleDestroy
       await device.save();
       this.logger.log(`Cihaz ${device.deviceCode} offline'a cekildi`);
 
-      if (device.assignedToFirmId) {
+      if (device.assignedToPartnerId) {
         this.webhookDispatcher
-          .dispatchToFirma(device.assignedToFirmId, 'device.offline', {
+          .dispatchToPartner(device.assignedToPartnerId, 'device.offline', {
             deviceCode: device.deviceCode,
             status: DeviceStatus.Offline,
             lastSeenAt: device.lastSeenAt,

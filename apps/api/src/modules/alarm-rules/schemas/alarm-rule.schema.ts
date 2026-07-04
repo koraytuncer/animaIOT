@@ -14,7 +14,7 @@ export class AlarmRule {
   @Prop({ type: String, enum: ALARM_RULE_SCOPE_VALUES, required: true })
   scope: AlarmRuleScope;
 
-  /** firma, farm veya device scope icin hedef kayit */
+  /** partner, farm veya device scope icin hedef kayit */
   @Prop({ type: Types.ObjectId })
   entityId?: Types.ObjectId;
 

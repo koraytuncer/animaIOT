@@ -17,14 +17,14 @@ export const AccountType = {
 export type AccountType = (typeof AccountType)[keyof typeof AccountType];
 export const ACCOUNT_TYPE_VALUES = Object.values(AccountType);
 
-// Firma onay/durum
-export const FirmaStatus = {
+// Partner onay/durum
+export const PartnerStatus = {
   Pending: 'pending',
   Active: 'active',
   Suspended: 'suspended',
 } as const;
-export type FirmaStatus = (typeof FirmaStatus)[keyof typeof FirmaStatus];
-export const FIRMA_STATUS_VALUES = Object.values(FirmaStatus);
+export type PartnerStatus = (typeof PartnerStatus)[keyof typeof PartnerStatus];
+export const PARTNER_STATUS_VALUES = Object.values(PartnerStatus);
 
 // Cihaz canli durumu
 export const DeviceStatus = {

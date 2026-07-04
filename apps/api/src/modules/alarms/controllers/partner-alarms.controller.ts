@@ -5,14 +5,14 @@ import { Roles } from '../../../common/decorators/roles.decorator';
 import { AlarmsService } from '../services/alarms.service';
 import type { AuthenticatedRequest } from '../../../common/types/auth.types';
 
-@Controller('firms/alarms')
+@Controller('partners/alarms')
 @UseGuards(JwtAuthGuard)
 @Roles(AccountType.Company)
-export class FirmAlarmsController {
+export class PartnerAlarmsController {
   constructor(private readonly alarmsService: AlarmsService) {}
 
   @Get()
   async getAlarms(@Request() req: AuthenticatedRequest) {
-    return this.alarmsService.findForFirm(req.user.firmaId!);
+    return this.alarmsService.findForPartner(req.user.partnerId!);
   }
 }

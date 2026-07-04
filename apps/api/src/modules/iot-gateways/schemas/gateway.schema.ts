@@ -34,15 +34,15 @@ export class Gateway {
   @Prop()
   lastSeenAt?: Date;
 
-  @Prop({ type: Types.ObjectId, ref: 'Firma' })
-  firmId?: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Partner' })
+  partnerId?: Types.ObjectId;
 }
 
 export const GatewaySchema = SchemaFactory.createForClass(Gateway);
 GatewaySchema.plugin(softDeletePlugin);
 
-// Firma bazli gateway listeleme
-GatewaySchema.index({ firmId: 1 });
+// Partner bazli gateway listeleme
+GatewaySchema.index({ partnerId: 1 });
 
 // gatewayCode benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
 GatewaySchema.index(

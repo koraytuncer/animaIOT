@@ -1,8 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import {
-  FirmaStatus,
-  FIRMA_STATUS_VALUES,
+  PartnerStatus,
+  PARTNER_STATUS_VALUES,
   DeviceProtocol,
   DeviceTargetType,
   FirmwareMode,
@@ -13,10 +13,10 @@ import {
   type SoftDeleteFields,
 } from '../../common/database/soft-delete.plugin';
 
-export type FirmaDocument = Firma & SoftDeleteFields & Document;
+export type PartnerDocument = Partner & SoftDeleteFields & Document;
 
-/** Firmaya atanan cihazlar için varsayılan config şablonu (admin yönetir). */
-export interface FirmaDeviceDefaults {
+/** Partnere atanan cihazlar için varsayılan config şablonu (admin yönetir). */
+export interface PartnerDeviceDefaults {
   protocol?: DeviceProtocol;
   targetType?: DeviceTargetType;
   targetEndpoint?: string;
@@ -28,7 +28,7 @@ export interface FirmaDeviceDefaults {
 }
 
 @Schema({ timestamps: true })
-export class Firma {
+export class Partner {
   // --- Kayıt (zorunlu) ---
   @Prop({ required: true })
   name: string;
@@ -86,19 +86,19 @@ export class Firma {
   webhookSecret: string;
 
   // --- Durum / onay ---
-  @Prop({ type: String, enum: FIRMA_STATUS_VALUES, default: FirmaStatus.Pending })
-  status: FirmaStatus;
+  @Prop({ type: String, enum: PARTNER_STATUS_VALUES, default: PartnerStatus.Pending })
+  status: PartnerStatus;
 
   // --- Cihaz config şablonu (admin) ---
   @Prop({ type: Object })
-  deviceDefaults?: FirmaDeviceDefaults;
+  deviceDefaults?: PartnerDeviceDefaults;
 }
 
-export const FirmaSchema = SchemaFactory.createForClass(Firma);
-FirmaSchema.plugin(softDeletePlugin);
+export const PartnerSchema = SchemaFactory.createForClass(Partner);
+PartnerSchema.plugin(softDeletePlugin);
 
 // email benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
-FirmaSchema.index(
+PartnerSchema.index(
   { email: 1 },
   { unique: true, partialFilterExpression: { deletedAt: null }, name: 'email_active_unique' },
 );

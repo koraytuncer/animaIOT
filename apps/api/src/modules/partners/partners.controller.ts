@@ -9,8 +9,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AccountType } from '@repo/types';
-import { FirmsService } from './firms.service';
-import { FirmaLoginDto, UpdateFirmaSettingsDto } from './firms.dto';
+import { PartnersService } from './partners.service';
+import { PartnerLoginDto, UpdatePartnerSettingsDto } from './partners.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -18,45 +18,45 @@ import { ResponseMessage } from '../../common/decorators/response-message.decora
 import { MESSAGES } from '../../common/messages';
 import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
-@Controller('firms')
-export class FirmsController {
-  constructor(private readonly firmsService: FirmsService) {}
+@Controller('partners')
+export class PartnersController {
+  constructor(private readonly partnersService: PartnersService) {}
 
   // --- Public ---
-  // Not: Firma self-registration kaldırıldı — firmalar yalnızca admin tarafından oluşturulur.
+  // Not: Partner self-registration kaldırıldı — partnerlar yalnızca admin tarafından oluşturulur.
 
   @Post('login')
   @Public()
   @ResponseMessage(MESSAGES.auth.success.login)
-  login(@Body() dto: FirmaLoginDto) {
-    return this.firmsService.login(dto);
+  login(@Body() dto: PartnerLoginDto) {
+    return this.partnersService.login(dto);
   }
 
-  // --- Company (giriş yapmış firma) ---
+  // --- Company (giriş yapmış partner) ---
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @Roles(AccountType.Company)
   getMe(@Request() req: AuthenticatedRequest) {
-    return this.firmsService.getMe(req.user.firmaId!);
+    return this.partnersService.getMe(req.user.partnerId!);
   }
 
   @Put('me/settings')
   @UseGuards(JwtAuthGuard)
   @Roles(AccountType.Company)
-  @ResponseMessage(MESSAGES.firms.success.settingsUpdated)
+  @ResponseMessage(MESSAGES.partners.success.settingsUpdated)
   updateSettings(
     @Request() req: AuthenticatedRequest,
-    @Body() dto: UpdateFirmaSettingsDto,
+    @Body() dto: UpdatePartnerSettingsDto,
   ) {
-    return this.firmsService.updateSettings(req.user.firmaId!, dto);
+    return this.partnersService.updateSettings(req.user.partnerId!, dto);
   }
 
   @Get('devices')
   @UseGuards(JwtAuthGuard)
   @Roles(AccountType.Company)
   getDevices(@Request() req: AuthenticatedRequest) {
-    return this.firmsService.getDevices(req.user.firmaId!);
+    return this.partnersService.getDevices(req.user.partnerId!);
   }
 
   @Get('devices/:id')
@@ -66,6 +66,6 @@ export class FirmsController {
     @Request() req: AuthenticatedRequest,
     @Param('id') id: string,
   ) {
-    return this.firmsService.getDeviceDetail(req.user.firmaId!, id);
+    return this.partnersService.getDeviceDetail(req.user.partnerId!, id);
   }
 }

@@ -31,13 +31,13 @@ export class User {
   @Prop({ default: 'tr' })
   language: string;
 
-  /** Hesap tipi — bireysel, firma veya admin. */
+  /** Hesap tipi — bireysel, partner veya admin. */
   @Prop({ type: String, enum: ACCOUNT_TYPE_VALUES, default: AccountType.Individual })
   accountType: AccountType;
 
-  /** Yalnız company tipi kullanıcılar için bağlı olduğu firma. */
-  @Prop({ type: Types.ObjectId, ref: 'Firma' })
-  firmaId?: Types.ObjectId;
+  /** Yalnız company tipi kullanıcılar için bağlı olduğu partner. */
+  @Prop({ type: Types.ObjectId, ref: 'Partner' })
+  partnerId?: Types.ObjectId;
 
   /** Admin kullanıcı rolü — yalnızca accountType='admin' olduğunda anlamlıdır. */
   @Prop({ type: String, enum: ADMIN_ROLE_VALUES })
@@ -55,8 +55,8 @@ export class User {
 export const UserSchema = SchemaFactory.createForClass(User);
 UserSchema.plugin(softDeletePlugin);
 
-// Firmanin kullanicilarini listeleme sorgusu (admin-firms.service)
-UserSchema.index({ firmaId: 1, accountType: 1 });
+// Partnerin kullanicilarini listeleme sorgusu (admin-partners.service)
+UserSchema.index({ partnerId: 1, accountType: 1 });
 
 // email benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
 UserSchema.index(

@@ -46,9 +46,9 @@ export class DeviceAuthService {
     await this.deviceModel.updateOne({ _id: device._id }, { $set: updates });
     Object.assign(device, updates);
 
-    if (wasOffline && device.assignedToFirmId) {
+    if (wasOffline && device.assignedToPartnerId) {
       this.webhookDispatcher
-        .dispatchToFirma(device.assignedToFirmId, 'device.online', {
+        .dispatchToPartner(device.assignedToPartnerId, 'device.online', {
           deviceCode: device.deviceCode,
           status: 'online',
           lastSeenAt: device.lastSeenAt,

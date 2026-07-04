@@ -40,7 +40,7 @@ export class AlarmEvaluationService {
     const thresholds = await this.alarmRulesService.getEffectiveThresholds(
       device._id,
       device.farmId,
-      device.assignedToFirmId,
+      device.assignedToPartnerId,
     );
 
     if (!thresholds.enabled) {
@@ -135,7 +135,7 @@ export class AlarmEvaluationService {
         const alarm = (await this.alarmModel.create({
           deviceId: device._id,
           farmId: device.farmId,
-          firmaId: device.assignedToFirmId,
+          partnerId: device.assignedToPartnerId,
           animalId,
           type,
           metric,
@@ -146,10 +146,10 @@ export class AlarmEvaluationService {
 
         this.logger.log(`Yeni alarm tetiklendi: Cihaz ${device.deviceCode}, Tip ${type}`);
 
-        if (device.assignedToFirmId) {
+        if (device.assignedToPartnerId) {
           try {
-            await this.webhookDispatcherService.dispatchToFirma(
-              device.assignedToFirmId,
+            await this.webhookDispatcherService.dispatchToPartner(
+              device.assignedToPartnerId,
               'alarm.created',
               {
                 alarmId: alarm._id,
@@ -178,10 +178,10 @@ export class AlarmEvaluationService {
 
         this.logger.log(`Alarm cozuldu: Cihaz ${device.deviceCode}, Tip ${type}`);
 
-        if (device.assignedToFirmId) {
+        if (device.assignedToPartnerId) {
           try {
-            await this.webhookDispatcherService.dispatchToFirma(
-              device.assignedToFirmId,
+            await this.webhookDispatcherService.dispatchToPartner(
+              device.assignedToPartnerId,
               'alarm.resolved',
               {
                 alarmId: activeAlarm._id,

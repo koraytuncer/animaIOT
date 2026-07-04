@@ -15,8 +15,8 @@ import { ResponseMessage } from '../../common/decorators/response-message.decora
 import { MESSAGES } from '../../common/messages';
 import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
-/** Firma tarafı destek talepleri. Admin tarafı AdminTicketsController'da. */
-@Controller('firms/tickets')
+/** Partner tarafı destek talepleri. Admin tarafı AdminTicketsController'da. */
+@Controller('partners/tickets')
 @UseGuards(JwtAuthGuard)
 @Roles(AccountType.Company)
 export class TicketsController {
@@ -25,11 +25,11 @@ export class TicketsController {
   @Post()
   @ResponseMessage(MESSAGES.tickets.success.created)
   create(@Request() req: AuthenticatedRequest, @Body() dto: CreateTicketDto) {
-    return this.ticketsService.create(req.user.firmaId!, req.user.userId, dto);
+    return this.ticketsService.create(req.user.partnerId!, req.user.userId, dto);
   }
 
   @Get()
   list(@Request() req: AuthenticatedRequest) {
-    return this.ticketsService.listForFirma(req.user.firmaId!);
+    return this.ticketsService.listForPartner(req.user.partnerId!);
   }
 }

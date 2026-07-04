@@ -4,7 +4,7 @@
  */
 export const ROLLOUT_TARGET_TYPE_VALUES = [
   'devices',
-  'firms',
+  'partners',
   'hardware_type',
   'config_profile',
   'all',
@@ -14,7 +14,7 @@ export type RolloutTargetType = (typeof ROLLOUT_TARGET_TYPE_VALUES)[number];
 
 export const RolloutTargetTypes = {
   Devices: 'devices',
-  Firms: 'firms',
+  Partners: 'partners',
   HardwareType: 'hardware_type',
   ConfigProfile: 'config_profile',
   All: 'all',
@@ -59,7 +59,7 @@ export function isOtaUpdatePolicy(policy: string): boolean {
 
 export interface RolloutTargetInput {
   deviceIds?: string[];
-  firmIds?: string[];
+  partnerIds?: string[];
   hardwareType?: string;
   configProfileId?: string;
 }
@@ -68,5 +68,5 @@ export interface FirmwareRolloutInput {
   targetType?: RolloutTargetType;
   target?: RolloutTargetInput;
   targetDeviceIds?: string[];
-  targetFirmIds?: string[];
+  targetPartnerIds?: string[];
 }

@@ -59,7 +59,7 @@ export class RolloutService {
     const targetDeviceIds = await resolveTargetDeviceIds(
       this.deviceModel,
       resolved,
-      dto.targetFirmIds?.map((id) => new Types.ObjectId(id)),
+      dto.targetPartnerIds?.map((id) => new Types.ObjectId(id)),
       dto.targetDeviceIds?.map((id) => new Types.ObjectId(id)),
     );
 
@@ -83,7 +83,7 @@ export class RolloutService {
             createdBy: dto.createdBy ?? undefined,
             targetType: resolved.targetType,
             target: resolved.target,
-            targetFirmIds: dto.targetFirmIds,
+            targetPartnerIds: dto.targetPartnerIds,
             targetDeviceIds: dto.targetDeviceIds,
             scheduleType,
             scheduledAt,

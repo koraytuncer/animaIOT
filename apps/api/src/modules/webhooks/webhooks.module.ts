@@ -6,14 +6,14 @@ import { WebhookDelivery, WebhookDeliverySchema } from './schemas/webhook-delive
 import { WebhooksService } from './services/webhooks.service';
 import { WebhookDispatcherService } from './services/webhook-dispatcher.service';
 import { AdminWebhooksController } from './controllers/admin-webhooks.controller';
-import { Firma, FirmaSchema } from '../firms/firma.schema';
+import { Partner, PartnerSchema } from '../partners/partner.schema';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: Webhook.name, schema: WebhookSchema },
       { name: WebhookDelivery.name, schema: WebhookDeliverySchema },
-      { name: Firma.name, schema: FirmaSchema },
+      { name: Partner.name, schema: PartnerSchema },
     ]),
     AuthModule,
   ],

@@ -8,7 +8,7 @@
   "error": {
     "notFound": "Cihaz bulunamadı",
     "hasActiveAssignment": "Ataması olan cihaz silinemez; önce atamayı kaldırın",
-    "notAssignedToFirm": "Cihaz bir firmaya atanmamış",
+    "notAssignedToPartner": "Cihaz bir partnere atanmamış",
     "configProfileNotFound": "Profil bulunamadı",
     "invalidCredentials": "Geçersiz cihaz kimlik bilgileri"
   }

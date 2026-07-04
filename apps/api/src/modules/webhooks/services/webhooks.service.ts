@@ -25,7 +25,7 @@ export class WebhooksService {
   async list() {
     return this.webhookModel
       .find()
-      .populate('firmId', 'name')
+      .populate('partnerId', 'name')
       .sort({ createdAt: -1 });
   }
 

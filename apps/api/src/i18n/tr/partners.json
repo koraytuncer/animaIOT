@@ -1,0 +1,19 @@
+{
+  "success": {
+    "created": "Partner oluşturuldu",
+    "registered": "Partner kaydınız alındı, yönetici onayından sonra giriş yapabilirsiniz",
+    "settingsUpdated": "Ayarlar güncellendi",
+    "approved": "Partner onaylandı",
+    "updated": "Partner güncellendi",
+    "apiKeyRegenerated": "API anahtarı yenilendi",
+    "devicesAssigned": "Cihazlar partnere atandı",
+    "alarmRulesUpdated": "Alarm kuralları güncellendi",
+    "alarmRulesReset": "Alarm kuralları sistem varsayılanına döndürüldü"
+  },
+  "error": {
+    "notFound": "Partner bulunamadı",
+    "pendingApproval": "Partner hesabınız henüz onaylanmadı",
+    "suspended": "Partner hesabınız askıya alındı",
+    "invalidApiKey": "Geçersiz veya eksik API anahtarı"
+  }
+}

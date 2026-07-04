@@ -28,7 +28,7 @@ export class GatewaysService {
 
     const connectedDevices = await this.deviceModel
       .find({ 'lora.gateway': gateway.gatewayCode })
-      .select('deviceCode status lastSeenAt assignedToFirmId')
+      .select('deviceCode status lastSeenAt assignedToPartnerId')
       .sort({ lastSeenAt: -1 });
 
     return { gateway, connectedDevices };

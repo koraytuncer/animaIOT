@@ -7,7 +7,7 @@ import {
   DEFAULT_ALARM_THRESHOLDS,
   type AlarmRuleScope,
 } from '../schemas/alarm-rule.constants';
-import { UpdateFirmaAlarmRuleDto, UpdateSystemAlarmRuleDto } from '../dto/alarm-rules.dto';
+import { UpdatePartnerAlarmRuleDto, UpdateSystemAlarmRuleDto } from '../dto/alarm-rules.dto';
 
 @Injectable()
 export class AlarmRulesService {
@@ -43,11 +43,11 @@ export class AlarmRulesService {
     );
   }
 
-  /** Firma varsayilan kuralini getir; override yoksa sistem kurali miras alinir. */
-  async getFirmaRule(firmaId: Types.ObjectId) {
+  /** Partner varsayilan kuralini getir; override yoksa sistem kurali miras alinir. */
+  async getPartnerRule(partnerId: Types.ObjectId) {
     const rule = await this.alarmRuleModel.findOne({
-      scope: AlarmRuleScopes.Firma,
-      entityId: firmaId,
+      scope: AlarmRuleScopes.Partner,
+      entityId: partnerId,
     });
     if (rule) {
       return { thresholds: rule.thresholds, enabled: rule.enabled, inherited: false };
@@ -61,19 +61,19 @@ export class AlarmRulesService {
   }
 
   /**
-   * Firma varsayilan kuralini olustur/guncelle (upsert). Firma yalnizca sayisal
+   * Partner varsayilan kuralini olustur/guncelle (upsert). Partner yalnizca sayisal
    * esikleri degistirir; coverOpenAlert ve enabled admin kararidir, mevcut
-   * firma override'indan (yoksa sistem varsayilanindan) miras alinir.
+   * partner override'indan (yoksa sistem varsayilanindan) miras alinir.
    */
-  async updateFirmaRule(firmaId: Types.ObjectId, dto: UpdateFirmaAlarmRuleDto) {
+  async updatePartnerRule(partnerId: Types.ObjectId, dto: UpdatePartnerAlarmRuleDto) {
     const existing = await this.alarmRuleModel.findOne({
-      scope: AlarmRuleScopes.Firma,
-      entityId: firmaId,
+      scope: AlarmRuleScopes.Partner,
+      entityId: partnerId,
     });
     const base = existing ?? (await this.getSystemRule());
 
     const rule = await this.alarmRuleModel.findOneAndUpdate(
-      { scope: AlarmRuleScopes.Firma, entityId: firmaId },
+      { scope: AlarmRuleScopes.Partner, entityId: partnerId },
       {
         $set: {
           thresholds: { ...dto.thresholds, coverOpenAlert: base.thresholds.coverOpenAlert },
@@ -85,26 +85,26 @@ export class AlarmRulesService {
     return { thresholds: rule.thresholds, enabled: rule.enabled, inherited: false };
   }
 
-  /** Firma override'ini kaldir — sistem varsayilanina geri doner. */
-  async resetFirmaRule(firmaId: Types.ObjectId) {
+  /** Partner override'ini kaldir — sistem varsayilanina geri doner. */
+  async resetPartnerRule(partnerId: Types.ObjectId) {
     await this.alarmRuleModel.deleteOne({
-      scope: AlarmRuleScopes.Firma,
-      entityId: firmaId,
+      scope: AlarmRuleScopes.Partner,
+      entityId: partnerId,
     });
-    return this.getFirmaRule(firmaId);
+    return this.getPartnerRule(partnerId);
   }
 
-  /** Etkin esikleri coz: cihaz -> ciftlik -> firma -> sistem (ilk bulunan kazanir). */
+  /** Etkin esikleri coz: cihaz -> ciftlik -> partner -> sistem (ilk bulunan kazanir). */
   async getEffectiveThresholds(
     deviceId: Types.ObjectId,
     farmId?: Types.ObjectId,
-    firmaId?: Types.ObjectId,
+    partnerId?: Types.ObjectId,
   ): Promise<typeof DEFAULT_ALARM_THRESHOLDS & { enabled: boolean }> {
     const scopes: Array<{ scope: AlarmRuleScope; entityId: Types.ObjectId }> = [
       { scope: AlarmRuleScopes.Device, entityId: deviceId },
     ];
     if (farmId) scopes.push({ scope: AlarmRuleScopes.Farm, entityId: farmId });
-    if (firmaId) scopes.push({ scope: AlarmRuleScopes.Firma, entityId: firmaId });
+    if (partnerId) scopes.push({ scope: AlarmRuleScopes.Partner, entityId: partnerId });
 
     for (const query of scopes) {
       const rule = await this.alarmRuleModel.findOne(query);

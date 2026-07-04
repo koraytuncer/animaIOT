@@ -49,10 +49,10 @@ export class AuthService {
     if (!valid)
       throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
 
-    // Firma (company) hesapları kendi /firms/login uç noktasını kullanmalı —
+    // Partner (company) hesapları kendi /partners/login uç noktasını kullanmalı —
     // aksi halde bireysel uygulamada çiftliksiz kullanıcı olarak onboarding'e düşerler.
     if (user.accountType === AccountType.Company) {
-      throw new UnauthorizedException(MESSAGES.auth.error.useFirmaLogin);
+      throw new UnauthorizedException(MESSAGES.auth.error.usePartnerLogin);
     }
 
     const tokens = await this.refreshTokenService.issueTokenPair(user);
@@ -90,7 +90,7 @@ export class AuthService {
       country: user.country,
       language: user.language,
       accountType,
-      firmaId: user.firmaId?.toString(),
+      partnerId: user.partnerId?.toString(),
       role: user.role,
     };
   }

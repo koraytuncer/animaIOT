@@ -16,7 +16,7 @@ export type FirmwareRolloutDocument = FirmwareRollout & Document;
 
 export interface RolloutTarget {
   deviceIds?: Types.ObjectId[];
-  firmIds?: Types.ObjectId[];
+  partnerIds?: Types.ObjectId[];
   hardwareType?: string;
   configProfileId?: Types.ObjectId;
 }
@@ -45,8 +45,8 @@ export class FirmwareRollout {
   @Prop({ type: Object })
   target?: RolloutTarget;
 
-  @Prop({ type: [Types.ObjectId], ref: 'Firma' })
-  targetFirmIds?: Types.ObjectId[];
+  @Prop({ type: [Types.ObjectId], ref: 'Partner' })
+  targetPartnerIds?: Types.ObjectId[];
 
   @Prop({ type: [Types.ObjectId], ref: 'Device' })
   targetDeviceIds?: Types.ObjectId[];

@@ -8,11 +8,11 @@ import {
   IsEmail,
   MinLength,
 } from 'class-validator';
-import { FirmaStatus, FIRMA_STATUS_VALUES } from '@repo/types';
+import { PartnerStatus, PARTNER_STATUS_VALUES } from '@repo/types';
 import { MESSAGES } from '../../../common/messages';
 
-/** Admin firma oluşturma — firma adı + yetkili kişi + giriş bilgileri. */
-export class CreateFirmDto {
+/** Admin partner oluşturma — partner adı + yetkili kişi + giriş bilgileri. */
+export class CreatePartnerDto {
   @IsString()
   name: string;
 
@@ -33,8 +33,8 @@ export class CreateFirmDto {
   password: string;
 }
 
-/** Admin firma bilgisi düzenleme — firma + bağlı company kullanıcı senkron güncellenir. */
-export class UpdateFirmInfoDto {
+/** Admin partner bilgisi düzenleme — partner + bağlı company kullanıcı senkron güncellenir. */
+export class UpdatePartnerInfoDto {
   @IsOptional()
   @IsString()
   name?: string;
@@ -56,10 +56,10 @@ export class UpdateFirmInfoDto {
   phone?: string;
 }
 
-export class UpdateFirmDto {
+export class UpdatePartnerDto {
   @IsOptional()
-  @IsIn(FIRMA_STATUS_VALUES)
-  status?: FirmaStatus;
+  @IsIn(PARTNER_STATUS_VALUES)
+  status?: PartnerStatus;
 
   @IsOptional()
   @IsString()

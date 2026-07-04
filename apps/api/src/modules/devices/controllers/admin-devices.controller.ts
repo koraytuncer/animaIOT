@@ -127,6 +127,6 @@ export class AdminDevicesController {
   @Post(':id/unassign')
   @ResponseMessage(MESSAGES.devices.success.unassigned)
   unassignDevice(@Param('id') id: string, @Body() dto: UnassignDeviceDto) {
-    return this.adminDevicesService.unassignFromFirm(id, dto);
+    return this.adminDevicesService.unassignFromPartner(id, dto);
   }
 }

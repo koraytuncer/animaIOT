@@ -29,7 +29,7 @@ function normalizeTargetDto(target?: RolloutTargetInput): RolloutTarget | undefi
   if (!target) return undefined;
   return {
     deviceIds: toObjectIds(target.deviceIds),
-    firmIds: toObjectIds(target.firmIds),
+    partnerIds: toObjectIds(target.partnerIds),
     hardwareType: target.hardwareType,
     configProfileId: target.configProfileId
       ? new Types.ObjectId(target.configProfileId)
@@ -49,10 +49,10 @@ export function resolveRolloutTarget(dto: FirmwareRolloutInput): ResolvedRollout
     };
   }
 
-  if (dto.targetFirmIds?.length) {
+  if (dto.targetPartnerIds?.length) {
     return {
-      targetType: RolloutTargetTypes.Firms,
-      target: { firmIds: dto.targetFirmIds.map((id) => new Types.ObjectId(id)) },
+      targetType: RolloutTargetTypes.Partners,
+      target: { partnerIds: dto.targetPartnerIds.map((id) => new Types.ObjectId(id)) },
     };
   }
 
@@ -62,7 +62,7 @@ export function resolveRolloutTarget(dto: FirmwareRolloutInput): ResolvedRollout
 export async function resolveTargetDeviceIds(
   deviceModel: Model<DeviceDocument>,
   resolved: ResolvedRolloutTarget,
-  legacyFirmIds?: Types.ObjectId[],
+  legacyPartnerIds?: Types.ObjectId[],
   legacyDeviceIds?: Types.ObjectId[],
 ): Promise<Types.ObjectId[]> {
   const filter: Record<string, unknown> = {};
@@ -78,13 +78,13 @@ export async function resolveTargetDeviceIds(
       if (!ids.length) return [];
       return ids.map((id) => new Types.ObjectId(id));
     }
-    case RolloutTargetTypes.Firms: {
-      const firmIds =
-        resolved.target?.firmIds?.map(String) ??
-        legacyFirmIds?.map(String) ??
+    case RolloutTargetTypes.Partners: {
+      const partnerIds =
+        resolved.target?.partnerIds?.map(String) ??
+        legacyPartnerIds?.map(String) ??
         [];
-      if (!firmIds.length) return [];
-      filter.assignedToFirmId = { $in: firmIds.map((id) => new Types.ObjectId(id)) };
+      if (!partnerIds.length) return [];
+      filter.assignedToPartnerId = { $in: partnerIds.map((id) => new Types.ObjectId(id)) };
       break;
     }
     case RolloutTargetTypes.HardwareType:

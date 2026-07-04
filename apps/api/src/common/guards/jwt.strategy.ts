@@ -9,7 +9,7 @@ interface JwtPayload {
   sub: string;
   email: string;
   accountType?: AccountType;
-  firmaId?: string;
+  partnerId?: string;
   role?: AdminRole;
 }
 
@@ -27,7 +27,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       userId: payload.sub,
       email: payload.email,
       accountType: payload.accountType ?? AccountType.Individual,
-      firmaId: payload.firmaId,
+      partnerId: payload.partnerId,
       role: payload.role,
     };
   }

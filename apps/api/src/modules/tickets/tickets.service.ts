@@ -11,10 +11,10 @@ export class TicketsService {
     @InjectModel(Ticket.name) private ticketModel: Model<TicketDocument>,
   ) {}
 
-  /** Firma yeni talep açar. */
-  async create(firmaId: string, userId: string, dto: CreateTicketDto) {
+  /** Partner yeni talep açar. */
+  async create(partnerId: string, userId: string, dto: CreateTicketDto) {
     return this.ticketModel.create({
-      firmaId,
+      partnerId,
       createdBy: userId,
       subject: dto.subject,
       message: dto.message,
@@ -23,20 +23,20 @@ export class TicketsService {
     });
   }
 
-  /** Firmanın kendi talepleri. */
-  async listForFirma(firmaId: string) {
+  /** Partnerin kendi talepleri. */
+  async listForPartner(partnerId: string) {
     return this.ticketModel
-      .find({ firmaId })
+      .find({ partnerId })
       .sort({ createdAt: -1 })
       .populate('deviceId', 'deviceCode');
   }
 
-  /** Admin: tüm talepler (firma + cihaz adı ile). */
+  /** Admin: tüm talepler (partner + cihaz adı ile). */
   async listAll() {
     return this.ticketModel
       .find()
       .sort({ createdAt: -1 })
-      .populate('firmaId', 'name email')
+      .populate('partnerId', 'name email')
       .populate('deviceId', 'deviceCode');
   }
 

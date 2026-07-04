@@ -8,7 +8,7 @@ import {
 } from 'class-validator';
 import { MESSAGES } from '../../common/messages';
 
-export class FirmaLoginDto {
+export class PartnerLoginDto {
   @IsEmail()
   email: string;
 
@@ -16,8 +16,8 @@ export class FirmaLoginDto {
   password: string;
 }
 
-/** Firma ayarlar sayfası — profil + webhook (config alanları admin'de, burada YOK). */
-export class UpdateFirmaSettingsDto {
+/** Partner ayarlar sayfası — profil + webhook (config alanları admin'de, burada YOK). */
+export class UpdatePartnerSettingsDto {
   @IsOptional()
   @IsString()
   name?: string;
@@ -71,7 +71,7 @@ export class UpdateFirmaSettingsDto {
   logoUrl?: string;
 
   // Boş string webhook'u temizlemek anlamına gelir — sadece dolu değer URL kontrolünden geçer
-  @ValidateIf((o: UpdateFirmaSettingsDto) => !!o.webhookUrl)
+  @ValidateIf((o: UpdatePartnerSettingsDto) => !!o.webhookUrl)
   @IsUrl({ require_tld: false })
   @IsOptional()
   webhookUrl?: string;

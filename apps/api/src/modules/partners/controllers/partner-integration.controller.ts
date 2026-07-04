@@ -4,39 +4,39 @@ import { Public } from '../../../common/decorators/public.decorator';
 import { ApiKeyGuard } from '../../../common/guards/api-key.guard';
 import type { ApiKeyRequest } from '../../../common/guards/api-key.guard';
 import { AlarmsService } from '../../alarms/services/alarms.service';
-import { FirmsService } from '../firms.service';
+import { PartnersService } from '../partners.service';
 
 /**
- * Firma entegrasyon API'si (pull) — firmanin surü yönetim yazilimi `x-api-key`
+ * Partner entegrasyon API'si (pull) — partnerin surü yönetim yazilimi `x-api-key`
  * ile cihaz/telemetri/alarm verisini çeker. Webhook (push) ile ayni veri, bu sefer
- * firma tarafinin istedigi anda sorgulayabilecegi sekilde. Yeni is mantigi yok;
- * mevcut firma-scoped servis metodlari aynen çagrilir.
+ * partner tarafinin istedigi anda sorgulayabilecegi sekilde. Yeni is mantigi yok;
+ * mevcut partner-scoped servis metodlari aynen çagrilir.
  */
 @Controller('v1')
 @Public()
 @UseGuards(ApiKeyGuard)
 @Throttle({ default: { limit: 120, ttl: 60_000 } })
-export class FirmaIntegrationController {
+export class PartnerIntegrationController {
   constructor(
-    private readonly firmsService: FirmsService,
+    private readonly partnersService: PartnersService,
     private readonly alarmsService: AlarmsService,
   ) {}
 
-  /** Firmaya atanmis cihazlar. */
+  /** Partnere atanmis cihazlar. */
   @Get('devices')
   getDevices(@Req() req: ApiKeyRequest) {
-    return this.firmsService.getDevices(req.firma.id);
+    return this.partnersService.getDevices(req.partner.id);
   }
 
   /** Cihaz detayi + son telemetri + geçmis (sahiplik dogrulanir). */
   @Get('devices/:id')
   getDeviceDetail(@Req() req: ApiKeyRequest, @Param('id') id: string) {
-    return this.firmsService.getDeviceDetail(req.firma.id, id);
+    return this.partnersService.getDeviceDetail(req.partner.id, id);
   }
 
-  /** Firmaya ait alarmlar. */
+  /** Partnere ait alarmlar. */
   @Get('alarms')
   getAlarms(@Req() req: ApiKeyRequest) {
-    return this.alarmsService.findForFirm(req.firma.id);
+    return this.alarmsService.findForPartner(req.partner.id);
   }
 }

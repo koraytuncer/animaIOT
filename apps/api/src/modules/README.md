@@ -11,7 +11,7 @@ Detaylı modül haritası: [apps/api/README.md](../../README.md)
 | Zorunlu | Açıklama |
 |---------|----------|
 | `*.module.ts` | Modül kökünde; NestJS wiring |
-| Tek domain | Bir modül = bir iş alanı (devices, firmware, firms, …) |
+| Tek domain | Bir modül = bir iş alanı (devices, firmware, partners, …) |
 
 ## Alt klasör ne zaman açılır?
 
@@ -44,23 +44,23 @@ cities/
 
 Örnekler: `cities`, `dashboard`, `assignments`, `animals`, `farms`, `ota`, `telemetry`
 
-### Standart domain — admin + firma/çiftlik tarafı
+### Standart domain — admin + partner/çiftlik tarafı
 
 ```
-firms/
-├── firms.module.ts
-├── firms.controller.ts          # firma tarafı (kökte kalabilir)
-├── firms.service.ts
-├── firma.schema.ts              # kökte veya schemas/ — modül içi tutarlı olsun
+partners/
+├── partners.module.ts
+├── partners.controller.ts       # partner tarafı (kökte kalabilir)
+├── partners.service.ts
+├── partner.schema.ts            # kökte veya schemas/ — modül içi tutarlı olsun
 ├── controllers/
-│   └── admin-firms.controller.ts
+│   └── admin-partners.controller.ts
 ├── services/
-│   └── admin-firms.service.ts
+│   └── admin-partners.service.ts
 └── dto/
-    └── admin-firms.dto.ts
+    └── admin-partners.dto.ts
 ```
 
-Örnekler: `firms`, `tickets`, `users`, `webhooks`, `audit-logs`, `system-settings`, `iot-gateways`, `config-profiles`
+Örnekler: `partners`, `tickets`, `users`, `webhooks`, `audit-logs`, `system-settings`, `iot-gateways`, `config-profiles`
 
 ### Zengin domain — çok servis, upload, orkestrasyon
 
@@ -95,7 +95,7 @@ export class AdminDevicesController { … }
 
 `RolesGuard` global `APP_GUARD` olarak kayıtlıdır (`app.module.ts`) — `@Roles()`/`@MinAdminRole()` metadata'sı yoksa no-op döner, bu yüzden controller'larda ayrıca belirtilmez.
 
-Firma/çiftlik controller'ları modül kökünde veya `controllers/` altında; route prefix domain'e göre (`firms`, `devices`, …).
+Partner/çiftlik controller'ları modül kökünde veya `controllers/` altında; route prefix domain'e göre (`partners`, `devices`, …).
 
 ## Mimari kararlar (özet)
 

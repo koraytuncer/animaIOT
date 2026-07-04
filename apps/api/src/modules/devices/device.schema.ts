@@ -73,8 +73,8 @@ export class Device {
   @Prop({ type: String, enum: DEVICE_STATUS_VALUES, default: DeviceStatus.Offline })
   status: DeviceStatus;
 
-  @Prop({ type: Types.ObjectId, ref: 'Firma' })
-  assignedToFirmId?: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Partner' })
+  assignedToPartnerId?: Types.ObjectId;
 
   // --- Calisma konfigurasyonu ---
 
@@ -130,9 +130,9 @@ export class Device {
 export const DeviceSchema = SchemaFactory.createForClass(Device);
 DeviceSchema.plugin(softDeletePlugin);
 
-// Firma bazli, duruma gore cihaz listeleme (online/offline filtreleri)
-// — assignedToFirmId prefix'i tekil sorgulari da karsilar.
-DeviceSchema.index({ assignedToFirmId: 1, status: 1 });
+// Partner bazli, duruma gore cihaz listeleme (online/offline filtreleri)
+// — assignedToPartnerId prefix'i tekil sorgulari da karsilar.
+DeviceSchema.index({ assignedToPartnerId: 1, status: 1 });
 
 // deviceCode/hardwareId benzersizligi yalnizca silinmemis kayitlar arasinda
 DeviceSchema.index(

@@ -73,7 +73,7 @@ export class FirmwareService {
           { currentFirmwareVersion: firmware.version },
         ],
       })
-      .populate('assignedToFirmId', 'name')
+      .populate('assignedToPartnerId', 'name')
       .sort({ deviceCode: 1 });
   }
 

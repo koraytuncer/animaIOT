@@ -8,7 +8,7 @@
   "error": {
     "notFound": "Gerät nicht gefunden",
     "hasActiveAssignment": "Ein zugewiesenes Gerät kann nicht gelöscht werden; entfernen Sie zunächst die Zuweisung",
-    "notAssignedToFirm": "Gerät ist keiner Firma zugewiesen",
+    "notAssignedToPartner": "Gerät ist keiner Firma zugewiesen",
     "configProfileNotFound": "Profil nicht gefunden",
     "invalidCredentials": "Ungültige Geräteanmeldedaten"
   }

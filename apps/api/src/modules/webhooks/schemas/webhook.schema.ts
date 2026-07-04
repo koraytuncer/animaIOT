@@ -24,8 +24,8 @@ export class Webhook {
   @Prop({ default: true })
   isActive: boolean;
 
-  @Prop({ type: Types.ObjectId, ref: 'Firma' })
-  firmId?: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Partner' })
+  partnerId?: Types.ObjectId;
 }
 
 export const WebhookSchema = SchemaFactory.createForClass(Webhook);

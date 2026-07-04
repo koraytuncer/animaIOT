@@ -9,7 +9,7 @@
 | Modül | İlişki |
 |-------|--------|
 | [Farms](../farms/README.md) | `farmId` — cihaz çiftliğe bağlı |
-| [Admin](../admin/README.md) | Cihaz oluşturma, firma atama, config, firmware |
+| [Admin](../admin/README.md) | Cihaz oluşturma, partner atama, config, firmware |
 | [Assignments](../assignments/README.md) | Cihaz hayvana takılır |
 | [OTA](../ota/README.md) | `deviceCode` ile firmware kontrolü |
 | [Telemetry](../telemetry/README.md) | MQTT ile veri alımı |
@@ -17,14 +17,14 @@
 
 ## Veri Modeli (özet)
 
-**Device** — `deviceCode`, `farmId?`, `assignedToFirmId?`, `status`, `hardwareType`, `bootloaderVersion`, `currentFirmwareVersion`, `updatePolicy`, `updateChannel`, `configSource`, runtime config (`mqtt`, `payload`, `retry`, `timeoutSec`)
+**Device** — `deviceCode`, `farmId?`, `assignedToPartnerId?`, `status`, `hardwareType`, `bootloaderVersion`, `currentFirmwareVersion`, `updatePolicy`, `updateChannel`, `configSource`, runtime config (`mqtt`, `payload`, `retry`, `timeoutSec`)
 
 ## Akış
 
 ```mermaid
 flowchart LR
-  AD[Admin cihaz oluşturur] --> AS[Admin firmaya atar]
-  AS --> FU[Firma görür]
+  AD[Admin cihaz oluşturur] --> AS[Admin partnere atar]
+  AS --> FU[Partner görür]
   FU2[Çiftlik kullanıcısı] --> CR[POST /devices farmId]
   CR --> ASG[Assignment ile hayvana tak]
 ```

@@ -11,9 +11,9 @@ export type TicketDocument = Ticket & Document;
 
 @Schema({ timestamps: true })
 export class Ticket {
-  /** Talebi açan firma. */
-  @Prop({ type: Types.ObjectId, required: true, ref: 'Firma' })
-  firmaId: Types.ObjectId;
+  /** Talebi açan partner. */
+  @Prop({ type: Types.ObjectId, required: true, ref: 'Partner' })
+  partnerId: Types.ObjectId;
 
   /** İlgili cihaz (opsiyonel — genel talep olabilir). */
   @Prop({ type: Types.ObjectId, ref: 'Device' })

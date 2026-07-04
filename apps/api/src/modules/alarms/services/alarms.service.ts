@@ -18,15 +18,15 @@ export class AlarmsService {
       .find()
       .populate('deviceId', 'deviceCode')
       .populate('farmId', 'name')
-      .populate('firmaId', 'name')
+      .populate('partnerId', 'name')
       .populate('animalId', 'name earTag')
       .sort({ createdAt: -1 });
   }
 
-  /** Firma için firmaya atanmış alarmlar. */
-  async findForFirm(firmaId: string) {
+  /** Partner için partnere atanmış alarmlar. */
+  async findForPartner(partnerId: string) {
     return this.alarmModel
-      .find({ firmaId: new Types.ObjectId(firmaId) })
+      .find({ partnerId: new Types.ObjectId(partnerId) })
       .populate('deviceId', 'deviceCode')
       .populate('farmId', 'name')
       .populate('animalId', 'name earTag')

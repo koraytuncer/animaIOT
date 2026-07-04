@@ -60,7 +60,7 @@ export class RolloutTargetDto {
   @IsOptional()
   @IsArray()
   @IsMongoId({ each: true })
-  firmIds?: string[];
+  partnerIds?: string[];
 
   @IsOptional()
   @IsString()
@@ -84,11 +84,11 @@ export class FirmwareRolloutDto {
   @Type(() => RolloutTargetDto)
   target?: RolloutTargetDto;
 
-  /** @deprecated target.firmIds kullanin */
+  /** @deprecated target.partnerIds kullanin */
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  targetFirmIds?: string[];
+  targetPartnerIds?: string[];
 
   /** @deprecated target.deviceIds kullanin */
   @IsOptional()
