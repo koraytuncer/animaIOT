@@ -31,3 +31,17 @@ export function useRegister() {
     },
   });
 }
+
+/** Kurumsal onboarding adım 1 — şirket bilgilerini günceller. */
+export function useUpdateProfile() {
+  const user = useAuthStore((s) => s.user);
+  return useMutation({
+    mutationFn: (input: Record<string, unknown>) => authService.updateProfile(input),
+    onSuccess: (updatedUser) => {
+      // Mevcut user state'i güncelle (store'daki user objesini koru)
+      if (user) {
+        useAuthStore.setState({ user: { ...user, ...updatedUser } });
+      }
+    },
+  });
+}

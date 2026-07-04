@@ -26,6 +26,7 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const country = String(dto.country ?? 'TR');
     const language = String(dto.language ?? 'tr');
+    const accountType = (dto.accountType ?? AccountType.Individual) as AccountType;
     const user = await this.userModel.create({
       firstName: dto.firstName,
       lastName: dto.lastName,
@@ -34,6 +35,7 @@ export class AuthService {
       country,
       language,
       passwordHash,
+      accountType,
     });
 
     const tokens = await this.refreshTokenService.issueTokenPair(user);
@@ -92,6 +94,13 @@ export class AuthService {
       accountType,
       partnerId: user.partnerId?.toString(),
       role: user.role,
+      // Kurumsal kullanıcı alanları
+      companyName: user.companyName,
+      taxNumber: user.taxNumber,
+      taxOffice: user.taxOffice,
+      companyCountryCode: user.companyCountryCode,
+      companyCityId: user.companyCityId?.toString(),
+      companyDistrictId: user.companyDistrictId?.toString(),
     };
   }
 }

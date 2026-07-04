@@ -50,12 +50,27 @@
     "creating": "Creando su granja…",
     "cleaning": "Preparando el entorno…",
     "ready": "¡Todo listo!",
-    "success": "¡Granja creada!"
+    "success": "¡Granja creada!",
+    "stepCompany": "Datos de la Empresa",
+    "stepFarm": "Crear Granja",
+    "companyInfoTitle": "Ingrese los Datos de su Empresa",
+    "companyInfoDescription": "Complete la información de su empresa para su cuenta corporativa.",
+    "companyName": "Nombre de la Empresa",
+    "companyNamePlaceholder": "Ingrese el nombre de la empresa",
+    "taxNumber": "Número Fiscal",
+    "taxNumberPlaceholder": "Ingrese el número fiscal",
+    "taxOffice": "Oficina Fiscal",
+    "taxOfficePlaceholder": "Ingrese la oficina fiscal",
+    "nextStep": "Continuar",
+    "backStep": "Atrás"
   },
   "selectFarm": "Seleccione una granja desde la barra lateral para listar.",
   "validation": {
     "nameRequired": "El nombre de la granja es obligatorio",
     "countryRequired": "La selección de país es obligatoria",
-    "cityRequired": "La selección de ciudad es obligatoria"
+    "cityRequired": "La selección de ciudad es obligatoria",
+    "companyNameRequired": "El nombre de la empresa es obligatorio",
+    "taxNumberRequired": "El número fiscal es obligatorio",
+    "taxOfficeRequired": "La oficina fiscal es obligatoria"
   }
 }

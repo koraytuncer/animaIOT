@@ -50,12 +50,27 @@
     "creating": "Çiftliğiniz oluşturuluyor…",
     "cleaning": "Çevre düzenleniyor…",
     "ready": "Her şey hazır!",
-    "success": "Çiftlik oluşturuldu!"
+    "success": "Çiftlik oluşturuldu!",
+    "stepCompany": "Şirket Bilgileri",
+    "stepFarm": "Çiftlik Oluştur",
+    "companyInfoTitle": "Şirket Bilgilerinizi Girin",
+    "companyInfoDescription": "Kurumsal hesabınız için lütfen şirket bilgilerinizi doldurun.",
+    "companyName": "Şirket Adı",
+    "companyNamePlaceholder": "Şirket adını girin",
+    "taxNumber": "Vergi Numarası",
+    "taxNumberPlaceholder": "Vergi numarasını girin",
+    "taxOffice": "Vergi Dairesi",
+    "taxOfficePlaceholder": "Vergi dairesini girin",
+    "nextStep": "Devam Et",
+    "backStep": "Geri"
   },
   "selectFarm": "Listelemek için sidebar'dan bir çiftlik seçin.",
   "validation": {
     "nameRequired": "Çiftlik adı zorunlu",
     "countryRequired": "Ülke seçimi zorunlu",
-    "cityRequired": "İl seçimi zorunlu"
+    "cityRequired": "İl seçimi zorunlu",
+    "companyNameRequired": "Şirket adı zorunlu",
+    "taxNumberRequired": "Vergi numarası zorunlu",
+    "taxOfficeRequired": "Vergi dairesi zorunlu"
   }
 }

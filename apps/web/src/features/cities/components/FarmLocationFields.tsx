@@ -18,6 +18,7 @@ export type FarmLocationFormValues = {
   countryCode?: string;
   cityId?: string;
   districtId?: string;
+  [key: string]: string | undefined;
 };
 
 
@@ -30,6 +31,10 @@ interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
   className?: string;
   /** İl/ilçe grid'inin gap sınıfı */
   gridClassName?: string;
+  /** Özel form alan isimleri — varsayılan: countryCode, cityId, districtId */
+  countryFieldName?: string;
+  cityFieldName?: string;
+  districtFieldName?: string;
 }
 
 export function FarmLocationFields<T extends FarmLocationFormValues>({
@@ -39,11 +44,14 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   isPartner = false,
   className,
   gridClassName,
+  countryFieldName = 'countryCode',
+  cityFieldName = 'cityId',
+  districtFieldName = 'districtId',
 }: FarmLocationFieldsProps<T>) {
   const { t } = useTranslation('farms');
-  const countryCode = watch('countryCode' as FieldPath<T>) as string | undefined;
-  const cityId = watch('cityId' as FieldPath<T>) as string | undefined;
-  const districtId = watch('districtId' as FieldPath<T>) as string | undefined;
+  const countryCode = watch(countryFieldName as FieldPath<T>) as string | undefined;
+  const cityId = watch(cityFieldName as FieldPath<T>) as string | undefined;
+  const districtId = watch(districtFieldName as FieldPath<T>) as string | undefined;
 
   const { data: cityTaxonomy, isLoading: citiesLoading } = useCities(countryCode, isPartner);
 
@@ -60,9 +68,9 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
       districts.length > 0 &&
       !districts.some((district) => district._id === districtId)
     ) {
-      setValue('districtId' as FieldPath<T>, '' as never);
+      setValue(districtFieldName as FieldPath<T>, '' as never);
     }
-  }, [cityId, districtId, districts, setValue]);
+  }, [cityId, districtId, districts, setValue, districtFieldName]);
 
   const countryOptions = COUNTRIES.map((c) => ({
     code: c.code,
@@ -82,7 +90,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
     <div className={cn('space-y-2', className)}>
       <FormField
         control={control}
-        name={'countryCode' as FieldPath<T>}
+        name={countryFieldName as FieldPath<T>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>{t('country')}</FormLabel>
@@ -91,8 +99,8 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
                 value={field.value as string}
                 onValueChange={(value) => {
                   field.onChange(value);
-                  setValue('cityId' as FieldPath<T>, '' as never);
-                  setValue('districtId' as FieldPath<T>, '' as never);
+                  setValue(cityFieldName as FieldPath<T>, '' as never);
+                  setValue(districtFieldName as FieldPath<T>, '' as never);
                 }}
                 options={countryOptions}
                 placeholder={t('countryPlaceholder')}
@@ -106,7 +114,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
         <div className={cn('grid grid-cols-2 gap-2', gridClassName)}>
           <FormField
             control={control}
-            name={'cityId' as FieldPath<T>}
+            name={cityFieldName as FieldPath<T>}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>{regionLabel}</FormLabel>
@@ -115,7 +123,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
                     value={field.value as string}
                     onValueChange={(value) => {
                       field.onChange(value);
-                      setValue('districtId' as FieldPath<T>, '' as never);
+                      setValue(districtFieldName as FieldPath<T>, '' as never);
                     }}
                     options={cityOptions}
                     placeholder={t('cityPlaceholder')}
@@ -130,7 +138,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
           />
           <FormField
             control={control}
-            name={'districtId' as FieldPath<T>}
+            name={districtFieldName as FieldPath<T>}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>{subregionLabel}</FormLabel>

@@ -1,9 +1,10 @@
-import { Check, ChevronsUpDown, Globe, LogOut } from 'lucide-react';
+import { Check, ChevronsUpDown, Globe, LogOut, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarmStore } from '@/store/farmStore';
 import { useLanguage } from '@/core/i18n/useLanguage';
+import { ROUTES } from '@/routes/paths';
 import {
   Avatar,
   AvatarFallback,
@@ -36,7 +37,7 @@ export function NavUser() {
   const { user, logout } = useAuth();
   const clearActiveFarm = useFarmStore((s) => s.clear);
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t } = useTranslation(['common', 'auth']);
   const { current, languages, changeLanguage } = useLanguage();
 
   if (!user) return null;
@@ -86,6 +87,11 @@ export function NavUser() {
                 </div>
               </div>
             </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => navigate(ROUTES.settings)}>
+              <User className="size-4" />
+              {t('auth:settings.title')}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>

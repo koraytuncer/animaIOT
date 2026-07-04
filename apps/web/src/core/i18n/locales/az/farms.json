@@ -50,12 +50,27 @@
     "creating": "Fermanız yaradılır…",
     "cleaning": "Ətraf düzənlənir…",
     "ready": "Hər şey hazırdır!",
-    "success": "Ferma yaradıldı!"
+    "success": "Ferma yaradıldı!",
+    "stepCompany": "Şirkət Məlumatları",
+    "stepFarm": "Ferma Yarat",
+    "companyInfoTitle": "Şirkət Məlumatlarınızı Daxil Edin",
+    "companyInfoDescription": "Korporativ hesabınız üçün şirkət məlumatlarınızı doldurun.",
+    "companyName": "Şirkət Adı",
+    "companyNamePlaceholder": "Şirkət adını daxil edin",
+    "taxNumber": "Vergi Nömrəsi",
+    "taxNumberPlaceholder": "Vergi nömrəsini daxil edin",
+    "taxOffice": "Vergi İdarəsi",
+    "taxOfficePlaceholder": "Vergi idarəsini daxil edin",
+    "nextStep": "Davam et",
+    "backStep": "Geri"
   },
   "selectFarm": "Siyahılamaq üçün yan paneldən bir ferma seçin.",
   "validation": {
     "nameRequired": "Ferma adı tələb olunur",
     "countryRequired": "Ölkə seçimi tələb olunur",
-    "cityRequired": "Şəhər seçimi tələb olunur"
+    "cityRequired": "Şəhər seçimi tələb olunur",
+    "companyNameRequired": "Şirkət adı tələb olunur",
+    "taxNumberRequired": "Vergi nömrəsi tələb olunur",
+    "taxOfficeRequired": "Vergi idarəsi tələb olunur"
   }
 }

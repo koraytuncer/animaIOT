@@ -1,32 +1,37 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { COUNTRIES, getCountryByCode } from '@/core/constants/countries';
+import { LANGUAGES } from '@/core/i18n/config';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, ChevronsUpDown } from 'lucide-react';
 import {
   Button,
-  Input,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  Input,
+  PasswordInput,
   Popover,
   PopoverContent,
   PopoverTrigger,
-  PasswordInput,
   SearchableSelect,
   cn,
 } from '@repo/ui';
-import { COUNTRIES, getCountryByCode } from '@/core/constants/countries';
-import { LANGUAGES } from '@/core/i18n/config';
+import { Building2, Check, ChevronsUpDown, User } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { registerSchema, type RegisterInput } from '../schemas/authSchema';
 
 interface RegisterFormProps {
   loading?: boolean;
   onSubmit: (input: RegisterInput) => void;
 }
+
+const ACCOUNT_TYPES = [
+  { value: 'individual' as const, icon: User, labelKey: 'register.individual', descKey: 'register.individualDesc' },
+  { value: 'corporate' as const, icon: Building2, labelKey: 'register.corporate', descKey: 'register.corporateDesc' },
+];
 
 export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
   const { t } = useTranslation('auth');
@@ -40,6 +45,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
       password: '',
       country: 'TR',
       language: 'tr',
+      accountType: 'individual',
     },
   });
 
@@ -67,6 +73,40 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+        {/* Üyelik Tipi Seçimi */}
+        <FormField
+          control={form.control}
+          name="accountType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('register.accountType')}</FormLabel>
+              <div className="grid grid-cols-2 gap-2">
+                {ACCOUNT_TYPES.map((type) => {
+                  const Icon = type.icon;
+                  const isSelected = field.value === type.value;
+                  return (
+                    <button
+                      key={type.value}
+                      type="button"
+                      onClick={() => field.onChange(type.value)}
+                      className={cn(
+                        'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-3 text-center transition-all',
+                        isSelected
+                          ? 'border-primary bg-primary/5 text-primary'
+                          : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:bg-accent/50',
+                      )}
+                    >
+                      <Icon className={cn('h-5 w-5', isSelected ? 'text-primary' : 'text-muted-foreground')} />
+                      <span className="text-sm font-medium">{t(type.labelKey)}</span>
+                      <span className="text-[11px] leading-tight opacity-70">{t(type.descKey)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <div className="grid grid-cols-2 gap-2">
           <FormField
             control={form.control}

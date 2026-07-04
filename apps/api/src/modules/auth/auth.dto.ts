@@ -26,6 +26,10 @@ export class RegisterDto {
   @IsOptional()
   @IsString()
   language?: string;
+
+  @IsOptional()
+  @IsIn(['individual', 'corporate'])
+  accountType?: string;
 }
 
 export class LoginDto {
@@ -53,4 +57,29 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   phone?: string;
+
+  /** Kurumsal kullanıcılar için şirket bilgileri */
+  @IsOptional()
+  @IsString()
+  companyName?: string;
+
+  @IsOptional()
+  @IsString()
+  taxNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  taxOffice?: string;
+
+  @IsOptional()
+  @IsString()
+  companyCountryCode?: string;
+
+  @IsOptional()
+  @IsString()
+  companyCityId?: string;
+
+  @IsOptional()
+  @IsString()
+  companyDistrictId?: string;
 }

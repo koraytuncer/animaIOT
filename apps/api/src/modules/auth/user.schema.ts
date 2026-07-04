@@ -47,6 +47,30 @@ export class User {
   @Prop({ default: true })
   isActive: boolean;
 
+  /** Kurumsal kullanıcılar için şirket adı. */
+  @Prop()
+  companyName?: string;
+
+  /** Kurumsal kullanıcılar için vergi numarası. */
+  @Prop()
+  taxNumber?: string;
+
+  /** Kurumsal kullanıcılar için vergi dairesi. */
+  @Prop()
+  taxOffice?: string;
+
+  /** Kurumsal kullanıcılar için şirket ülke kodu. */
+  @Prop()
+  companyCountryCode?: string;
+
+  /** Kurumsal kullanıcılar için şirket şehir ID. */
+  @Prop({ type: Types.ObjectId, ref: 'City' })
+  companyCityId?: Types.ObjectId;
+
+  /** Kurumsal kullanıcılar için şirket ilçe ID. */
+  @Prop({ type: Types.ObjectId, ref: 'City.districts' })
+  companyDistrictId?: Types.ObjectId;
+
   /** Son giriş zamanı. */
   @Prop()
   lastLoginAt?: Date;

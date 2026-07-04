@@ -7,6 +7,7 @@ export const ROUTES = {
   animals: '/animals',
   animalDetail: '/animals/:id',
   devices: '/devices',
+  settings: '/settings',
 } as const;
 
 /** Partner (kurumsal) alanı — bireysel kullanıcıdan ayrı namespace. */

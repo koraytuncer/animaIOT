@@ -9,6 +9,7 @@ import { MainLayout } from '@/core/layouts/MainLayout';
 import { PartnerLayout } from '@/core/layouts/PartnerLayout';
 import { LoginContainer } from '@/features/auth/containers/LoginContainer';
 import { RegisterContainer } from '@/features/auth/containers/RegisterContainer';
+import { SettingsContainer } from '@/features/auth/containers/SettingsContainer';
 import { OnboardingContainer } from '@/features/farms/containers/OnboardingContainer';
 import { FarmsContainer } from '@/features/farms/containers/FarmsContainer';
 import { AnimalsContainer } from '@/features/animals/containers/AnimalsContainer';
@@ -79,6 +80,7 @@ export function AppRoutes() {
         <Route path={ROUTES.animals} element={<AnimalsContainer />} />
         <Route path={ROUTES.animalDetail} element={<AnimalDetailContainer />} />
         <Route path={ROUTES.devices} element={<DevicesContainer />} />
+        <Route path={ROUTES.settings} element={<SettingsContainer />} />
       </Route>
 
       {/* Partner korumalı alanı — profil eksikse onboarding'e yönlendirir */}

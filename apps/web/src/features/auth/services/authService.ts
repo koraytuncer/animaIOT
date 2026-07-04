@@ -1,5 +1,5 @@
 import { http } from '@/core/api/http';
-import type { AuthResult } from '../types/authTypes';
+import type { AuthResult, AuthUser } from '../types/authTypes';
 import type { LoginInput, RegisterInput } from '../schemas/authSchema';
 
 export const authService = {
@@ -15,5 +15,11 @@ export const authService = {
 
   logout: async (refreshToken: string): Promise<void> => {
     await http.post('/auth/logout', { refresh_token: refreshToken });
+  },
+
+  /** Profil güncelleme — kurumsal onboarding'de şirket bilgileri için kullanılır. */
+  updateProfile: async (input: Record<string, unknown>): Promise<AuthUser> => {
+    const { data } = await http.patch<AuthUser>('/auth/me', input);
+    return data;
   },
 };

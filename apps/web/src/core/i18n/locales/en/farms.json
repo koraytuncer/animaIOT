@@ -50,12 +50,27 @@
     "creating": "Creating your farm…",
     "cleaning": "Setting things up…",
     "ready": "All set!",
-    "success": "Farm created!"
+    "success": "Farm created!",
+    "stepCompany": "Company Info",
+    "stepFarm": "Create Farm",
+    "companyInfoTitle": "Enter Your Company Details",
+    "companyInfoDescription": "Please fill in your company information for your corporate account.",
+    "companyName": "Company Name",
+    "companyNamePlaceholder": "Enter company name",
+    "taxNumber": "Tax Number",
+    "taxNumberPlaceholder": "Enter tax number",
+    "taxOffice": "Tax Office",
+    "taxOfficePlaceholder": "Enter tax office",
+    "nextStep": "Continue",
+    "backStep": "Back"
   },
   "selectFarm": "Select a farm from the sidebar to list.",
   "validation": {
     "nameRequired": "Farm name is required",
     "countryRequired": "Country selection is required",
-    "cityRequired": "City selection is required"
+    "cityRequired": "City selection is required",
+    "companyNameRequired": "Company name is required",
+    "taxNumberRequired": "Tax number is required",
+    "taxOfficeRequired": "Tax office is required"
   }
 }

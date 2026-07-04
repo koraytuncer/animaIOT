@@ -11,6 +11,7 @@
 // Kullanici hesap tipi
 export const AccountType = {
   Individual: 'individual',
+  Corporate: 'corporate',
   Company: 'company',
   Admin: 'admin',
 } as const;

@@ -50,12 +50,27 @@
     "creating": "Ihr Betrieb wird erstellt…",
     "cleaning": "Umgebung wird vorbereitet…",
     "ready": "Alles bereit!",
-    "success": "Betrieb erstellt!"
+    "success": "Betrieb erstellt!",
+    "stepCompany": "Unternehmensdaten",
+    "stepFarm": "Betrieb erstellen",
+    "companyInfoTitle": "Geben Sie Ihre Unternehmensdaten ein",
+    "companyInfoDescription": "Bitte füllen Sie Ihre Unternehmensinformationen für Ihr Firmenkonto aus.",
+    "companyName": "Firmenname",
+    "companyNamePlaceholder": "Firmenname eingeben",
+    "taxNumber": "Steuernummer",
+    "taxNumberPlaceholder": "Steuernummer eingeben",
+    "taxOffice": "Finanzamt",
+    "taxOfficePlaceholder": "Finanzamt eingeben",
+    "nextStep": "Weiter",
+    "backStep": "Zurück"
   },
   "selectFarm": "Wählen Sie einen Betrieb aus der Seitenleiste aus, um die Liste anzuzeigen.",
   "validation": {
     "nameRequired": "Betriebsname ist erforderlich",
     "countryRequired": "Länderauswahl ist erforderlich",
-    "cityRequired": "Stadtauswahl ist erforderlich"
+    "cityRequired": "Stadtauswahl ist erforderlich",
+    "companyNameRequired": "Firmenname ist erforderlich",
+    "taxNumberRequired": "Steuernummer ist erforderlich",
+    "taxOfficeRequired": "Finanzamt ist erforderlich"
   }
 }

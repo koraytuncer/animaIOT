@@ -50,12 +50,27 @@
     "creating": "Создание вашей фермы…",
     "cleaning": "Подготовка окружения…",
     "ready": "Всё готово!",
-    "success": "Ферма создана!"
+    "success": "Ферма создана!",
+    "stepCompany": "Данные Компании",
+    "stepFarm": "Создать Ферму",
+    "companyInfoTitle": "Введите Данные Вашей Компании",
+    "companyInfoDescription": "Пожалуйста, заполните информацию о компании для вашего корпоративного аккаунта.",
+    "companyName": "Название Компании",
+    "companyNamePlaceholder": "Введите название компании",
+    "taxNumber": "ИНН",
+    "taxNumberPlaceholder": "Введите ИНН",
+    "taxOffice": "Налоговая Инспекция",
+    "taxOfficePlaceholder": "Введите название налоговой",
+    "nextStep": "Далее",
+    "backStep": "Назад"
   },
   "selectFarm": "Выберите ферму в боковой панели для просмотра списка.",
   "validation": {
     "nameRequired": "Название фермы обязательно",
     "countryRequired": "Выбор страны обязателен",
-    "cityRequired": "Выбор города обязателен"
+    "cityRequired": "Выбор города обязателен",
+    "companyNameRequired": "Название компании обязательно",
+    "taxNumberRequired": "ИНН обязателен",
+    "taxOfficeRequired": "Название налоговой обязательно"
   }
 }
