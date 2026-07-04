@@ -90,15 +90,15 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
                       type="button"
                       onClick={() => field.onChange(type.value)}
                       className={cn(
-                        'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-3 text-center transition-all',
+                        'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-3 text-center transition-all cursor-pointer active:scale-[0.98]',
                         isSelected
-                          ? 'border-primary bg-primary/5 text-primary'
-                          : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:bg-accent/50',
+                          ? 'border-primary/80 bg-primary/0 text-primary'
+                          : 'border-border bg-card text-foreground hover:border-primary/50 hover:bg-accent/30',
                       )}
                     >
                       <Icon className={cn('h-5 w-5', isSelected ? 'text-primary' : 'text-muted-foreground')} />
-                      <span className="text-sm font-medium">{t(type.labelKey)}</span>
-                      <span className="text-[11px] leading-tight opacity-70">{t(type.descKey)}</span>
+                      <span className="text-sm font-semibold">{t(type.labelKey)}</span>
+                      <span className="text-xs text-muted-foreground leading-normal">{t(type.descKey)}</span>
                     </button>
                   );
                 })}
