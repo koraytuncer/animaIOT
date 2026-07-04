@@ -12,9 +12,7 @@ export const firmaAlarmRuleSchema = z
       heartRateMin: requiredNumber().min(0),
       heartRateMax: requiredNumber().min(0),
       batteryMin: requiredNumber().min(0).max(100),
-      coverOpenAlert: z.boolean(),
     }),
-    enabled: z.boolean(),
   })
   .refine((v) => v.thresholds.bodyTemperatureMax > v.thresholds.bodyTemperatureMin, {
     path: ['thresholds', 'bodyTemperatureMax'],

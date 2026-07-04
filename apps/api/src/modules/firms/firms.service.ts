@@ -6,7 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { AccountType, FirmaStatus } from '@repo/types';
 import { Firma, FirmaDocument } from './firma.schema';
@@ -105,7 +105,7 @@ export class FirmsService {
   /** Firmaya atanmış cihazlar (read-only liste). */
   async getDevices(firmaId: string) {
     return this.deviceModel
-      .find({ assignedToFirmId: firmaId })
+      .find({ assignedToFirmId: new Types.ObjectId(firmaId) })
       .sort({ createdAt: -1 });
   }
 
@@ -113,7 +113,7 @@ export class FirmsService {
   async getDeviceDetail(firmaId: string, deviceId: string) {
     const device = await this.deviceModel.findOne({
       _id: deviceId,
-      assignedToFirmId: firmaId,
+      assignedToFirmId: new Types.ObjectId(firmaId),
     });
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
 

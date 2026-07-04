@@ -29,7 +29,13 @@ export interface Firma {
   billingAddress?: string;
   contactName?: string;
   country?: string;
+  countryCode?: string;
+  cityId?: string;
+  districtId?: string;
+  /** @deprecated cityId/districtId kullanın */
   city?: string;
+  /** Backend'de cityId/districtId'den hesaplanmış "Şehir / İlçe" gösterim metni. */
+  locationLabel?: string;
   website?: string;
   status: FirmaStatus;
   apiKey: string;

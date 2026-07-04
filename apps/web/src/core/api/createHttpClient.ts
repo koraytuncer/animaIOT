@@ -5,6 +5,13 @@ import type { ApiResponse } from '@/core/types/apiTypes';
 
 const MUTATING_METHODS = ['post', 'put', 'delete', 'patch'];
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    /** true ise mutasyon başarı toast'ı bastırılır (ör. kendi geçiş ekranı olan akışlar). */
+    silentSuccess?: boolean;
+  }
+}
+
 interface TokenPair {
   access_token: string;
   refresh_token: string;
@@ -75,8 +82,8 @@ export function createHttpClient({
       const envelope = response.data;
       const method = response.config.method?.toLowerCase() ?? 'get';
 
-      // Mutasyon başarılıysa API mesajını merkezî olarak göster.
-      if (MUTATING_METHODS.includes(method) && envelope?.message) {
+      // Mutasyon başarılıysa API mesajını merkezî olarak göster (silentSuccess isteyenler hariç).
+      if (MUTATING_METHODS.includes(method) && envelope?.message && !response.config.silentSuccess) {
         toast.success(envelope.message);
       }
 

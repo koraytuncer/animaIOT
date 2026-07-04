@@ -7,7 +7,7 @@ import {
   DEFAULT_ALARM_THRESHOLDS,
   type AlarmRuleScope,
 } from '../schemas/alarm-rule.constants';
-import { UpdateSystemAlarmRuleDto } from '../dto/alarm-rules.dto';
+import { UpdateFirmaAlarmRuleDto, UpdateSystemAlarmRuleDto } from '../dto/alarm-rules.dto';
 
 @Injectable()
 export class AlarmRulesService {
@@ -60,14 +60,24 @@ export class AlarmRulesService {
     };
   }
 
-  /** Firma varsayilan kuralini olustur/guncelle (upsert). */
-  async updateFirmaRule(firmaId: Types.ObjectId, dto: UpdateSystemAlarmRuleDto) {
+  /**
+   * Firma varsayilan kuralini olustur/guncelle (upsert). Firma yalnizca sayisal
+   * esikleri degistirir; coverOpenAlert ve enabled admin kararidir, mevcut
+   * firma override'indan (yoksa sistem varsayilanindan) miras alinir.
+   */
+  async updateFirmaRule(firmaId: Types.ObjectId, dto: UpdateFirmaAlarmRuleDto) {
+    const existing = await this.alarmRuleModel.findOne({
+      scope: AlarmRuleScopes.Firma,
+      entityId: firmaId,
+    });
+    const base = existing ?? (await this.getSystemRule());
+
     const rule = await this.alarmRuleModel.findOneAndUpdate(
       { scope: AlarmRuleScopes.Firma, entityId: firmaId },
       {
         $set: {
-          thresholds: dto.thresholds,
-          ...(dto.enabled !== undefined ? { enabled: dto.enabled } : {}),
+          thresholds: { ...dto.thresholds, coverOpenAlert: base.thresholds.coverOpenAlert },
+          enabled: base.enabled,
         },
       },
       { returnDocument: 'after', upsert: true },

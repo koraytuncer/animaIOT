@@ -58,6 +58,7 @@ export function FirmDetailContainer() {
   const deviceColumns = createDeviceColumns({
     onDetail: setDetailDevice,
     onUnassign: (device) => setUnassignTarget(device),
+    showFirmColumn: false,
   });
 
   return (

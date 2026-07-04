@@ -43,5 +43,34 @@ export class UpdateSystemAlarmRuleDto {
   enabled?: boolean;
 }
 
-/** Firma varsayilan kurali — sistem kurali ile ayni govde. */
-export class UpdateFirmaAlarmRuleDto extends UpdateSystemAlarmRuleDto {}
+/**
+ * Firma sadece sayisal esikleri (vucut sicakligi, nabiz, pil) yonetir.
+ * coverOpenAlert ve enabled (alarmlarin tamamen kapatilmasi) idari kararlardir,
+ * admin panelinden sistem varsayilani uzerinden yonetilir — firma bunlari degistiremez.
+ */
+export class FirmaAlarmThresholdsDto {
+  @IsNumber()
+  bodyTemperatureMin: number;
+
+  @IsNumber()
+  bodyTemperatureMax: number;
+
+  @IsInt()
+  @Min(0)
+  heartRateMin: number;
+
+  @IsInt()
+  @Min(0)
+  heartRateMax: number;
+
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  batteryMin: number;
+}
+
+export class UpdateFirmaAlarmRuleDto {
+  @ValidateNested()
+  @Type(() => FirmaAlarmThresholdsDto)
+  thresholds: FirmaAlarmThresholdsDto;
+}

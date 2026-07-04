@@ -10,7 +10,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Checkbox,
   Form,
   FormControl,
   FormField,
@@ -54,7 +53,7 @@ export function FirmaAlarmRulesContainer() {
 
   useEffect(() => {
     if (rule) {
-      form.reset({ thresholds: rule.thresholds, enabled: rule.enabled });
+      form.reset({ thresholds: rule.thresholds });
     }
   }, [rule, form]);
 
@@ -107,40 +106,6 @@ export function FirmaAlarmRulesContainer() {
                     )}
                   />
                 ))}
-                <FormField
-                  control={form.control}
-                  name="thresholds.coverOpenAlert"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 shadow-sm">
-                      <FormControl>
-                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>{t('alarmRules.coverOpenAlert')}</FormLabel>
-                        <p className="text-xs text-muted-foreground">
-                          {t('alarmRules.coverOpenAlertHint')}
-                        </p>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="enabled"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 shadow-sm">
-                      <FormControl>
-                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>{t('alarmRules.enabled')}</FormLabel>
-                        <p className="text-xs text-muted-foreground">
-                          {t('alarmRules.enabledHint')}
-                        </p>
-                      </div>
-                    </FormItem>
-                  )}
-                />
               </div>
             </CardContent>
             <div className="flex justify-end gap-3 border-t border-border/60 bg-muted/20 px-6 py-4">

@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff } from 'lucide-react';
+import { Copy, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   Button,
   FieldLabel,
@@ -46,6 +47,14 @@ const CREATE_DEFAULTS: FirmCreateInput = {
   password: '',
 };
 
+const PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+
+/** Firma için okunabilir, yeterince güçlü geçici şifre üretir (8 karakter). */
+function generateTempPassword(length = 8) {
+  const bytes = crypto.getRandomValues(new Uint32Array(length));
+  return Array.from(bytes, (n) => PASSWORD_CHARS[n % PASSWORD_CHARS.length]).join('');
+}
+
 /** "Ad Soyad" → ilk kelime ad, kalanı soyad */
 function splitContactName(contactName?: string) {
   const parts = (contactName ?? '').trim().split(/\s+/).filter(Boolean);
@@ -85,7 +94,7 @@ export function FirmFormSheet({
         phone: firm.phone ?? '',
       });
     } else {
-      form.reset(CREATE_DEFAULTS);
+      form.reset({ ...CREATE_DEFAULTS, password: generateTempPassword() });
     }
   }, [open, firm, form]);
 
@@ -203,7 +212,7 @@ export function FirmFormSheet({
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FieldLabel hint="Firmanın ilk girişte kullanacağı geçici şifre. Firma girişten sonra bunu değiştirebilir.">
+                      <FieldLabel hint="Firmanın ilk girişte kullanacağı geçici şifre. Otomatik üretilir; firma girişten sonra bunu değiştirebilir. Kaydetmeden önce kopyalayıp firmaya iletmeyi unutma.">
                         Geçici Şifre
                       </FieldLabel>
                       <FormControl>
@@ -211,24 +220,51 @@ export function FirmFormSheet({
                           <Input
                             type={showPassword ? 'text' : 'password'}
                             placeholder="••••••••"
-                            className="pr-10"
+                            className="pr-20 font-mono"
                             {...field}
                           />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-1 top-1/2 size-7 -translate-y-1/2 text-muted-foreground"
-                            onClick={() => setShowPassword((v) => !v)}
-                            tabIndex={-1}
-                            aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
-                          >
-                            {showPassword ? (
-                              <EyeOff className="size-4" />
-                            ) : (
-                              <Eye className="size-4" />
-                            )}
-                          </Button>
+                          <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-7 text-muted-foreground"
+                              onClick={() => field.onChange(generateTempPassword())}
+                              tabIndex={-1}
+                              aria-label="Yeni şifre üret"
+                            >
+                              <RefreshCw className="size-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-7 text-muted-foreground"
+                              onClick={() => {
+                                void navigator.clipboard.writeText(field.value);
+                                toast.success('Şifre kopyalandı');
+                              }}
+                              tabIndex={-1}
+                              aria-label="Şifreyi kopyala"
+                            >
+                              <Copy className="size-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-7 text-muted-foreground"
+                              onClick={() => setShowPassword((v) => !v)}
+                              tabIndex={-1}
+                              aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                            >
+                              {showPassword ? (
+                                <EyeOff className="size-4" />
+                              ) : (
+                                <Eye className="size-4" />
+                              )}
+                            </Button>
+                          </div>
                         </div>
                       </FormControl>
                       <FormMessage />

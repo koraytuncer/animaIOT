@@ -12,11 +12,12 @@ export function useFirmaProfile() {
   });
 }
 
-export function useUpdateFirmaSettings() {
+export function useUpdateFirmaSettings(options?: { silentSuccess?: boolean }) {
   const qc = useQueryClient();
   const setFirma = useFirmaAuthStore((s) => s.setFirma);
   return useMutation({
-    mutationFn: (input: FirmaSettingsInput) => firmaSettingsService.update(input),
+    mutationFn: (input: FirmaSettingsInput) =>
+      firmaSettingsService.update(input, options?.silentSuccess),
     onSuccess: (firma) => {
       setFirma(firma);
       qc.setQueryData(FIRMA_ME_KEY, firma);

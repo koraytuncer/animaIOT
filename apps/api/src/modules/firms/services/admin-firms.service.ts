@@ -19,6 +19,7 @@ import {
 } from '../dto/admin-firms.dto';
 import { MESSAGES } from '../../../common/messages';
 import { runInTransaction } from '../../../common/database/transaction.helper';
+import { CitiesService } from '../../cities/cities.service';
 
 @Injectable()
 export class AdminFirmsService {
@@ -27,6 +28,7 @@ export class AdminFirmsService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     @InjectConnection() private connection: Connection,
+    private readonly citiesService: CitiesService,
   ) {}
 
   /**
@@ -84,6 +86,10 @@ export class AdminFirmsService {
     return Promise.all(
       firmas.map(async (f) => ({
         ...f.toObject(),
+        locationLabel: await this.citiesService.resolveLocationLabel(
+          f.cityId?.toString(),
+          f.districtId?.toString(),
+        ),
         deviceCount: await this.deviceModel.countDocuments({
           assignedToFirmId: f._id,
         }),
@@ -97,7 +103,11 @@ export class AdminFirmsService {
     const devices = await this.deviceModel
       .find({ assignedToFirmId: firma._id })
       .sort({ createdAt: -1 });
-    return { firma: firma.toObject(), devices };
+    const locationLabel = await this.citiesService.resolveLocationLabel(
+      firma.cityId?.toString(),
+      firma.districtId?.toString(),
+    );
+    return { firma: { ...firma.toObject(), locationLabel }, devices };
   }
 
   async approveFirm(id: string) {

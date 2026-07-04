@@ -10,6 +10,8 @@ interface DeviceColumnsDeps {
   onEdit?: (device: AdminDevice) => void;
   onDelete?: (id: string) => void;
   onUnassign?: (device: AdminDevice) => void;
+  /** Firma detay sayfası gibi tek firma bağlamında "Firma" kolonu anlamsızdır — varsayılan true. */
+  showFirmColumn?: boolean;
 }
 
 function firmName(device: AdminDevice): string {
@@ -37,6 +39,7 @@ export function createDeviceColumns({
   onEdit,
   onDelete,
   onUnassign,
+  showFirmColumn = true,
 }: DeviceColumnsDeps): ColumnDef<AdminDevice>[] {
   return [
     {
@@ -103,11 +106,15 @@ export function createDeviceColumns({
         );
       },
     },
-    {
-      id: 'firma',
-      header: 'Firma',
-      cell: ({ row }) => firmName(row.original),
-    },
+    ...(showFirmColumn
+      ? [
+          {
+            id: 'firma',
+            header: 'Firma',
+            cell: ({ row }: { row: { original: AdminDevice } }) => firmName(row.original),
+          } satisfies ColumnDef<AdminDevice>,
+        ]
+      : []),
     {
       id: 'actions',
       header: 'İşlemler',

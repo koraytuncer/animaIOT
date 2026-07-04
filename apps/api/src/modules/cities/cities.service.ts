@@ -56,4 +56,14 @@ export class CitiesService {
       .lean();
     return city?.countryCode ?? null;
   }
+
+  /** cityId/districtId'yi "Şehir / İlçe" gösterim metnine çözer — admin gibi taxonomy fetch etmeyen istemciler için. */
+  async resolveLocationLabel(cityId?: string, districtId?: string): Promise<string | undefined> {
+    if (!cityId) return undefined;
+    const city = await this.cityModel.findOne({ _id: cityId }).lean();
+    if (!city) return undefined;
+    if (!districtId) return city.label;
+    const district = city.districts.find((d) => d._id.toString() === districtId);
+    return district ? `${city.label} / ${district.label}` : city.label;
+  }
 }

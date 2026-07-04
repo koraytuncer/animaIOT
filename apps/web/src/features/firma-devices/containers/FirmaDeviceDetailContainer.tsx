@@ -1,13 +1,12 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { ArrowLeft, LifeBuoy, SatelliteDish } from 'lucide-react';
-import { Button, Card, Skeleton } from '@repo/ui';
-import { useFirmaDeviceDetail } from '../hooks/useFirmaDevices';
-import { FirmaDeviceInfoCard } from '../components/FirmaDeviceInfoCard';
-import { FirmaTelemetryGrid } from '../components/FirmaTelemetryGrid';
-import { FirmaTelemetryChart } from '../components/FirmaTelemetryChart';
-import { FirmaDeviceStatusBadge } from '../components/FirmaDeviceStatusBadge';
 import { FIRMA_ROUTES } from '@/routes/paths';
+import { Button, Card, Skeleton } from '@repo/ui';
+import { ArrowLeft, LifeBuoy, SatelliteDish } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router-dom';
+import { FirmaDeviceInfoCard } from '../components/FirmaDeviceInfoCard';
+import { FirmaTelemetryChart } from '../components/FirmaTelemetryChart';
+import { FirmaTelemetryGrid } from '../components/FirmaTelemetryGrid';
+import { useFirmaDeviceDetail } from '../hooks/useFirmaDevices';
 
 function DetailSkeleton() {
   return (
@@ -53,7 +52,6 @@ export function FirmaDeviceDetailContainer() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-xl font-semibold">{device.deviceCode}</h1>
-        <FirmaDeviceStatusBadge status={device.status} />
         <Button
           variant="outline"
           size="sm"

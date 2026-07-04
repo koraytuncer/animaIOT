@@ -28,7 +28,7 @@ export function FirmInfoCard({ firma }: FirmInfoCardProps) {
         <InfoRow label="Yetkili" value={firma.contactName} />
         <InfoRow label="Vergi No" value={firma.taxNumber} />
         <InfoRow label="Vergi Dairesi" value={firma.taxOffice} />
-        <InfoRow label="Şehir" value={firma.city} />
+        <InfoRow label="Şehir" value={firma.locationLabel} />
       </div>
     </Card>
   );

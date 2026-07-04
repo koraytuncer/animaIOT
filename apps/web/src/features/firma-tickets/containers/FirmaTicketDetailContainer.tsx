@@ -1,11 +1,11 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Building2, ShieldCheck } from 'lucide-react';
-import { Button, Card, Skeleton } from '@repo/ui';
-import { useFirmaTickets } from '../hooks/useFirmaTickets';
-import { TicketStatusBadge } from '../components/TicketStatusBadge';
-import { TicketPriorityBadge } from '../components/TicketPriorityBadge';
 import { FIRMA_ROUTES } from '@/routes/paths';
+import { Button, Card, Skeleton } from '@repo/ui';
+import { ArrowLeft, Building2, ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router-dom';
+import { TicketPriorityBadge } from '../components/TicketPriorityBadge';
+import { TicketStatusBadge } from '../components/TicketStatusBadge';
+import { useFirmaTickets } from '../hooks/useFirmaTickets';
 
 export function FirmaTicketDetailContainer() {
   const { id = '' } = useParams<{ id: string }>();
@@ -37,7 +37,6 @@ export function FirmaTicketDetailContainer() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-xl font-semibold">{ticket.subject}</h1>
-        <TicketStatusBadge status={ticket.status} />
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row">

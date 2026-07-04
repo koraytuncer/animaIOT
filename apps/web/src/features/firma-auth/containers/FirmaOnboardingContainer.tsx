@@ -66,7 +66,7 @@ function TransitionScreen() {
 export function FirmaOnboardingContainer() {
   const { t } = useTranslation('firma');
   const navigate = useNavigate();
-  const { mutate, isPending } = useUpdateFirmaSettings();
+  const { mutate, isPending } = useUpdateFirmaSettings({ silentSuccess: true });
   const [showTransition, setShowTransition] = useState(false);
 
   const form = useForm<FirmaOnboardingInput>({

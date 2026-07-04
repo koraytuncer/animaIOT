@@ -3,7 +3,8 @@
     "deviceCode": "HYO-A26-0001",
     "deviceSecret": "ds_508fc4dbe956eaea78024b325590c13f15a701f6f776095d",
     "hardwareType": "STM32",
-    "firmwareVersion": "1.0.0"
+    "firmwareVersion": "1.0.0",
+    "scenario": "low-battery"
   },
   {
     "deviceCode": "HYO-A26-0002",

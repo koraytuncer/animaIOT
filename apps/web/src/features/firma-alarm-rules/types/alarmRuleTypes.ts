@@ -8,7 +8,11 @@ export interface AlarmThresholds {
   coverOpenAlert: boolean;
 }
 
-/** Firma alarm kuralı — inherited=true ise sistem varsayılanı miras alınıyor demektir. */
+/**
+ * Firma alarm kuralı — inherited=true ise sistem varsayılanı miras alınıyor demektir.
+ * coverOpenAlert ve enabled salt okunurdur (idari karar, admin panelinden yönetilir);
+ * firma sadece sayısal eşikleri günceller.
+ */
 export interface FirmaAlarmRule {
   thresholds: AlarmThresholds;
   enabled: boolean;
