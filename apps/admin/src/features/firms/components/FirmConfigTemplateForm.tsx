@@ -7,6 +7,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -80,7 +81,9 @@ export function FirmConfigTemplateForm({
               name="protocol"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Protokol</FormLabel>
+                  <FieldLabel hint="Bu firmaya yeni cihaz eklenirken varsayılan olarak kullanılacak iletişim protokolü.">
+                    Protokol
+                  </FieldLabel>
                   <Select value={field.value ?? ''} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
@@ -104,7 +107,9 @@ export function FirmConfigTemplateForm({
               name="targetType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Hedef Tipi</FormLabel>
+                  <FieldLabel hint="Telemetri verisinin gönderileceği hedefin türü — Hedef Endpoint alanının nasıl yorumlanacağını belirler.">
+                    Hedef Tipi
+                  </FieldLabel>
                   <Select value={field.value ?? ''} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
@@ -128,7 +133,9 @@ export function FirmConfigTemplateForm({
               name="targetEndpoint"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel>Hedef Endpoint</FormLabel>
+                  <FieldLabel hint="Bu firmaya ait cihazların telemetri verisini göndereceği varsayılan URL. Cihaz bazında ayrıca override edilebilir.">
+                    Hedef Endpoint
+                  </FieldLabel>
                   <FormControl>
                     <Input placeholder="https://firma.com/api/telemetry" {...field} />
                   </FormControl>
@@ -141,7 +148,9 @@ export function FirmConfigTemplateForm({
               name="firmwareMode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Firmware Modu</FormLabel>
+                  <FieldLabel hint="Manuel: firmware sadece elle/USB ile güncellenir. OTA: cihazlar sunucuyu yoklayıp yeni sürümü uzaktan otomatik indirir.">
+                    Firmware Modu
+                  </FieldLabel>
                   <Select value={field.value ?? ''} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
@@ -165,7 +174,9 @@ export function FirmConfigTemplateForm({
               name="intervalSec"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Gönderim Aralığı (sn)</FormLabel>
+                  <FieldLabel hint="Bu firmaya ait cihazların telemetri verisini kaç saniyede bir göndereceği. En az 60 saniye olmalı.">
+                    Gönderim Aralığı (sn)
+                  </FieldLabel>
                   <FormControl>
                     <Input
                       type="number"

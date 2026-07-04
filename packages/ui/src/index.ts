@@ -195,6 +195,7 @@ export {
 // common components
 export { ConfirmDialog } from './components/common/ConfirmDialog';
 export { DataTable } from './components/common/DataTable';
+export { FieldLabel } from './components/common/FieldLabel';
 export { PageHeader } from './components/common/PageHeader';
 export { PasswordInput } from './components/common/PasswordInput';
 export { SearchableSelect } from './components/common/SearchableSelect';

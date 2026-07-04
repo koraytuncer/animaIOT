@@ -19,6 +19,7 @@ import {
 } from '@/lib/labels';
 import {
   Button,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -158,7 +159,9 @@ export function ConfigProfileFormSheet({
                 name="profileName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Profil Adı</FormLabel>
+                    <FieldLabel hint="Bu profili cihaz listesinde ve atama ekranlarında tanımlamak için kullanılan isim.">
+                      Profil Adı
+                    </FieldLabel>
                     <FormControl>
                       <Input placeholder="Örn: Standart Hızlı Telemetri" {...field} />
                     </FormControl>
@@ -172,7 +175,9 @@ export function ConfigProfileFormSheet({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Açıklama</FormLabel>
+                    <FieldLabel hint="Opsiyonel not — bu profilin hangi senaryo veya cihaz grubu için oluşturulduğunu hatırlatır.">
+                      Açıklama
+                    </FieldLabel>
                     <FormControl>
                       <Input placeholder="Bu profilin kullanım amacı..." {...field} />
                     </FormControl>
@@ -189,7 +194,9 @@ export function ConfigProfileFormSheet({
                   name="protocol"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Protokol</FormLabel>
+                      <FieldLabel hint="Cihazın sunucuyla haberleşirken kullandığı iletişim protokolü (HTTP/HTTPS/MQTT/LoRa).">
+                        Protokol
+                      </FieldLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
@@ -214,7 +221,9 @@ export function ConfigProfileFormSheet({
                   name="targetType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Hedef Tipi</FormLabel>
+                      <FieldLabel hint="Telemetri verisinin gönderileceği hedefin türü — Hedef Endpoint alanının nasıl yorumlanacağını belirler.">
+                        Hedef Tipi
+                      </FieldLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
@@ -240,7 +249,9 @@ export function ConfigProfileFormSheet({
                 name="targetEndpoint"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Hedef Endpoint</FormLabel>
+                    <FieldLabel hint="Cihazın telemetri verisini göndereceği tam URL. MQTT seçiliyse bu alan yerine aşağıdaki MQTT ayarları kullanılır.">
+                      Hedef Endpoint
+                    </FieldLabel>
                     <FormControl>
                       <Input placeholder="https://api.firma.com/telemetry" {...field} />
                     </FormControl>
@@ -255,7 +266,9 @@ export function ConfigProfileFormSheet({
                   name="intervalSec"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Aralık (sn)</FormLabel>
+                      <FieldLabel hint="Cihazın telemetri verisini kaç saniyede bir göndereceği. En az 60 saniye olmalı.">
+                        Aralık (sn)
+                      </FieldLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -273,7 +286,9 @@ export function ConfigProfileFormSheet({
                   name="retry"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Retry</FormLabel>
+                      <FieldLabel hint="Gönderim başarısız olduğunda cihazın kaç kez yeniden deneyeceği.">
+                        Retry
+                      </FieldLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -290,7 +305,9 @@ export function ConfigProfileFormSheet({
                   name="timeoutSec"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Timeout (sn)</FormLabel>
+                      <FieldLabel hint="Sunucudan yanıt beklenirken cihazın en fazla kaç saniye bekleyeceği; bu süre aşılırsa istek zaman aşımına uğrar.">
+                        Timeout (sn)
+                      </FieldLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -314,7 +331,9 @@ export function ConfigProfileFormSheet({
                   name="updatePolicy"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Güncelleme Politikası</FormLabel>
+                      <FieldLabel hint="Kapalı: hiç güncelleme yok. Manuel (USB): sadece elle/USB ile güncellenir. OTA: cihaz sunucuyu düzenli yoklar ve yeni sürüm varsa uzaktan otomatik indirip yükler.">
+                        Güncelleme Politikası
+                      </FieldLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
@@ -339,7 +358,9 @@ export function ConfigProfileFormSheet({
                   name="updateChannel"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Güncelleme Kanalı</FormLabel>
+                      <FieldLabel hint="Cihazın hangi firmware yayın kanalını takip edeceği. Stable: test edilmiş kararlı sürümler. Beta/Dev: henüz yayınlanmamış, test amaçlı sürümler.">
+                        Güncelleme Kanalı
+                      </FieldLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
@@ -372,7 +393,9 @@ export function ConfigProfileFormSheet({
                       name="lora.gateway"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Gateway</FormLabel>
+                          <FieldLabel hint="Cihazın bağlanacağı LoRa gateway'inin tanımlayıcı kodu.">
+                            Gateway
+                          </FieldLabel>
                           <FormControl>
                             <Input placeholder="GW-01" {...field} />
                           </FormControl>
@@ -384,7 +407,9 @@ export function ConfigProfileFormSheet({
                       name="lora.frequency"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Frekans</FormLabel>
+                          <FieldLabel hint="LoRa haberleşme frekansı (MHz). Bölgeye göre değişir (ör. Avrupa'da 868 MHz).">
+                            Frekans
+                          </FieldLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -400,7 +425,9 @@ export function ConfigProfileFormSheet({
                       name="lora.spreadingFactor"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>SF</FormLabel>
+                          <FieldLabel hint="Spreading Factor (SF7–SF12): yükseldikçe menzil artar ama veri hızı düşer ve enerji tüketimi artar.">
+                            SF
+                          </FieldLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -427,7 +454,9 @@ export function ConfigProfileFormSheet({
                       name="mqtt.host"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Host</FormLabel>
+                          <FieldLabel hint="MQTT broker'ının adresi (hostname veya IP).">
+                            Host
+                          </FieldLabel>
                           <FormControl>
                             <Input {...field} />
                           </FormControl>
@@ -439,7 +468,9 @@ export function ConfigProfileFormSheet({
                       name="mqtt.port"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Port</FormLabel>
+                          <FieldLabel hint="MQTT broker'ının port numarası (varsayılan 1883, TLS için genelde 8883).">
+                            Port
+                          </FieldLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -455,7 +486,9 @@ export function ConfigProfileFormSheet({
                       name="mqtt.topic"
                       render={({ field }) => (
                         <FormItem className="col-span-2">
-                          <FormLabel>Topic</FormLabel>
+                          <FieldLabel hint="Cihazın telemetri verisini yayınlayacağı MQTT topic yolu.">
+                            Topic
+                          </FieldLabel>
                           <FormControl>
                             <Input {...field} />
                           </FormControl>

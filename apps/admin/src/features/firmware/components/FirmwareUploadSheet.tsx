@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -96,7 +97,9 @@ export function FirmwareUploadSheet({
                   name="version"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Versiyon</FormLabel>
+                      <FieldLabel hint="Semantik sürüm numarası (ör. 1.0.0). Cihazlar bu değeri mevcut sürümleriyle karşılaştırarak güncelleme gerekip gerekmediğine karar verir.">
+                        Versiyon
+                      </FieldLabel>
                       <FormControl>
                         <Input placeholder="1.0.0" {...field} />
                       </FormControl>
@@ -109,7 +112,9 @@ export function FirmwareUploadSheet({
                   name="hardwareType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Donanim Tipi</FormLabel>
+                      <FieldLabel hint="Bu firmware'in hangi donanım tipiyle uyumlu olduğu. Sadece aynı donanım tipindeki cihazlara dağıtılabilir.">
+                        Donanim Tipi
+                      </FieldLabel>
                       <Select value={field.value ?? ''} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
@@ -132,7 +137,9 @@ export function FirmwareUploadSheet({
                 name="releaseNote"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Sürüm Notları</FormLabel>
+                    <FieldLabel hint="Bu sürümde neyin değiştiğini açıklayan opsiyonel not. Sadece admin panelinde görünür, cihaza gönderilmez.">
+                      Sürüm Notları
+                    </FieldLabel>
                     <FormControl>
                       <textarea
                         placeholder="Bu güncelleme hakkında kısa bir açıklama..."
@@ -151,7 +158,9 @@ export function FirmwareUploadSheet({
                 )}
               />
               <div className="space-y-2">
-                <FormLabel>Firmware Dosyasi</FormLabel>
+                <FieldLabel hint="Cihaza yüklenecek binary dosya (.bin/.hex/.fw). Cihazlar OTA sırasında bu dosyayı indirir.">
+                  Firmware Dosyasi
+                </FieldLabel>
                 <Input
                   ref={fileRef}
                   type="file"

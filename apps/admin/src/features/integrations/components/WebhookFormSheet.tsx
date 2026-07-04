@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
   Checkbox,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -113,7 +114,9 @@ export function WebhookFormSheet({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Webhook Adı</FormLabel>
+                    <FieldLabel hint="Bu webhook'u listelerde tanımlamak için kullanılan isim; gönderilen isteği etkilemez.">
+                      Webhook Adı
+                    </FieldLabel>
                     <FormControl>
                       <Input placeholder="Telemetri Bildirimi" {...field} />
                     </FormControl>
@@ -126,7 +129,9 @@ export function WebhookFormSheet({
                 name="url"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>URL</FormLabel>
+                    <FieldLabel hint="Seçilen olaylar gerçekleştiğinde JSON payload'ın POST edileceği adres.">
+                      URL
+                    </FieldLabel>
                     <FormControl>
                       <Input placeholder="https://api.example.com/webhook" {...field} />
                     </FormControl>
@@ -135,7 +140,9 @@ export function WebhookFormSheet({
                 )}
               />
               <div className="space-y-2">
-                <FormLabel>Event'ler</FormLabel>
+                <FieldLabel hint="Bu webhook'un tetikleneceği olay türleri. Sadece işaretlenen olaylar gerçekleştiğinde istek gönderilir.">
+                  Event'ler
+                </FieldLabel>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {AVAILABLE_EVENTS.map((event) => (
                     <label

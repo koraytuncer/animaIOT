@@ -10,6 +10,7 @@ import {
 } from '@repo/types';
 import {
   Button,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -206,7 +207,9 @@ export function DeviceFormSheet({
                           name="deviceCode"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Cihaz Kodu</FormLabel>
+                              <FieldLabel hint="Cihazın benzersiz kimliği. Oluşturulduktan sonra değiştirilemez.">
+                                Cihaz Kodu
+                              </FieldLabel>
                               <FormControl>
                                 <Input {...field} disabled className="bg-muted" />
                               </FormControl>
@@ -219,7 +222,9 @@ export function DeviceFormSheet({
                           name="hardwareId"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Donanım (Silikon) ID</FormLabel>
+                              <FieldLabel hint="Cihazın donanım çipinden okunan benzersiz kimlik. Cihaz ilk kez sunucuya bağlandığında otomatik eşleşir, elle girilmez.">
+                                Donanım (Silikon) ID
+                              </FieldLabel>
                               <FormControl>
                                 <Input
                                   {...field}
@@ -238,7 +243,9 @@ export function DeviceFormSheet({
                         name="hardwareType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Donanım Tipi</FormLabel>
+                            <FieldLabel hint="Cihazın çip/model tipi — firmware sürümlerinin hangi cihazlarla uyumlu olduğunu belirlemek için kullanılır.">
+                              Donanım Tipi
+                            </FieldLabel>
                             <Select value={field.value ?? ''} onValueChange={field.onChange}>
                               <FormControl>
                                 <SelectTrigger>
@@ -264,7 +271,9 @@ export function DeviceFormSheet({
                         name="deviceCode"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Cihaz Kodu</FormLabel>
+                            <FieldLabel hint="Cihazın benzersiz kimliği. Oluşturulduktan sonra değiştirilemez.">
+                              Cihaz Kodu
+                            </FieldLabel>
                             <FormControl>
                               <Input placeholder="HYO-A26-0001" {...field} />
                             </FormControl>
@@ -277,7 +286,9 @@ export function DeviceFormSheet({
                         name="hardwareType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Donanım Tipi (İsteğe Bağlı)</FormLabel>
+                            <FieldLabel hint="Cihazın çip/model tipi — firmware sürümlerinin hangi cihazlarla uyumlu olduğunu belirlemek için kullanılır. Sonradan da eklenebilir.">
+                              Donanım Tipi (İsteğe Bağlı)
+                            </FieldLabel>
                             <Select value={field.value ?? ''} onValueChange={field.onChange}>
                               <FormControl>
                                 <SelectTrigger>
@@ -304,7 +315,9 @@ export function DeviceFormSheet({
                       name="status"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Durum</FormLabel>
+                          <FieldLabel hint="Cihazın canlı bağlantı durumu. Cihaz telemetri gönderdikçe otomatik güncellenir, elle değiştirmek gerçek durumu yansıtmaz.">
+                            Durum
+                          </FieldLabel>
                           <Select value={field.value ?? ''} onValueChange={field.onChange}>
                             <FormControl>
                               <SelectTrigger>
@@ -336,7 +349,9 @@ export function DeviceFormSheet({
                       name="prefix"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Önek</FormLabel>
+                          <FieldLabel hint="Üretilecek cihaz kodlarının başına eklenecek sabit önek (ör. HYO-A26-0001 kodundaki 'HYO').">
+                            Önek
+                          </FieldLabel>
                           <FormControl>
                             <Input placeholder="HYO" {...field} />
                           </FormControl>
@@ -349,7 +364,9 @@ export function DeviceFormSheet({
                       name="batchCode"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Parti Kodu</FormLabel>
+                          <FieldLabel hint="Bu üretim partisini tanımlayan kod (ör. A26). Cihaz kodunun ikinci parçasını oluşturur.">
+                            Parti Kodu
+                          </FieldLabel>
                           <FormControl>
                             <Input placeholder="A26" {...field} />
                           </FormControl>
@@ -362,7 +379,9 @@ export function DeviceFormSheet({
                       name="count"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Miktar</FormLabel>
+                          <FieldLabel hint="Bu partide kaç adet cihaz kodu otomatik üretilsin.">
+                            Miktar
+                          </FieldLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -381,7 +400,9 @@ export function DeviceFormSheet({
                     name="hardwareType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Donanım Tipi (İsteğe Bağlı)</FormLabel>
+                        <FieldLabel hint="Bu partideki tüm cihazlara atanacak çip/model tipi — firmware uyumluluğu için kullanılır. Sonradan da eklenebilir.">
+                          Donanım Tipi (İsteğe Bağlı)
+                        </FieldLabel>
                         <Select value={field.value ?? ''} onValueChange={field.onChange}>
                           <FormControl>
                             <SelectTrigger>
@@ -408,7 +429,9 @@ export function DeviceFormSheet({
                   name="targetEndpoint"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Hedef Endpoint</FormLabel>
+                      <FieldLabel hint="Cihazın telemetri verisini göndereceği URL. Boş bırakılırsa cihaz atandığı profildeki veya firmanın varsayılan endpoint'ini kullanır.">
+                        Hedef Endpoint
+                      </FieldLabel>
                       <FormControl>
                         <Input
                           placeholder="https://api.firma.com/telemetry"
@@ -424,7 +447,9 @@ export function DeviceFormSheet({
                   name="assignedToFirmId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Firmaya Ata</FormLabel>
+                      <FieldLabel hint="Cihazın hangi firmaya ait olacağı. Boş bırakılırsa cihaz stokta (atanmamış) kalır.">
+                        Firmaya Ata
+                      </FieldLabel>
                       <FormControl>
                         <SearchableSelect
                           options={firmOptions}

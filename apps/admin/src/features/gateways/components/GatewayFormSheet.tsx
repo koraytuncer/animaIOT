@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -91,7 +92,9 @@ export function GatewayFormSheet({
                   name="gatewayCode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Gateway Kodu</FormLabel>
+                      <FieldLabel hint="Gateway'i benzersiz şekilde tanımlayan kod. Oluşturulduktan sonra değiştirilemez.">
+                        Gateway Kodu
+                      </FieldLabel>
                       <FormControl>
                         <Input placeholder="GW-001" {...field} disabled={isEdit} />
                       </FormControl>
@@ -104,7 +107,9 @@ export function GatewayFormSheet({
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Ad</FormLabel>
+                      <FieldLabel hint="Gateway'i listelerde tanımlamak için kullanılan okunabilir isim.">
+                        Ad
+                      </FieldLabel>
                       <FormControl>
                         <Input placeholder="Ana İstasyon" {...field} />
                       </FormControl>
@@ -118,7 +123,9 @@ export function GatewayFormSheet({
                 name="frequency"
                 render={({ field }) => (
                   <FormItem className="sm:max-w-[200px]">
-                    <FormLabel>Frekans (MHz)</FormLabel>
+                    <FieldLabel hint="Gateway'in LoRa haberleşmesinde kullandığı frekans (MHz). Bağlı cihazlarla aynı frekansta olmalı.">
+                      Frekans (MHz)
+                    </FieldLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -137,7 +144,9 @@ export function GatewayFormSheet({
                   name="location.lat"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Enlem</FormLabel>
+                      <FieldLabel hint="Gateway'in fiziksel konumunun enlem (latitude) değeri — harita üzerinde göstermek için opsiyonel.">
+                        Enlem
+                      </FieldLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -157,7 +166,9 @@ export function GatewayFormSheet({
                   name="location.lng"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Boylam</FormLabel>
+                      <FieldLabel hint="Gateway'in fiziksel konumunun boylam (longitude) değeri — harita üzerinde göstermek için opsiyonel.">
+                        Boylam
+                      </FieldLabel>
                       <FormControl>
                         <Input
                           type="number"

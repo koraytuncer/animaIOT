@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ADMIN_ROLE_VALUES, AdminRole } from '@repo/types';
 import {
   Button,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -146,7 +147,9 @@ export function AdminUserFormSheet({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>E-posta</FormLabel>
+                    <FieldLabel hint="Yöneticinin admin paneline giriş yaparken kullanacağı e-posta adresi.">
+                      E-posta
+                    </FieldLabel>
                     <FormControl>
                       <Input type="email" placeholder="ornek@firma.com" {...field} />
                     </FormControl>
@@ -159,7 +162,9 @@ export function AdminUserFormSheet({
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Telefon</FormLabel>
+                    <FieldLabel hint="Yöneticiye ulaşmak için kullanılacak telefon numarası.">
+                      Telefon
+                    </FieldLabel>
                     <FormControl>
                       <Input placeholder="+90 5XX XXX XX XX" {...field} value={field.value ?? ''} />
                     </FormControl>
@@ -172,7 +177,9 @@ export function AdminUserFormSheet({
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Rol</FormLabel>
+                    <FieldLabel hint="Yöneticinin sistemde yapabileceği işlemleri belirler: Süper Admin tüm yetkilere sahiptir, Destek ve Gözlemci daha kısıtlı erişime sahiptir.">
+                      Rol
+                    </FieldLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
@@ -197,7 +204,9 @@ export function AdminUserFormSheet({
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Şifre</FormLabel>
+                      <FieldLabel hint="Yöneticinin ilk girişte kullanacağı şifre. Daha sonra kendi hesabından değiştirebilir.">
+                        Şifre
+                      </FieldLabel>
                       <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>

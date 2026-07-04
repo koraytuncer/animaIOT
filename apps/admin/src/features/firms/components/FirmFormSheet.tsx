@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff } from 'lucide-react';
 import {
   Button,
+  FieldLabel,
   Form,
   FormControl,
   FormField,
@@ -119,7 +120,9 @@ export function FirmFormSheet({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Firma Adı</FormLabel>
+                    <FieldLabel hint="Firmanın resmi/ticari unvanı. Sistem genelinde ve firma girişinde bu isim gösterilir.">
+                      Firma Adı
+                    </FieldLabel>
                     <FormControl>
                       <Input placeholder="Demo Hayvancılık A.Ş." {...field} />
                     </FormControl>
@@ -134,7 +137,9 @@ export function FirmFormSheet({
                   name="contactFirstName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Yetkili Adı</FormLabel>
+                      <FieldLabel hint="Firma adına sisteme giriş yapıp işlem yapacak yetkili kişinin adı.">
+                        Yetkili Adı
+                      </FieldLabel>
                       <FormControl>
                         <Input placeholder="Ad" {...field} />
                       </FormControl>
@@ -147,7 +152,9 @@ export function FirmFormSheet({
                   name="contactLastName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Yetkili Soyadı</FormLabel>
+                      <FieldLabel hint="Firma adına sisteme giriş yapıp işlem yapacak yetkili kişinin soyadı.">
+                        Yetkili Soyadı
+                      </FieldLabel>
                       <FormControl>
                         <Input placeholder="Soyad" {...field} />
                       </FormControl>
@@ -163,7 +170,9 @@ export function FirmFormSheet({
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>E-posta</FormLabel>
+                      <FieldLabel hint="Firmanın giriş yaparken kullanacağı e-posta adresi. Aynı zamanda bildirimlerin gönderileceği adrestir.">
+                        E-posta
+                      </FieldLabel>
                       <FormControl>
                         <Input type="email" placeholder="ornek@firma.com" {...field} />
                       </FormControl>
@@ -176,7 +185,9 @@ export function FirmFormSheet({
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Telefon</FormLabel>
+                      <FieldLabel hint="Yetkili kişiye ulaşmak için kullanılacak telefon numarası.">
+                        Telefon
+                      </FieldLabel>
                       <FormControl>
                         <Input placeholder="+90 5XX XXX XX XX" {...field} />
                       </FormControl>
@@ -192,7 +203,9 @@ export function FirmFormSheet({
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Geçici Şifre</FormLabel>
+                      <FieldLabel hint="Firmanın ilk girişte kullanacağı geçici şifre. Firma girişten sonra bunu değiştirebilir.">
+                        Geçici Şifre
+                      </FieldLabel>
                       <FormControl>
                         <div className="relative">
                           <Input
