@@ -1,0 +1,73 @@
+{
+  "title": "Animals",
+  "description": "Manage your animal records.",
+  "new": "New Animal",
+  "editTitle": "Edit Animal",
+  "newTitle": "New Animal",
+  "detailTitle": "Animal Detail",
+  "farm": "Farm",
+  "earTag": "Ear Tag",
+  "earTagPlaceholder": "Enter ear tag number",
+  "earTagExists": "This ear tag number is already registered",
+  "name": "Name",
+  "namePlaceholder": "Enter animal name",
+  "animalType": "Animal Type",
+  "animalTypePlaceholder": "Select type",
+  "gender": "Gender",
+  "genderPlaceholder": "Select gender",
+  "breed": "Breed",
+  "breedPlaceholder": "Select breed",
+  "breedSearch": "Search breed...",
+  "breedEmpty": "No breed found",
+  "birthDate": "Birth Date",
+  "statusLabel": "Status",
+  "statusPlaceholder": "Select status",
+  "uploadImage": "Upload Image",
+  "empty": "No animals in this farm yet",
+  "deleteTitle": "Delete animal",
+  "deleteDescription": "Are you sure you want to delete this animal?",
+  "taxonomyLoading": "Loading animal types...",
+  "status": {
+    "active": "Active",
+    "sick": "Sick",
+    "sold": "Sold",
+    "dead": "Dead"
+  },
+  "type": {
+    "sigirlar": "Cattle",
+    "koyun": "Sheep",
+    "keci": "Goats"
+  },
+  "genderLabel": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "validation": {
+    "earTagRequired": "Ear tag is required",
+    "genderRequired": "Select gender",
+    "typeRequired": "Select animal type",
+    "breedRequired": "Select breed"
+  },
+  "telemetry": {
+    "animalActivity": "Animal Activity",
+    "bodyTemperature": "Body Temperature",
+    "heartRate": "Heart Rate",
+    "bloodOxygen": "Blood Oxygen",
+    "rumination": "Mount Activity",
+    "chartTitle": "Health Chart",
+    "all": "All",
+    "dateRange": "Date Range",
+    "7d": "7 Days",
+    "30d": "30 Days",
+    "90d": "3 Months",
+    "365d": "1 Year"
+  },
+  "alerts": {
+    "temperature": "Body temperature is above normal range (>39.5°C). The animal may have fever or infection; inspection is recommended.",
+    "temperatureLink": "About cattle fever",
+    "heartRate": "Heart rate is outside normal range (48–84 bpm). May indicate stress, pain, or circulatory issues.",
+    "bloodOxygen": "Blood oxygen level is low (<90%). Should be evaluated for respiratory issues.",
+    "alertTitle": "Warning",
+    "alertInfo": "Alert information"
+  }
+}

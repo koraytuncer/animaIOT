@@ -1,0 +1,73 @@
+{
+  "title": "Heyvanlar",
+  "description": "Heyvan qeydlərinizi idarə edin.",
+  "new": "Yeni Heyvan",
+  "editTitle": "Heyvanı Redaktə et",
+  "newTitle": "Yeni Heyvan",
+  "detailTitle": "Heyvan Təfərrüatı",
+  "farm": "Ferma",
+  "earTag": "Qulaq Nömrəsi",
+  "earTagPlaceholder": "Qulaq nömrəsini daxil edin",
+  "earTagExists": "Bu qulaq nömrəsi artıq qeydiyyatdadır",
+  "name": "Ad",
+  "namePlaceholder": "Heyvan adını daxil edin",
+  "animalType": "Heyvan Növü",
+  "animalTypePlaceholder": "Növ seçin",
+  "gender": "Cins",
+  "genderPlaceholder": "Cins seçin",
+  "breed": "Cins (irq)",
+  "breedPlaceholder": "Cins seçin",
+  "breedSearch": "Cins axtar...",
+  "breedEmpty": "Cins tapılmadı",
+  "birthDate": "Doğum Tarixi",
+  "statusLabel": "Vəziyyət",
+  "statusPlaceholder": "Vəziyyət seçin",
+  "uploadImage": "Şəkil Yüklə",
+  "empty": "Bu fermada hələ heyvan yoxdur",
+  "deleteTitle": "Heyvanı sil",
+  "deleteDescription": "Bu heyvanı silmək istədiyinizə əminsiniz?",
+  "taxonomyLoading": "Heyvan növləri yüklənir...",
+  "status": {
+    "active": "Aktiv",
+    "sick": "Xəstə",
+    "sold": "Satıldı",
+    "dead": "Öldü"
+  },
+  "type": {
+    "sigirlar": "Qaramal",
+    "koyun": "Qoyunlar",
+    "keci": "Keçilər"
+  },
+  "genderLabel": {
+    "male": "Erkək",
+    "female": "Dişi"
+  },
+  "validation": {
+    "earTagRequired": "Qulaq nömrəsi tələb olunur",
+    "genderRequired": "Cins seçin",
+    "typeRequired": "Heyvan növünü seçin",
+    "breedRequired": "Cinsi seçin"
+  },
+  "telemetry": {
+    "animalActivity": "Heyvan Aktivliyi",
+    "bodyTemperature": "Bədən İstiliyi",
+    "heartRate": "Nəbz",
+    "bloodOxygen": "Qan Oksigeni",
+    "rumination": "Aşım Aktivliyi",
+    "chartTitle": "Sağlamlıq Qrafiki",
+    "all": "Hamısı",
+    "dateRange": "Tarix Aralığı",
+    "7d": "7 Gün",
+    "30d": "30 Gün",
+    "90d": "3 Ay",
+    "365d": "1 İl"
+  },
+  "alerts": {
+    "temperature": "Bədən istiliyi normal aralığın üstündədir (>39.5°C). Heyvanda qızdırma və ya infeksiya ola bilər, yoxlamaq tövsiyə olunur.",
+    "temperatureLink": "Qaramalda qızdırma haqqında məlumat",
+    "heartRate": "Nəbz normal aralığın xaricindədir (48–84 bpm). Stress, ağrı və ya qan dövranı problemi əlaməti ola bilər.",
+    "bloodOxygen": "Qan oksigen səviyyəsi aşağıdır (<%90). Tənəffüs problemi baxımından qiymətləndirilməlidir.",
+    "alertTitle": "Xəbərdarlıq",
+    "alertInfo": "Xəbərdarlıq məlumatı"
+  }
+}

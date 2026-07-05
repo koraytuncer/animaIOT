@@ -1,0 +1,77 @@
+{
+  "appName": "HeyeIO",
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "update": "Update",
+    "detail": "Details",
+    "back": "Back",
+    "logout": "Logout",
+    "assign": "Assign",
+    "unassign": "Remove",
+    "confirm": "Confirm",
+    "dismiss": "Cancel",
+    "upload": "Upload"
+  },
+  "country": "Country",
+  "countryPlaceholder": "Select country",
+  "countries": {
+    "TR": "Turkey",
+    "AZ": "Azerbaijan",
+    "ES": "Spain",
+    "RU": "Russia",
+    "DE": "Germany"
+  },
+  "language": {
+    "label": "Select Language",
+    "tr": "Turkish",
+    "en": "English"
+  },
+  "status": {
+    "loading": "Loading...",
+    "noRecords": "No records found",
+    "noResults": "No results found",
+    "unexpectedError": "An unexpected error occurred"
+  },
+  "table": {
+    "actions": "Actions",
+    "rows": "Rows",
+    "page": "Page",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "search": {
+    "placeholder": "Search..."
+  },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
+  "tooltip": {
+    "detail": "Open detail page",
+    "edit": "Edit record",
+    "delete": "Delete record",
+    "assign": "Assign device to animal",
+    "unassign": "End device assignment"
+  },
+  "nav": {
+    "menu": "Menu",
+    "home": "Home",
+    "farms": "Farms",
+    "animals": "Animals",
+    "devices": "Devices"
+  },
+  "sidebar": {
+    "mobileDescription": "Mobile sidebar",
+    "toggle": "Toggle sidebar"
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} hr ago",
+    "daysAgo": "{{count}} d ago"
+  }
+}

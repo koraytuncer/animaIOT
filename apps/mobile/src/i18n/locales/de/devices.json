@@ -1,0 +1,38 @@
+{
+  "title": "Geräte",
+  "description": "Verwalten Sie Ihre Geräte.",
+  "new": "Neues Gerät",
+  "editTitle": "Gerät bearbeiten",
+  "newTitle": "Neues Gerät",
+  "device": "Gerät",
+  "devicePlaceholder": "Gerät auswählen",
+  "deviceCode": "Gerätecode",
+  "farm": "Betrieb",
+  "assignedAnimal": "Zugewiesenes Tier",
+  "unassigned": "Nicht zugewiesen",
+  "firmware": "Firmware",
+  "statusLabel": "Status",
+  "statusPlaceholder": "Status auswählen",
+  "lastSeen": "Zuletzt gesehen",
+  "empty": "Noch keine Geräte in diesem Betrieb",
+  "deleteTitle": "Gerät löschen",
+  "deleteDescription": "Sind Sie sicher, dass Sie dieses Gerät löschen möchten?",
+  "assignTitle": "Gerät einem Tier zuweisen",
+  "assignAnimal": "Tier",
+  "assignAnimalPlaceholder": "Tier auswählen",
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "unknown": "Unbekannt"
+  },
+  "validation": {
+    "deviceRequired": "Gerät auswählen",
+    "animalRequired": "Tier auswählen"
+  },
+  "battery": "Akku",
+  "cover": "Abdeckung",
+  "coverClosed": "Geschlossen",
+  "coverOpen": "Geöffnet",
+  "lastCommunication": "Letzte Kommunikation",
+  "deviceInfo": "Geräteinformationen"
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Tiere",
+  "description": "Verwalten Sie Ihre Tierdatensätze.",
+  "new": "Neues Tier",
+  "editTitle": "Tier bearbeiten",
+  "newTitle": "Neues Tier",
+  "detailTitle": "Tierdetail",
+  "farm": "Betrieb",
+  "earTag": "Ohrmarke Nr.",
+  "earTagPlaceholder": "Ohrmarkennummer eingeben",
+  "earTagExists": "Diese Ohrmarkennummer ist bereits registriert",
+  "name": "Name",
+  "namePlaceholder": "Tiernamen eingeben",
+  "animalType": "Tiertyp",
+  "animalTypePlaceholder": "Typ auswählen",
+  "gender": "Geschlecht",
+  "genderPlaceholder": "Geschlecht auswählen",
+  "breed": "Rasse",
+  "breedPlaceholder": "Rasse auswählen",
+  "breedSearch": "Rasse suchen...",
+  "breedEmpty": "Keine Rasse gefunden",
+  "birthDate": "Geburtsdatum",
+  "statusLabel": "Status",
+  "statusPlaceholder": "Status auswählen",
+  "uploadImage": "Bild hochladen",
+  "empty": "Noch keine Tiere in diesem Betrieb",
+  "deleteTitle": "Tier löschen",
+  "deleteDescription": "Sind Sie sicher, dass Sie dieses Tier löschen möchten?",
+  "taxonomyLoading": "Tiertypen werden geladen...",
+  "status": {
+    "active": "Aktiv",
+    "sick": "Krank",
+    "sold": "Verkauft",
+    "dead": "Gestorben"
+  },
+  "type": {
+    "sigirlar": "Rinder",
+    "koyun": "Schafe",
+    "keci": "Ziegen"
+  },
+  "genderLabel": {
+    "male": "Männlich",
+    "female": "Weiblich"
+  },
+  "validation": {
+    "earTagRequired": "Ohrmarke ist erforderlich",
+    "genderRequired": "Geschlecht auswählen",
+    "typeRequired": "Tiertyp auswählen",
+    "breedRequired": "Rasse auswählen"
+  },
+  "telemetry": {
+    "animalActivity": "Tieraktivität",
+    "bodyTemperature": "Körpertemperatur",
+    "heartRate": "Herzfrequenz",
+    "bloodOxygen": "Blutsauerstoff",
+    "rumination": "Aufsprungaktivität",
+    "chartTitle": "Gesundheitsdiagramm",
+    "all": "Alle",
+    "dateRange": "Datumsbereich",
+    "7d": "7 Tage",
+    "30d": "30 Tage",
+    "90d": "3 Monate",
+    "365d": "1 Jahr"
+  },
+  "alerts": {
+    "temperature": "Körpertemperatur über dem Normalbereich (>39,5 °C). Möglicherweise Fieber oder Infektion beim Tier – eine Überprüfung wird empfohlen.",
+    "temperatureLink": "Informationen zu Fieber bei Rindern",
+    "heartRate": "Herzfrequenz außerhalb des Normalbereichs (48–84 bpm). Kann ein Zeichen für Stress, Schmerz oder Kreislaufprobleme sein.",
+    "bloodOxygen": "Blutsauerstoffgehalt niedrig (<%90). Sollte im Hinblick auf Atemprobleme bewertet werden.",
+    "alertTitle": "Warnung",
+    "alertInfo": "Warnungsinformation"
+  }
+}

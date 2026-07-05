@@ -1,0 +1,73 @@
+{
+  "title": "Hayvanlar",
+  "description": "Hayvan kayıtlarınızı yönetin.",
+  "new": "Yeni Hayvan",
+  "editTitle": "Hayvanı Düzenle",
+  "newTitle": "Yeni Hayvan",
+  "detailTitle": "Hayvan Detayı",
+  "farm": "Çiftlik",
+  "earTag": "Küpe No",
+  "earTagPlaceholder": "Küpe numarasını girin",
+  "earTagExists": "Bu küpe numarası zaten kayıtlı",
+  "name": "İsim",
+  "namePlaceholder": "Hayvan adını girin",
+  "animalType": "Hayvan Tipi",
+  "animalTypePlaceholder": "Tip seçin",
+  "gender": "Cinsiyet",
+  "genderPlaceholder": "Cinsiyet seçin",
+  "breed": "Irk",
+  "breedPlaceholder": "Irk seçin",
+  "breedSearch": "Irk ara...",
+  "breedEmpty": "Irk bulunamadı",
+  "birthDate": "Doğum Tarihi",
+  "statusLabel": "Durum",
+  "statusPlaceholder": "Durum seçin",
+  "uploadImage": "Resim Yükle",
+  "empty": "Bu çiftlikte henüz hayvan yok",
+  "deleteTitle": "Hayvanı sil",
+  "deleteDescription": "Bu hayvanı silmek istediğinize emin misiniz?",
+  "taxonomyLoading": "Hayvan tipleri yükleniyor...",
+  "status": {
+    "active": "Aktif",
+    "sick": "Hasta",
+    "sold": "Satıldı",
+    "dead": "Öldü"
+  },
+  "type": {
+    "sigirlar": "Sığırlar",
+    "koyun": "Koyunlar",
+    "keci": "Keçiler"
+  },
+  "genderLabel": {
+    "male": "Erkek",
+    "female": "Dişi"
+  },
+  "validation": {
+    "earTagRequired": "Küpe no zorunlu",
+    "genderRequired": "Cinsiyet seçin",
+    "typeRequired": "Hayvan tipi seçin",
+    "breedRequired": "Irk seçin"
+  },
+  "telemetry": {
+    "animalActivity": "Hayvan Aktivitesi",
+    "bodyTemperature": "Vücut Sıcaklığı",
+    "heartRate": "Nabız",
+    "bloodOxygen": "Kan Oksijen",
+    "rumination": "Aşım Aktivitesi",
+    "chartTitle": "Sağlık Grafiği",
+    "all": "Tümü",
+    "dateRange": "Tarih Aralığı",
+    "7d": "7 Gün",
+    "30d": "30 Gün",
+    "90d": "3 Ay",
+    "365d": "1 Yıl"
+  },
+  "alerts": {
+    "temperature": "Vücut sıcaklığı normal aralığın üzerinde (>39.5°C). Hayvanda ateş ya da enfeksiyon olabilir, kontrol etmeniz önerilir.",
+    "temperatureLink": "Sığırlarda ateş hakkında bilgi",
+    "heartRate": "Nabız normal aralığın dışında (48–84 bpm). Stres, ağrı veya dolaşım sorunu işareti olabilir.",
+    "bloodOxygen": "Kan oksijen seviyesi düşük (<%90). Solunum problemi açısından değerlendirilmelidir.",
+    "alertTitle": "Uyarı",
+    "alertInfo": "Uyarı bilgisi"
+  }
+}

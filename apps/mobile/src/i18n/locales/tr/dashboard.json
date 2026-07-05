@@ -1,0 +1,33 @@
+{
+  "farms": {
+    "label": "Çiftlikler",
+    "badge": "{{count}} kayıtlı",
+    "footer": "Tüm çiftlikleriniz",
+    "detail": "Sidebar üzerinden aktif çiftliği değiştirebilirsiniz."
+  },
+  "animals": {
+    "label": "Hayvanlar",
+    "badge": "{{count}} aktif",
+    "sickFooter": "{{count}} hasta hayvan",
+    "footer": "Aktif çiftlikteki sürü",
+    "detailActive": "Seçili çiftliğe göre",
+    "detailNone": "Çiftlik seçin"
+  },
+  "devices": {
+    "label": "Cihazlar",
+    "badge": "{{count}} çevrimiçi",
+    "footer": "Takip cihazları",
+    "detail": "Aktif çiftlik cihazları"
+  },
+  "assignments": {
+    "label": "Atamalar",
+    "badge": "Aktif",
+    "footer": "Cihaz-hayvan eşleşmeleri",
+    "detail": "Şu an takip edilen hayvanlar"
+  },
+  "health": {
+    "title": "Hayvan Sağlık Durumu",
+    "description": "Toplam {{count}} hayvanın durum dağılımı",
+    "empty": "Aktif çiftlikte hayvan yok."
+  }
+}

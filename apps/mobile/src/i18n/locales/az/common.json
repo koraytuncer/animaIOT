@@ -1,0 +1,77 @@
+{
+  "appName": "HeyeIO",
+  "actions": {
+    "save": "Saxla",
+    "cancel": "Ləğv et",
+    "delete": "Sil",
+    "edit": "Redaktə et",
+    "create": "Yarat",
+    "update": "Yenilə",
+    "detail": "Ətraflı",
+    "back": "Geri",
+    "logout": "Çıxış",
+    "assign": "Təyin et",
+    "unassign": "Çıxar",
+    "confirm": "Təsdiqlə",
+    "dismiss": "İmtina et",
+    "upload": "Yüklə"
+  },
+  "country": "Ölkə",
+  "countryPlaceholder": "Ölkə seçin",
+  "countries": {
+    "TR": "Türkiyə",
+    "AZ": "Azərbaycan",
+    "ES": "İspaniya",
+    "RU": "Rusiya",
+    "DE": "Almaniya"
+  },
+  "language": {
+    "label": "Dil Seçin",
+    "tr": "Türkcə",
+    "en": "İngiliscə"
+  },
+  "status": {
+    "loading": "Yüklənir...",
+    "noRecords": "Qeyd tapılmadı",
+    "noResults": "Nəticə tapılmadı",
+    "unexpectedError": "Gözlənilməz xəta baş verdi"
+  },
+  "table": {
+    "actions": "Əməliyyatlar",
+    "rows": "Sətir",
+    "page": "Səhifə",
+    "previous": "Əvvəlki",
+    "next": "Sonrakı"
+  },
+  "search": {
+    "placeholder": "Axtar..."
+  },
+  "password": {
+    "show": "Şifrəni göstər",
+    "hide": "Şifrəni gizlə"
+  },
+  "tooltip": {
+    "detail": "Ətraflı səhifəni aç",
+    "edit": "Qeydi redaktə et",
+    "delete": "Qeydi sil",
+    "assign": "Heyvana cihaz təyin et",
+    "unassign": "Cihazın heyvan təyinatını sonlandır"
+  },
+  "nav": {
+    "menu": "Menyu",
+    "home": "Ana Səhifə",
+    "farms": "Fermalar",
+    "animals": "Heyvanlar",
+    "devices": "Cihazlar"
+  },
+  "sidebar": {
+    "mobileDescription": "Mobil yan panel",
+    "toggle": "Yan paneli aç/bağla"
+  },
+  "time": {
+    "justNow": "İndicə",
+    "minutesAgo": "{{count}} dəq əvvəl",
+    "hoursAgo": "{{count}} saat əvvəl",
+    "daysAgo": "{{count}} gün əvvəl"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Animales",
+  "description": "Administre sus registros de animales.",
+  "new": "Nuevo Animal",
+  "editTitle": "Editar Animal",
+  "newTitle": "Nuevo Animal",
+  "detailTitle": "Detalle del Animal",
+  "farm": "Granja",
+  "earTag": "N.° de Arete",
+  "earTagPlaceholder": "Ingrese el número de arete",
+  "earTagExists": "Este número de arete ya está registrado",
+  "name": "Nombre",
+  "namePlaceholder": "Ingrese el nombre del animal",
+  "animalType": "Tipo de Animal",
+  "animalTypePlaceholder": "Seleccione el tipo",
+  "gender": "Sexo",
+  "genderPlaceholder": "Seleccione el sexo",
+  "breed": "Raza",
+  "breedPlaceholder": "Seleccione la raza",
+  "breedSearch": "Buscar raza...",
+  "breedEmpty": "No se encontró raza",
+  "birthDate": "Fecha de Nacimiento",
+  "statusLabel": "Estado",
+  "statusPlaceholder": "Seleccione el estado",
+  "uploadImage": "Subir Imagen",
+  "empty": "Aún no hay animales en esta granja",
+  "deleteTitle": "Eliminar animal",
+  "deleteDescription": "¿Está seguro de que desea eliminar este animal?",
+  "taxonomyLoading": "Cargando tipos de animales...",
+  "status": {
+    "active": "Activo",
+    "sick": "Enfermo",
+    "sold": "Vendido",
+    "dead": "Muerto"
+  },
+  "type": {
+    "sigirlar": "Bovinos",
+    "koyun": "Ovejas",
+    "keci": "Cabras"
+  },
+  "genderLabel": {
+    "male": "Macho",
+    "female": "Hembra"
+  },
+  "validation": {
+    "earTagRequired": "El número de arete es obligatorio",
+    "genderRequired": "Seleccione el sexo",
+    "typeRequired": "Seleccione el tipo de animal",
+    "breedRequired": "Seleccione la raza"
+  },
+  "telemetry": {
+    "animalActivity": "Actividad del Animal",
+    "bodyTemperature": "Temperatura Corporal",
+    "heartRate": "Frecuencia Cardíaca",
+    "bloodOxygen": "Oxígeno en Sangre",
+    "rumination": "Actividad de Monta",
+    "chartTitle": "Gráfico de Salud",
+    "all": "Todos",
+    "dateRange": "Rango de Fechas",
+    "7d": "7 Días",
+    "30d": "30 Días",
+    "90d": "3 Meses",
+    "365d": "1 Año"
+  },
+  "alerts": {
+    "temperature": "La temperatura corporal está por encima del rango normal (>39.5°C). El animal puede tener fiebre o infección, se recomienda revisarlo.",
+    "temperatureLink": "Información sobre fiebre en ganado bovino",
+    "heartRate": "La frecuencia cardíaca está fuera del rango normal (48–84 bpm). Puede ser señal de estrés, dolor o problemas circulatorios.",
+    "bloodOxygen": "El nivel de oxígeno en sangre es bajo (<%90). Debe evaluarse por posibles problemas respiratorios.",
+    "alertTitle": "Advertencia",
+    "alertInfo": "Información de alerta"
+  }
+}
