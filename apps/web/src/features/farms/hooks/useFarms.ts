@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { farmsService } from '../services/farmsService';
+import type { Farm } from '../types/farmTypes';
 import type { FarmFormValues } from '../schemas/farmSchema';
 
 const FARMS_KEY = ['farms'] as const;
@@ -16,7 +17,12 @@ export function useCreateFarm(options?: { silentSuccess?: boolean }) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: FarmFormValues) => farmsService.create(input, options?.silentSuccess),
-    onSuccess: () => qc.invalidateQueries({ queryKey: FARMS_KEY }),
+    onSuccess: (farm) => {
+      // Cache'i invalidate + asenkron refetch beklemek yerine anında güncelle —
+      // aksi halde onboarding sonrası /'ye yönlendiğinde RequireFarm henüz
+      // yenilenmemiş (boş) listeyi görüp kullanıcıyı tekrar onboarding'e atar.
+      qc.setQueryData<Farm[]>(FARMS_KEY, (prev) => (prev ? [...prev, farm] : [farm]));
+    },
   });
 }
 

@@ -1,14 +1,28 @@
-import { useState, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useDevices } from '@/features/devices/hooks/useDevices';
+import type { AdminDevice } from '@/features/devices/types/deviceTypes';
+import type { FirmwareRolloutInput, RolloutTargetType } from '@/features/firmware/schemas/firmwareSchema';
+import { firmwareRolloutSchema } from '@/features/firmware/schemas/firmwareSchema';
+import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
+import { usePartners } from '@/features/partners/hooks/usePartners';
+import { usePermission } from '@/hooks/usePermission';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { tr } from 'date-fns/locale/tr';
 import {
+  Badge,
   Button,
+  Checkbox,
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  ConfirmDialog,
+  DatePicker,
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   Form,
   FormControl,
   FormField,
@@ -16,56 +30,42 @@ import {
   FormLabel,
   FormMessage,
   Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Badge,
-  cn,
-  Checkbox,
-  ConfirmDialog,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-  DatePicker,
+  cn,
   toApiDate,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Command,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
 } from '@repo/ui';
+import { tr } from 'date-fns/locale/tr';
 import {
-  Rocket,
-  Target,
+  AlertCircle,
+  Building2,
   Calendar,
   CheckCircle2,
-  ChevronRight,
   ChevronLeft,
+  ChevronRight,
   ChevronsUpDown,
-  Package,
-  Building2,
   Cpu,
   Globe,
-  AlertCircle,
+  Package,
+  Rocket,
   Search,
+  Target,
   X,
 } from 'lucide-react';
-import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
-import type { FirmwareRolloutInput, RolloutTargetType } from '@/features/firmware/schemas/firmwareSchema';
-import { firmwareRolloutSchema } from '@/features/firmware/schemas/firmwareSchema';
-import { usePartners } from '@/features/partners/hooks/usePartners';
-import { useDevices } from '@/features/devices/hooks/useDevices';
-import type { AdminDevice } from '@/features/devices/types/deviceTypes';
-import { usePermission } from '@/hooks/usePermission';
+import { useMemo, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 function getDevicePartnerId(device: AdminDevice): string | null {
   if (!device.assignedToPartnerId) return null;
@@ -676,7 +676,7 @@ export function RolloutWizard({
                                   <div className="w-28">
                                     <Input
                                       type="time"
-                                      className="h-11"
+                                      className="h-10"
                                       value={field.value && field.value.includes('T') ? field.value.split('T')[1].substring(0, 5) : '12:00'}
                                       onChange={(e) => {
                                         const dateStr = field.value ? field.value.split('T')[0] : toApiDate(new Date());
@@ -886,7 +886,7 @@ function DeviceSelectionTable({
 
   // Filter devices based on search term
   const filtered = useMemo(() => {
-    return devices.filter(d => 
+    return devices.filter(d =>
       d.deviceCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (d.hardwareType && d.hardwareType.toLowerCase().includes(searchTerm.toLowerCase()))
     );

@@ -1,5 +1,3 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   flexRender,
   getCoreRowModel,
@@ -20,10 +18,30 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Inbox,
   Search,
   SlidersHorizontal,
-  Inbox,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '../../lib/utils';
+import { Button } from '../button';
+import { Checkbox } from '../checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '../dropdown-menu';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../empty';
+import { Input } from '../input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../select';
 import {
   Table,
   TableBody,
@@ -32,24 +50,6 @@ import {
   TableHeader,
   TableRow,
 } from '../table';
-import { Button } from '../button';
-import { Input } from '../input';
-import { Checkbox } from '../checkbox';
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '../dropdown-menu';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../select';
-import { cn } from '../../lib/utils';
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '../empty';
 
 interface DataTableColumnMeta {
   headerClassName?: string;
@@ -275,7 +275,7 @@ export function DataTable<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className="h-11"
+                  className="h-10"
                   data-state={row.getIsSelected() ? 'selected' : undefined}
                 >
                   {row.getVisibleCells().map((cell) => {

@@ -123,6 +123,8 @@ export function FarmFormDialog({
               control={form.control}
               watch={form.watch}
               setValue={form.setValue}
+              className="space-y-4"
+              gridClassName="gap-4"
             />
             <DialogFooter>
               <Button type="submit" loading={loading}>

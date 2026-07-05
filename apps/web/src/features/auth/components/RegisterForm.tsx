@@ -17,7 +17,7 @@ import {
   SearchableSelect,
   cn,
 } from '@repo/ui';
-import { Building2, Check, ChevronsUpDown, User } from 'lucide-react';
+import { Building2, Check, CheckCircle2, ChevronsUpDown, User } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -80,7 +80,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('register.accountType')}</FormLabel>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {ACCOUNT_TYPES.map((type) => {
                   const Icon = type.icon;
                   const isSelected = field.value === type.value;
@@ -90,15 +90,38 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
                       type="button"
                       onClick={() => field.onChange(type.value)}
                       className={cn(
-                        'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-3 text-center transition-all cursor-pointer active:scale-[0.98]',
+                        'group relative flex flex-col items-start gap-2 rounded-md border-2 border-border p-3 text-left transition-all cursor-pointer ',
                         isSelected
-                          ? 'border-primary/80 bg-primary/0 text-primary'
-                          : 'border-border bg-card text-foreground hover:border-primary/50 hover:bg-accent/30',
+                          ? 'bg-primary/5'
+                          : 'bg-card',
                       )}
                     >
-                      <Icon className={cn('h-5 w-5', isSelected ? 'text-primary' : 'text-muted-foreground')} />
-                      <span className="text-sm font-semibold">{t(type.labelKey)}</span>
-                      <span className="text-xs text-muted-foreground leading-normal">{t(type.descKey)}</span>
+                      <CheckCircle2
+                        className={cn(
+                          'absolute right-3 top-3 size-5 transition-all',
+                          isSelected
+                            ? 'scale-100 text-primary opacity-100'
+                            : 'scale-75 text-muted-foreground/30 opacity-0 group-hover:opacity-100',
+                        )}
+                      />
+                      <div
+                        className={cn(
+                          'flex size-10 items-center justify-center rounded-lg transition-colors',
+                          isSelected
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-muted-foreground',
+                        )}
+                      >
+                        <Icon className="size-5" />
+                      </div>
+                      <div className="space-y-0.5">
+                        <p className={cn('text-sm font-semibold', isSelected ? 'text-primary' : 'text-foreground')}>
+                          {t(type.labelKey)}
+                        </p>
+                        <p className="text-xs leading-normal text-muted-foreground">
+                          {t(type.descKey)}
+                        </p>
+                      </div>
                     </button>
                   );
                 })}
@@ -162,7 +185,7 @@ export function RegisterForm({ loading, onSubmit }: RegisterFormProps) {
                       variant="outline"
                       role="combobox"
                       aria-expanded={phoneOpen}
-                      className="h-11 w-[100px] shrink-0 justify-between rounded-r-none border-r-0 px-2.5 font-normal"
+                      className="h-10 w-[100px] shrink-0 justify-between rounded-r-none border-r-0 px-2.5 font-normal"
                     >
                       <span className="flex items-center gap-1.5">
                         <img

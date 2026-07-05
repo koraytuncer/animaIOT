@@ -87,7 +87,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
   }));
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <div className={cn('space-y-6', className)}>
       <FormField
         control={control}
         name={countryFieldName as FieldPath<T>}
@@ -111,7 +111,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
         )}
       />
       {countryCode && (
-        <div className={cn('grid grid-cols-2 gap-2', gridClassName)}>
+        <div className={cn('grid grid-cols-2 gap-4', gridClassName)}>
           <FormField
             control={control}
             name={cityFieldName as FieldPath<T>}

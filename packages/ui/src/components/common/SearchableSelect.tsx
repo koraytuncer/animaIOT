@@ -1,6 +1,7 @@
+import { Check, ChevronsUpDown } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { cn } from '../../lib/utils';
 import { Button } from '../button';
 import {
   Command,
@@ -11,7 +12,6 @@ import {
   CommandList,
 } from '../command';
 import { Popover, PopoverContent, PopoverTrigger } from '../popover';
-import { cn } from '../../lib/utils';
 
 export interface SearchableSelectOption {
   code: string;
@@ -59,7 +59,7 @@ export function SearchableSelect({
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            'h-11 w-full justify-between font-normal',
+            'h-10 w-full justify-between font-normal',
             !selected && 'text-muted-foreground',
             className,
           )}

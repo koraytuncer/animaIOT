@@ -33,10 +33,11 @@ export function useRegister() {
 }
 
 /** Kurumsal onboarding adım 1 — şirket bilgilerini günceller. */
-export function useUpdateProfile() {
+export function useUpdateProfile(options?: { silentSuccess?: boolean }) {
   const user = useAuthStore((s) => s.user);
   return useMutation({
-    mutationFn: (input: Record<string, unknown>) => authService.updateProfile(input),
+    mutationFn: (input: Record<string, unknown>) =>
+      authService.updateProfile(input, options?.silentSuccess),
     onSuccess: (updatedUser) => {
       // Mevcut user state'i güncelle (store'daki user objesini koru)
       if (user) {

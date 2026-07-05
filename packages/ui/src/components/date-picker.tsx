@@ -1,13 +1,13 @@
 import type { Locale } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 
-import { cn } from '../lib/utils';
 import {
   DATE_PLACEHOLDER,
   formatDisplayDate,
   parseApiDate,
   toApiDate,
 } from '../lib/dateFormat';
+import { cn } from '../lib/utils';
 import { Button } from './button';
 import { Calendar } from './calendar';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
@@ -43,7 +43,7 @@ export function DatePicker({
           variant="outline"
           disabled={disabled}
           className={cn(
-            'h-11 w-full justify-start px-3 font-normal',
+            'h-10 w-full justify-start px-3 font-normal',
             !label && 'text-muted-foreground',
             className,
           )}

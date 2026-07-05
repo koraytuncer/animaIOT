@@ -18,8 +18,8 @@ export const authService = {
   },
 
   /** Profil güncelleme — kurumsal onboarding'de şirket bilgileri için kullanılır. */
-  updateProfile: async (input: Record<string, unknown>): Promise<AuthUser> => {
-    const { data } = await http.patch<AuthUser>('/auth/me', input);
+  updateProfile: async (input: Record<string, unknown>, silentSuccess = false): Promise<AuthUser> => {
+    const { data } = await http.patch<AuthUser>('/auth/me', input, { silentSuccess });
     return data;
   },
 };

@@ -151,6 +151,8 @@ export function PartnerOnboardingContainer() {
                 watch={form.watch}
                 setValue={form.setValue}
                 isPartner={true}
+                className="space-y-4"
+                gridClassName="gap-4"
               />
               <Button type="submit" className="w-full" loading={isPending}>
                 {t('onboarding.submit')}

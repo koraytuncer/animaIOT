@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { useForm } from 'react-hook-form';
+import i18n from '@/core/i18n';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useUpdateProfile } from '@/features/auth/hooks/useAuthMutations';
+import type { AuthUser } from '@/features/auth/types/authTypes';
+import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
+import { ROUTES } from '@/routes/paths';
+import { useFarmStore } from '@/store/farmStore';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Warehouse, Building2, LoaderCircle, ChevronLeft } from 'lucide-react';
 import {
   Button,
-  Input,
   Card,
   CardContent,
   CardHeader,
@@ -17,16 +17,17 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  Input,
   cn,
 } from '@repo/ui';
-import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
+import { Building2, Check, ChevronLeft, LoaderCircle, Warehouse } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { z } from 'zod';
 import { useCreateFarm } from '../hooks/useFarms';
-import { useUpdateProfile } from '@/features/auth/hooks/useAuthMutations';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useFarmStore } from '@/store/farmStore';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
-import { ROUTES } from '@/routes/paths';
-import i18n from '@/core/i18n';
 
 const EMPTY_FARM: FarmFormValues = {
   name: '',
@@ -110,39 +111,54 @@ function StepperBar({ current, total }: { current: number; total: number }) {
   const labels = [t('onboarding.stepCompany'), t('onboarding.stepFarm')];
 
   return (
-    <div className="mb-6 flex items-center gap-2">
-      {Array.from({ length: total }, (_, i) => (
-        <div key={i} className="flex flex-1 items-center gap-2">
-          <div
-            className={cn(
-              'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors',
-              i < current
-                ? 'bg-primary text-primary-foreground'
-                : i === current
-                  ? 'border-2 border-primary bg-primary/10 text-primary'
-                  : 'border border-border bg-muted text-muted-foreground',
-            )}
-          >
-            {i + 1}
-          </div>
-          <span
-            className={cn(
-              'hidden text-xs font-medium sm:inline',
-              i <= current ? 'text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {labels[i]}
-          </span>
-          {i < total - 1 && (
-            <div
-              className={cn(
-                'mx-1 h-px flex-1',
-                i < current ? 'bg-primary' : 'bg-border',
+    <div className="mb-8 rounded-xl border border-border/60 bg-card px-5 py-4 shadow-sm">
+      <div className="flex items-center">
+        {Array.from({ length: total }, (_, i) => {
+          const isDone = i < current;
+          const isActive = i === current;
+          return (
+            <div key={i} className={cn('flex items-center', i < total - 1 && 'flex-1')}>
+              <div className="flex items-center gap-3">
+                <div
+                  className={cn(
+                    'flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-all',
+                    isDone && 'bg-primary text-primary-foreground',
+                    isActive && 'bg-primary text-primary-foreground ring-4 ring-primary/15',
+                    !isDone && !isActive && 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {isDone ? <Check className="size-4.5" /> : i + 1}
+                </div>
+                <div className="hidden sm:block">
+                  <p
+                    className={cn(
+                      'text-sm font-semibold leading-tight',
+                      isDone || isActive ? 'text-foreground' : 'text-muted-foreground',
+                    )}
+                  >
+                    {labels[i]}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {isDone
+                      ? t('onboarding.stepDone')
+                      : isActive
+                        ? t('onboarding.stepActive')
+                        : t('onboarding.stepPending')}
+                  </p>
+                </div>
+              </div>
+              {i < total - 1 && (
+                <div
+                  className={cn(
+                    'mx-4 h-0.5 flex-1 rounded-full transition-colors',
+                    isDone ? 'bg-primary' : 'bg-border',
+                  )}
+                />
               )}
-            />
-          )}
-        </div>
-      ))}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -150,24 +166,38 @@ function StepperBar({ current, total }: { current: number; total: number }) {
 // ---------- Step 1: Şirket Bilgileri ----------
 
 function CorporateInfoStep({
+  user,
   onComplete,
 }: {
+  user: AuthUser;
   onComplete: () => void;
 }) {
   const { t } = useTranslation('farms');
-  const updateProfile = useUpdateProfile();
+  const updateProfile = useUpdateProfile({ silentSuccess: true });
 
   const form = useForm<CorporateInfoValues>({
     resolver: zodResolver(corporateInfoSchema),
     defaultValues: {
-      companyName: '',
-      taxNumber: '',
-      taxOffice: '',
-      companyCountryCode: 'TR',
-      companyCityId: '',
-      companyDistrictId: '',
+      companyName: user.companyName ?? '',
+      taxNumber: user.taxNumber ?? '',
+      taxOffice: user.taxOffice ?? '',
+      companyCountryCode: user.companyCountryCode ?? 'TR',
+      companyCityId: user.companyCityId ?? '',
+      companyDistrictId: user.companyDistrictId ?? '',
     },
   });
+
+  // Kullanıcı "Geri" ile bu adıma dönerse daha önce girdiği/kaydedilmiş bilgiler yeniden gösterilir.
+  useEffect(() => {
+    form.reset({
+      companyName: user.companyName ?? '',
+      taxNumber: user.taxNumber ?? '',
+      taxOffice: user.taxOffice ?? '',
+      companyCountryCode: user.companyCountryCode ?? 'TR',
+      companyCityId: user.companyCityId ?? '',
+      companyDistrictId: user.companyDistrictId ?? '',
+    });
+  }, [user, form]);
 
   function handleSubmit(values: CorporateInfoValues) {
     updateProfile.mutate(values, {
@@ -241,6 +271,8 @@ function CorporateInfoStep({
               countryFieldName="companyCountryCode"
               cityFieldName="companyCityId"
               districtFieldName="companyDistrictId"
+              className="space-y-4"
+              gridClassName="gap-4"
             />
             <Button type="submit" className="w-full" loading={updateProfile.isPending}>
               {t('onboarding.nextStep')}
@@ -254,28 +286,21 @@ function CorporateInfoStep({
 
 // ---------- Step 2: Çiftlik Oluştur ----------
 
-function FarmStep({ onBack }: { onBack?: () => void }) {
+function FarmStep({
+  onBack,
+  onTransitionStart,
+}: {
+  onBack?: () => void;
+  onTransitionStart?: () => void;
+}) {
   const { t } = useTranslation('farms');
-  const navigate = useNavigate();
   const createFarm = useCreateFarm({ silentSuccess: true });
   const setActiveFarm = useFarmStore((s) => s.setActiveFarm);
-  const [showTransition, setShowTransition] = useState(false);
 
   const form = useForm<FarmFormValues>({
     resolver: zodResolver(farmSchema),
     defaultValues: EMPTY_FARM,
   });
-
-  const goToDashboard = useCallback(() => {
-    navigate(ROUTES.home, { replace: true });
-  }, [navigate]);
-
-  useEffect(() => {
-    if (!showTransition) return;
-    const totalDuration = TRANSITION_MESSAGE_KEYS.length * MESSAGE_INTERVAL + 400;
-    const timer = setTimeout(goToDashboard, totalDuration);
-    return () => clearTimeout(timer);
-  }, [showTransition, goToDashboard]);
 
   function handleSubmit(values: FarmFormValues) {
     const payload: FarmFormValues = {
@@ -286,17 +311,25 @@ function FarmStep({ onBack }: { onBack?: () => void }) {
     createFarm.mutate(payload, {
       onSuccess: (farm) => {
         setActiveFarm(farm._id);
-        setShowTransition(true);
+        onTransitionStart?.();
       },
     });
   }
 
-  if (showTransition) {
-    return <TransitionScreen />;
-  }
-
   return (
-    <Card className="w-full max-w-md">
+    <Card className={cn('relative w-full', !onBack && 'max-w-md')}>
+      {onBack && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="absolute left-3 top-3"
+          onClick={onBack}
+        >
+          <ChevronLeft className="mr-1 size-4" />
+          {t('onboarding.backStep')}
+        </Button>
+      )}
       <CardHeader className="space-y-4 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <Warehouse className="h-7 w-7 text-primary" />
@@ -314,7 +347,7 @@ function FarmStep({ onBack }: { onBack?: () => void }) {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(handleSubmit)}
-            className="space-y-4"
+            className="space-y-6"
           >
             <FormField
               control={form.control}
@@ -334,22 +367,7 @@ function FarmStep({ onBack }: { onBack?: () => void }) {
               watch={form.watch}
               setValue={form.setValue}
             />
-            {onBack && (
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full"
-                onClick={onBack}
-              >
-                <ChevronLeft className="mr-1 h-4 w-4" />
-                {t('onboarding.backStep')}
-              </Button>
-            )}
-            <Button
-              type="submit"
-              className="w-full"
-              loading={createFarm.isPending}
-            >
+            <Button type="submit" className="w-full" loading={createFarm.isPending}>
               {t('onboarding.submit')}
             </Button>
           </form>
@@ -362,9 +380,11 @@ function FarmStep({ onBack }: { onBack?: () => void }) {
 // ---------- Ana Onboarding Container ----------
 
 export function OnboardingContainer() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isCorporate = user?.accountType === 'corporate';
   const hasCorporateInfo = !!(user?.taxNumber && user?.companyName);
+  const [inTransition, setInTransition] = useState(false);
 
   // Kurumsal ama şirket bilgileri zaten doldurulmuşsa step 2'den başla
   const [step, setStep] = useState(() => {
@@ -372,11 +392,26 @@ export function OnboardingContainer() {
     return isCorporate ? 1 : 0;
   });
 
+  const goToDashboard = useCallback(() => {
+    navigate(ROUTES.home, { replace: true });
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!inTransition) return;
+    const totalDuration = TRANSITION_MESSAGE_KEYS.length * MESSAGE_INTERVAL + 400;
+    const timer = setTimeout(goToDashboard, totalDuration);
+    return () => clearTimeout(timer);
+  }, [inTransition, goToDashboard]);
+
+  if (inTransition) {
+    return <TransitionScreen />;
+  }
+
   // Bireysel kullanıcı — tek adım (çiftlik)
-  if (!isCorporate) {
+  if (!isCorporate || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 dark:bg-background">
-        <FarmStep />
+        <FarmStep onTransitionStart={() => setInTransition(true)} />
       </div>
     );
   }
@@ -387,9 +422,9 @@ export function OnboardingContainer() {
       <div className="w-full max-w-lg">
         <StepperBar current={step} total={2} />
         {step === 0 ? (
-          <CorporateInfoStep onComplete={() => setStep(1)} />
+          <CorporateInfoStep user={user} onComplete={() => setStep(1)} />
         ) : (
-          <FarmStep onBack={() => setStep(0)} />
+          <FarmStep onBack={() => setStep(0)} onTransitionStart={() => setInTransition(true)} />
         )}
       </div>
     </div>
