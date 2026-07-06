@@ -61,7 +61,11 @@ const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
 
 const TextClassContext = React.createContext<string | undefined>(undefined);
 
-/** Ağırlık utility'sini doğru Geist yüzüne eşler. */
+/**
+ * Ağırlık utility'sini doğru Geist yüzüne eşler.
+ * RN'de tek aile adı altında çok ağırlık kaydedilemediği için her ağırlık
+ * ayrı aile adıyla (@expo-google-fonts/geist) yüklenir.
+ */
 function geistFamily(className?: string): string {
   const c = className ?? '';
   if (c.includes('font-thin')) return 'Geist_100Thin';
