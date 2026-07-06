@@ -1,56 +1,54 @@
 /**
- * Tema renkleri — global.css'teki CSS değişkenlerinin JS karşılığı.
+ * Tema renkleri — global.css ve lib/theme.ts ile senkron.
  *
  * RN prop'ları (ör. `placeholderTextColor`, Ionicons `color`) className içindeki
- * `rgb(var(--token))` ifadesini çözemez; bu yüzden gerçek renk değerleri burada
- * tekrar tanımlanır. Değerler global.css ile birebir senkron tutulmalıdır.
+ * `rgb(var(--token))` ifadesini çözemez; bu yüzden gerçek renk değerleri burada tutulur.
  */
 import { useColorScheme } from 'nativewind';
-
-const rgb = (triplet: string) => `rgb(${triplet})`;
+import { THEME } from '@/lib/theme';
 
 export const lightColors = {
-  background: rgb('255 255 255'),
-  foreground: rgb('37 37 37'),
-  card: rgb('255 255 255'),
-  cardForeground: rgb('37 37 37'),
-  primary: rgb('52 52 52'),
-  primaryForeground: rgb('251 251 251'),
-  secondary: rgb('247 247 247'),
-  secondaryForeground: rgb('52 52 52'),
-  muted: rgb('247 247 247'),
-  mutedForeground: rgb('141 141 141'),
-  accent: rgb('247 247 247'),
-  accentForeground: rgb('52 52 52'),
-  destructive: rgb('201 68 45'),
-  success: rgb('74 144 78'),
-  info: rgb('59 116 217'),
-  warning: rgb('191 138 39'),
-  border: rgb('235 235 235'),
-  input: rgb('235 235 235'),
-  ring: rgb('180 180 180'),
+  background: THEME.light.background,
+  foreground: THEME.light.foreground,
+  card: THEME.light.card,
+  cardForeground: THEME.light.cardForeground,
+  primary: THEME.light.primary,
+  primaryForeground: THEME.light.primaryForeground,
+  secondary: THEME.light.secondary,
+  secondaryForeground: THEME.light.secondaryForeground,
+  muted: THEME.light.muted,
+  mutedForeground: THEME.light.mutedForeground,
+  accent: THEME.light.accent,
+  accentForeground: THEME.light.accentForeground,
+  destructive: THEME.light.destructive,
+  success: THEME.light.success,
+  info: THEME.light.info,
+  warning: THEME.light.warning,
+  border: THEME.light.border,
+  input: THEME.light.input,
+  ring: THEME.light.ring,
 };
 
 export const darkColors: typeof lightColors = {
-  background: rgb('37 37 37'),
-  foreground: rgb('251 251 251'),
-  card: rgb('52 52 52'),
-  cardForeground: rgb('251 251 251'),
-  primary: rgb('235 235 235'),
-  primaryForeground: rgb('52 52 52'),
-  secondary: rgb('68 68 68'),
-  secondaryForeground: rgb('251 251 251'),
-  muted: rgb('68 68 68'),
-  mutedForeground: rgb('180 180 180'),
-  accent: rgb('68 68 68'),
-  accentForeground: rgb('251 251 251'),
-  destructive: rgb('224 100 79'),
-  success: rgb('118 189 122'),
-  info: rgb('118 165 235'),
-  warning: rgb('219 175 96'),
-  border: rgb('255 255 255'),
-  input: rgb('255 255 255'),
-  ring: rgb('141 141 141'),
+  background: THEME.dark.background,
+  foreground: THEME.dark.foreground,
+  card: THEME.dark.card,
+  cardForeground: THEME.dark.cardForeground,
+  primary: THEME.dark.primary,
+  primaryForeground: THEME.dark.primaryForeground,
+  secondary: THEME.dark.secondary,
+  secondaryForeground: THEME.dark.secondaryForeground,
+  muted: THEME.dark.muted,
+  mutedForeground: THEME.dark.mutedForeground,
+  accent: THEME.dark.accent,
+  accentForeground: THEME.dark.accentForeground,
+  destructive: THEME.dark.destructive,
+  success: THEME.dark.success,
+  info: THEME.dark.info,
+  warning: THEME.dark.warning,
+  border: THEME.dark.border,
+  input: THEME.dark.input,
+  ring: THEME.dark.ring,
 };
 
 export type ThemeColors = typeof lightColors;

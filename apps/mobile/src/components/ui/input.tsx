@@ -1,18 +1,31 @@
-import { forwardRef } from 'react';
-import { TextInput, type TextInputProps } from 'react-native';
 import { useThemeColors } from '@/lib/colors';
 import { cn } from '@/lib/utils';
+import { forwardRef } from 'react';
+import { Platform, TextInput, type TextInputProps } from 'react-native';
 
-export const Input = forwardRef<TextInput, TextInputProps & { className?: string }>(
+const Input = forwardRef<TextInput, TextInputProps & { className?: string }>(
   ({ className, ...props }, ref) => {
-    // RN placeholderTextColor className/CSS değişkenini çözemez; gerçek renk değeri gerekir.
     const colors = useThemeColors();
+
     return (
       <TextInput
         ref={ref}
         placeholderTextColor={colors.mutedForeground}
         className={cn(
-          'h-11 rounded-md border border-input bg-background px-3 text-base text-foreground',
+          'dark:bg-input/30 border-input bg-background text-foreground flex h-11 w-full min-w-0 flex-row items-center rounded-md border px-3 py-1 text-base leading-5 shadow-sm shadow-black/5',
+          props.editable === false &&
+            cn(
+              'opacity-50',
+              Platform.select({ web: 'disabled:pointer-events-none disabled:cursor-not-allowed' }),
+            ),
+          Platform.select({
+            web: cn(
+              'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground outline-none transition-[color,box-shadow] md:text-sm',
+              'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+              'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
+            ),
+            native: 'placeholder:text-muted-foreground/50',
+          }),
           className,
         )}
         {...props}
@@ -21,3 +34,5 @@ export const Input = forwardRef<TextInput, TextInputProps & { className?: string
   },
 );
 Input.displayName = 'Input';
+
+export { Input };

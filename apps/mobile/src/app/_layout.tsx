@@ -2,6 +2,7 @@ import '../global.css';
 import '../i18n';
 
 import { QueryClientProvider } from '@tanstack/react-query';
+import { PortalHost } from '@rn-primitives/portal';
 import {
   Geist_300Light,
   Geist_400Regular,
@@ -12,18 +13,24 @@ import {
   Geist_900Black,
   useFonts,
 } from '@expo-google-fonts/geist';
+import { ThemeProvider } from 'expo-router/react-navigation';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useColorScheme } from 'nativewind';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/api/queryClient';
 import { ToastProvider } from '@/components/ui/toast';
+import { NAV_THEME } from '@/lib/theme';
 
 // Fontlar yüklenene kadar açılış ekranı görünür kalsın (font sıçraması olmasın).
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const { colorScheme } = useColorScheme();
+  const scheme = colorScheme ?? 'light';
+
   // Web ile aynı yazı tipi: Geist (ağırlıklar ayrı aile adıyla yüklenir — bkz. components/ui/text.tsx).
   const [fontsLoaded] = useFonts({
     Geist_300Light,
@@ -44,15 +51,18 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <ToastProvider>
-          <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="login" />
-            <Stack.Screen name="register" />
-            <Stack.Screen name="onboarding" />
-            <Stack.Screen name="(app)" />
-          </Stack>
-        </ToastProvider>
+        <ThemeProvider value={NAV_THEME[scheme]}>
+          <ToastProvider>
+            <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="login" />
+              <Stack.Screen name="register" />
+              <Stack.Screen name="onboarding" />
+              <Stack.Screen name="(app)" />
+            </Stack>
+            <PortalHost />
+          </ToastProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );
