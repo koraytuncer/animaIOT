@@ -4,6 +4,7 @@ import type { Control, FieldPath, UseFormSetValue, UseFormWatch } from 'react-ho
 import { Controller } from 'react-hook-form';
 import { View } from 'react-native';
 import { FormMessage, Label, Select } from '@/components/ui';
+import { COUNTRIES } from '@/features/auth/constants/countries';
 import { useCities } from '../hooks/useCities';
 import { getDistrictsFromTaxonomy } from '../types/cityTaxonomyTypes';
 
@@ -23,8 +24,6 @@ interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
   districtFieldName?: string;
   errors?: Record<string, { message?: string } | undefined>;
 }
-
-const COUNTRY_OPTIONS = [{ code: 'TR', label: 'Türkiye' }];
 
 export function FarmLocationFields<T extends FarmLocationFormValues>({
   control,
@@ -49,6 +48,8 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
     }
   }, [cityId, districtId, districts, setValue, districtFieldName]);
 
+  // Ülke listesi web ile aynı sabitten gelir; etiketler i18n'den (common:countries).
+  const countryOptions = COUNTRIES.map((c) => ({ code: c.code, label: t(`common:countries.${c.code}`) }));
   const cityOptions = cityTaxonomy ? cityTaxonomy.cities.map((c) => ({ code: c._id, label: c.label })) : [];
   const districtOptions = districts.map((d) => ({ code: d._id, label: d.label }));
 
@@ -67,7 +68,7 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
                 setValue(cityFieldName as FieldPath<T>, '' as never);
                 setValue(districtFieldName as FieldPath<T>, '' as never);
               }}
-              options={COUNTRY_OPTIONS}
+              options={countryOptions}
               placeholder={t('countryPlaceholder')}
             />
           )}

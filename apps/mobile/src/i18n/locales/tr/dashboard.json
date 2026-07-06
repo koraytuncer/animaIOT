@@ -1,4 +1,13 @@
 {
+  "welcome": "Merhaba",
+  "header": {
+    "subtitle": "Çiftliğinize genel bakış"
+  },
+  "overview": {
+    "title": "Sürü Durumu",
+    "subtitle": "Aktif çiftlikte takip edilen hayvanlar",
+    "unit": "hayvan"
+  },
   "farms": {
     "label": "Çiftlikler",
     "badge": "{{count}} kayıtlı",

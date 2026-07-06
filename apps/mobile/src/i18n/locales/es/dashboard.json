@@ -1,4 +1,13 @@
 {
+  "welcome": "Hola",
+  "header": {
+    "subtitle": "Tu granja de un vistazo"
+  },
+  "overview": {
+    "title": "Estado del Rebaño",
+    "subtitle": "Animales rastreados en la granja activa",
+    "unit": "animales"
+  },
   "farms": {
     "label": "Granjas",
     "badge": "{{count}} registradas",

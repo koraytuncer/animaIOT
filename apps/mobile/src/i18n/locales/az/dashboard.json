@@ -1,4 +1,13 @@
 {
+  "welcome": "Salam",
+  "header": {
+    "subtitle": "Fermanıza ümumi baxış"
+  },
+  "overview": {
+    "title": "Sürü Vəziyyəti",
+    "subtitle": "Aktiv fermada izlənən heyvanlar",
+    "unit": "heyvan"
+  },
   "farms": {
     "label": "Fermalar",
     "badge": "{{count}} qeydiyyatlı",

@@ -1,4 +1,13 @@
 {
+  "welcome": "Hello",
+  "header": {
+    "subtitle": "Your farm at a glance"
+  },
+  "overview": {
+    "title": "Herd Status",
+    "subtitle": "Animals tracked in the active farm",
+    "unit": "animals"
+  },
   "farms": {
     "label": "Farms",
     "badge": "{{count}} registered",

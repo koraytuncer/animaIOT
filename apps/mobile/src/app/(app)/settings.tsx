@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, View } from 'react-native';
 import { Button, Card, CardContent, Text } from '@/components/ui';
+import { Screen } from '@/components/common/Screen';
+import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 function InfoRow({ label, value }: { label: string; value?: string }) {
@@ -26,10 +28,10 @@ export default function SettingsScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
-      <Text className="mb-1 text-2xl font-bold text-foreground">{t('settings.title')}</Text>
-
-      <Card>
+    <Screen>
+      <ScreenHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
+      <ScrollView contentContainerClassName="px-4 pb-4 gap-4">
+        <Card>
         <CardContent>
           <InfoRow label={t('register.firstName')} value={user?.firstName} />
           <InfoRow label={t('register.lastName')} value={user?.lastName} />
@@ -49,10 +51,11 @@ export default function SettingsScreen() {
         </Card>
       )}
 
-      <Button variant="destructive" onPress={handleLogout} className="mt-2">
-        <Ionicons name="log-out-outline" size={18} color="#fff" />
-        {t('actions.logout', { defaultValue: 'Çıkış Yap', ns: 'common' })}
-      </Button>
-    </ScrollView>
+        <Button variant="destructive" onPress={handleLogout} className="mt-2">
+          <Ionicons name="log-out-outline" size={18} color="#fff" />
+          {t('actions.logout', { defaultValue: 'Çıkış Yap', ns: 'common' })}
+        </Button>
+      </ScrollView>
+    </Screen>
   );
 }

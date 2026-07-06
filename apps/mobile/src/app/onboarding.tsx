@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { z } from 'zod';
 import { Button, FormMessage, Input, Label, Text } from '@/components/ui';
+import { useThemeColors } from '@/lib/colors';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useUpdateProfile } from '@/features/auth/hooks/useAuthMutations';
@@ -51,6 +52,7 @@ function TransitionScreen() {
 
 function StepperBar({ current, total }: { current: number; total: number }) {
   const { t } = useTranslation('farms');
+  const colors = useThemeColors();
   const labels = [t('onboarding.stepCompany'), t('onboarding.stepFarm')];
 
   return (
@@ -68,7 +70,7 @@ function StepperBar({ current, total }: { current: number; total: number }) {
                 )}
               >
                 {isDone ? (
-                  <Ionicons name="checkmark" size={16} color="rgb(var(--primary-foreground))" />
+                  <Ionicons name="checkmark" size={16} color={colors.primaryForeground} />
                 ) : (
                   <Text
                     className={cn(
@@ -101,6 +103,7 @@ function StepperBar({ current, total }: { current: number; total: number }) {
 
 function CorporateInfoStep({ user, onComplete }: { user: AuthUser; onComplete: () => void }) {
   const { t } = useTranslation('farms');
+  const colors = useThemeColors();
   const updateProfile = useUpdateProfile({ silentSuccess: true });
 
   const {
@@ -142,7 +145,7 @@ function CorporateInfoStep({ user, onComplete }: { user: AuthUser; onComplete: (
     <View className="gap-4 rounded-xl border border-border bg-card p-5">
       <View className="mb-2 items-center gap-3">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-accent">
-          <Ionicons name="business" size={26} color="rgb(var(--primary))" />
+          <Ionicons name="business" size={26} color={colors.primary} />
         </View>
         <Text className="text-xl font-bold text-foreground">{t('onboarding.companyInfoTitle')}</Text>
         <Text className="text-center text-sm text-muted-foreground">{t('onboarding.companyInfoDescription')}</Text>
@@ -204,6 +207,7 @@ function CorporateInfoStep({ user, onComplete }: { user: AuthUser; onComplete: (
 
 function FarmStep({ onBack, onTransitionStart }: { onBack?: () => void; onTransitionStart?: () => void }) {
   const { t } = useTranslation('farms');
+  const colors = useThemeColors();
   const createFarm = useCreateFarm({ silentSuccess: true });
 
   const {
@@ -226,13 +230,13 @@ function FarmStep({ onBack, onTransitionStart }: { onBack?: () => void; onTransi
     <View className="relative gap-4 rounded-xl border border-border bg-card p-5">
       {onBack && (
         <Button variant="ghost" size="sm" onPress={onBack} className="absolute left-2 top-2 z-10 self-start px-2">
-          <Ionicons name="chevron-back" size={16} color="rgb(var(--foreground))" />
+          <Ionicons name="chevron-back" size={16} color={colors.foreground} />
           <Text className="text-sm text-foreground">{t('onboarding.backStep')}</Text>
         </Button>
       )}
       <View className={cn('mb-2 items-center gap-3', onBack && 'mt-8')}>
         <View className="h-14 w-14 items-center justify-center rounded-full bg-accent">
-          <Ionicons name="business-outline" size={26} color="rgb(var(--primary))" />
+          <Ionicons name="business-outline" size={26} color={colors.primary} />
         </View>
         <Text className="text-xl font-bold text-foreground">{t('onboarding.title')}</Text>
         <Text className="text-center text-sm text-muted-foreground">{t('onboarding.description')}</Text>

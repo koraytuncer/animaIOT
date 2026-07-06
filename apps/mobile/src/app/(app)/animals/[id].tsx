@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { Card, CardContent, Text } from '@/components/ui';
+import { useThemeColors } from '@/lib/colors';
 import { useAnimalDetail } from '@/features/animals/hooks/useAnimals';
 
 function TelemetryRow({ label, value, unit }: { label: string; value: number; unit: string }) {
@@ -19,6 +20,7 @@ function TelemetryRow({ label, value, unit }: { label: string; value: number; un
 export default function AnimalDetailScreen() {
   const { t } = useTranslation('animals');
   const router = useRouter();
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isLoading } = useAnimalDetail(id);
 
@@ -36,7 +38,7 @@ export default function AnimalDetailScreen() {
     <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
       <View className="flex-row items-center gap-3">
         <Pressable onPress={() => router.back()} className="p-1">
-          <Ionicons name="chevron-back" size={22} color="rgb(var(--foreground))" />
+          <Ionicons name="chevron-back" size={22} color={colors.foreground} />
         </Pressable>
         <Text className="text-xl font-bold text-foreground">{animal.name || animal.earTag}</Text>
       </View>

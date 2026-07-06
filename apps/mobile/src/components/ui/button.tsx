@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Children, isValidElement } from 'react';
 import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
 import { cn } from '@/lib/utils';
 import { Text } from './text';
@@ -62,10 +63,13 @@ export function Button({
       {loading && (
         <ActivityIndicator size="small" color={variant === 'outline' || variant === 'ghost' ? '#000' : '#fff'} />
       )}
-      {typeof children === 'string' ? (
-        <Text className={cn(textVariants({ variant }))}>{children}</Text>
-      ) : (
-        children
+      {/* Metin çocuklar (dizi içinde olsalar bile) otomatik Text'e sarılır; öğeler olduğu gibi geçer. */}
+      {Children.map(children, (child) =>
+        typeof child === 'string' || typeof child === 'number' ? (
+          <Text className={cn(textVariants({ variant }))}>{child}</Text>
+        ) : isValidElement(child) ? (
+          child
+        ) : null,
       )}
     </Pressable>
   );

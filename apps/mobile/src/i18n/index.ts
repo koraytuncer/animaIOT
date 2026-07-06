@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Localization from 'expo-localization';
 import i18n, { type Resource } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { DEFAULT_NAMESPACE, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY, type LanguageCode } from './config';
+import { DEFAULT_LANGUAGE, DEFAULT_NAMESPACE, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY } from './config';
 
 // Metro'da import.meta.glob yok (Vite'a özgü) — namespace'ler statik import edilir.
 import trCommon from './locales/tr/common.json';
@@ -56,18 +55,12 @@ const resources: Resource = {
   de: { common: deCommon, auth: deAuth, farms: deFarms, animals: deAnimals, devices: deDevices, dashboard: deDashboard },
 };
 
-function detectDeviceLanguage(): LanguageCode {
-  const locales = Localization.getLocales();
-  const primary = locales[0]?.languageCode;
-  const supported: LanguageCode[] = ['tr', 'en', 'az', 'es', 'ru', 'de'];
-  return supported.includes(primary as LanguageCode) ? (primary as LanguageCode) : FALLBACK_LANGUAGE;
-}
-
 void i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: detectDeviceLanguage(),
+    // Uygulama varsayılan olarak Türkçe açılır; kullanıcı seçimi (AsyncStorage) bunu geçersiz kılar.
+    lng: DEFAULT_LANGUAGE,
     fallbackLng: FALLBACK_LANGUAGE,
     defaultNS: DEFAULT_NAMESPACE,
     interpolation: {

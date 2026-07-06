@@ -1,9 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Redirect, Tabs } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, View, type ColorValue } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { AppTabBar } from '@/components/common/AppTabBar';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarms } from '@/features/farms/hooks/useFarms';
+
+// Domain'e uygun premium ikonlar (MaterialCommunityIcons).
+type MciName = keyof typeof MaterialCommunityIcons.glyphMap;
+function tabIcon(name: MciName) {
+  return ({ color, size }: { color: ColorValue; size: number }) => (
+    <MaterialCommunityIcons name={name} size={size} color={color} />
+  );
+}
 
 /** Bireysel/kurumsal auth durumu + çiftlik/şirket-profil kontrolü — web'deki ProtectedRoute+RequireFarm karşılığı. */
 export default function AppLayout() {
@@ -34,40 +43,40 @@ export default function AppLayout() {
   }
 
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <AppTabBar {...props} />}>
       <Tabs.Screen
         name="index"
         options={{
-          title: t('dashboard:title'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} />,
+          title: t('common:nav.home'),
+          tabBarIcon: tabIcon('view-dashboard'),
         }}
       />
       <Tabs.Screen
         name="farms/index"
         options={{
           title: t('farms:title'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="business" color={color} size={size} />,
+          tabBarIcon: tabIcon('barn'),
         }}
       />
       <Tabs.Screen
         name="animals/index"
         options={{
           title: t('animals:title'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="paw" color={color} size={size} />,
+          tabBarIcon: tabIcon('cow'),
         }}
       />
       <Tabs.Screen
         name="devices/index"
         options={{
           title: t('devices:title'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="hardware-chip" color={color} size={size} />,
+          tabBarIcon: tabIcon('chip'),
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: t('auth:settings.title'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="settings" color={color} size={size} />,
+          tabBarIcon: tabIcon('account-cog'),
         }}
       />
       <Tabs.Screen name="animals/[id]" options={{ href: null }} />

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { Card, Text } from '@/components/ui';
+import { Screen } from '@/components/common/Screen';
+import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { cn } from '@/lib/utils';
 import { useDevices } from '@/features/devices/hooks/useDevices';
 import { useFarms } from '@/features/farms/hooks/useFarms';
@@ -28,13 +30,13 @@ export default function DevicesScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background p-4">
-      <Text className="mb-4 text-2xl font-bold text-foreground">{t('title')}</Text>
+    <Screen>
+      <ScreenHeader title={t('title')} />
 
       <FlatList
         data={devices}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="gap-3"
+        contentContainerClassName="px-4 pb-4 gap-3"
         ListEmptyComponent={<Text className="mt-8 text-center text-muted-foreground">{t('empty')}</Text>}
         renderItem={({ item }) => (
           <Card>
@@ -52,6 +54,6 @@ export default function DevicesScreen() {
           </Card>
         )}
       />
-    </View>
+    </Screen>
   );
 }

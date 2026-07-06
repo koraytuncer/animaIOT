@@ -1,4 +1,13 @@
 {
+  "welcome": "Hallo",
+  "header": {
+    "subtitle": "Ihr Betrieb auf einen Blick"
+  },
+  "overview": {
+    "title": "Herdenstatus",
+    "subtitle": "Tiere im aktiven Betrieb",
+    "unit": "Tiere"
+  },
   "farms": {
     "label": "Betriebe",
     "badge": "{{count}} registriert",

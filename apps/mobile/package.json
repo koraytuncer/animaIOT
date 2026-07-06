@@ -3,6 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
+    "@expo-google-fonts/geist": "^0.4.2",
     "@expo/vector-icons": "^15.0.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@repo/types": "*",
@@ -11,6 +12,7 @@
     "babel-preset-expo": "~57.0.0",
     "class-variance-authority": "^0.7.1",
     "expo": "~57.0.2",
+    "expo-blur": "~57.0.0",
     "expo-constants": "~57.0.3",
     "expo-font": "~57.0.0",
     "expo-linking": "~57.0.1",
@@ -30,6 +32,7 @@
     "react-native-reanimated": "4.5.0",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "4.25.2",
+    "react-native-svg": "15.15.4",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^3.4.17",
     "zod": "^4.4.3",
@@ -38,12 +41,13 @@
   "devDependencies": {
     "@babel/core": "^7.25.0",
     "@types/react": "~19.2.2",
+    "react-native-svg-transformer": "^1.5.3",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint"
   },
