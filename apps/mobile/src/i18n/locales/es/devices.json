@@ -18,6 +18,8 @@
   "deleteTitle": "Eliminar dispositivo",
   "deleteDescription": "¿Está seguro de que desea eliminar este dispositivo?",
   "assignTitle": "Asignar Dispositivo al Animal",
+  "unassignTitle": "Quitar Asignación",
+  "unassignDescription": "¿Está seguro de que desea finalizar la asignación de este dispositivo?",
   "assignAnimal": "Animal",
   "assignAnimalPlaceholder": "Seleccione un animal",
   "status": {

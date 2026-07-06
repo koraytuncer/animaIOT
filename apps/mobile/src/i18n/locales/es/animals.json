@@ -20,6 +20,7 @@
   "breedSearch": "Buscar raza...",
   "breedEmpty": "No se encontró raza",
   "birthDate": "Fecha de Nacimiento",
+  "birthDatePlaceholder": "AAAA-MM-DD",
   "statusLabel": "Estado",
   "statusPlaceholder": "Seleccione el estado",
   "uploadImage": "Subir Imagen",
@@ -70,5 +71,7 @@
     "alertTitle": "Advertencia",
     "alertInfo": "Información de alerta"
   },
-  "emptyDescription": "Los animales de tu granja activa aparecerán aquí."
+  "emptyDescription": "Los animales de tu granja activa aparecerán aquí.",
+  "noTelemetry": "Aún no hay datos de telemetría",
+  "noHistory": "No hay datos históricos para este rango"
 }

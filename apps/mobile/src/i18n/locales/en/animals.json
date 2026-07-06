@@ -20,6 +20,7 @@
   "breedSearch": "Search breed...",
   "breedEmpty": "No breed found",
   "birthDate": "Birth Date",
+  "birthDatePlaceholder": "YYYY-MM-DD",
   "statusLabel": "Status",
   "statusPlaceholder": "Select status",
   "uploadImage": "Upload Image",
@@ -70,5 +71,7 @@
     "alertTitle": "Warning",
     "alertInfo": "Alert information"
   },
-  "emptyDescription": "Animals registered to your active farm will appear here."
+  "emptyDescription": "Animals registered to your active farm will appear here.",
+  "noTelemetry": "No telemetry data yet",
+  "noHistory": "No history data for this range"
 }

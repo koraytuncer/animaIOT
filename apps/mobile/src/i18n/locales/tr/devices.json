@@ -18,6 +18,8 @@
   "deleteTitle": "Cihazı sil",
   "deleteDescription": "Bu cihazı silmek istediğinize emin misiniz?",
   "assignTitle": "Cihazı Hayvana Ata",
+  "unassignTitle": "Atamayı Kaldır",
+  "unassignDescription": "Bu cihazın hayvan atamasını sonlandırmak istediğinize emin misiniz?",
   "assignAnimal": "Hayvan",
   "assignAnimalPlaceholder": "Hayvan seçin",
   "status": {

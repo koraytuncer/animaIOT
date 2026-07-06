@@ -18,6 +18,8 @@
   "deleteTitle": "Delete device",
   "deleteDescription": "Are you sure you want to delete this device?",
   "assignTitle": "Assign Device to Animal",
+  "unassignTitle": "Remove Assignment",
+  "unassignDescription": "Are you sure you want to end this device's animal assignment?",
   "assignAnimal": "Animal",
   "assignAnimalPlaceholder": "Select animal",
   "status": {

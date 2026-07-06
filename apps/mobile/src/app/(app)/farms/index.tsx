@@ -1,7 +1,7 @@
 import { Pencil, Plus, Trash2, Warehouse } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, View } from 'react-native';
+import { Alert, FlatList, Pressable, View } from 'react-native';
 import { Button, Icon } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
@@ -23,6 +23,17 @@ export default function FarmsScreen() {
   const setActiveFarm = useFarmStore((s) => s.setActiveFarm);
   const [formOpen, setFormOpen] = useState(false);
   const [editFarm, setEditFarm] = useState<Farm | null>(null);
+
+  function confirmDelete(farm: Farm) {
+    Alert.alert(t('deleteTitle'), t('deleteDescription'), [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      {
+        text: t('common:actions.delete'),
+        style: 'destructive',
+        onPress: () => deleteFarm.mutate(farm._id),
+      },
+    ]);
+  }
 
   if (isLoading) return <ListSkeleton />;
 
@@ -87,7 +98,7 @@ export default function FarmsScreen() {
                   <Icon as={Pencil} size={16} className="text-muted-foreground" />
                 </Pressable>
                 <Pressable
-                  onPress={() => deleteFarm.mutate(item._id)}
+                  onPress={() => confirmDelete(item)}
                   hitSlop={8}
                   className="rounded-full p-2 active:bg-accent"
                 >

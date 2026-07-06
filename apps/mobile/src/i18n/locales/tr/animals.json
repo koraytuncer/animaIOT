@@ -20,6 +20,7 @@
   "breedSearch": "Irk ara...",
   "breedEmpty": "Irk bulunamadı",
   "birthDate": "Doğum Tarihi",
+  "birthDatePlaceholder": "YYYY-AA-GG",
   "statusLabel": "Durum",
   "statusPlaceholder": "Durum seçin",
   "uploadImage": "Resim Yükle",
@@ -70,5 +71,7 @@
     "alertTitle": "Uyarı",
     "alertInfo": "Uyarı bilgisi"
   },
-  "emptyDescription": "Aktif çiftliğinize kayıtlı hayvanlar burada listelenir."
+  "emptyDescription": "Aktif çiftliğinize kayıtlı hayvanlar burada listelenir.",
+  "noTelemetry": "Henüz telemetri verisi yok",
+  "noHistory": "Bu aralıkta geçmiş veri bulunamadı"
 }

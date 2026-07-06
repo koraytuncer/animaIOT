@@ -18,6 +18,8 @@
   "deleteTitle": "Удалить устройство",
   "deleteDescription": "Вы уверены, что хотите удалить это устройство?",
   "assignTitle": "Назначить Устройство Животному",
+  "unassignTitle": "Снять Назначение",
+  "unassignDescription": "Вы уверены, что хотите завершить назначение устройства?",
   "assignAnimal": "Животное",
   "assignAnimalPlaceholder": "Выберите животное",
   "status": {

@@ -16,6 +16,15 @@ export interface AnimalDevice {
   lastCommunication: string;
 }
 
+export interface AnimalHistoryPoint {
+  date: string;
+  animalActivity: number;
+  bodyTemperature: number;
+  heartRate: number;
+  bloodOxygen: number;
+  rumination: number;
+}
+
 export interface AnimalDetail {
   animal: Animal;
   telemetry: AnimalTelemetry | null;
