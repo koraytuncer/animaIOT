@@ -1,40 +1,55 @@
-import { View, type ViewProps } from 'react-native';
+import { Text, TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
-import { Text } from './text';
+import { View } from 'react-native';
 
-export function Card({ className, ...props }: ViewProps & { className?: string }) {
+function Card({ className, ...props }: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
   return (
-    <View
-      className={cn('rounded-xl border border-border bg-card p-4', className)}
+    <TextClassContext.Provider value="text-card-foreground">
+      <View
+        className={cn(
+          'bg-card border-border flex flex-col gap-4 rounded-xl border p-4 shadow-sm shadow-black/5',
+          className,
+        )}
+        {...props}
+      />
+    </TextClassContext.Provider>
+  );
+}
+
+function CardHeader({ className, ...props }: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
+  return <View className={cn('flex flex-col gap-1.5', className)} {...props} />;
+}
+
+function CardTitle({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<typeof Text> & React.RefAttributes<typeof Text>) {
+
+  return (
+    <Text
+      ref={ref}
+      role="heading"
+      aria-level={3}
+      className={cn('font-semibold leading-none', className)}
       {...props}
     />
   );
 }
 
-export function CardHeader({ className, ...props }: ViewProps & { className?: string }) {
-  return <View className={cn('mb-4 gap-1.5', className)} {...props} />;
-}
-
-export function CardTitle({
+function CardDescription({
   className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return <Text className={cn('text-lg font-semibold text-card-foreground', className)}>{children}</Text>;
+  ...props
+}: React.ComponentProps<typeof Text> & React.RefAttributes<typeof Text>) {
+  return <Text className={cn('text-muted-foreground text-sm', className)} {...props} />;
 }
 
-export function CardDescription({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return <Text className={cn('text-sm text-muted-foreground', className)}>{children}</Text>;
-}
-
-export function CardContent({ className, ...props }: ViewProps & { className?: string }) {
+function CardContent({ className, ...props }: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
   return <View className={cn('gap-4', className)} {...props} />;
 }
+
+function CardFooter({ className, ...props }: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
+  return <View className={cn('flex flex-row items-center', className)} {...props} />;
+}
+
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
