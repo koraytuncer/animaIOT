@@ -2,9 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Modal, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import { Button, FormMessage, Input, Label, Text } from '@/components/ui';
+import { AppBottomSheet } from '@/components/widgets';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
 import { useCreateFarm, useUpdateFarm } from '../hooks/useFarms';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
@@ -61,37 +61,36 @@ export function FarmFormSheet({ open, onOpenChange, farm }: FarmFormSheetProps) 
   }
 
   return (
-    <Modal visible={open} animationType="slide" onRequestClose={() => onOpenChange(false)}>
-      <SafeAreaView className="flex-1 bg-background">
-        <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
-          <Text className="text-lg font-semibold text-foreground">
-            {isEdit ? t('editTitle') : t('newTitle')}
-          </Text>
-          <Button variant="ghost" size="sm" onPress={() => onOpenChange(false)}>
-            {t('common:actions.cancel', { defaultValue: 'İptal' })}
-          </Button>
+    <AppBottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEdit ? t('editTitle') : t('newTitle')}
+      snapPoints={['92%']}
+    >
+      <View className="gap-4">
+        <View>
+          <Label>{t('name')}</Label>
+          <Controller
+            control={control}
+            name="name"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('namePlaceholder')} />
+            )}
+          />
+          <FormMessage>{errors.name?.message}</FormMessage>
         </View>
 
-        <View className="flex-1 gap-4 p-4">
-          <View>
-            <Label>{t('name')}</Label>
-            <Controller
-              control={control}
-              name="name"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('namePlaceholder')} />
-              )}
-            />
-            <FormMessage>{errors.name?.message}</FormMessage>
-          </View>
+        <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
 
-          <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
-
-          <Button onPress={handleSubmit(onSubmit)} loading={isSaving} className="mt-2">
-            {isEdit ? t('common:actions.update', { defaultValue: 'Güncelle' }) : t('common:actions.save', { defaultValue: 'Kaydet' })}
+        <View className="flex-row gap-3 pt-2">
+          <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
+            {t('common:actions.cancel')}
+          </Button>
+          <Button onPress={handleSubmit(onSubmit)} loading={isSaving} className="flex-1">
+            {isEdit ? t('common:actions.update') : t('common:actions.save')}
           </Button>
         </View>
-      </SafeAreaView>
-    </Modal>
+      </View>
+    </AppBottomSheet>
   );
 }

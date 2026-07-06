@@ -28,7 +28,11 @@
   "language": {
     "label": "Sprache auswählen",
     "tr": "Türkisch",
-    "en": "Englisch"
+    "en": "Englisch",
+    "az": "Aserbaidschanisch",
+    "es": "Spanisch",
+    "ru": "Russisch",
+    "de": "Deutsch"
   },
   "status": {
     "loading": "Wird geladen...",

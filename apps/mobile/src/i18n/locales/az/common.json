@@ -27,8 +27,12 @@
   },
   "language": {
     "label": "Dil Seçin",
-    "tr": "Türkcə",
-    "en": "İngiliscə"
+    "tr": "Türk",
+    "en": "İngilis",
+    "az": "Azərbaycan",
+    "es": "İspan",
+    "ru": "Rus",
+    "de": "Alman"
   },
   "status": {
     "loading": "Yüklənir...",

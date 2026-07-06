@@ -1,11 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
+import { ChevronDown } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '@/lib/colors';
+import { Icon, Input, Text } from '@/components/ui';
+import { OptionListSheet } from '@/components/widgets';
 import { cn } from '@/lib/utils';
-import { Input } from './input';
-import { Text } from './text';
 
 export interface SelectOption {
   code: string;
@@ -23,7 +22,7 @@ interface SelectProps {
   className?: string;
 }
 
-/** Modal + arama listesi ile açılan basit seçici — web'deki SearchableSelect'in RN karşılığı. */
+/** Bottom sheet + arama ile açılan seçici. */
 export function Select({
   value,
   onValueChange,
@@ -35,7 +34,6 @@ export function Select({
   className,
 }: SelectProps) {
   const { t } = useTranslation('common');
-  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -65,57 +63,30 @@ export function Select({
         <Text className={cn('text-base', selectedLabel ? 'text-foreground' : 'text-muted-foreground')}>
           {selectedLabel ?? resolvedPlaceholder}
         </Text>
-        <Ionicons name="chevron-expand" size={16} color={colors.mutedForeground} />
+        <Icon as={ChevronDown} size={16} className="text-muted-foreground" />
       </Pressable>
 
-      <Modal visible={open} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setOpen(false)}>
-        <View className="flex-1 justify-end">
-          {/* Arka plan — dışına dokununca kapanır */}
-          <Pressable className="absolute inset-0 bg-black/50" onPress={() => setOpen(false)} />
-
-          {/* Sayfa */}
-          <View className="max-h-[80%] rounded-t-2xl bg-card pb-8">
-            <View className="items-center py-3">
-              <View className="h-1 w-10 rounded-full bg-border" />
-            </View>
-            <View className="flex-row items-center gap-3 border-b border-border px-4 pb-3">
-              <Input
-                value={query}
-                onChangeText={setQuery}
-                placeholder={resolvedSearchPlaceholder}
-                className="flex-1"
-              />
-              <Pressable onPress={() => setOpen(false)}>
-                <Text className="text-sm font-medium text-primary">{t('actions.cancel')}</Text>
-              </Pressable>
-            </View>
-            <FlatList
-              data={filtered}
-              keyExtractor={(item) => item.code}
-              keyboardShouldPersistTaps="handled"
-              ListEmptyComponent={
-                <Text className="p-4 text-center text-sm text-muted-foreground">{resolvedEmptyMessage}</Text>
-              }
-              renderItem={({ item }) => (
-                <Pressable
-                  onPress={() => {
-                    onValueChange(item.code);
-                    setQuery('');
-                    setOpen(false);
-                  }}
-                  className={cn(
-                    'flex-row items-center justify-between border-b border-border/50 px-5 py-3.5',
-                    item.code === value && 'bg-accent',
-                  )}
-                >
-                  <Text className="text-base text-foreground">{item.label}</Text>
-                  {item.code === value && <Ionicons name="checkmark" size={18} color={colors.primary} />}
-                </Pressable>
-              )}
+      <OptionListSheet
+        open={open}
+        onOpenChange={setOpen}
+        options={filtered.map((o) => ({ code: o.code, label: o.label }))}
+        value={value}
+        onSelect={onValueChange}
+        emptyMessage={resolvedEmptyMessage}
+        header={
+          <View className="mb-3 flex-row items-center gap-2">
+            <Input
+              value={query}
+              onChangeText={setQuery}
+              placeholder={resolvedSearchPlaceholder}
+              className="flex-1"
             />
+            <Pressable onPress={() => setOpen(false)} hitSlop={8}>
+              <Text className="text-sm font-medium text-primary">{t('actions.cancel')}</Text>
+            </Pressable>
           </View>
-        </View>
-      </Modal>
+        }
+      />
     </>
   );
 }

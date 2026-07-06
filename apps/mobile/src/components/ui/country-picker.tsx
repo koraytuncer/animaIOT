@@ -1,81 +1,59 @@
-import { Ionicons } from '@expo/vector-icons';
+import { ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { Icon, Input, Text } from '@/components/ui';
+import { OptionListSheet } from '@/components/widgets';
 import { COUNTRIES, getCountryByCode } from '@/features/auth/constants/countries';
-import { useThemeColors } from '@/lib/colors';
 import { cn } from '@/lib/utils';
-import { Input } from './input';
-import { Text } from './text';
 
-/** Ortak ülke seçim bottom-sheet'i — transparan overlay + alttan açılan liste. */
-function CountryPickerModal({
-  visible,
+function CountryPickerSheet({
+  open,
+  onOpenChange,
   selectedCode,
   onSelect,
-  onClose,
   showPhoneCode = false,
 }: {
-  visible: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   selectedCode: string;
   onSelect: (code: string) => void;
-  onClose: () => void;
   showPhoneCode?: boolean;
 }) {
   const { t } = useTranslation('common');
-  const colors = useThemeColors();
+
+  const options = COUNTRIES.map((item) => {
+    const Flag = item.Flag;
+    return {
+      code: item.code,
+      label: showPhoneCode
+        ? `${item.phoneCode} · ${t(`countries.${item.code}`)}`
+        : t(`countries.${item.code}`),
+      leading: <Flag width={26} height={20} />,
+    };
+  });
 
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-      <View className="flex-1 justify-end">
-        {/* Arka plan — dışına dokununca kapanır */}
-        <Pressable className="absolute inset-0 bg-black/50" onPress={onClose} />
-
-        {/* Sayfa */}
-        <View className="max-h-[80%] rounded-t-2xl bg-card pb-8">
-          <View className="items-center py-3">
-            <View className="h-1 w-10 rounded-full bg-border" />
-          </View>
-          <FlatList
-            data={COUNTRIES}
-            keyExtractor={(item) => item.code}
-            renderItem={({ item }) => {
-              const Flag = item.Flag;
-              const active = item.code === selectedCode;
-              return (
-                <Pressable
-                  onPress={() => {
-                    onSelect(item.code);
-                    onClose();
-                  }}
-                  className={cn('flex-row items-center gap-3 px-5 py-3.5', active && 'bg-accent')}
-                >
-                  <Flag width={26} height={20} />
-                  {showPhoneCode && <Text className="w-14 text-base text-foreground">{item.phoneCode}</Text>}
-                  <Text className="flex-1 text-base text-foreground">{t(`countries.${item.code}`)}</Text>
-                  {active && <Ionicons name="checkmark" size={18} color={colors.primary} />}
-                </Pressable>
-              );
-            }}
-          />
-        </View>
-      </View>
-    </Modal>
+    <OptionListSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('countryPlaceholder')}
+      options={options}
+      value={selectedCode}
+      onSelect={onSelect}
+    />
   );
 }
 
 interface PhoneInputProps {
-  /** Yerel numara (ülke kodu olmadan, yalnızca rakamlar). */
   value: string;
   onChangeText: (value: string) => void;
   onBlur?: () => void;
-  /** Seçili ülke kodu (ör. 'TR'). */
   countryCode: string;
   onCountryChange: (code: string) => void;
   placeholder?: string;
 }
 
-/** Ülke kodu seçici + numara alanı — web'deki telefon Popover'ının RN karşılığı. */
 export function PhoneInput({
   value,
   onChangeText,
@@ -84,7 +62,6 @@ export function PhoneInput({
   onCountryChange,
   placeholder,
 }: PhoneInputProps) {
-  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const country = getCountryByCode(countryCode) ?? COUNTRIES[0];
   const Flag = country.Flag;
@@ -98,7 +75,7 @@ export function PhoneInput({
         >
           <Flag width={22} height={16} />
           <Text className="text-sm text-foreground">{country.phoneCode}</Text>
-          <Ionicons name="chevron-down" size={14} color={colors.mutedForeground} />
+          <Icon as={ChevronDown} size={14} className="text-muted-foreground" />
         </Pressable>
         <Input
           value={value}
@@ -110,11 +87,11 @@ export function PhoneInput({
         />
       </View>
 
-      <CountryPickerModal
-        visible={open}
+      <CountryPickerSheet
+        open={open}
+        onOpenChange={setOpen}
         selectedCode={countryCode}
         onSelect={onCountryChange}
-        onClose={() => setOpen(false)}
         showPhoneCode
       />
     </>
@@ -127,10 +104,8 @@ interface CountrySelectProps {
   placeholder?: string;
 }
 
-/** Bayraklı ülke seçici — web'deki register ülke SearchableSelect'inin RN karşılığı. */
 export function CountrySelect({ value, onValueChange, placeholder }: CountrySelectProps) {
   const { t } = useTranslation('common');
-  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const country = getCountryByCode(value);
   const Flag = country?.Flag;
@@ -147,14 +122,14 @@ export function CountrySelect({ value, onValueChange, placeholder }: CountrySele
             {country ? t(`countries.${country.code}`) : (placeholder ?? t('countryPlaceholder'))}
           </Text>
         </View>
-        <Ionicons name="chevron-expand" size={16} color={colors.mutedForeground} />
+        <Icon as={ChevronDown} size={16} className="text-muted-foreground" />
       </Pressable>
 
-      <CountryPickerModal
-        visible={open}
+      <CountryPickerSheet
+        open={open}
+        onOpenChange={setOpen}
         selectedCode={value}
         onSelect={onValueChange}
-        onClose={() => setOpen(false)}
       />
     </>
   );

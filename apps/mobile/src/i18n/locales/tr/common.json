@@ -28,7 +28,11 @@
   "language": {
     "label": "Dil Seç",
     "tr": "Türkçe",
-    "en": "İngilizce"
+    "en": "İngilizce",
+    "az": "Azerbaycanca",
+    "es": "İspanyolca",
+    "ru": "Rusça",
+    "de": "Almanca"
   },
   "status": {
     "loading": "Yükleniyor...",

@@ -1,13 +1,25 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Building2, Check, ChevronLeft, ChevronRight, Plus, Sparkles, Warehouse } from 'lucide-react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeInUp,
+  SlideInRight,
+  ZoomIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { z } from 'zod';
-import { Button, FormMessage, Input, Label, Text } from '@/components/ui';
-import { useThemeColors } from '@/lib/colors';
+import { Button, FormMessage, Icon, Input, Label, Text } from '@/components/ui';
+import { elevatedShadow } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useUpdateProfile } from '@/features/auth/hooks/useAuthMutations';
@@ -35,6 +47,15 @@ type CorporateInfoValues = z.infer<typeof corporateInfoSchema>;
 function TransitionScreen() {
   const { t } = useTranslation('farms');
   const [index, setIndex] = useState(0);
+  const pulse = useSharedValue(1);
+
+  useEffect(() => {
+    pulse.value = withRepeat(
+      withSequence(withTiming(1.08, { duration: 700 }), withTiming(1, { duration: 700 })),
+      -1,
+      true,
+    );
+  }, [pulse]);
 
   useEffect(() => {
     if (index >= TRANSITION_MESSAGE_KEYS.length - 1) return;
@@ -42,21 +63,48 @@ function TransitionScreen() {
     return () => clearTimeout(timer);
   }, [index]);
 
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulse.value }],
+  }));
+
+  const isReady = index === TRANSITION_MESSAGE_KEYS.length - 1;
+
   return (
-    <View className="flex-1 items-center justify-center gap-6 bg-background">
-      <ActivityIndicator size="large" />
-      <Text className="text-lg font-medium text-foreground">{t(TRANSITION_MESSAGE_KEYS[index])}</Text>
+    <View className="flex-1 items-center justify-center gap-8 bg-background px-8">
+      <Animated.View
+        entering={ZoomIn.duration(500)}
+        style={pulseStyle}
+        className="h-24 w-24 items-center justify-center rounded-full bg-success/10"
+      >
+        <Icon as={isReady ? Check : Sparkles} size={40} className="text-success" />
+      </Animated.View>
+
+      <Animated.View entering={FadeInUp.duration(400).delay(150)} className="items-center gap-3">
+        <Text className="text-center text-xl font-semibold text-foreground">
+          {t(TRANSITION_MESSAGE_KEYS[index])}
+        </Text>
+        <View className="flex-row gap-2">
+          {TRANSITION_MESSAGE_KEYS.map((_, i) => (
+            <View
+              key={i}
+              className={cn(
+                'h-1.5 rounded-full',
+                i <= index ? 'w-8 bg-primary' : 'w-4 bg-border',
+              )}
+            />
+          ))}
+        </View>
+      </Animated.View>
     </View>
   );
 }
 
 function StepperBar({ current, total }: { current: number; total: number }) {
   const { t } = useTranslation('farms');
-  const colors = useThemeColors();
   const labels = [t('onboarding.stepCompany'), t('onboarding.stepFarm')];
 
   return (
-    <View className="mb-6 flex-row items-center rounded-xl border border-border bg-card px-4 py-4 shadow-sm">
+    <Animated.View entering={FadeInDown.duration(400)} className="mb-6 flex-row items-center rounded-2xl border border-border bg-card px-4 py-4 shadow-sm">
       {Array.from({ length: total }, (_, i) => {
         const isDone = i < current;
         const isActive = i === current;
@@ -70,7 +118,7 @@ function StepperBar({ current, total }: { current: number; total: number }) {
                 )}
               >
                 {isDone ? (
-                  <Ionicons name="checkmark" size={16} color={colors.primaryForeground} />
+                  <Icon as={Check} size={16} className="text-primary-foreground" />
                 ) : (
                   <Text
                     className={cn(
@@ -97,13 +145,37 @@ function StepperBar({ current, total }: { current: number; total: number }) {
           </View>
         );
       })}
+    </Animated.View>
+  );
+}
+
+function OnboardingCard({
+  icon,
+  title,
+  description,
+  children,
+}: {
+  icon: typeof Building2;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={elevatedShadow} className="gap-4 rounded-3xl border border-border bg-card p-5">
+      <View className="items-center gap-3">
+        <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
+          <Icon as={icon} size={30} className="text-primary" />
+        </View>
+        <Text className="text-center text-xl font-bold text-foreground">{title}</Text>
+        <Text className="text-center text-sm leading-5 text-muted-foreground">{description}</Text>
+      </View>
+      {children}
     </View>
   );
 }
 
 function CorporateInfoStep({ user, onComplete }: { user: AuthUser; onComplete: () => void }) {
   const { t } = useTranslation('farms');
-  const colors = useThemeColors();
   const updateProfile = useUpdateProfile({ silentSuccess: true });
 
   const {
@@ -125,7 +197,6 @@ function CorporateInfoStep({ user, onComplete }: { user: AuthUser; onComplete: (
     },
   });
 
-  // Kullanıcı "Geri" ile bu adıma dönerse daha önce girdiği/kaydedilmiş bilgiler yeniden gösterilir.
   useEffect(() => {
     reset({
       companyName: user.companyName ?? '',
@@ -142,15 +213,11 @@ function CorporateInfoStep({ user, onComplete }: { user: AuthUser; onComplete: (
   }
 
   return (
-    <View className="gap-4 rounded-xl border border-border bg-card p-5">
-      <View className="mb-2 items-center gap-3">
-        <View className="h-14 w-14 items-center justify-center rounded-full bg-accent">
-          <Ionicons name="business" size={26} color={colors.primary} />
-        </View>
-        <Text className="text-xl font-bold text-foreground">{t('onboarding.companyInfoTitle')}</Text>
-        <Text className="text-center text-sm text-muted-foreground">{t('onboarding.companyInfoDescription')}</Text>
-      </View>
-
+    <OnboardingCard
+      icon={Building2}
+      title={t('onboarding.companyInfoTitle')}
+      description={t('onboarding.companyInfoDescription')}
+    >
       <View>
         <Label>{t('onboarding.companyName')}</Label>
         <Controller
@@ -200,14 +267,14 @@ function CorporateInfoStep({ user, onComplete }: { user: AuthUser; onComplete: (
 
       <Button onPress={handleSubmit(onSubmit)} loading={updateProfile.isPending} className="mt-2">
         {t('onboarding.nextStep')}
+        <Icon as={ChevronRight} size={16} className="text-primary-foreground" />
       </Button>
-    </View>
+    </OnboardingCard>
   );
 }
 
 function FarmStep({ onBack, onTransitionStart }: { onBack?: () => void; onTransitionStart?: () => void }) {
   const { t } = useTranslation('farms');
-  const colors = useThemeColors();
   const createFarm = useCreateFarm({ silentSuccess: true });
 
   const {
@@ -227,38 +294,38 @@ function FarmStep({ onBack, onTransitionStart }: { onBack?: () => void; onTransi
   }
 
   return (
-    <View className="relative gap-4 rounded-xl border border-border bg-card p-5">
-      {onBack && (
-        <Button variant="ghost" size="sm" onPress={onBack} className="absolute left-2 top-2 z-10 self-start px-2">
-          <Ionicons name="chevron-back" size={16} color={colors.foreground} />
-          <Text className="text-sm text-foreground">{t('onboarding.backStep')}</Text>
+    <View className="relative">
+      {onBack ? (
+        <Button variant="ghost" size="sm" onPress={onBack} className="absolute -top-2 left-0 z-10 self-start px-2">
+          <Icon as={ChevronLeft} size={16} className="text-foreground" />
+          {t('onboarding.backStep')}
         </Button>
-      )}
-      <View className={cn('mb-2 items-center gap-3', onBack && 'mt-8')}>
-        <View className="h-14 w-14 items-center justify-center rounded-full bg-accent">
-          <Ionicons name="business-outline" size={26} color={colors.primary} />
+      ) : null}
+
+      <OnboardingCard
+        icon={Warehouse}
+        title={t('onboarding.title')}
+        description={t('onboarding.description')}
+      >
+        <View>
+          <Label>{t('name')}</Label>
+          <Controller
+            control={control}
+            name="name"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('namePlaceholder')} />
+            )}
+          />
+          <FormMessage>{errors.name?.message}</FormMessage>
         </View>
-        <Text className="text-xl font-bold text-foreground">{t('onboarding.title')}</Text>
-        <Text className="text-center text-sm text-muted-foreground">{t('onboarding.description')}</Text>
-      </View>
 
-      <View>
-        <Label>{t('name')}</Label>
-        <Controller
-          control={control}
-          name="name"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('namePlaceholder')} />
-          )}
-        />
-        <FormMessage>{errors.name?.message}</FormMessage>
-      </View>
+        <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
 
-      <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
-
-      <Button onPress={handleSubmit(onSubmit)} loading={createFarm.isPending} className="mt-2">
-        {t('onboarding.submit')}
-      </Button>
+        <Button onPress={handleSubmit(onSubmit)} loading={createFarm.isPending} className="mt-2">
+          <Icon as={Plus} size={16} className="text-primary-foreground" />
+          {t('onboarding.submit')}
+        </Button>
+      </OnboardingCard>
     </View>
   );
 }
@@ -288,25 +355,30 @@ export default function OnboardingScreen() {
 
   if (inTransition) return <TransitionScreen />;
 
-  if (!isCorporate || !user) {
-    return (
-      <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerClassName="flex-1 justify-center px-6 py-8" keyboardShouldPersistTaps="handled">
-          <FarmStep onTransitionStart={() => setInTransition(true)} />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    );
-  }
+  const content = !isCorporate || !user ? (
+    <Animated.View key="farm-only" entering={FadeIn.duration(400)}>
+      <FarmStep onTransitionStart={() => setInTransition(true)} />
+    </Animated.View>
+  ) : (
+    <Animated.View key={`step-${step}`} entering={SlideInRight.duration(320)}>
+      {step === 0 ? (
+        <CorporateInfoStep user={user} onComplete={() => setStep(1)} />
+      ) : (
+        <FarmStep onBack={() => setStep(0)} onTransitionStart={() => setInTransition(true)} />
+      )}
+    </Animated.View>
+  );
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerClassName="px-6 py-8" keyboardShouldPersistTaps="handled">
-        <StepperBar current={step} total={2} />
-        {step === 0 ? (
-          <CorporateInfoStep user={user} onComplete={() => setStep(1)} />
-        ) : (
-          <FarmStep onBack={() => setStep(0)} onTransitionStart={() => setInTransition(true)} />
-        )}
+      <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-10" keyboardShouldPersistTaps="handled">
+        <Animated.View entering={FadeInDown.duration(500)} className="mb-8 items-center gap-2">
+          <Text className="text-2xl font-bold text-foreground">HeyeIO</Text>
+          <Text className="text-sm text-muted-foreground">{i18n.t('common:tagline')}</Text>
+        </Animated.View>
+
+        {isCorporate && user ? <StepperBar current={step} total={2} /> : null}
+        {content}
       </ScrollView>
     </KeyboardAvoidingView>
   );
