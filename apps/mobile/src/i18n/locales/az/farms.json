@@ -75,5 +75,7 @@
     "companyNameRequired": "Şirkət adı tələb olunur",
     "taxNumberRequired": "Vergi nömrəsi tələb olunur",
     "taxOfficeRequired": "Vergi idarəsi tələb olunur"
-  }
+  },
+  "emptyDescription": "Heyvan və cihaz idarəetməsinə başlamaq üçün ilk fermanızı əlavə edin.",
+  "activeFarm": "Aktiv"
 }

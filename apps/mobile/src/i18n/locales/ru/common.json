@@ -73,5 +73,6 @@
     "minutesAgo": "{{count}} мин назад",
     "hoursAgo": "{{count}} ч назад",
     "daysAgo": "{{count}} дн назад"
-  }
+  },
+  "tagline": "Умное управление скотоводством"
 }

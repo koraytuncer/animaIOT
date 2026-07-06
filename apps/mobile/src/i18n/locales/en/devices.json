@@ -34,5 +34,6 @@
   "coverClosed": "Closed",
   "coverOpen": "Open",
   "lastCommunication": "Last Contact",
-  "deviceInfo": "Device Info"
+  "deviceInfo": "Device Info",
+  "emptyDescription": "IoT devices linked to your farm will appear here."
 }

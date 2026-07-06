@@ -69,5 +69,6 @@
     "bloodOxygen": "El nivel de oxígeno en sangre es bajo (<%90). Debe evaluarse por posibles problemas respiratorios.",
     "alertTitle": "Advertencia",
     "alertInfo": "Información de alerta"
-  }
+  },
+  "emptyDescription": "Los animales de tu granja activa aparecerán aquí."
 }

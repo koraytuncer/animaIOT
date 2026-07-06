@@ -1,38 +1,19 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Bell, Cpu, Link, PawPrint, Plus, Warehouse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Text } from '@/components/ui';
+import { Icon, Text } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
+import { LoadingScreen, StatCard } from '@/components/widgets';
 import { useThemeColors, type ThemeColors } from '@/lib/colors';
+import { softShadow, TAB_BAR_CONTENT_INSET } from '@/lib/styles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FarmSwitcher } from '@/features/farms/components/FarmSwitcher';
 import { useDashboardSummary } from '@/features/dashboard/hooks/useDashboard';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 import { useFarmStore } from '@/store/farmStore';
 
-// Kartlar için ortak yumuşak gölge + iOS sürekli köşe eğrisi.
-const softShadow = { boxShadow: '0 6px 16px rgba(0, 0, 0, 0.05)', borderCurve: 'continuous' as const };
-
-// Tailwind kaynağı statik tarar; tint sınıfları dinamik (`bg-${tint}`) üretilemez, birebir yazılmalı.
-const tintBadge: Record<'info' | 'success' | 'warning' | 'primary', string> = {
-  info: 'bg-info/10',
-  success: 'bg-success/10',
-  warning: 'bg-warning/10',
-  primary: 'bg-secondary',
-};
-
-/** Sağ üstteki dairesel aksiyon butonu (bildirim / ekle) — referanstaki nötr yuvarlak butonlar. */
-function IconButton({
-  icon,
-  onPress,
-  dot,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  onPress?: () => void;
-  dot?: boolean;
-}) {
-  const colors = useThemeColors();
+function IconButton({ icon, onPress, dot }: { icon: typeof Bell; onPress?: () => void; dot?: boolean }) {
   return (
     <Pressable
       onPress={onPress}
@@ -40,55 +21,14 @@ function IconButton({
       style={softShadow}
       className="h-11 w-11 items-center justify-center rounded-full border border-border bg-card active:opacity-70"
     >
-      <Ionicons name={icon} size={20} color={colors.foreground} />
-      {dot && (
+      <Icon as={icon} size={20} className="text-foreground" />
+      {dot ? (
         <View className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border border-card bg-destructive" />
-      )}
+      ) : null}
     </Pressable>
   );
 }
 
-/** İstatistik kartı — yumuşak tint'li ikon rozeti + büyük rakam. */
-function StatCard({
-  icon,
-  tint,
-  label,
-  value,
-  footer,
-  delay,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  tint: keyof Pick<ThemeColors, 'info' | 'success' | 'warning' | 'primary'>;
-  label: string;
-  value: number | string;
-  footer?: string;
-  delay: number;
-}) {
-  const colors = useThemeColors();
-  // primary rozetinde ikon foreground rengiyle çizilir; renkli aksanlarda kendi tonunda.
-  const iconColor = tint === 'primary' ? colors.foreground : colors[tint];
-  return (
-    <Animated.View entering={FadeInDown.duration(400).delay(delay)} className="w-[48%]">
-      <View style={softShadow} className="gap-3 rounded-3xl border border-border bg-card p-4">
-        <View className={`h-11 w-11 items-center justify-center rounded-2xl ${tintBadge[tint]}`}>
-          <Ionicons name={icon} size={22} color={iconColor} />
-        </View>
-        <Text
-          className="text-3xl font-bold text-foreground"
-          style={{ fontVariant: ['tabular-nums'] }}
-        >
-          {value}
-        </Text>
-        <View className="gap-0.5">
-          <Text className="text-sm font-medium text-foreground">{label}</Text>
-          {footer && <Text className="text-xs text-muted-foreground">{footer}</Text>}
-        </View>
-      </View>
-    </Animated.View>
-  );
-}
-
-// Hayvan durumu → sağlık kartındaki renkli nokta tonu.
 const statusTint: Record<string, keyof Pick<ThemeColors, 'success' | 'warning' | 'destructive' | 'mutedForeground'>> = {
   active: 'success',
   sick: 'warning',
@@ -107,26 +47,17 @@ export default function DashboardScreen() {
 
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();
 
-  if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
+  if (isLoading) return <LoadingScreen />;
 
   return (
     <Screen>
       <ScrollView
-        contentContainerClassName="p-5 gap-5"
+        contentContainerClassName="gap-5 p-5"
+        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
       >
-        {/* Başlık — avatar + selamlama + aksiyon butonları */}
-        <Animated.View
-          entering={FadeInDown.duration(400)}
-          className="flex-row items-center justify-between"
-        >
+        <Animated.View entering={FadeInDown.duration(400)} className="flex-row items-center justify-between">
           <View className="flex-1 flex-row items-center gap-3">
             <View
               style={softShadow}
@@ -144,24 +75,19 @@ export default function DashboardScreen() {
             </View>
           </View>
           <View className="flex-row gap-2">
-            <IconButton icon="notifications-outline" dot />
-            <IconButton icon="add" />
+            <IconButton icon={Bell} dot />
+            <IconButton icon={Plus} />
           </View>
         </Animated.View>
 
-        {/* Aktif çiftlik değiştirici */}
         <Animated.View entering={FadeInDown.duration(400).delay(60)}>
           <FarmSwitcher />
         </Animated.View>
 
-        {/* Hero — sürü durumu özeti (referanstaki insight kartı) */}
         <Animated.View entering={FadeInDown.duration(400).delay(120)}>
-          <View
-            style={softShadow}
-            className="flex-row items-center gap-4 rounded-3xl bg-info/10 p-5"
-          >
+          <View style={softShadow} className="flex-row items-center gap-4 rounded-3xl bg-info/10 p-5">
             <View className="h-14 w-14 items-center justify-center rounded-2xl bg-info">
-              <Ionicons name="paw" size={26} color="#fff" />
+              <Icon as={PawPrint} size={26} className="text-white" />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-medium text-foreground">{t('overview.title')}</Text>
@@ -170,10 +96,7 @@ export default function DashboardScreen() {
               </Text>
             </View>
             <View className="flex-row items-baseline gap-1">
-              <Text
-                className="text-4xl font-bold text-foreground"
-                style={{ fontVariant: ['tabular-nums'] }}
-              >
+              <Text className="text-4xl font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
                 {summary?.animals.active ?? 0}
               </Text>
               <Text className="text-xs font-medium text-muted-foreground">{t('overview.unit')}</Text>
@@ -181,10 +104,9 @@ export default function DashboardScreen() {
           </View>
         </Animated.View>
 
-        {/* İstatistik ızgarası */}
         <View className="flex-row flex-wrap justify-between gap-y-3">
           <StatCard
-            icon="business"
+            icon={Warehouse}
             tint="primary"
             label={t('farms.label')}
             value={summary?.farms.total ?? 0}
@@ -192,7 +114,7 @@ export default function DashboardScreen() {
             delay={160}
           />
           <StatCard
-            icon="paw"
+            icon={PawPrint}
             tint="success"
             label={t('animals.label')}
             value={summary?.animals.active ?? 0}
@@ -204,7 +126,7 @@ export default function DashboardScreen() {
             delay={200}
           />
           <StatCard
-            icon="hardware-chip"
+            icon={Cpu}
             tint="warning"
             label={t('devices.label')}
             value={summary?.devices.online ?? 0}
@@ -212,7 +134,7 @@ export default function DashboardScreen() {
             delay={240}
           />
           <StatCard
-            icon="link"
+            icon={Link}
             tint="info"
             label={t('assignments.label')}
             value={summary?.assignments.active ?? 0}
@@ -221,7 +143,6 @@ export default function DashboardScreen() {
           />
         </View>
 
-        {/* Sağlık dağılımı */}
         <Animated.View entering={FadeInDown.duration(400).delay(320)}>
           <View style={softShadow} className="gap-4 rounded-3xl border border-border bg-card p-5">
             <Text className="text-base font-semibold text-foreground">{t('health.title')}</Text>
@@ -231,17 +152,11 @@ export default function DashboardScreen() {
                   const tint = statusTint[item.status] ?? 'mutedForeground';
                   return (
                     <View key={item.status} className="flex-row items-center gap-3">
-                      <View
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: colors[tint] }}
-                      />
+                      <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colors[tint] }} />
                       <Text className="flex-1 text-sm text-foreground">
                         {t(`animals:status.${item.status}`, { defaultValue: item.status })}
                       </Text>
-                      <Text
-                        className="text-sm font-semibold text-foreground"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                      >
+                      <Text className="text-sm font-semibold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
                         {item.count}
                       </Text>
                     </View>

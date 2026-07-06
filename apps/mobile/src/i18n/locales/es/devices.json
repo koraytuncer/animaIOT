@@ -34,5 +34,6 @@
   "coverClosed": "Cerrada",
   "coverOpen": "Abierta",
   "lastCommunication": "Última Comunicación",
-  "deviceInfo": "Información del Dispositivo"
+  "deviceInfo": "Información del Dispositivo",
+  "emptyDescription": "Los dispositivos IoT vinculados a tu granja aparecerán aquí."
 }

@@ -34,5 +34,6 @@
   "coverClosed": "Kapalı",
   "coverOpen": "Açık",
   "lastCommunication": "Son İletişim",
-  "deviceInfo": "Cihaz Bilgileri"
+  "deviceInfo": "Cihaz Bilgileri",
+  "emptyDescription": "Çiftliğinize bağlı IoT cihazları burada görünecek."
 }

@@ -73,5 +73,6 @@
     "minutesAgo": "{{count}} min ago",
     "hoursAgo": "{{count}} hr ago",
     "daysAgo": "{{count}} d ago"
-  }
+  },
+  "tagline": "Smart livestock management"
 }

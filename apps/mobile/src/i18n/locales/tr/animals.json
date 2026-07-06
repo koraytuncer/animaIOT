@@ -69,5 +69,6 @@
     "bloodOxygen": "Kan oksijen seviyesi düşük (<%90). Solunum problemi açısından değerlendirilmelidir.",
     "alertTitle": "Uyarı",
     "alertInfo": "Uyarı bilgisi"
-  }
+  },
+  "emptyDescription": "Aktif çiftliğinize kayıtlı hayvanlar burada listelenir."
 }

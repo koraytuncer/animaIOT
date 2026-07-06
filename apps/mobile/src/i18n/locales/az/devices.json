@@ -34,5 +34,6 @@
   "coverClosed": "Bağlı",
   "coverOpen": "Açıq",
   "lastCommunication": "Son Əlaqə",
-  "deviceInfo": "Cihaz Məlumatları"
+  "deviceInfo": "Cihaz Məlumatları",
+  "emptyDescription": "Fermanıza bağlı IoT cihazları burada görünəcək."
 }

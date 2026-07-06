@@ -73,5 +73,6 @@
     "minutesAgo": "{{count}} dəq əvvəl",
     "hoursAgo": "{{count}} saat əvvəl",
     "daysAgo": "{{count}} gün əvvəl"
-  }
+  },
+  "tagline": "Ağıllı heyvandarlıq idarəetməsi"
 }

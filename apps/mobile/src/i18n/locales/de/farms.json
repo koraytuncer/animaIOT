@@ -75,5 +75,7 @@
     "companyNameRequired": "Firmenname ist erforderlich",
     "taxNumberRequired": "Steuernummer ist erforderlich",
     "taxOfficeRequired": "Finanzamt ist erforderlich"
-  }
+  },
+  "emptyDescription": "Fügen Sie Ihren ersten Betrieb hinzu, um Tiere und Geräte zu verwalten.",
+  "activeFarm": "Aktiv"
 }

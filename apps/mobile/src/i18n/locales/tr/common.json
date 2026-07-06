@@ -73,5 +73,6 @@
     "minutesAgo": "{{count}} dk önce",
     "hoursAgo": "{{count}} saat önce",
     "daysAgo": "{{count}} gün önce"
-  }
+  },
+  "tagline": "Akıllı hayvancılık yönetimi"
 }

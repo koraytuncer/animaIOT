@@ -1,7 +1,8 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { Text } from '@/components/ui';
-import { useThemeColors } from '@/lib/colors';
+import { Sprout } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { Icon, Text } from '@/components/ui';
+import { elevatedShadow } from '@/lib/styles';
 
 interface AuthScreenProps {
   title: string;
@@ -11,11 +12,10 @@ interface AuthScreenProps {
 }
 
 /**
- * Ortak markalı auth ekran çerçevesi — web'deki AuthLayout'un RN karşılığı.
- * Logo + başlık başlığı, form içeriğini saran kart ve alt bağlantı alanı sağlar.
+ * Minimal login showcase — NativeLaunch tarzı sade, ferah auth çerçevesi.
  */
 export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProps) {
-  const colors = useThemeColors();
+  const { t } = useTranslation('common');
 
   return (
     <KeyboardAvoidingView
@@ -23,28 +23,32 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerClassName="flex-grow justify-center px-6 py-10"
+        contentContainerClassName="flex-grow justify-center px-6 py-12"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Marka */}
-        <View className="mb-8 items-center gap-3">
-          <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary">
-            <MaterialCommunityIcons name="cow" size={32} color={colors.primaryForeground} />
+        <View className="mb-10 items-center gap-4">
+          <View
+            style={elevatedShadow}
+            className="h-20 w-20 items-center justify-center rounded-3xl bg-primary"
+          >
+            <Icon as={Sprout} size={36} className="text-primary-foreground" />
           </View>
-          <Text className="text-xl font-bold text-foreground">HeyeIO</Text>
+          <View className="items-center gap-1">
+            <Text className="text-2xl font-bold text-foreground">HeyeIO</Text>
+            <Text className="text-sm text-muted-foreground">{t('tagline')}</Text>
+          </View>
         </View>
 
-        {/* Kart */}
-        <View className="rounded-2xl border border-border bg-card p-6">
-          <View className="mb-6 gap-1.5">
+        <View style={elevatedShadow} className="rounded-3xl border border-border bg-card p-6">
+          <View className="mb-6 gap-1">
             <Text className="text-2xl font-bold text-card-foreground">{title}</Text>
             {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}
           </View>
           {children}
         </View>
 
-        {footer ? <View className="mt-6">{footer}</View> : null}
+        {footer ? <View className="mt-8">{footer}</View> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );

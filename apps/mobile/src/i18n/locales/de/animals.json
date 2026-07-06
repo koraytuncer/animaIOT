@@ -69,5 +69,6 @@
     "bloodOxygen": "Blutsauerstoffgehalt niedrig (<%90). Sollte im Hinblick auf Atemprobleme bewertet werden.",
     "alertTitle": "Warnung",
     "alertInfo": "Warnungsinformation"
-  }
+  },
+  "emptyDescription": "Tiere des aktiven Betriebs werden hier angezeigt."
 }

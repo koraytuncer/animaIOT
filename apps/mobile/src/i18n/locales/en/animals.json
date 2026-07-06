@@ -69,5 +69,6 @@
     "bloodOxygen": "Blood oxygen level is low (<90%). Should be evaluated for respiratory issues.",
     "alertTitle": "Warning",
     "alertInfo": "Alert information"
-  }
+  },
+  "emptyDescription": "Animals registered to your active farm will appear here."
 }

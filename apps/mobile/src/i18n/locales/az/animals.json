@@ -69,5 +69,6 @@
     "bloodOxygen": "Qan oksigen səviyyəsi aşağıdır (<%90). Tənəffüs problemi baxımından qiymətləndirilməlidir.",
     "alertTitle": "Xəbərdarlıq",
     "alertInfo": "Xəbərdarlıq məlumatı"
-  }
+  },
+  "emptyDescription": "Aktiv fermanıza qeydiyyatdan keçmiş heyvanlar burada görünəcək."
 }

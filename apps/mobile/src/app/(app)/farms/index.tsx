@@ -1,21 +1,21 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Pencil, Plus, Trash2, Warehouse } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
-import { Button, Card, Text } from '@/components/ui';
+import { FlatList, Pressable, View } from 'react-native';
+import { Button, Icon } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { useThemeColors } from '@/lib/colors';
+import { EmptyState, ListRowCard, ListSkeleton, StatusBadge } from '@/components/widgets';
+import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
 import { useCities } from '@/features/cities/hooks/useCities';
 import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
+import { FarmFormSheet } from '@/features/farms/components/FarmFormSheet';
 import { useDeleteFarm, useFarms } from '@/features/farms/hooks/useFarms';
 import type { Farm } from '@/features/farms/types/farmTypes';
 import { useFarmStore } from '@/store/farmStore';
-import { FarmFormSheet } from '@/features/farms/components/FarmFormSheet';
 
 export default function FarmsScreen() {
   const { t } = useTranslation('farms');
-  const colors = useThemeColors();
   const { data: farms = [], isLoading } = useFarms();
   const { data: cityTaxonomy } = useCities();
   const deleteFarm = useDeleteFarm();
@@ -24,18 +24,13 @@ export default function FarmsScreen() {
   const [formOpen, setFormOpen] = useState(false);
   const [editFarm, setEditFarm] = useState<Farm | null>(null);
 
-  if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
+  if (isLoading) return <ListSkeleton />;
 
   return (
     <Screen>
       <ScreenHeader
         title={t('title')}
+        subtitle={t('description')}
         right={
           <Button
             size="sm"
@@ -44,8 +39,8 @@ export default function FarmsScreen() {
               setFormOpen(true);
             }}
           >
-            <Ionicons name="add" size={18} color={colors.primaryForeground} />
-            <Text className="text-sm font-medium text-primary-foreground">{t('new')}</Text>
+            <Icon as={Plus} size={16} className="text-primary-foreground" />
+            {t('new')}
           </Button>
         }
       />
@@ -53,40 +48,53 @@ export default function FarmsScreen() {
       <FlatList
         data={farms}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="px-4 pb-4 gap-3"
-        ListEmptyComponent={<Text className="mt-8 text-center text-muted-foreground">{t('empty')}</Text>}
+        contentContainerClassName="gap-3 px-4"
+        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <EmptyState
+            icon={Warehouse}
+            title={t('empty')}
+            description={t('emptyDescription')}
+            actionLabel={t('new')}
+            onAction={() => {
+              setEditFarm(null);
+              setFormOpen(true);
+            }}
+          />
+        }
         renderItem={({ item }) => {
           const isActive = item._id === activeFarmId || (!activeFarmId && farms[0]?._id === item._id);
           return (
-            <Pressable onPress={() => setActiveFarm(item._id)}>
-              <Card className={isActive ? 'border-primary' : undefined}>
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-1 gap-1">
-                    <View className="flex-row items-center gap-2">
-                      <Text className="text-base font-semibold text-foreground">{item.name}</Text>
-                      {isActive && <Ionicons name="checkmark-circle" size={16} color={colors.primary} />}
-                    </View>
-                    <Text className="text-xs text-muted-foreground">
-                      {formatFarmLocation(cityTaxonomy, item.cityId, item.districtId)}
-                    </Text>
-                  </View>
-                  <View className="flex-row gap-2">
-                    <Pressable
-                      onPress={() => {
-                        setEditFarm(item);
-                        setFormOpen(true);
-                      }}
-                      className="p-2"
-                    >
-                      <Ionicons name="pencil" size={18} color={colors.mutedForeground} />
-                    </Pressable>
-                    <Pressable onPress={() => deleteFarm.mutate(item._id)} className="p-2">
-                      <Ionicons name="trash" size={18} color={colors.destructive} />
-                    </Pressable>
-                  </View>
-                </View>
-              </Card>
-            </Pressable>
+            <View>
+              <ListRowCard
+                title={item.name}
+                subtitle={formatFarmLocation(cityTaxonomy, item.cityId, item.districtId)}
+                icon={Warehouse}
+                iconTintClassName={isActive ? 'bg-primary/10' : 'bg-secondary'}
+                onPress={() => setActiveFarm(item._id)}
+                trailing={isActive ? <StatusBadge label={t('activeFarm')} tone="success" /> : undefined}
+              />
+              <View className="-mt-2 flex-row justify-end gap-1 px-2 pb-1">
+                <Pressable
+                  onPress={() => {
+                    setEditFarm(item);
+                    setFormOpen(true);
+                  }}
+                  hitSlop={8}
+                  className="rounded-full p-2 active:bg-accent"
+                >
+                  <Icon as={Pencil} size={16} className="text-muted-foreground" />
+                </Pressable>
+                <Pressable
+                  onPress={() => deleteFarm.mutate(item._id)}
+                  hitSlop={8}
+                  className="rounded-full p-2 active:bg-accent"
+                >
+                  <Icon as={Trash2} size={16} className="text-destructive" />
+                </Pressable>
+              </View>
+            </View>
           );
         }}
       />

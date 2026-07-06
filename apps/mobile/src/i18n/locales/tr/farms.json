@@ -75,5 +75,7 @@
     "companyNameRequired": "Şirket adı zorunlu",
     "taxNumberRequired": "Vergi numarası zorunlu",
     "taxOfficeRequired": "Vergi dairesi zorunlu"
-  }
+  },
+  "emptyDescription": "Hayvan ve cihaz yönetimine başlamak için ilk çiftliğinizi ekleyin.",
+  "activeFarm": "Aktif"
 }

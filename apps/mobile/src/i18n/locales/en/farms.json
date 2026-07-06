@@ -75,5 +75,7 @@
     "companyNameRequired": "Company name is required",
     "taxNumberRequired": "Tax number is required",
     "taxOfficeRequired": "Tax office is required"
-  }
+  },
+  "emptyDescription": "Add your first farm to start managing animals and devices.",
+  "activeFarm": "Active"
 }

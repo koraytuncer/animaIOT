@@ -75,5 +75,7 @@
     "companyNameRequired": "Название компании обязательно",
     "taxNumberRequired": "ИНН обязателен",
     "taxOfficeRequired": "Название налоговой обязательно"
-  }
+  },
+  "emptyDescription": "Добавьте первую ферму, чтобы управлять животными и устройствами.",
+  "activeFarm": "Активная"
 }

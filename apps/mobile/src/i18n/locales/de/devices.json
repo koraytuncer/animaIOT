@@ -34,5 +34,6 @@
   "coverClosed": "Geschlossen",
   "coverOpen": "Geöffnet",
   "lastCommunication": "Letzte Kommunikation",
-  "deviceInfo": "Geräteinformationen"
+  "deviceInfo": "Geräteinformationen",
+  "emptyDescription": "Mit Ihrem Betrieb verknüpfte IoT-Geräte werden hier angezeigt."
 }
