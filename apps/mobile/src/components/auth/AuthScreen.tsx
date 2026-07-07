@@ -30,7 +30,7 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
         <View className="mb-10 items-center gap-4">
           <View
             style={elevatedShadow}
-            className="h-20 w-20 items-center justify-center rounded-3xl bg-primary"
+            className="h-20 w-20 items-center justify-center rounded-lg bg-primary"
           >
             <Icon as={Sprout} size={36} className="text-primary-foreground" />
           </View>
@@ -40,7 +40,7 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
           </View>
         </View>
 
-        <View style={elevatedShadow} className="rounded-3xl border border-border bg-card p-6">
+        <View style={elevatedShadow} className="rounded-lg border border-border bg-card p-6">
           <View className="mb-6 gap-1">
             <Text className="text-2xl font-bold text-card-foreground">{title}</Text>
             {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}

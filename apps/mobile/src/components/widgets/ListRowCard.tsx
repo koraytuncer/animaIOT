@@ -29,7 +29,7 @@ export function ListRowCard({
   const content = (
     <Card style={softShadow} className={cn('p-4', className)}>
       <View className="flex-row items-center gap-3">
-        <View className={cn('h-11 w-11 items-center justify-center rounded-2xl', iconTintClassName)}>
+        <View className={cn('h-11 w-11 items-center justify-center rounded-md', iconTintClassName)}>
           <Icon as={icon} size={20} className="text-foreground" />
         </View>
         <View className="min-w-0 flex-1 gap-0.5">

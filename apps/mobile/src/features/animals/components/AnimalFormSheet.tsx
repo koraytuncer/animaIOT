@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Button, FormMessage, Input, Label } from '@/components/ui';
+import { Button, DatePicker, FormMessage, Input, Label } from '@/components/ui';
 import { Select } from '@/components/ui/select';
 import { AppBottomSheet } from '@/components/widgets';
 import { useCreateAnimal, useUpdateAnimal } from '../hooks/useAnimals';
@@ -76,13 +76,15 @@ export function AnimalFormSheet({ open, onOpenChange, taxonomy, farmId, animal }
   }, [open, animal, reset]);
 
   function onSubmit(values: AnimalCreateValues) {
+    // Boş tarih '' göndermek backend ISO 8601 doğrulamasını patlatır — undefined'a çevir.
+    const cleaned = { ...values, birthDate: values.birthDate || undefined };
     if (isEdit && animal) {
       updateAnimal.mutate(
-        { id: animal._id, input: values as AnimalUpdateValues },
+        { id: animal._id, input: cleaned as AnimalUpdateValues },
         { onSuccess: () => onOpenChange(false) },
       );
     } else {
-      createAnimal.mutate({ ...values, farmId }, { onSuccess: () => onOpenChange(false) });
+      createAnimal.mutate({ ...cleaned, farmId }, { onSuccess: () => onOpenChange(false) });
     }
   }
 
@@ -135,11 +137,10 @@ export function AnimalFormSheet({ open, onOpenChange, taxonomy, farmId, animal }
             <Controller
               control={control}
               name="birthDate"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
+              render={({ field: { onChange, value } }) => (
+                <DatePicker
                   value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
+                  onChange={onChange}
                   placeholder={t('birthDatePlaceholder')}
                 />
               )}

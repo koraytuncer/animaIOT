@@ -12,9 +12,9 @@ interface OnboardingCardProps {
 
 export function OnboardingCard({ icon, title, description, children }: OnboardingCardProps) {
   return (
-    <View style={elevatedShadow} className="gap-4 rounded-3xl border border-border bg-card p-5">
+    <View style={elevatedShadow} className="gap-4 rounded-lg border border-border bg-card p-5">
       <View className="items-center gap-3">
-        <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
+        <View className="h-16 w-16 items-center justify-center rounded-md bg-primary/10">
           <Icon as={icon} size={30} className="text-primary" />
         </View>
         <Text className="text-center text-xl font-bold text-foreground">{title}</Text>

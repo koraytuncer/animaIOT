@@ -23,7 +23,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <View className={cn('items-center px-6 py-16', className)}>
-      <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl bg-secondary">
+      <View className="mb-5 h-16 w-16 items-center justify-center rounded-md bg-secondary">
         <Icon as={icon} size={28} className="text-muted-foreground" />
       </View>
       <Text className="text-center text-lg font-semibold text-foreground">{title}</Text>

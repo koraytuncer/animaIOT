@@ -30,10 +30,10 @@ function DetailSkeleton() {
   return (
     <View className="flex-1 bg-background p-4">
       <Skeleton className="mb-4 h-8 w-40" />
-      <Skeleton className="mb-4 h-64 w-full rounded-2xl" />
+      <Skeleton className="mb-4 h-64 w-full rounded-lg" />
       <View className="flex-row flex-wrap gap-3">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 min-w-[46%] flex-1 rounded-2xl" />
+          <Skeleton key={i} className="h-28 min-w-[46%] flex-1 rounded-lg" />
         ))}
       </View>
     </View>

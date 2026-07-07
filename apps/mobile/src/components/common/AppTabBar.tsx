@@ -17,8 +17,8 @@ interface AppTabBarProps {
 }
 
 /**
- * Yüzen kapsül alt sekme çubuğu — aktif sekme koyu "pill" (ikon + etiket),
- * pasif sekmeler sade ikon. Referanstaki smart-home tab bar tarzı.
+ * Yüzen alt sekme çubuğu — kartlarla aynı rounded-lg köşe. Aktif sekme koyu etiketli
+ * (ikon + başlık), pasif sekmeler sade ikon.
  */
 export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
   const colors = useThemeColors();
@@ -28,7 +28,7 @@ export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
     <View style={{ paddingBottom: insets.bottom || 12 }} className="bg-transparent">
       <View
         style={{ boxShadow: '0 10px 30px rgba(0, 0, 0, 0.12)' }}
-        className="mx-4 flex-row items-center justify-between rounded-full border border-border bg-card p-1.5"
+        className="mx-4 flex-row items-center justify-between rounded-lg border border-border bg-card p-1.5"
       >
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
@@ -52,8 +52,8 @@ export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
               accessibilityLabel={options.title}
               className={
                 focused
-                  ? 'flex-row items-center gap-2 rounded-full bg-primary px-4 py-2.5 active:opacity-90'
-                  : 'items-center justify-center rounded-full px-3.5 py-2.5 active:opacity-60'
+                  ? 'flex-row items-center gap-2 rounded-md bg-primary px-4 py-2.5 active:opacity-90'
+                  : 'items-center justify-center rounded-md px-3.5 py-2.5 active:opacity-60'
               }
             >
               {options.tabBarIcon({ focused, color: iconColor, size: 22 })}

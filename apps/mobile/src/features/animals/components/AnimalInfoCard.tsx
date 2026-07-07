@@ -44,7 +44,7 @@ export function AnimalInfoCard({ animal, taxonomy }: AnimalInfoCardProps) {
   return (
     <Card style={softShadow} className="overflow-hidden">
       <View className="items-center border-b border-border/60 p-5">
-        <View className="aspect-square w-full max-w-[200px] items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-muted/30">
+        <View className="aspect-square w-full max-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/30">
           <Icon as={ImagePlus} size={32} className="text-muted-foreground" />
           <Text className="text-sm font-medium text-muted-foreground">{t('uploadImage')}</Text>
         </View>

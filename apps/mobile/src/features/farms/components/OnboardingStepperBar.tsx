@@ -15,7 +15,7 @@ export function OnboardingStepperBar({ current, total }: OnboardingStepperBarPro
   const labels = [t('onboarding.stepCompany'), t('onboarding.stepFarm')];
 
   return (
-    <Animated.View entering={FadeInDown.duration(400)} className="mb-6 flex-row items-center rounded-2xl border border-border bg-card px-4 py-4 shadow-sm">
+    <Animated.View entering={FadeInDown.duration(400)} className="mb-6 flex-row items-center rounded-lg border border-border bg-card px-4 py-4 shadow-sm">
       {Array.from({ length: total }, (_, i) => {
         const isDone = i < current;
         const isActive = i === current;

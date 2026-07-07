@@ -79,7 +79,6 @@ export default function AppLayout() {
           tabBarIcon: tabIcon('account-cog'),
         }}
       />
-      <Tabs.Screen name="animals/[id]" options={{ href: null }} />
     </Tabs>
   );
 }

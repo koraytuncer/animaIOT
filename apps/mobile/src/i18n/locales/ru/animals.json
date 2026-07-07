@@ -20,7 +20,7 @@
   "breedSearch": "Найти породу...",
   "breedEmpty": "Порода не найдена",
   "birthDate": "Дата Рождения",
-  "birthDatePlaceholder": "ГГГГ-ММ-ДД",
+  "birthDatePlaceholder": "Выберите дату",
   "statusLabel": "Статус",
   "statusPlaceholder": "Выберите статус",
   "uploadImage": "Загрузить Изображение",

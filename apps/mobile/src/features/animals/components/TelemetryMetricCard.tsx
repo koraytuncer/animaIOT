@@ -34,7 +34,7 @@ export function TelemetryMetricCard({ label, value, icon, alert }: TelemetryMetr
         <View className="flex-row items-start justify-between">
           <View
             className={cn(
-              'h-9 w-9 items-center justify-center rounded-xl',
+              'h-9 w-9 items-center justify-center rounded-md',
               alert ? 'bg-destructive/10' : 'bg-success/10',
             )}
           >

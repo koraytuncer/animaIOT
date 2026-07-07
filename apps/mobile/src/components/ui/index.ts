@@ -8,6 +8,7 @@ export { Icon } from './icon';
 export { FormMessage } from './form-message';
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './card';
 export { Select, type SelectOption } from './select';
+export { DatePicker } from './date-picker';
 export { Badge } from './badge';
 export { Separator } from './separator';
 export { Skeleton } from './skeleton';

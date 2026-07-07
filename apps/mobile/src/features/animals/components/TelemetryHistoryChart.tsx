@@ -152,9 +152,9 @@ export function TelemetryHistoryChart({ animalId }: TelemetryHistoryChartProps) 
         </View>
 
         {isLoading ? (
-          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-40 w-full rounded-lg" />
         ) : history.length === 0 ? (
-          <View className="h-40 items-center justify-center rounded-xl bg-muted/30">
+          <View className="h-40 items-center justify-center rounded-lg bg-muted/30">
             <Text className="text-sm text-muted-foreground">{t('noHistory')}</Text>
           </View>
         ) : (

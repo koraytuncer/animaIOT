@@ -70,8 +70,8 @@ export function DashboardContainer() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(400).delay(120)}>
-          <View style={softShadow} className="flex-row items-center gap-4 rounded-3xl bg-info/10 p-5">
-            <View className="h-14 w-14 items-center justify-center rounded-2xl bg-info">
+          <View style={softShadow} className="flex-row items-center gap-4 rounded-lg bg-info/10 p-5">
+            <View className="h-14 w-14 items-center justify-center rounded-md bg-info">
               <Icon as={PawPrint} size={26} className="text-white" />
             </View>
             <View className="flex-1">
@@ -129,7 +129,7 @@ export function DashboardContainer() {
         </View>
 
         <Animated.View entering={FadeInDown.duration(400).delay(320)}>
-          <View style={softShadow} className="gap-4 rounded-3xl border border-border bg-card p-5">
+          <View style={softShadow} className="gap-4 rounded-lg border border-border bg-card p-5">
             <Text className="text-base font-semibold text-foreground">{t('health.title')}</Text>
             {summary && summary.animals.total > 0 ? (
               <View className="gap-3">

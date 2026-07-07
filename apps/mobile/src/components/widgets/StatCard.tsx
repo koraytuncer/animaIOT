@@ -35,8 +35,8 @@ interface StatCardProps {
 export function StatCard({ icon, tint, label, value, footer, delay = 0, className }: StatCardProps) {
   return (
     <Animated.View entering={FadeInDown.duration(400).delay(delay)} className={cn('w-[48%]', className)}>
-      <View style={softShadow} className="gap-3 rounded-3xl border border-border bg-card p-4">
-        <View className={cn('h-11 w-11 items-center justify-center rounded-2xl', tintBadge[tint])}>
+      <View style={softShadow} className="gap-3 rounded-lg border border-border bg-card p-4">
+        <View className={cn('h-11 w-11 items-center justify-center rounded-md', tintBadge[tint])}>
           <Icon as={icon} size={22} className={tintIcon[tint]} />
         </View>
         <Text className="text-3xl font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>

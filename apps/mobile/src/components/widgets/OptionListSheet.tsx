@@ -55,7 +55,7 @@ export function OptionListSheet({
                 onOpenChange(false);
               }}
               className={cn(
-                'flex-row items-center gap-3 rounded-xl px-3 py-3.5 active:bg-accent',
+                'flex-row items-center gap-3 rounded-md px-3 py-3.5 active:bg-accent',
                 active && 'bg-accent',
               )}
             >

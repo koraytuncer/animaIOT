@@ -45,9 +45,9 @@ export function FarmSwitcher() {
     <>
       <Pressable
         onPress={() => setOpen(true)}
-        className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-3"
+        className="flex-row items-center gap-3 rounded-lg border border-border bg-card p-3"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary">
+        <View className="h-10 w-10 items-center justify-center rounded-md bg-primary">
           <Icon as={Warehouse} size={20} className="text-primary-foreground" />
         </View>
         <View className="flex-1">
@@ -69,9 +69,9 @@ export function FarmSwitcher() {
               <Pressable
                 key={item._id}
                 onPress={() => selectFarm(item._id)}
-                className={cn('flex-row items-center gap-3 rounded-xl px-2 py-3.5 active:bg-accent', active && 'bg-accent')}
+                className={cn('flex-row items-center gap-3 rounded-md px-2 py-3.5 active:bg-accent', active && 'bg-accent')}
               >
-                <View className="h-9 w-9 items-center justify-center rounded-lg border border-border">
+                <View className="h-9 w-9 items-center justify-center rounded-md border border-border">
                   <Icon as={Warehouse} size={18} className="text-foreground" />
                 </View>
                 <View className="flex-1">
@@ -92,9 +92,9 @@ export function FarmSwitcher() {
               setOpen(false);
               setCreateOpen(true);
             }}
-            className="mt-2 flex-row items-center gap-3 rounded-xl border border-dashed border-border px-2 py-3.5 active:bg-accent"
+            className="mt-2 flex-row items-center gap-3 rounded-md border border-dashed border-border px-2 py-3.5 active:bg-accent"
           >
-            <View className="h-9 w-9 items-center justify-center rounded-lg border border-dashed border-border">
+            <View className="h-9 w-9 items-center justify-center rounded-md border border-dashed border-border">
               <Icon as={Plus} size={20} className="text-muted-foreground" />
             </View>
             <Text className="text-base font-medium text-muted-foreground">{t('switcher.add')}</Text>

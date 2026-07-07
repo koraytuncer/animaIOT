@@ -20,7 +20,7 @@
   "breedSearch": "Buscar raza...",
   "breedEmpty": "No se encontró raza",
   "birthDate": "Fecha de Nacimiento",
-  "birthDatePlaceholder": "AAAA-MM-DD",
+  "birthDatePlaceholder": "Seleccionar fecha",
   "statusLabel": "Estado",
   "statusPlaceholder": "Seleccione el estado",
   "uploadImage": "Subir Imagen",

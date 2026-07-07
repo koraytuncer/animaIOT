@@ -19,8 +19,8 @@ export function ListSkeleton({ count = 4 }: { count?: number }) {
     <Screen>
       <View className="gap-3 px-4 pt-2" style={{ paddingBottom: TAB_BAR_CONTENT_INSET }}>
         {Array.from({ length: count }).map((_, i) => (
-          <View key={i} className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-4">
-            <Skeleton className="h-11 w-11 rounded-2xl" />
+          <View key={i} className="flex-row items-center gap-3 rounded-lg border border-border bg-card p-4">
+            <Skeleton className="h-11 w-11 rounded-md" />
             <View className="flex-1 gap-2">
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-3 w-1/2" />

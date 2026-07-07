@@ -73,35 +73,35 @@ export function FarmsContainer() {
         renderItem={({ item }) => {
           const isActive = item._id === activeFarmId || (!activeFarmId && farms[0]?._id === item._id);
           return (
-            <View>
-              <ListRowCard
-                title={item.name}
-                subtitle={formatFarmLocation(cityTaxonomy, item.cityId, item.districtId)}
-                icon={Warehouse}
-                iconTintClassName={isActive ? 'bg-primary/10' : 'bg-secondary'}
-                onPress={() => setActiveFarm(item._id)}
-                trailing={isActive ? <StatusBadge label={t('activeFarm')} tone="success" /> : undefined}
-              />
-              <View className="-mt-2 flex-row justify-end gap-1 px-2 pb-1">
-                <Pressable
-                  onPress={() => {
-                    setEditFarm(item);
-                    setFormOpen(true);
-                  }}
-                  hitSlop={8}
-                  className="rounded-full p-2 active:bg-accent"
-                >
-                  <Icon as={Pencil} size={16} className="text-muted-foreground" />
-                </Pressable>
-                <Pressable
-                  onPress={() => confirmDelete(item)}
-                  hitSlop={8}
-                  className="rounded-full p-2 active:bg-accent"
-                >
-                  <Icon as={Trash2} size={16} className="text-destructive" />
-                </Pressable>
-              </View>
-            </View>
+            <ListRowCard
+              title={item.name}
+              subtitle={formatFarmLocation(cityTaxonomy, item.cityId, item.districtId)}
+              icon={Warehouse}
+              iconTintClassName={isActive ? 'bg-primary/10' : 'bg-secondary'}
+              onPress={() => setActiveFarm(item._id)}
+              trailing={
+                <View className="flex-row items-center gap-1">
+                  {isActive ? <StatusBadge label={t('activeFarm')} tone="success" /> : null}
+                  <Pressable
+                    onPress={() => {
+                      setEditFarm(item);
+                      setFormOpen(true);
+                    }}
+                    hitSlop={8}
+                    className="h-9 w-9 items-center justify-center rounded-md active:bg-accent"
+                  >
+                    <Icon as={Pencil} size={16} className="text-muted-foreground" />
+                  </Pressable>
+                  <Pressable
+                    onPress={() => confirmDelete(item)}
+                    hitSlop={8}
+                    className="h-9 w-9 items-center justify-center rounded-md active:bg-accent"
+                  >
+                    <Icon as={Trash2} size={16} className="text-destructive" />
+                  </Pressable>
+                </View>
+              }
+            />
           );
         }}
       />

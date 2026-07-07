@@ -20,7 +20,7 @@
   "breedSearch": "Search breed...",
   "breedEmpty": "No breed found",
   "birthDate": "Birth Date",
-  "birthDatePlaceholder": "YYYY-MM-DD",
+  "birthDatePlaceholder": "Select date",
   "statusLabel": "Status",
   "statusPlaceholder": "Select status",
   "uploadImage": "Upload Image",
