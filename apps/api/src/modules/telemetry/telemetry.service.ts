@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Telemetry, TelemetryDocument } from './telemetry.schema';
@@ -11,6 +11,8 @@ export type RawTelemetryPayload = RawTelemetryDto;
 
 @Injectable()
 export class TelemetryService {
+  private readonly logger = new Logger(TelemetryService.name);
+
   constructor(
     @InjectModel(Telemetry.name)
     private telemetryModel: Model<TelemetryDocument>,
@@ -43,7 +45,10 @@ export class TelemetryService {
 
     // Alarm değerlendirmesini asenkron çalıştır (bloklamasın)
     this.alarmEvaluationService.evaluate(telemetry).catch((err) => {
-      console.error('Alarm evaluation error:', err);
+      this.logger.error(
+        'Alarm evaluation error',
+        err instanceof Error ? err.stack : String(err),
+      );
     });
 
     // Canlı SSE aboneleri için yayınla (cihaza göre filtrelenir).

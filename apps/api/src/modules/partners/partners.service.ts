@@ -17,6 +17,7 @@ import { MESSAGES } from '../../common/messages';
 import { RefreshTokenService } from '../auth/refresh-token.service';
 import { CitiesService } from '../cities/cities.service';
 import { TelemetryService } from '../telemetry/telemetry.service';
+import { maskApiKey } from '../../common/utils/api-key.util';
 
 @Injectable()
 export class PartnersService {
@@ -175,7 +176,7 @@ export class PartnersService {
       city: partner.city,
       website: partner.website,
       logoUrl: partner.logoUrl,
-      apiKey: partner.apiKey,
+      apiKey: maskApiKey(partner.apiKeyHint),
       webhookUrl: partner.webhookUrl,
       webhookSecret: partner.webhookSecret,
       status: partner.status,

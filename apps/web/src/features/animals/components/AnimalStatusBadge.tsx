@@ -1,14 +1,9 @@
 import { Badge } from '@repo/ui';
-import type { AnimalStatus } from '../types/animalTypes';
+import { ANIMAL_STATUS_BADGE_VARIANT, type AnimalStatus } from '@repo/types';
 import { getStatusLabel } from '../utils/labels';
 
-const STATUS_VARIANT: Record<AnimalStatus, 'default' | 'destructive' | 'secondary'> = {
-  active: 'default',
-  sick: 'destructive',
-  sold: 'secondary',
-  dead: 'secondary',
-};
-
 export function AnimalStatusBadge({ status }: { status: AnimalStatus }) {
-  return <Badge variant={STATUS_VARIANT[status]}>{getStatusLabel(status)}</Badge>;
+  return (
+    <Badge variant={ANIMAL_STATUS_BADGE_VARIANT[status]}>{getStatusLabel(status)}</Badge>
+  );
 }

@@ -7,10 +7,10 @@ import { Button, DatePicker, FormMessage, Input, Label } from '@/components/ui';
 import { Select } from '@/components/ui/select';
 import { AppBottomSheet } from '@/components/widgets';
 import { useCreateAnimal, useUpdateAnimal } from '../hooks/useAnimals';
+import { ANIMAL_STATUS_VALUES } from '@repo/types';
 import {
   animalCreateSchema,
   animalUpdateSchema,
-  animalStatuses,
   type AnimalCreateValues,
   type AnimalUpdateValues,
 } from '../schemas/animalSchema';
@@ -88,7 +88,7 @@ export function AnimalFormSheet({ open, onOpenChange, taxonomy, farmId, animal }
     }
   }
 
-  const statusOptions = animalStatuses.map((s) => ({
+  const statusOptions = ANIMAL_STATUS_VALUES.map((s) => ({
     code: s,
     label: t(`status.${s}`),
   }));

@@ -19,6 +19,12 @@ import {
 } from '../dto/admin-partners.dto';
 import { MESSAGES } from '../../../common/messages';
 import { runInTransaction } from '../../../common/database/transaction.helper';
+import {
+  generateApiKey,
+  getApiKeyHint,
+  hashApiKey,
+  maskApiKey,
+} from '../../../common/utils/api-key.util';
 import { CitiesService } from '../../cities/cities.service';
 
 @Injectable()
@@ -46,6 +52,9 @@ export class AdminPartnersService {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const contactName = `${dto.contactFirstName} ${dto.contactLastName}`.trim();
 
+    const rawApiKey = generateApiKey();
+    const webhookSecret = `whsec_${randomBytes(24).toString('hex')}`;
+
     return runInTransaction(this.connection, async (session) => {
       const [partner] = await this.partnerModel.create(
         [
@@ -54,8 +63,9 @@ export class AdminPartnersService {
             email,
             phone: dto.phone,
             contactName,
-            apiKey: `ak_${randomBytes(24).toString('hex')}`,
-            webhookSecret: `whsec_${randomBytes(24).toString('hex')}`,
+            apiKey: hashApiKey(rawApiKey),
+            apiKeyHint: getApiKeyHint(rawApiKey),
+            webhookSecret,
             status: PartnerStatus.Active,
           },
         ],
@@ -77,7 +87,7 @@ export class AdminPartnersService {
         { session },
       );
 
-      return partner.toObject();
+      return { ...partner.toObject(), apiKey: rawApiKey, webhookSecret };
     });
   }
 
@@ -86,6 +96,7 @@ export class AdminPartnersService {
     return Promise.all(
       partners.map(async (p) => ({
         ...p.toObject(),
+        apiKey: maskApiKey(p.apiKeyHint),
         locationLabel: await this.citiesService.resolveLocationLabel(
           p.cityId?.toString(),
           p.districtId?.toString(),
@@ -107,7 +118,10 @@ export class AdminPartnersService {
       partner.cityId?.toString(),
       partner.districtId?.toString(),
     );
-    return { partner: { ...partner.toObject(), locationLabel }, devices };
+    return {
+      partner: { ...partner.toObject(), apiKey: maskApiKey(partner.apiKeyHint), locationLabel },
+      devices,
+    };
   }
 
   async approvePartner(id: string) {
@@ -185,16 +199,19 @@ export class AdminPartnersService {
   }
 
   async regenerateApiKey(id: string) {
+    const rawApiKey = generateApiKey();
+    const webhookSecret = `whsec_${randomBytes(24).toString('hex')}`;
     const partner = await this.partnerModel.findByIdAndUpdate(
       id,
       {
-        apiKey: `ak_${randomBytes(24).toString('hex')}`,
-        webhookSecret: `whsec_${randomBytes(24).toString('hex')}`,
+        apiKey: hashApiKey(rawApiKey),
+        apiKeyHint: getApiKeyHint(rawApiKey),
+        webhookSecret,
       },
       { returnDocument: 'after' },
     );
     if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
-    return { apiKey: partner.apiKey, webhookSecret: partner.webhookSecret };
+    return { apiKey: rawApiKey, webhookSecret };
   }
 
   async assignDevices(partnerId: string, dto: AssignDevicesDto) {

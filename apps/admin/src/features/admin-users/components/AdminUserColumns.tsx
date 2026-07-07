@@ -38,7 +38,7 @@ export function createAdminUserColumns({
       accessorKey: 'isActive',
       header: 'Durum',
       cell: ({ row }) => (
-        <span className={row.original.isActive ? 'text-green-600' : 'text-muted-foreground'}>
+        <span className={row.original.isActive ? 'text-success' : 'text-muted-foreground'}>
           {row.original.isActive ? 'Aktif' : 'Pasif'}
         </span>
       ),

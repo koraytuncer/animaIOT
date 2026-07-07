@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import i18n from '@/i18n';
-
-export const animalStatuses = ['active', 'sick', 'sold', 'dead'] as const;
+import { ANIMAL_STATUS_VALUES } from '@repo/types';
 
 const taxonomyFields = {
   gender: z.string().min(1, { error: () => i18n.t('animals:validation.genderRequired') }),
@@ -14,7 +13,7 @@ export const animalCreateSchema = z.object({
   name: z.string().optional(),
   ...taxonomyFields,
   birthDate: z.string().optional(),
-  status: z.enum(animalStatuses).optional(),
+  status: z.enum(ANIMAL_STATUS_VALUES).optional(),
 });
 
 export const animalUpdateSchema = z.object({
@@ -22,7 +21,7 @@ export const animalUpdateSchema = z.object({
   name: z.string().optional(),
   ...taxonomyFields,
   birthDate: z.string().optional(),
-  status: z.enum(animalStatuses).optional(),
+  status: z.enum(ANIMAL_STATUS_VALUES).optional(),
 });
 
 export type AnimalCreateValues = z.infer<typeof animalCreateSchema>;

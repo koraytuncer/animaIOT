@@ -194,6 +194,7 @@ export {
 
 // common components
 export { ConfirmDialog } from './components/common/ConfirmDialog';
+export { TicketStatusBadge } from './components/common/TicketStatusBadge';
 export { DataTable } from './components/common/DataTable';
 export { FieldLabel } from './components/common/FieldLabel';
 export { PageHeader } from './components/common/PageHeader';

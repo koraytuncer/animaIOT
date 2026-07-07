@@ -13,7 +13,7 @@ export function getStatusLabel(key: string): string {
 }
 
 export const STATUS_BADGE: Record<string, { className: string }> = {
-  active: { className: 'bg-green-500 text-white' },
+  active: { className: 'bg-success text-white' },
   sick: { className: 'bg-destructive text-white' },
   sold: { className: 'bg-muted text-muted-foreground' },
   dead: { className: 'bg-muted text-muted-foreground' },

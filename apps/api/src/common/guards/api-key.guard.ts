@@ -9,6 +9,7 @@ import { Model } from 'mongoose';
 import { PartnerStatus } from '@repo/types';
 import { Partner, PartnerDocument } from '../../modules/partners/partner.schema';
 import { MESSAGES } from '../messages';
+import { hashApiKey } from '../utils/api-key.util';
 
 /** ApiKeyGuard tarafindan dogrulanmis partner bilgisi — req.partner icin. */
 export interface ApiKeyRequest {
@@ -34,7 +35,7 @@ export class ApiKeyGuard implements CanActivate {
       throw new UnauthorizedException(MESSAGES.partners.error.invalidApiKey);
     }
 
-    const partner = await this.partnerModel.findOne({ apiKey });
+    const partner = await this.partnerModel.findOne({ apiKey: hashApiKey(apiKey) });
     if (!partner || partner.status !== PartnerStatus.Active) {
       throw new UnauthorizedException(MESSAGES.partners.error.invalidApiKey);
     }

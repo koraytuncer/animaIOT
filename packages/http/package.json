@@ -9,5 +9,11 @@
   },
   "files": [
     "src"
-  ]
+  ],
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.0.0",
+    "axios": "^1.0.0",
+    "react": "^19.0.0",
+    "sonner": "^2.0.0"
+  }
 }

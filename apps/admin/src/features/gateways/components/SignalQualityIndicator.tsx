@@ -3,9 +3,9 @@ import { cn } from '@repo/ui';
 export function SignalQualityIndicator({ quality }: { quality: number }) {
   const color =
     quality >= 70
-      ? 'text-green-600'
+      ? 'text-success'
       : quality >= 40
-        ? 'text-yellow-600'
+        ? 'text-warning'
         : 'text-destructive';
 
   return (

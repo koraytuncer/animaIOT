@@ -76,8 +76,13 @@ export class Partner {
   logoUrl?: string;
 
   // --- Entegrasyon (sistem üretir) ---
+  /** SHA-256 hash — ham anahtar yalnızca oluşturma/yenilemede bir kez döner. */
   @Prop({ required: true })
   apiKey: string;
+
+  /** Maskelenmiş gösterim için son 4 karakter (ham anahtarın). */
+  @Prop()
+  apiKeyHint?: string;
 
   @Prop()
   webhookUrl?: string;

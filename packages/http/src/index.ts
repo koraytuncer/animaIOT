@@ -140,3 +140,5 @@ export function createHttpClient({
 
   return client;
 }
+
+export { createAppQueryClient } from './queryClient';

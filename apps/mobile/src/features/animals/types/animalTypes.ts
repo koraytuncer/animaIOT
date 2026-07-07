@@ -1,4 +1,6 @@
-export type AnimalStatus = 'active' | 'sick' | 'sold' | 'dead';
+import type { AnimalStatus } from '@repo/types';
+
+export type { AnimalStatus };
 
 export interface Animal {
   _id: string;

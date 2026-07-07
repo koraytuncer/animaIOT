@@ -1,13 +1,3 @@
-/**
- * Sistem genelinde paylaşılan enum'lar — tek kaynak.
- *
- * Her enum const-object + ayni isimli union type olarak tanimlanir:
- *   - Runtime deger (mongoose `enum`, class-validator `@IsEnum`, Object.values)
- *   - Tip (frontend ve backend tip guvenligi)
- *
- * `<NAME>_VALUES` dizileri mongoose/validator ve UI select'leri icin hazir liste verir.
- */
-
 // Kullanici hesap tipi
 export const AccountType = {
   Individual: 'individual',
@@ -226,3 +216,20 @@ export const AlarmStatus = {
 export type AlarmStatus = (typeof AlarmStatus)[keyof typeof AlarmStatus];
 export const ALARM_STATUS_VALUES = Object.values(AlarmStatus);
 
+// Hayvan durumu
+export const AnimalStatus = {
+  Active: 'active',
+  Sick: 'sick',
+  Sold: 'sold',
+  Dead: 'dead',
+} as const;
+export type AnimalStatus = (typeof AnimalStatus)[keyof typeof AnimalStatus];
+export const ANIMAL_STATUS_VALUES = Object.values(AnimalStatus);
+
+// Hayvan cinsiyeti
+export const AnimalGender = {
+  Female: 'female',
+  Male: 'male',
+} as const;
+export type AnimalGender = (typeof AnimalGender)[keyof typeof AnimalGender];
+export const ANIMAL_GENDER_VALUES = Object.values(AnimalGender);

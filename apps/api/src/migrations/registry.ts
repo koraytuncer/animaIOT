@@ -23,6 +23,7 @@ import { telemetryTimeseries } from './scripts/20260704160000-telemetry-timeseri
 import { alarmRulePartnerScopeIndex } from './scripts/20260704170000-alarm-rule-partner-scope-index';
 import { collapseForceOtaPolicy } from './scripts/20260704180000-collapse-force-ota-policy';
 import { renameFirmaToPartner } from './scripts/20260705120000-rename-firma-to-partner';
+import { hashPartnerApiKeys } from './scripts/20260707120000-hash-partner-api-keys';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -50,5 +51,6 @@ export const migrations: Migration[] = [
   alarmRulePartnerScopeIndex,
   collapseForceOtaPolicy,
   renameFirmaToPartner,
+  hashPartnerApiKeys,
 ];
 

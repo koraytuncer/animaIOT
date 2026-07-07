@@ -32,11 +32,12 @@ import {
   type AnimalCreateValues,
   type AnimalUpdateValues,
 } from '../schemas/animalSchema';
-import type { Animal, AnimalStatus } from '../types/animalTypes';
+import { ANIMAL_STATUS_VALUES, type AnimalStatus } from '@repo/types';
+import type { Animal } from '../types/animalTypes';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { AnimalTaxonomyFields } from './AnimalTaxonomyFields';
 
-const STATUS_KEYS: AnimalStatus[] = ['active', 'sick', 'sold', 'dead'];
+const STATUS_KEYS = ANIMAL_STATUS_VALUES;
 
 interface AnimalFormDialogProps {
   open: boolean;

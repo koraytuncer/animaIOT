@@ -13,8 +13,16 @@ import {
   TicketPriority,
 } from '@repo/types';
 import type { Migration } from '../runner';
+import {
+  generateApiKey,
+  getApiKeyHint,
+  hashApiKey,
+} from '../../common/utils/api-key.util';
 
-const apiKey = () => `ak_${randomBytes(24).toString('hex')}`;
+const apiKey = () => {
+  const raw = generateApiKey();
+  return { hash: hashApiKey(raw), hint: getApiKeyHint(raw) };
+};
 const secret = () => `whsec_${randomBytes(24).toString('hex')}`;
 
 /**
@@ -24,6 +32,8 @@ const secret = () => `whsec_${randomBytes(24).toString('hex')}`;
 export const seedPartnersAdmin: Migration = {
   name: '20260625120000-seed-partners-admin',
   async up(db) {
+    const activeKey = apiKey();
+    const pendingKey = apiKey();
     const now = new Date();
     const users = db.collection('users');
     const partners = db.collection('partners');
@@ -78,7 +88,8 @@ export const seedPartnersAdmin: Migration = {
           cityId: demoCity?._id,
           districtId: demoDistrict?._id,
           city: demoCity?.label ?? 'Konya',
-          apiKey: apiKey(),
+          apiKey: activeKey.hash,
+          apiKeyHint: activeKey.hint,
           webhookSecret: secret(),
           status: PartnerStatus.Active,
           updatedAt: now,
@@ -120,7 +131,8 @@ export const seedPartnersAdmin: Migration = {
           name: 'Bekleyen Çiftlik Ltd.',
           email: 'bekleyen@demo.com',
           phone: '+905554443322',
-          apiKey: apiKey(),
+          apiKey: pendingKey.hash,
+          apiKeyHint: pendingKey.hint,
           webhookSecret: secret(),
           status: PartnerStatus.Pending,
           country: 'TR',

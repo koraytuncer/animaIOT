@@ -44,13 +44,13 @@ export function TelemetryCard({
           <div
             className={cn(
               'flex h-8 w-8 items-center justify-center rounded-lg sm:h-10 sm:w-10',
-              alert ? 'bg-destructive/10' : 'bg-green-500/10',
+              alert ? 'bg-destructive/10' : 'bg-success/10',
             )}
           >
             <Icon
               className={cn(
                 'h-4 w-4 sm:h-5 sm:w-5',
-                alert ? 'text-destructive' : 'text-green-600',
+                alert ? 'text-destructive' : 'text-success',
               )}
             />
           </div>

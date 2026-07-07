@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { AnimalStatus, AnimalGender } from './animal.enums';
+import { AnimalStatus, AnimalGender, ANIMAL_STATUS_VALUES, ANIMAL_GENDER_VALUES } from './animal.enums';
 import {
   softDeletePlugin,
   type SoftDeleteFields,
@@ -21,7 +21,7 @@ export class Animal {
   @Prop()
   name: string;
 
-  @Prop({ enum: AnimalGender, required: true })
+  @Prop({ enum: ANIMAL_GENDER_VALUES, required: true })
   gender: AnimalGender;
 
   @Prop({ required: true })
@@ -33,7 +33,7 @@ export class Animal {
   @Prop({ type: Date })
   birthDate: Date;
 
-  @Prop({ enum: AnimalStatus, default: AnimalStatus.ACTIVE })
+  @Prop({ enum: ANIMAL_STATUS_VALUES, default: AnimalStatus.Active })
   status: AnimalStatus;
 }
 

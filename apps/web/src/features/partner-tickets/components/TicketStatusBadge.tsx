@@ -1,15 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@repo/ui';
-import { TicketStatus } from '@repo/types';
-
-const VARIANT: Record<TicketStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  [TicketStatus.Open]: 'destructive',
-  [TicketStatus.InProgress]: 'default',
-  [TicketStatus.Resolved]: 'secondary',
-  [TicketStatus.Closed]: 'outline',
-};
+import { TicketStatusBadge as BaseTicketStatusBadge } from '@repo/ui';
+import type { TicketStatus } from '@repo/types';
 
 export function TicketStatusBadge({ status }: { status: TicketStatus }) {
   const { t } = useTranslation('tickets');
-  return <Badge variant={VARIANT[status]}>{t(`status.${status}`)}</Badge>;
+  return <BaseTicketStatusBadge status={status} label={t(`status.${status}`)} />;
 }

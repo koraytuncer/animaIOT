@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Device, DeviceDocument } from '../device.schema';
@@ -12,6 +12,8 @@ export type { ReportedDeviceState } from '../types/device-auth.types';
 /** Cihaz-tarafi (device-secret ile) kimlik dogrulamasi — OTA, device-gateway ortak kullanir. */
 @Injectable()
 export class DeviceAuthService {
+  private readonly logger = new Logger(DeviceAuthService.name);
+
   constructor(
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     private readonly webhookDispatcher: WebhookDispatcherService,
@@ -54,7 +56,10 @@ export class DeviceAuthService {
           lastSeenAt: device.lastSeenAt,
         })
         .catch((err) =>
-          console.error(`Webhook gonderim hatasi (device.online - ${device.deviceCode}):`, err),
+          this.logger.error(
+            `Webhook gonderim hatasi (device.online - ${device.deviceCode})`,
+            err instanceof Error ? err.stack : String(err),
+          ),
         );
     }
 

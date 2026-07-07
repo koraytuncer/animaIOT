@@ -68,7 +68,7 @@ export function EarTagInput({
           className={cn(
             'pr-10',
             status === 'taken' && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
-            status === 'available' && 'border-green-500 focus-visible:border-green-500 focus-visible:ring-green-500/20',
+            status === 'available' && 'border-success focus-visible:border-success focus-visible:ring-success/20',
           )}
         />
         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
@@ -76,7 +76,7 @@ export function EarTagInput({
             <LoaderCircle className="h-4 w-4 animate-spin text-muted-foreground" />
           )}
           {status === 'available' && (
-            <Check className="h-4 w-4 text-green-500" />
+            <Check className="h-4 w-4 text-success" />
           )}
           {status === 'taken' && (
             <X className="h-4 w-4 text-destructive" />

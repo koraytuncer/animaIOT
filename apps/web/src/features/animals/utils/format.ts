@@ -14,6 +14,6 @@ export function timeAgo(isoDate: string): string {
 /** Batarya seviyesine göre bar ve metin renk sınıfları. */
 export function batteryStyle(battery: number): { bar: string; text: string } {
   if (battery <= 20) return { bar: 'bg-destructive', text: 'text-destructive' };
-  if (battery <= 50) return { bar: 'bg-yellow-500', text: 'text-yellow-600' };
-  return { bar: 'bg-green-500', text: 'text-green-600' };
+  if (battery <= 50) return { bar: 'bg-warning', text: 'text-warning' };
+  return { bar: 'bg-success', text: 'text-success' };
 }

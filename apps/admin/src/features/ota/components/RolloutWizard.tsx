@@ -1,6 +1,5 @@
 import { useDevices } from '@/features/devices/hooks/useDevices';
-import type { AdminDevice } from '@/features/devices/types/deviceTypes';
-import type { FirmwareRolloutInput, RolloutTargetType } from '@/features/firmware/schemas/firmwareSchema';
+import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
 import { firmwareRolloutSchema } from '@/features/firmware/schemas/firmwareSchema';
 import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
 import { usePartners } from '@/features/partners/hooks/usePartners';
@@ -9,13 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Badge,
   Button,
-  Checkbox,
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
   ConfirmDialog,
   DatePicker,
   Dialog,
@@ -30,60 +22,25 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   cn,
   toApiDate,
 } from '@repo/ui';
 import { tr } from 'date-fns/locale/tr';
-import {
-  AlertCircle,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsUpDown,
-  Cpu,
-  Globe,
-  Package,
-  Rocket,
-  Search,
-  Target,
-  X,
-} from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Rocket } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-
-function getDevicePartnerId(device: AdminDevice): string | null {
-  if (!device.assignedToPartnerId) return null;
-  return typeof device.assignedToPartnerId === 'object'
-    ? device.assignedToPartnerId._id
-    : device.assignedToPartnerId;
-}
-
-/**
- * Cihazin efektif OTA politikasi OTA-acik mi? (profil override'i dahil).
- * Backend rollout'ta yalnizca OTA politikali cihazlar hedeflenir — Manuel cihazlar elenir.
- */
-function isDeviceOtaEligible(device: AdminDevice): boolean {
-  const policy = device.configSource === 'profile'
-    ? device.configProfileId?.updatePolicy
-    : device.updatePolicy;
-  return policy === 'ota';
-}
+import { RolloutDeviceSelectionTable } from './RolloutDeviceSelectionTable';
+import { RolloutFirmwareCard } from './RolloutFirmwareCard';
+import { RolloutPartnerMultiSelect } from './RolloutPartnerMultiSelect';
+import { RolloutStepIndicator, RolloutSidebarStepIndicator } from './RolloutStepIndicators';
+import { RolloutSummaryRow } from './RolloutSummaryRow';
+import { ROLLOUT_STEPS, TARGET_TYPE_OPTIONS } from './rollout-wizard.constants';
+import { getDevicePartnerId, isDeviceOtaEligible } from './rollout-wizard.utils';
 
 interface RolloutWizardProps {
   open: boolean;
@@ -93,213 +50,6 @@ interface RolloutWizardProps {
   loading?: boolean;
   onSubmit: (input: FirmwareRolloutInput) => void;
   lastResult?: { targeted: number; eligible: number; skipped: number } | null;
-}
-
-const STEPS = [
-  { id: 1, label: 'Firmware', icon: Package },
-  { id: 2, label: 'Hedef', icon: Target },
-  { id: 3, label: 'Zamanlama', icon: Calendar },
-  { id: 4, label: 'Onay', icon: CheckCircle2 },
-];
-
-const TARGET_TYPE_OPTIONS: { value: RolloutTargetType; label: string; icon: React.ElementType; description: string }[] = [
-  { value: 'all', label: 'Tüm Cihazlar', icon: Globe, description: 'Seçili firmware ile uyumlu tüm OTA-aktif cihazlar' },
-  { value: 'partners', label: 'Partnerya Göre', icon: Building2, description: 'Belirli partnerlara ait cihazlar' },
-  { value: 'devices', label: 'Belirli Cihazlar', icon: Cpu, description: 'Tek tek seçilen cihazlar' },
-];
-
-const CHANNEL_LABELS: Record<string, string> = {
-  stable: 'Stable (Kararlı)',
-  beta: 'Beta',
-  dev: 'Dev (Geliştirici)',
-};
-
-function StepIndicator({ currentStep }: { currentStep: number }) {
-  return (
-    <div className="flex items-center justify-center gap-0 px-6 pb-4 pt-2 md:hidden">
-      {STEPS.map((step, idx) => {
-        const Icon = step.icon;
-        const isActive = step.id === currentStep;
-        const isDone = step.id < currentStep;
-        return (
-          <div key={step.id} className="flex items-center">
-            <div className={cn(
-              'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all',
-              isActive && 'bg-primary text-primary-foreground',
-              isDone && 'bg-primary/15 text-primary',
-              !isActive && !isDone && 'text-muted-foreground',
-            )}>
-              <Icon className="size-3.5" />
-              <span>{step.label}</span>
-            </div>
-            {idx < STEPS.length - 1 && (
-              <ChevronRight className="mx-1 size-3.5 text-muted-foreground/40" />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-const STEP_DESCRIPTIONS: Record<number, string> = {
-  1: 'Dağıtılacak sürümü seçin',
-  2: 'Kimler güncellenecek?',
-  3: 'Ne zaman başlasın?',
-  4: 'Gözden geçir ve başlat',
-};
-
-function SidebarStepIndicator({ currentStep }: { currentStep: number }) {
-  return (
-    <div className="flex flex-col gap-1">
-      {STEPS.map((step, idx) => {
-        const Icon = step.icon;
-        const isActive = step.id === currentStep;
-        const isDone = step.id < currentStep;
-        return (
-          <div key={step.id} className="flex gap-3">
-            <div className="flex flex-col items-center">
-              <div className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold transition-all',
-                isActive && 'border-primary bg-primary text-primary-foreground',
-                isDone && 'border-primary bg-primary/15 text-primary',
-                !isActive && !isDone && 'border-border text-muted-foreground',
-              )}>
-                {isDone ? <CheckCircle2 className="size-4" /> : <Icon className="size-4" />}
-              </div>
-              {idx < STEPS.length - 1 && (
-                <div className={cn('mt-1 w-0.5 flex-1 rounded-full', isDone ? 'bg-primary/40' : 'bg-border')} style={{ minHeight: 28 }} />
-              )}
-            </div>
-            <div className="pb-7">
-              <p className={cn('text-sm font-medium leading-tight', (isActive || isDone) ? 'text-foreground' : 'text-muted-foreground')}>
-                {step.label}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{STEP_DESCRIPTIONS[step.id]}</p>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function FirmwareCard({ fw, selected, onSelect }: {
-  fw: FirmwareVersion;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={cn(
-        'w-full rounded-xl border p-4 text-left transition-all hover:bg-accent',
-        selected ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border',
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-mono font-semibold text-sm">{fw.version}</span>
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-              {CHANNEL_LABELS[fw.channel] ?? fw.channel}
-            </Badge>
-          </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">{fw.hardwareType}</p>
-          {fw.releaseNote && (
-            <p className="mt-1.5 text-xs text-muted-foreground/80 line-clamp-2">{fw.releaseNote}</p>
-          )}
-        </div>
-        <div className={cn(
-          'mt-0.5 size-4 shrink-0 rounded-full border-2 transition-all',
-          selected ? 'border-primary bg-primary' : 'border-muted-foreground/40',
-        )} />
-      </div>
-    </button>
-  );
-}
-
-interface PartnerOption {
-  _id: string;
-  name: string;
-}
-
-function PartnerMultiSelect({
-  partners,
-  selectedIds,
-  onToggle,
-  getDeviceLabel,
-}: {
-  partners: PartnerOption[];
-  selectedIds: string[];
-  onToggle: (id: string) => void;
-  getDeviceLabel: (partnerId: string) => string;
-}) {
-  const [open, setOpen] = useState(false);
-  const selectedPartners = partners.filter(f => selectedIds.includes(f._id));
-
-  return (
-    <div className="space-y-2">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-full justify-between font-normal"
-          >
-            <span className="text-muted-foreground">
-              {selectedIds.length > 0 ? `${selectedIds.length} partner seçili` : 'Partner ara ve seç...'}
-            </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
-          <Command>
-            <CommandInput placeholder="Partner ara..." />
-            <CommandList>
-              <CommandEmpty>Partner bulunamadı.</CommandEmpty>
-              <CommandGroup>
-                {partners.map(f => {
-                  const isChecked = selectedIds.includes(f._id);
-                  return (
-                    <CommandItem
-                      key={f._id}
-                      value={f.name}
-                      onSelect={() => onToggle(f._id)}
-                    >
-                      <Checkbox checked={isChecked} className="pointer-events-none" />
-                      <span className="min-w-0 flex-1 truncate">{f.name}</span>
-                      <span className="shrink-0 text-xs text-muted-foreground">{getDeviceLabel(f._id)}</span>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-
-      {selectedPartners.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {selectedPartners.map(f => (
-            <Badge key={f._id} variant="secondary" className="gap-1 py-1 pr-1 font-normal">
-              {f.name}
-              <button
-                type="button"
-                onClick={() => onToggle(f._id)}
-                className="rounded-full p-0.5 hover:bg-muted-foreground/20"
-              >
-                <X className="size-3" />
-              </button>
-            </Badge>
-          ))}
-        </div>
-      )}
-    </div>
-  );
 }
 
 export function RolloutWizard({
@@ -451,12 +201,12 @@ export function RolloutWizard({
           </DialogDescription>
         </DialogHeader>
 
-        <StepIndicator currentStep={step} />
+        <RolloutStepIndicator currentStep={step} />
 
         <div className="flex min-h-0 flex-1">
           {/* Sol panel — adım listesi (masaüstü) */}
           <aside className="hidden w-56 shrink-0 border-r border-border/60 bg-muted/20 p-5 md:block">
-            <SidebarStepIndicator currentStep={step} />
+            <RolloutSidebarStepIndicator currentStep={step} />
           </aside>
 
           <Form {...form}>
@@ -475,7 +225,7 @@ export function RolloutWizard({
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {firmwares.map(fw => (
-                      <FirmwareCard
+                      <RolloutFirmwareCard
                         key={fw._id}
                         fw={fw}
                         selected={watchedFirmwareId === fw._id}
@@ -549,7 +299,7 @@ export function RolloutWizard({
                         {compatibleDevices.length} Cihaz
                       </Badge>
                     </div>
-                    <DeviceSelectionTable
+                    <RolloutDeviceSelectionTable
                       devices={compatibleDevices}
                       readOnly={true}
                     />
@@ -560,7 +310,7 @@ export function RolloutWizard({
                 {watchedTargetType === 'partners' && (
                   <div className="space-y-3">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Partner Seç</p>
-                    <PartnerMultiSelect
+                    <RolloutPartnerMultiSelect
                       partners={partners}
                       selectedIds={watchedTargetPartnerIds}
                       onToggle={togglePartnerId}
@@ -594,7 +344,7 @@ export function RolloutWizard({
                             </span>
                           </div>
                         ) : (
-                          <DeviceSelectionTable
+                          <RolloutDeviceSelectionTable
                             devices={partnerTargetDevices}
                             selectedIds={watchedTargetDeviceIds}
                             onSelectionChange={(ids) => form.setValue('targetDeviceIds', ids)}
@@ -609,7 +359,7 @@ export function RolloutWizard({
                 {watchedTargetType === 'devices' && (
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Cihaz Seç</p>
-                    <DeviceSelectionTable
+                    <RolloutDeviceSelectionTable
                       devices={compatibleDevices}
                       selectedIds={watchedTargetDeviceIds}
                       onSelectionChange={(ids) => form.setValue('targetDeviceIds', ids)}
@@ -761,19 +511,19 @@ export function RolloutWizard({
                     <div className="px-4 py-2 bg-muted/50 border-b border-border/60">
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Yazılım Detayları</span>
                     </div>
-                    <SummaryRow label="Firmware">
+                    <RolloutSummaryRow label="Firmware">
                       <span className="font-mono font-semibold">v{selectedFirmware?.version}</span>
                       {selectedFirmware && (
                         <Badge variant="outline" className="ml-2 text-[10px]">{selectedFirmware.channel}</Badge>
                       )}
-                    </SummaryRow>
-                    <SummaryRow label="Donanım Tipi">
+                    </RolloutSummaryRow>
+                    <RolloutSummaryRow label="Donanım Tipi">
                       {selectedFirmware?.hardwareType ?? '—'}
-                    </SummaryRow>
+                    </RolloutSummaryRow>
                     {form.getValues('rollbackFirmwareId') && (
-                      <SummaryRow label="Rollback">
+                      <RolloutSummaryRow label="Rollback">
                         {firmwares.find(f => f._id === form.getValues('rollbackFirmwareId'))?.version ?? '—'}
-                      </SummaryRow>
+                      </RolloutSummaryRow>
                     )}
                   </div>
 
@@ -781,7 +531,7 @@ export function RolloutWizard({
                     <div className="px-4 py-2 bg-muted/50 border-b border-border/60">
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Dağıtım Planı</span>
                     </div>
-                    <SummaryRow label="Hedef">
+                    <RolloutSummaryRow label="Hedef">
                       {TARGET_TYPE_OPTIONS.find(o => o.value === watchedTargetType)?.label ?? watchedTargetType}
                       {watchedTargetType === 'partners' && watchedTargetPartnerIds.length > 0 && (
                         <span className="ml-1 text-muted-foreground">({watchedTargetPartnerIds.length} partner)</span>
@@ -789,14 +539,14 @@ export function RolloutWizard({
                       {watchedTargetType === 'devices' && watchedTargetDeviceIds.length > 0 && (
                         <span className="ml-1 text-muted-foreground">({watchedTargetDeviceIds.length} cihaz)</span>
                       )}
-                    </SummaryRow>
-                    <SummaryRow label="Zamanlama">
+                    </RolloutSummaryRow>
+                    <RolloutSummaryRow label="Zamanlama">
                       {form.getValues('scheduleType') === 'immediate'
                         ? 'Hemen'
                         : form.getValues('scheduledAt') ?? '—'}
-                    </SummaryRow>
+                    </RolloutSummaryRow>
                     {form.getValues('percentage') && (
-                      <SummaryRow label="Kademeli Dağıtım">%{form.getValues('percentage')}</SummaryRow>
+                      <RolloutSummaryRow label="Kademeli Dağıtım">%{form.getValues('percentage')}</RolloutSummaryRow>
                     )}
                   </div>
                 </div>
@@ -821,7 +571,7 @@ export function RolloutWizard({
               )}
             </Button>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{step} / {STEPS.length}</span>
+              <span className="text-xs text-muted-foreground">{step} / {ROLLOUT_STEPS.length}</span>
               {step < 4 ? (
                 <Button type="button" onClick={handleNext} disabled={step === 1 && !watchedFirmwareId}>
                   İleri <ChevronRight className="size-4 ml-1" />
@@ -855,200 +605,6 @@ export function RolloutWizard({
         onConfirm={handleConfirmedSubmit}
       />
     </Dialog>
-  );
-}
-
-function SummaryRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between px-4 py-2.5">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <div className="flex items-center text-sm font-medium">{children}</div>
-    </div>
-  );
-}
-
-interface DeviceSelectionTableProps {
-  devices: AdminDevice[];
-  selectedIds?: string[];
-  onSelectionChange?: (ids: string[]) => void;
-  readOnly?: boolean;
-}
-
-function DeviceSelectionTable({
-  devices,
-  selectedIds = [],
-  onSelectionChange,
-  readOnly = false,
-}: DeviceSelectionTableProps) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
-
-  // Filter devices based on search term
-  const filtered = useMemo(() => {
-    return devices.filter(d =>
-      d.deviceCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (d.hardwareType && d.hardwareType.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-  }, [devices, searchTerm]);
-
-  // Paginate filtered devices
-  const paginated = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filtered.slice(start, start + itemsPerPage);
-  }, [filtered, currentPage]);
-
-  const totalPages = Math.ceil(filtered.length / itemsPerPage);
-
-  const allPageSelected = useMemo(() => {
-    if (paginated.length === 0) return false;
-    return paginated.every(d => selectedIds.includes(d._id));
-  }, [paginated, selectedIds]);
-
-  const somePageSelected = useMemo(() => {
-    return paginated.some(d => selectedIds.includes(d._id)) && !allPageSelected;
-  }, [paginated, selectedIds, allPageSelected]);
-
-  function handleSelectAll(checked: boolean) {
-    if (!onSelectionChange) return;
-    const paginatedIds = paginated.map(d => d._id);
-    if (checked) {
-      const newSelection = Array.from(new Set([...selectedIds, ...paginatedIds]));
-      onSelectionChange(newSelection);
-    } else {
-      const newSelection = selectedIds.filter(id => !paginatedIds.includes(id));
-      onSelectionChange(newSelection);
-    }
-  }
-
-  function handleToggleOne(id: string) {
-    if (!onSelectionChange) return;
-    if (selectedIds.includes(id)) {
-      onSelectionChange(selectedIds.filter(x => x !== id));
-    } else {
-      onSelectionChange([...selectedIds, id]);
-    }
-  }
-
-  return (
-    <div className="space-y-3 pt-1">
-      {/* Search toolbar */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Cihaz kodu veya donanım tipi ara..."
-            value={searchTerm}
-            onChange={e => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-9 pl-9 text-sm"
-          />
-        </div>
-        {!readOnly && (
-          <div className="text-xs text-muted-foreground ml-auto">
-            {selectedIds.length} / {devices.length} cihaz seçili
-          </div>
-        )}
-      </div>
-
-      {/* Table */}
-      <div className="rounded-md border bg-card overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/30">
-              {!readOnly && (
-                <TableHead className="w-10">
-                  <Checkbox
-                    checked={
-                      allPageSelected ? true : somePageSelected ? 'indeterminate' : false
-                    }
-                    onCheckedChange={(checked) => handleSelectAll(!!checked)}
-                  />
-                </TableHead>
-              )}
-              <TableHead className="text-xs font-semibold uppercase tracking-wider">Cihaz Kodu</TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider">Donanım Tipi</TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wider">Mevcut Versiyon</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {paginated.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={readOnly ? 3 : 4} className="h-24 text-center text-sm text-muted-foreground">
-                  Eşleşen cihaz bulunamadı.
-                </TableCell>
-              </TableRow>
-            ) : (
-              paginated.map(d => {
-                const isSelected = selectedIds.includes(d._id);
-                return (
-                  <TableRow
-                    key={d._id}
-                    className={cn(
-                      "transition-colors hover:bg-muted/20",
-                      isSelected && "bg-primary/5"
-                    )}
-                  >
-                    {!readOnly && (
-                      <TableCell>
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={() => handleToggleOne(d._id)}
-                        />
-                      </TableCell>
-                    )}
-                    <TableCell className="font-mono text-sm font-medium">{d.deviceCode}</TableCell>
-                    <TableCell>
-                      {d.hardwareType ? (
-                        <Badge variant="secondary" className="font-normal text-xs">{d.hardwareType}</Badge>
-                      ) : (
-                        <span className="text-muted-foreground/60 text-xs">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
-                      {d.currentFirmwareVersion ? `v${d.currentFirmwareVersion}` : '—'}
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-xs text-muted-foreground">
-            Sayfa {currentPage} / {totalPages} (Toplam {filtered.length} cihaz)
-          </span>
-          <div className="flex items-center gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
-              disabled={currentPage === 1}
-              className="h-8 px-2"
-            >
-              <ChevronLeft className="size-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className="h-8 px-2"
-            >
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
   );
 }
 
