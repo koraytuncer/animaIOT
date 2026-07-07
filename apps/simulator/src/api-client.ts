@@ -60,7 +60,7 @@ export class ApiClient {
       assignedToPartnerId?: string;
       hardwareType?: string;
     },
-  ): Promise<any[]> {
+  ): Promise<Array<{ deviceCode: string; deviceSecret: string; hardwareType?: string; firmwareVersion?: string }>> {
     const res = await fetch(`${this.apiUrl}/admin/devices/bulk`, {
       method: 'POST',
       headers: {
@@ -73,9 +73,40 @@ export class ApiClient {
       const errText = await res.text();
       throw new Error(`Bulk device creation failed: ${res.status} - ${errText}`);
     }
-    const json = await res.json() as any;
-    // NestJS response-message interceptor wrapper may wrap the output as { data: [...] } or direct
-    return Array.isArray(json) ? json : (json.data || []);
+    const json = (await res.json()) as {
+      data?: {
+        devices?: unknown[];
+        issuedCredentials?: { deviceCode: string; deviceSecret: string; pairingCode: string }[];
+        issuedSecrets?: { deviceCode: string; deviceSecret: string }[];
+      };
+    } & {
+      devices?: unknown[];
+      issuedCredentials?: { deviceCode: string; deviceSecret: string; pairingCode: string }[];
+      issuedSecrets?: { deviceCode: string; deviceSecret: string }[];
+    };
+
+    const body = json.data ?? json;
+    if (Array.isArray(body)) {
+      return body as Array<{ deviceCode: string; deviceSecret: string; hardwareType?: string }>;
+    }
+
+    const devices = (body.devices ?? []) as Array<{
+      deviceCode: string;
+      deviceSecret?: string;
+      hardwareType?: string;
+      firmwareVersion?: string;
+    }>;
+    const credentials = body.issuedCredentials ?? [];
+    const secretByCode = new Map(
+      credentials.length > 0
+        ? credentials.map((s) => [s.deviceCode, s.deviceSecret])
+        : (body.issuedSecrets ?? []).map((s) => [s.deviceCode, s.deviceSecret]),
+    );
+
+    return devices.map((d) => ({
+      ...d,
+      deviceSecret: secretByCode.get(d.deviceCode) ?? d.deviceSecret ?? '',
+    }));
   }
 
   async bootstrap(deviceCode: string, deviceSecret: string): Promise<BootstrapResponse> {

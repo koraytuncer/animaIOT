@@ -33,7 +33,6 @@ export function AnimalsContainer() {
   const [editAnimal, setEditAnimal] = useState<Animal | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const farmName = (farmId: string) => farms.find((f) => f._id === farmId)?.name ?? '-';
   const isSaving = createAnimal.isPending || updateAnimal.isPending;
 
   function handleFormOpenChange(open: boolean) {
@@ -58,15 +57,17 @@ export function AnimalsContainer() {
   }
 
   function handleConfirmDelete() {
-    if (!deleteId) return;
-    deleteAnimal.mutate(deleteId, { onSuccess: () => setDeleteId(null) });
+    if (!deleteId || !activeFarmId) return;
+    deleteAnimal.mutate(
+      { id: deleteId, farmId: activeFarmId },
+      { onSuccess: () => setDeleteId(null) },
+    );
   }
 
   const columns = taxonomy
     ? createAnimalColumns({
         t,
         taxonomy,
-        farmName,
         onDetail: (id) => navigate(`/animals/${id}`),
         onEdit: (animal) => {
           setEditAnimal(animal);

@@ -60,7 +60,8 @@
     "7d": "7 Tage",
     "30d": "30 Tage",
     "90d": "3 Monate",
-    "365d": "1 Jahr"
+    "365d": "1 Jahr",
+    "waiting": "Warte auf Telemetrie vom Gerät. Dieser Bereich kann leer bleiben, bis die erste Messung eintrifft."
   },
   "alerts": {
     "temperature": "Körpertemperatur über dem Normalbereich (>39,5 °C). Möglicherweise Fieber oder Infektion beim Tier – eine Überprüfung wird empfohlen.",

@@ -1,6 +1,7 @@
 {
   "success": {
     "created": "Cihaz oluşturuldu",
+    "claimed": "Cihaz çiftliğinize eklendi",
     "updated": "Cihaz güncellendi",
     "deleted": "Cihaz silindi",
     "unassigned": "Cihaz ataması kaldırıldı"
@@ -8,6 +9,9 @@
   "error": {
     "notFound": "Cihaz bulunamadı",
     "hasActiveAssignment": "Ataması olan cihaz silinemez; önce atamayı kaldırın",
+    "alreadyClaimed": "Bu cihaz zaten başka bir çiftliğe bağlı",
+    "invalidPairingCode": "Geçersiz aktivasyon kodu",
+    "pairingCodeExhausted": "Aktivasyon kodu üretilemedi, tekrar deneyin",
     "notAssignedToPartner": "Cihaz bir partnere atanmamış",
     "configProfileNotFound": "Profil bulunamadı",
     "invalidCredentials": "Geçersiz cihaz kimlik bilgileri"

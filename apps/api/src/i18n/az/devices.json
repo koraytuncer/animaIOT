@@ -1,6 +1,7 @@
 {
   "success": {
     "created": "Cihaz yaradıldı",
+    "claimed": "Cihaz fermanıza əlavə edildi",
     "updated": "Cihaz yeniləndi",
     "deleted": "Cihaz silindi",
     "unassigned": "Cihaz təyinatı ləğv edildi"
@@ -8,6 +9,9 @@
   "error": {
     "notFound": "Cihaz tapılmadı",
     "hasActiveAssignment": "Təyinatı olan cihaz silinə bilməz; əvvəlcə təyinatı ləğv edin",
+    "alreadyClaimed": "Bu cihaz artıq başqa bir fermaya bağlıdır",
+    "invalidPairingCode": "Yanlış aktivasiya kodu",
+    "pairingCodeExhausted": "Aktivasiya kodu yaradıla bilmədi, yenidən cəhd edin",
     "notAssignedToPartner": "Cihaz heç bir şirkətə təyin edilməyib",
     "configProfileNotFound": "Profil tapılmadı",
     "invalidCredentials": "Yanlış cihaz kimlik məlumatları"

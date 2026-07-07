@@ -21,6 +21,12 @@ function partnerName(device: AdminDevice): string {
   return typeof ref === 'object' ? ref.name : '—';
 }
 
+function farmName(device: AdminDevice): string {
+  const ref = device.farmId;
+  if (!ref) return '—';
+  return typeof ref === 'object' ? ref.name : '—';
+}
+
 function getActiveUpdatePolicy(device: AdminDevice): string {
   const policy = device.configSource === 'profile'
     ? device.configProfileId?.updatePolicy
@@ -113,6 +119,11 @@ export function createDeviceColumns({
             id: 'partner',
             header: COLUMN_LABELS.partner,
             cell: ({ row }: { row: { original: AdminDevice } }) => partnerName(row.original),
+          } satisfies ColumnDef<AdminDevice>,
+          {
+            id: 'farm',
+            header: COLUMN_LABELS.farm,
+            cell: ({ row }: { row: { original: AdminDevice } }) => farmName(row.original),
           } satisfies ColumnDef<AdminDevice>,
         ]
       : []),

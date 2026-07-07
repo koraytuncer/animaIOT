@@ -25,8 +25,8 @@
 flowchart LR
   AD[Admin cihaz oluşturur] --> AS[Admin partnere atar]
   AS --> FU[Partner görür]
-  FU2[Çiftlik kullanıcısı] --> CR[POST /devices farmId]
-  CR --> ASG[Assignment ile hayvana tak]
+  FU2[Çiftlik kullanıcısı] --> CL[POST /devices/claim]
+  CL --> ASG[Assignment ile hayvana tak]
 ```
 
 ## Endpoint'ler
@@ -37,9 +37,22 @@ JWT zorunlu (bireysel kullanıcı).
 |--------|------|----------|
 | `GET` | `/api/devices?farmId=` | Liste |
 | `GET` | `/api/devices/:id` | Detay |
-| `POST` | `/api/devices` | Oluştur |
+| `POST` | `/api/devices/claim` | Envanter cihazini ciftlige bagla |
+| `POST` | `/api/devices` | Oluştur (yeni secret üretir — envanter dışı) |
 | `PUT` | `/api/devices/:id` | Güncelle |
 | `DELETE` | `/api/devices/:id` | Sil |
+
+### POST `/api/devices/claim` — `ClaimDeviceDto`
+
+Satın alınan / admin envanterindeki cihazı çiftliğe bağlar. Yeni kayıt oluşturmaz.
+
+```json
+{
+  "farmId": "ObjectId",
+  "deviceCode": "HYO-A26-0001",
+  "pairingCode": "K7M3P9"
+}
+```
 
 ### POST `/api/devices` — `CreateDeviceDto`
 

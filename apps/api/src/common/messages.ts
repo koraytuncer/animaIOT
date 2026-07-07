@@ -157,6 +157,7 @@ export const MESSAGES = {
   devices: {
     success: {
       created: 'devices.success.created',
+      claimed: 'devices.success.claimed',
       updated: 'devices.success.updated',
       deleted: 'devices.success.deleted',
       unassigned: 'devices.success.unassigned',
@@ -164,6 +165,9 @@ export const MESSAGES = {
     error: {
       notFound: 'devices.error.notFound',
       hasActiveAssignment: 'devices.error.hasActiveAssignment',
+      alreadyClaimed: 'devices.error.alreadyClaimed',
+      invalidPairingCode: 'devices.error.invalidPairingCode',
+      pairingCodeExhausted: 'devices.error.pairingCodeExhausted',
       notAssignedToPartner: 'devices.error.notAssignedToPartner',
       configProfileNotFound: 'devices.error.configProfileNotFound',
       invalidCredentials: 'devices.error.invalidCredentials',

@@ -1,6 +1,7 @@
 {
   "success": {
     "created": "Device created",
+    "claimed": "Device added to your farm",
     "updated": "Device updated",
     "deleted": "Device deleted",
     "unassigned": "Device unassigned from company"
@@ -8,6 +9,9 @@
   "error": {
     "notFound": "Device not found",
     "hasActiveAssignment": "Cannot delete device with active assignment; remove the assignment first",
+    "alreadyClaimed": "This device is already linked to another farm",
+    "invalidPairingCode": "Invalid activation code",
+    "pairingCodeExhausted": "Could not generate activation code, please try again",
     "notAssignedToPartner": "Device is not assigned to a company",
     "configProfileNotFound": "Profile not found",
     "invalidCredentials": "Invalid device credentials"

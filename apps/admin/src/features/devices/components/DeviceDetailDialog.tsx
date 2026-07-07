@@ -45,6 +45,7 @@ export function DeviceDetailDialog({
   const partner = current?.assignedToPartnerId && typeof current.assignedToPartnerId === 'object'
     ? current.assignedToPartnerId
     : null;
+  const farm = current?.farmId && typeof current.farmId === 'object' ? current.farmId : null;
   const fwVersion = current?.currentFirmwareVersion ?? current?.firmwareVersion;
   const updatePolicy = current?.configSource === 'profile'
     ? current?.configProfileId?.updatePolicy
@@ -161,6 +162,14 @@ export function DeviceDetailDialog({
                 </Button>
               ) : (
                 <span className="text-muted-foreground font-normal">Atanmamış</span>
+              ),
+            },
+            {
+              label: 'Çiftlik',
+              children: farm ? (
+                <span className="text-sm font-semibold">{farm.name}</span>
+              ) : (
+                <span className="text-muted-foreground font-normal">Bağlı değil</span>
               ),
             },
             {

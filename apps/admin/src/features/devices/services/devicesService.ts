@@ -1,5 +1,6 @@
 import { http } from '@/core/api/http';
 import type { AdminDevice, DeviceDetail } from '../types/deviceTypes';
+import type { DeviceIssuedCredential } from '../components/BulkDeviceCredentialsDialog';
 import type {
   DeviceConfigInput,
   DeviceCreateInput,
@@ -11,7 +12,14 @@ import type {
 
 export interface BulkCreateDevicesResult {
   devices: AdminDevice[];
-  issuedSecrets: { deviceCode: string; deviceSecret: string }[];
+  issuedCredentials: DeviceIssuedCredential[];
+  /** @deprecated issuedCredentials kullanın */
+  issuedSecrets?: { deviceCode: string; deviceSecret: string }[];
+}
+
+export interface AdminDeviceCreateResult extends AdminDevice {
+  deviceSecret?: string;
+  pairingCode?: string;
 }
 
 export const devicesService = {
@@ -25,8 +33,8 @@ export const devicesService = {
     return data;
   },
 
-  create: async (input: DeviceCreateInput): Promise<AdminDevice> => {
-    const { data } = await http.post<AdminDevice>('/admin/devices', input);
+  create: async (input: DeviceCreateInput): Promise<AdminDeviceCreateResult> => {
+    const { data } = await http.post<AdminDeviceCreateResult>('/admin/devices', input);
     return data;
   },
 

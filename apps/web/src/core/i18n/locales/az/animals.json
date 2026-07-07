@@ -60,7 +60,8 @@
     "7d": "7 Gün",
     "30d": "30 Gün",
     "90d": "3 Ay",
-    "365d": "1 İl"
+    "365d": "1 İl",
+    "waiting": "Cihazdan telemetri gözlənilir. İlk oxuma gələnə qədər bu sahə boş qala bilər."
   },
   "alerts": {
     "temperature": "Bədən istiliyi normal aralığın üstündədir (>39.5°C). Heyvanda qızdırma və ya infeksiya ola bilər, yoxlamaq tövsiyə olunur.",

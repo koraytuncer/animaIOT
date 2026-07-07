@@ -38,6 +38,10 @@ export class VirtualDevice {
   setScenario(scenario: string) {
     this.state.scenario = scenario;
     this.logger.log(`Senaryo değiştirildi: ${scenario}`);
+    // Senaryo değişince hemen telemetri gönder — aksi halde intervalSec kadar beklenir.
+    if (this.running && this.config) {
+      void this.sendTelemetryStep();
+    }
   }
 
   /** Kontrol sunucusu /sim/status için anlık cihaz durumu. */
@@ -91,9 +95,10 @@ export class VirtualDevice {
 
     if (!this.config) return;
 
-    // Telemetri döngüsü
+    // Telemetri döngüsü — ilk paketi hemen gönder (dev/demo'da 3600s beklemeden veri görünsün)
     const intervalMs = (this.config.intervalSec / this.timeScale) * 1000;
     this.logger.log(`Telemetri döngüsü zamanlandı: ${this.config.intervalSec / this.timeScale}s (${intervalMs}ms)`);
+    void this.sendTelemetryStep();
     this.telemetryTimer = setInterval(() => this.sendTelemetryStep(), intervalMs);
 
     // OTA kontrol döngüsü (Hızlandırmadan bağımsız, statik 30 saniyede bir).

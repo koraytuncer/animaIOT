@@ -28,6 +28,10 @@ import { encryptPartnerWebhookSecrets } from './scripts/20260707130000-encrypt-p
 import { hashDeviceSecrets } from './scripts/20260707140000-hash-device-secrets';
 import { encryptAdminWebhookSecrets } from './scripts/20260707150000-encrypt-admin-webhook-secrets';
 import { seedDemoDeviceSecrets } from './scripts/20260707160000-seed-demo-device-secrets';
+import { seedDevicePairingCodes } from './scripts/20260707170000-seed-device-pairing-codes';
+import { normalizeFarmUserId } from './scripts/20260707180000-normalize-farm-userid';
+import { normalizeAnimalFarmId } from './scripts/20260707190000-normalize-animal-farmid';
+import { normalizeDeviceFarmId } from './scripts/20260707200000-normalize-device-farmid';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -60,5 +64,9 @@ export const migrations: Migration[] = [
   hashDeviceSecrets,
   encryptAdminWebhookSecrets,
   seedDemoDeviceSecrets,
+  seedDevicePairingCodes,
+  normalizeFarmUserId,
+  normalizeAnimalFarmId,
+  normalizeDeviceFarmId,
 ];
 

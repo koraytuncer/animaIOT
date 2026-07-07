@@ -6,6 +6,9 @@ export interface AnimalTelemetry {
   bodyTemperature: number;
   heartRate: number;
   bloodOxygen: number;
+  /** Canlı akış ve son okuma — cihaz kartı pil/kapak için kullanır. */
+  battery?: number;
+  coverOpen?: boolean;
   updatedAt: string;
 }
 

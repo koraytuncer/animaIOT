@@ -47,7 +47,7 @@ export class FarmsService {
   }
 
   async findAll(userId: string) {
-    return this.farmModel.find({ userId });
+    return this.farmModel.find(this.userIdFilter(userId));
   }
 
   async findOne(id: string, userId: string) {
@@ -59,9 +59,7 @@ export class FarmsService {
   }
 
   async getUserFarmIds(userId: string): Promise<Types.ObjectId[]> {
-    const farms = await this.farmModel
-      .find({ userId })
-      .select('_id');
+    const farms = await this.farmModel.find(this.userIdFilter(userId)).select('_id');
     return farms.map((farm) => farm._id);
   }
 
@@ -69,7 +67,7 @@ export class FarmsService {
     await this.assertLocation(dto);
     const countryCode = await this.resolveCountryCode(dto.cityId);
     return this.farmModel.create({
-      userId,
+      userId: new Types.ObjectId(userId),
       name: dto.name,
       countryCode,
       cityId: dto.cityId,
@@ -106,5 +104,11 @@ export class FarmsService {
     await this.findOne(id, userId);
     // Soft delete — kayit korunur, sorgulardan otomatik dislanir
     await this.farmModel.findByIdAndUpdate(id, softDeletePatch(userId));
+  }
+
+  /** Eski kayitlarda string kalmis userId'leri de kapsar. */
+  private userIdFilter(userId: string) {
+    const objectId = new Types.ObjectId(userId);
+    return { userId: { $in: [objectId, userId] } };
   }
 }

@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query';
 import { devicesService } from '../services/devicesService';
 import { assignmentsService, type CreateAssignmentInput } from '../services/assignmentsService';
+import type { Device } from '../types/deviceTypes';
 import type { DeviceCreateValues, DeviceUpdateValues } from '../schemas/deviceSchema';
 import { ANIMALS_KEY } from '@/features/animals/hooks/useAnimals';
 
@@ -37,12 +38,17 @@ export function prefetchDevices(queryClient: QueryClient, farmId: string) {
   });
 }
 
-export function useCreateDevice() {
+export function useClaimDevice() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: DeviceCreateValues & { farmId: string }) =>
-      devicesService.create(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+      devicesService.claim(input),
+    onSuccess: (claimed, variables) => {
+      qc.setQueryData<Device[]>(devicesQueryKey(variables.farmId), (prev) =>
+        prev ? [...prev, claimed] : [claimed],
+      );
+      void qc.invalidateQueries({ queryKey: devicesQueryKey(variables.farmId) });
+    },
   });
 }
 
@@ -51,15 +57,29 @@ export function useUpdateDevice() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: DeviceUpdateValues }) =>
       devicesService.update(id, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+    onSuccess: (updated) => {
+      const farmKey = devicesQueryKey(
+        typeof updated.farmId === 'string' ? updated.farmId : String(updated.farmId),
+      );
+      qc.setQueryData<Device[]>(farmKey, (prev) =>
+        prev?.map((device) => (device._id === updated._id ? updated : device)),
+      );
+      void qc.invalidateQueries({ queryKey: DEVICES_KEY });
+    },
   });
 }
 
 export function useDeleteDevice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => devicesService.remove(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+    mutationFn: ({ id }: { id: string; farmId: string }) => devicesService.remove(id),
+    onSuccess: (_data, { id, farmId }) => {
+      const listKey = devicesQueryKey(farmId);
+      qc.setQueryData<Device[]>(listKey, (prev) =>
+        prev ? prev.filter((device) => device._id !== id) : [],
+      );
+      void qc.invalidateQueries({ queryKey: listKey });
+    },
   });
 }
 
@@ -74,10 +94,13 @@ export function useAssignDevice() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateAssignmentInput) => assignmentsService.create(input),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY });
       qc.invalidateQueries({ queryKey: DEVICES_KEY });
       qc.invalidateQueries({ queryKey: ANIMALS_KEY });
+      void qc.invalidateQueries({
+        queryKey: [...ANIMALS_KEY, 'detail', variables.animalId],
+      });
     },
   });
 }
@@ -85,11 +108,17 @@ export function useAssignDevice() {
 export function useEndAssignment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => assignmentsService.end(id),
-    onSuccess: () => {
+    mutationFn: ({ assignmentId }: { assignmentId: string; animalId?: string }) =>
+      assignmentsService.end(assignmentId),
+    onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ACTIVE_ASSIGNMENTS_KEY });
       qc.invalidateQueries({ queryKey: DEVICES_KEY });
       qc.invalidateQueries({ queryKey: ANIMALS_KEY });
+      if (variables.animalId) {
+        void qc.invalidateQueries({
+          queryKey: [...ANIMALS_KEY, 'detail', variables.animalId],
+        });
+      }
     },
   });
 }

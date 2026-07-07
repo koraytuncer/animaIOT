@@ -5,7 +5,7 @@ import {
   type MessageEvent,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { from, merge, NEVER, filter, map, switchMap, type Observable } from 'rxjs';
 import { Animal, AnimalDocument } from './animal.schema';
 import { AnimalTypesService } from './animal-types.service';
@@ -17,6 +17,11 @@ import { Device, DeviceDocument } from '../devices/device.schema';
 import { Telemetry, TelemetryDocument } from '../telemetry/telemetry.schema';
 import { TelemetryEventsService } from '../telemetry/telemetry-events.service';
 import { softDeletePatch } from '../../common/database/soft-delete.plugin';
+import {
+  farmIdScopeFilter,
+  refIdIn,
+  userFarmIdsScopeFilter,
+} from '../../common/database/farm-scope.util';
 
 @Injectable()
 export class AnimalsService {
@@ -54,10 +59,10 @@ export class AnimalsService {
     if (farmId) {
       // Çiftlik bu kullanıcıya ait mi? (404/403 farmsService'ten gelir)
       await this.farmsService.findOne(farmId, userId);
-      return this.animalModel.find({ farmId });
+      return this.animalModel.find(farmIdScopeFilter(farmId));
     }
     const farmIds = await this.farmsService.getUserFarmIds(userId);
-    return this.animalModel.find({ farmId: { $in: farmIds } });
+    return this.animalModel.find(userFarmIdsScopeFilter(farmIds));
   }
 
   /** Sahiplik doğrulamalı tekil erişim — diğer modüller de bunu kullanır. */
@@ -80,7 +85,7 @@ export class AnimalsService {
   /** Hayvanin su anki aktif atamasi (varsa) — cihaz yoksa null. */
   private async findActiveAssignment(animalId: string) {
     return this.assignmentModel.findOne({
-      animalId,
+      animalId: refIdIn(animalId),
       endDate: null,
     });
   }
@@ -121,6 +126,8 @@ export class AnimalsService {
       bodyTemperature: doc.metrics.bodyTemperature,
       heartRate: doc.metrics.heartRate,
       bloodOxygen: doc.metrics.bloodOxygenLevel,
+      battery: doc.metrics.batteryLevel,
+      coverOpen: doc.metrics.coverOpen,
       updatedAt: doc.timestamp.toISOString(),
     };
   }
@@ -174,7 +181,7 @@ export class AnimalsService {
     await this.findOne(id, userId);
 
     const assignments = await this.assignmentModel
-      .find({ animalId: id })
+      .find({ animalId: refIdIn(id) })
       .sort({ startDate: 1 });
     if (!assignments.length) return [];
 
@@ -211,7 +218,7 @@ export class AnimalsService {
     await this.assertTaxonomy(dto);
     return this.animalModel.create({
       ...dto,
-      farmId: dto.farmId,
+      farmId: new Types.ObjectId(dto.farmId),
     });
   }
 

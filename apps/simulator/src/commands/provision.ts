@@ -53,7 +53,7 @@ export async function provisionDevices(
     hardwareType,
   });
 
-  const created: DeviceState[] = result.map((d: any) => ({
+  const created: DeviceState[] = result.map((d) => ({
     deviceCode: d.deviceCode,
     deviceSecret: d.deviceSecret,
     hardwareType: d.hardwareType || hardwareType,

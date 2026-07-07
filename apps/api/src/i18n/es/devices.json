@@ -1,6 +1,7 @@
 {
   "success": {
     "created": "Dispositivo creado",
+    "claimed": "Dispositivo añadido a su granja",
     "updated": "Dispositivo actualizado",
     "deleted": "Dispositivo eliminado",
     "unassigned": "Asignación del dispositivo eliminada"
@@ -8,6 +9,9 @@
   "error": {
     "notFound": "Dispositivo no encontrado",
     "hasActiveAssignment": "No se puede eliminar un dispositivo con asignación activa; elimine la asignación primero",
+    "alreadyClaimed": "Este dispositivo ya está vinculado a otra granja",
+    "invalidPairingCode": "Código de activación no válido",
+    "pairingCodeExhausted": "No se pudo generar el código de activación, inténtelo de nuevo",
     "notAssignedToPartner": "El dispositivo no está asignado a una empresa",
     "configProfileNotFound": "Perfil no encontrado",
     "invalidCredentials": "Credenciales de dispositivo no válidas"

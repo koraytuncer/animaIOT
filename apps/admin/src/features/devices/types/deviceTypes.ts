@@ -30,6 +30,11 @@ export interface PartnerRef {
   email?: string;
 }
 
+export interface FarmRef {
+  _id: string;
+  name: string;
+}
+
 export interface AdminDevice {
   _id: string;
   deviceCode: string;
@@ -64,6 +69,7 @@ export interface AdminDevice {
   timeoutSec?: number;
   status: DeviceStatus;
   assignedToPartnerId?: string | PartnerRef | null;
+  farmId?: string | FarmRef | null;
   createdAt: string;
   updatedAt: string;
 }

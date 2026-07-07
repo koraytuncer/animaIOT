@@ -60,7 +60,8 @@
     "7d": "7 Días",
     "30d": "30 Días",
     "90d": "3 Meses",
-    "365d": "1 Año"
+    "365d": "1 Año",
+    "waiting": "Esperando telemetría del dispositivo. Esta área puede permanecer vacía hasta la primera lectura."
   },
   "alerts": {
     "temperature": "La temperatura corporal está por encima del rango normal (>39.5°C). El animal puede tener fiebre o infección, se recomienda revisarlo.",

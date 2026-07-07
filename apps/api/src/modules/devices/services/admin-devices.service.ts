@@ -7,6 +7,7 @@ import { Assignment, AssignmentDocument } from '../../assignments/assignment.sch
 import { MESSAGES } from '../../../common/messages';
 import { DeviceConfigService } from './device-config.service';
 import { issueDeviceSecret } from '../utils/device-secret.util';
+import { issuePairingCode } from '../utils/pairing-code.util';
 import { runInTransaction } from '../../../common/database/transaction.helper';
 import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 import {
@@ -33,14 +34,16 @@ export class AdminDevicesService {
   async listDevices() {
     return this.deviceModel
       .find()
-      .select('-deviceSecret')
+      .select('-deviceSecret -pairingCode')
       .sort({ createdAt: -1 })
       .populate('assignedToPartnerId', 'name')
+      .populate('farmId', 'name')
       .populate('configProfileId', 'profileName updatePolicy updateChannel');
   }
 
   async createDevice(dto: AdminCreateDeviceDto) {
-    const { raw, hash } = issueDeviceSecret();
+    const { raw: secretRaw, hash: secretHash } = issueDeviceSecret();
+    const { raw: pairingRaw, hash: pairingHash } = await this.issueUniquePairingCode();
     const device = await this.deviceModel.create({
       deviceCode: dto.deviceCode,
       hardwareId: dto.hardwareId,
@@ -48,9 +51,10 @@ export class AdminDevicesService {
       hardwareType: dto.hardwareType,
       assignedToPartnerId: dto.assignedToPartnerId ?? undefined,
       targetEndpoint: dto.targetEndpoint,
-      deviceSecret: hash,
+      deviceSecret: secretHash,
+      pairingCode: pairingHash,
     });
-    return { ...device.toObject(), deviceSecret: raw };
+    return { ...device.toObject(), deviceSecret: secretRaw, pairingCode: pairingRaw };
   }
 
   async bulkCreateDevices(dto: AdminBulkCreateDeviceDto) {
@@ -73,13 +77,18 @@ export class AdminDevicesService {
 
     const startIndex = maxNum + 1;
     const devicesToCreate: Array<Record<string, unknown>> = [];
-    const issuedSecrets: { deviceCode: string; deviceSecret: string }[] = [];
+    const issuedCredentials: {
+      deviceCode: string;
+      deviceSecret: string;
+      pairingCode: string;
+    }[] = [];
 
     for (let i = 0; i < count; i++) {
       const currentNum = startIndex + i;
       const paddedNum = String(currentNum).padStart(4, '0');
       const deviceCode = `${prefix}-${batchCode}-${paddedNum}`;
-      const { raw, hash } = issueDeviceSecret();
+      const { raw: secretRaw, hash: secretHash } = issueDeviceSecret();
+      const { raw: pairingRaw, hash: pairingHash } = await this.issueUniquePairingCode();
 
       devicesToCreate.push({
         deviceCode,
@@ -87,20 +96,26 @@ export class AdminDevicesService {
         assignedToPartnerId: assignedToPartnerId ?? undefined,
         hardwareType,
         targetEndpoint,
-        deviceSecret: hash,
+        deviceSecret: secretHash,
+        pairingCode: pairingHash,
       });
-      issuedSecrets.push({ deviceCode, deviceSecret: raw });
+      issuedCredentials.push({
+        deviceCode,
+        deviceSecret: secretRaw,
+        pairingCode: pairingRaw,
+      });
     }
 
     const devices = await this.deviceModel.insertMany(devicesToCreate);
-    return { devices, issuedSecrets };
+    return { devices, issuedCredentials };
   }
 
   async getDevice(id: string) {
     const device = await this.deviceModel
       .findById(id)
-      .select('-deviceSecret')
+      .select('-deviceSecret -pairingCode')
       .populate('assignedToPartnerId', 'name email')
+      .populate('farmId', 'name')
       .populate('configProfileId', 'profileName updatePolicy updateChannel');
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
 
@@ -223,5 +238,14 @@ export class AdminDevicesService {
     }
 
     return updates;
+  }
+
+  private async issueUniquePairingCode(): Promise<{ raw: string; hash: string }> {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const issued = issuePairingCode();
+      const exists = await this.deviceModel.exists({ pairingCode: issued.hash });
+      if (!exists) return issued;
+    }
+    throw new ConflictException(MESSAGES.devices.error.pairingCodeExhausted);
   }
 }

@@ -7,34 +7,26 @@ import {
   Button,
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Input,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@repo/ui';
-import { deviceCreateSchema, type DeviceCreateValues } from '../schemas/deviceSchema';
-
-const MOCK_DEVICES = [
-  { code: 'ESP32-SENSOR-001', label: 'ESP32 Sensör Modülü #1' },
-  { code: 'ESP32-SENSOR-002', label: 'ESP32 Sensör Modülü #2' },
-];
+import { deviceClaimSchema, type DeviceClaimValues } from '../schemas/deviceSchema';
 
 interface DeviceFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   loading?: boolean;
   showTrigger?: boolean;
-  onCreate: (values: DeviceCreateValues) => void;
+  onCreate: (values: DeviceClaimValues) => void;
 }
 
 export function DeviceFormDialog({
@@ -45,19 +37,22 @@ export function DeviceFormDialog({
   onCreate,
 }: DeviceFormDialogProps) {
   const { t } = useTranslation('devices');
-  const form = useForm<DeviceCreateValues>({
-    resolver: zodResolver(deviceCreateSchema),
-    defaultValues: { deviceCode: '' },
+  const form = useForm<DeviceClaimValues>({
+    resolver: zodResolver(deviceClaimSchema),
+    defaultValues: { deviceCode: '', pairingCode: '' },
   });
 
   useEffect(() => {
     if (open) {
-      form.reset({ deviceCode: '' });
+      form.reset({ deviceCode: '', pairingCode: '' });
     }
   }, [open, form]);
 
-  function handleSubmit(values: DeviceCreateValues) {
-    onCreate(values);
+  function handleSubmit(values: DeviceClaimValues) {
+    onCreate({
+      ...values,
+      pairingCode: values.pairingCode.trim().toUpperCase(),
+    });
     form.reset();
   }
 
@@ -79,28 +74,39 @@ export function DeviceFormDialog({
               name="deviceCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('device')}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t('devicePlaceholder')} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {MOCK_DEVICES.map((d) => (
-                        <SelectItem key={d.code} value={d.code}>
-                          {d.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>{t('deviceCode')}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t('deviceCodePlaceholder')} {...field} />
+                  </FormControl>
+                  <FormDescription>{t('deviceCodeHint')}</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="pairingCode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('pairingCode')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      autoComplete="off"
+                      placeholder={t('pairingCodePlaceholder')}
+                      className="font-mono uppercase tracking-widest"
+                      maxLength={8}
+                      {...field}
+                      onChange={(e) => field.onChange(e.target.value.toUpperCase())}
+                    />
+                  </FormControl>
+                  <FormDescription>{t('pairingCodeHint')}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" loading={loading}>
-                {t('common:actions.save')}
+                {t('claimAction')}
               </Button>
             </DialogFooter>
           </form>

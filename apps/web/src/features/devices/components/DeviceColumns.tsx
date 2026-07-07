@@ -6,15 +6,17 @@ import type { Device } from '../types/deviceTypes';
 
 export interface DeviceAssignmentInfo {
   assignmentId: string;
+  animalId: string;
   animalLabel: string;
 }
 
 interface DeviceColumnsDeps {
   t: TFunction;
-  farmName: (farmId: string) => string;
+  farmName?: (farmId: string) => string;
+  showFarmColumn?: boolean;
   activeAssignment: (deviceId: string) => DeviceAssignmentInfo | null;
   onAssign: (deviceId: string) => void;
-  onUnassign: (assignmentId: string) => void;
+  onUnassign: (assignmentId: string, animalId: string) => void;
   onDelete: (id: string) => void;
 }
 
@@ -26,6 +28,7 @@ const actionsMeta = {
 export function createDeviceColumns({
   t,
   farmName,
+  showFarmColumn = false,
   activeAssignment,
   onAssign,
   onUnassign,
@@ -37,11 +40,15 @@ export function createDeviceColumns({
       header: t('deviceCode'),
       cell: ({ row }) => <span className="font-medium">{row.original.deviceCode}</span>,
     },
-    {
-      accessorKey: 'farmId',
-      header: t('farm'),
-      cell: ({ row }) => farmName(row.original.farmId),
-    },
+    ...(showFarmColumn && farmName
+      ? [
+          {
+            accessorKey: 'farmId',
+            header: t('farm'),
+            cell: ({ row }: { row: { original: Device } }) => farmName(row.original.farmId),
+          } satisfies ColumnDef<Device>,
+        ]
+      : []),
     {
       id: 'assignment',
       header: t('assignedAnimal'),
@@ -82,7 +89,9 @@ export function createDeviceColumns({
           <TableRowActions
             onAssign={assignment ? undefined : () => onAssign(row.original._id)}
             onUnassign={
-              assignment ? () => onUnassign(assignment.assignmentId) : undefined
+              assignment
+                ? () => onUnassign(assignment.assignmentId, assignment.animalId)
+                : undefined
             }
             onDelete={
               assignment ? undefined : () => onDelete(row.original._id)

@@ -10,7 +10,8 @@ import { getAnimalTypeLabel, getGenderLabel } from '../utils/labels';
 interface AnimalColumnsDeps {
   t: TFunction;
   taxonomy: AnimalTaxonomy;
-  farmName: (farmId: string) => string;
+  farmName?: (farmId: string) => string;
+  showFarmColumn?: boolean;
   onDetail: (id: string) => void;
   onEdit: (animal: Animal) => void;
   onDelete: (id: string) => void;
@@ -20,6 +21,7 @@ export function createAnimalColumns({
   t,
   taxonomy,
   farmName,
+  showFarmColumn = false,
   onDetail,
   onEdit,
   onDelete,
@@ -35,11 +37,15 @@ export function createAnimalColumns({
       header: t('name'),
       cell: ({ row }) => row.original.name || '-',
     },
-    {
-      id: 'farm',
-      header: t('farm'),
-      cell: ({ row }) => farmName(row.original.farmId),
-    },
+    ...(showFarmColumn && farmName
+      ? [
+          {
+            id: 'farm',
+            header: t('farm'),
+            cell: ({ row }: { row: { original: Animal } }) => farmName(row.original.farmId),
+          } satisfies ColumnDef<Animal>,
+        ]
+      : []),
     {
       id: 'type',
       header: t('animalType'),

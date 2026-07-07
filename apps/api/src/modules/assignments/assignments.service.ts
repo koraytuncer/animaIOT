@@ -11,6 +11,7 @@ import { CreateAssignmentDto } from './assignments.dto';
 import { AnimalsService } from '../animals/animals.service';
 import { DevicesService } from '../devices/devices.service';
 import { MESSAGES } from '../../common/messages';
+import { refIdIn, sameRefId } from '../../common/database/farm-scope.util';
 import { runInTransaction } from '../../common/database/transaction.helper';
 
 @Injectable()
@@ -26,7 +27,7 @@ export class AssignmentsService {
   async findByAnimal(animalId: string, userId: string) {
     await this.animalsService.findOne(animalId, userId);
     return this.assignmentModel
-      .find({ animalId: new Types.ObjectId(animalId) })
+      .find({ animalId: refIdIn(animalId) })
       .sort({ startDate: -1 });
   }
 
@@ -52,7 +53,7 @@ export class AssignmentsService {
     const animal = await this.animalsService.findOne(dto.animalId, userId);
     const device = await this.devicesService.findOne(dto.deviceId, userId);
 
-    if (!device.farmId || !device.farmId.equals(animal.farmId)) {
+    if (!device.farmId || !sameRefId(device.farmId, animal.farmId)) {
       throw new BadRequestException(MESSAGES.assignments.error.differentFarm);
     }
 

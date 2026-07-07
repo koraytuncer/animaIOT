@@ -6,16 +6,22 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { animalsService } from '../services/animalsService';
+import type { Animal } from '../types/animalTypes';
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
 
 export const ANIMALS_KEY = ['animals'] as const;
 
+export function animalDetailQueryKey(id: string) {
+  return [...ANIMALS_KEY, 'detail', id] as const;
+}
+
 export function useAnimalDetail(id: string | undefined) {
   return useQuery({
-    queryKey: [...ANIMALS_KEY, 'detail', id],
+    queryKey: animalDetailQueryKey(id ?? ''),
     queryFn: () => animalsService.getDetail(id!),
     enabled: !!id,
-    refetchInterval: 10_000,
+    // Hayvan + atama nadiren değişir; canlı telemetri SSE ile gelir (10sn poll gerekmez).
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -60,7 +66,12 @@ export function useCreateAnimal() {
   return useMutation({
     mutationFn: (input: AnimalCreateValues & { farmId: string }) =>
       animalsService.create(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ANIMALS_KEY }),
+    onSuccess: (created, variables) => {
+      qc.setQueryData<Animal[]>(animalsQueryKey(variables.farmId), (prev) =>
+        prev ? [...prev, created] : [created],
+      );
+      void qc.invalidateQueries({ queryKey: animalsQueryKey(variables.farmId) });
+    },
   });
 }
 
@@ -69,14 +80,28 @@ export function useUpdateAnimal() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: AnimalUpdateValues }) =>
       animalsService.update(id, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ANIMALS_KEY }),
+    onSuccess: (updated) => {
+      const farmKey = animalsQueryKey(
+        typeof updated.farmId === 'string' ? updated.farmId : String(updated.farmId),
+      );
+      qc.setQueryData<Animal[]>(farmKey, (prev) =>
+        prev?.map((animal) => (animal._id === updated._id ? updated : animal)),
+      );
+      void qc.invalidateQueries({ queryKey: ANIMALS_KEY });
+    },
   });
 }
 
 export function useDeleteAnimal() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => animalsService.remove(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ANIMALS_KEY }),
+    mutationFn: ({ id }: { id: string; farmId: string }) => animalsService.remove(id),
+    onSuccess: (_data, { id, farmId }) => {
+      const listKey = animalsQueryKey(farmId);
+      qc.setQueryData<Animal[]>(listKey, (prev) =>
+        prev ? prev.filter((animal) => animal._id !== id) : [],
+      );
+      void qc.invalidateQueries({ queryKey: listKey });
+    },
   });
 }

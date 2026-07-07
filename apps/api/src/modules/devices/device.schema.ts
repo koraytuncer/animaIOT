@@ -55,6 +55,10 @@ export class Device {
   @Prop()
   deviceSecret?: string;
 
+  /** Ciftci claim icin kisa aktivasyon kodu (SHA-256 hash). */
+  @Prop()
+  pairingCode?: string;
+
   @Prop()
   hardwareType?: string;
 

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceDetailDialog } from '../components/DeviceDetailDialog';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
-import { BulkDeviceSecretsDialog } from '../components/BulkDeviceSecretsDialog';
+import { BulkDeviceCredentialsDialog, type DeviceIssuedCredential } from '../components/BulkDeviceCredentialsDialog';
 
 import {
   useBulkCreateDevice,
@@ -36,8 +36,8 @@ export function DevicesContainer() {
   const [initialSelectedDeviceIds, setInitialSelectedDeviceIds] = useState<string[]>([]);
 
 
-  const [bulkSecrets, setBulkSecrets] = useState<{ deviceCode: string; deviceSecret: string }[]>([]);
-  const [secretsDialogOpen, setSecretsDialogOpen] = useState(false);
+  const [bulkCredentials, setBulkCredentials] = useState<DeviceIssuedCredential[]>([]);
+  const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
 
   const isSaving = createDevice.isPending || bulkCreateDevice.isPending || updateDevice.isPending;
 
@@ -47,16 +47,38 @@ export function DevicesContainer() {
   }
 
   function handleCreate(values: DeviceCreateInput) {
-    createDevice.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+    createDevice.mutate(values, {
+      onSuccess: (created) => {
+        handleFormOpenChange(false);
+        if (created.deviceSecret && created.pairingCode) {
+          setBulkCredentials([
+            {
+              deviceCode: created.deviceCode,
+              deviceSecret: created.deviceSecret,
+              pairingCode: created.pairingCode,
+            },
+          ]);
+          setCredentialsDialogOpen(true);
+        }
+      },
+    });
   }
 
   function handleBulkCreate(values: DeviceBulkCreateInput) {
     bulkCreateDevice.mutate(values, {
       onSuccess: (result) => {
         handleFormOpenChange(false);
-        if (result.issuedSecrets.length > 0) {
-          setBulkSecrets(result.issuedSecrets);
-          setSecretsDialogOpen(true);
+        const credentials =
+          result.issuedCredentials ??
+          result.issuedSecrets?.map((item) => ({
+            deviceCode: item.deviceCode,
+            deviceSecret: item.deviceSecret,
+            pairingCode: '',
+          })) ??
+          [];
+        if (credentials.length > 0) {
+          setBulkCredentials(credentials);
+          setCredentialsDialogOpen(true);
         }
       },
     });
@@ -169,10 +191,10 @@ export function DevicesContainer() {
         initialSelectedIds={initialSelectedDeviceIds}
       />
 
-      <BulkDeviceSecretsDialog
-        open={secretsDialogOpen}
-        onOpenChange={setSecretsDialogOpen}
-        secrets={bulkSecrets}
+      <BulkDeviceCredentialsDialog
+        open={credentialsDialogOpen}
+        onOpenChange={setCredentialsDialogOpen}
+        credentials={bulkCredentials}
       />
       <ConfirmDialog
         open={deleteId !== null}

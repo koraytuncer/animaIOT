@@ -65,6 +65,7 @@ export const PAGE_HEADERS = {
 export const COLUMN_LABELS = {
   deviceCode: 'Cihaz Kodu',
   partner: 'Partner',
+  farm: 'Çiftlik',
   status: 'Durum',
   hardwareType: 'Donanım Tipi',
   updatePolicy: 'Güncelleme Politikası',

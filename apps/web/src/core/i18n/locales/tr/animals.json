@@ -60,7 +60,8 @@
     "7d": "7 Gün",
     "30d": "30 Gün",
     "90d": "3 Ay",
-    "365d": "1 Yıl"
+    "365d": "1 Yıl",
+    "waiting": "Cihazdan telemetri bekleniyor. İlk veri gelene kadar bu alan boş kalabilir."
   },
   "alerts": {
     "temperature": "Vücut sıcaklığı normal aralığın üzerinde (>39.5°C). Hayvanda ateş ya da enfeksiyon olabilir, kontrol etmeniz önerilir.",

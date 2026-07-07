@@ -11,7 +11,7 @@ import { DeviceFormDialog } from '../components/DeviceFormDialog';
 import {
   useActiveAssignments,
   useAssignDevice,
-  useCreateDevice,
+  useClaimDevice,
   useDeleteDevice,
   useDevices,
   useEndAssignment,
@@ -27,8 +27,9 @@ export function DevicesContainer() {
   const { data: devices = [], isError } = useDevices(farmId, queryOptions);
   const { data: animals = [] } = useAnimals(farmId, queryOptions);
   const { data: farms = [] } = useFarms();
+  const activeFarm = farms.find((farm) => farm._id === activeFarmId);
   const { data: activeAssignments = [] } = useActiveAssignments();
-  const createDevice = useCreateDevice();
+  const claimDevice = useClaimDevice();
   const deleteDevice = useDeleteDevice();
   const assignDevice = useAssignDevice();
   const endAssignment = useEndAssignment();
@@ -37,18 +38,22 @@ export function DevicesContainer() {
   const [assignDeviceId, setAssignDeviceId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const farmName = (fId: string) => farms.find((f) => f._id === fId)?.name ?? '-';
-
   const animalLabel = (animalId: string) => {
-    const animal = animals.find((a) => a._id === animalId);
+    const animal = animals.find((a) => String(a._id) === String(animalId));
     if (!animal) return '-';
     return `${animal.earTag}${animal.name ? ` - ${animal.name}` : ''}`;
   };
 
   const activeAssignment = (deviceId: string) => {
-    const assignment = activeAssignments.find((a) => a.deviceId === deviceId);
+    const assignment = activeAssignments.find(
+      (a) => String(a.deviceId) === String(deviceId),
+    );
     return assignment
-      ? { assignmentId: assignment._id, animalLabel: animalLabel(assignment.animalId) }
+      ? {
+          assignmentId: assignment._id,
+          animalId: assignment.animalId,
+          animalLabel: animalLabel(assignment.animalId),
+        }
       : null;
   };
 
@@ -56,15 +61,18 @@ export function DevicesContainer() {
 
   function handleCreate(values: DeviceCreateValues) {
     if (!activeFarmId) return;
-    createDevice.mutate(
+    claimDevice.mutate(
       { ...values, farmId: activeFarmId },
       { onSuccess: () => setFormOpen(false) },
     );
   }
 
   function handleConfirmDelete() {
-    if (!deleteId) return;
-    deleteDevice.mutate(deleteId, { onSuccess: () => setDeleteId(null) });
+    if (!deleteId || !activeFarmId) return;
+    deleteDevice.mutate(
+      { id: deleteId, farmId: activeFarmId },
+      { onSuccess: () => setDeleteId(null) },
+    );
   }
 
   function handleAssign(values: AssignmentFormValues) {
@@ -77,10 +85,10 @@ export function DevicesContainer() {
 
   const columns = createDeviceColumns({
     t,
-    farmName,
     activeAssignment,
     onAssign: setAssignDeviceId,
-    onUnassign: (assignmentId) => endAssignment.mutate(assignmentId),
+    onUnassign: (assignmentId, animalId) =>
+      endAssignment.mutate({ assignmentId, animalId }),
     onDelete: setDeleteId,
   });
 
@@ -88,6 +96,7 @@ export function DevicesContainer() {
     <div className="p-8">
       <PageHeader
         title={PAGE_META.devices.title}
+        subtitle={activeFarm?.name}
         description={PAGE_META.devices.description}
       />
       {!hydrated ? (
@@ -105,7 +114,7 @@ export function DevicesContainer() {
             <DeviceFormDialog
               open={formOpen}
               onOpenChange={setFormOpen}
-              loading={createDevice.isPending}
+              loading={claimDevice.isPending}
               onCreate={handleCreate}
             />
           }

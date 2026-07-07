@@ -41,12 +41,32 @@ export function AnimalDetailContainer() {
   const navigate = useNavigate();
   const { t } = useTranslation('animals');
   const { data, isLoading } = useAnimalDetail(id);
-  const { telemetry: live } = useTelemetryStream(id, data?.telemetry ?? EMPTY_TELEMETRY);
+  const hasDevice = Boolean(data?.device);
+  const { telemetry: live, connected } = useTelemetryStream(
+    hasDevice ? id : undefined,
+    data?.telemetry ?? EMPTY_TELEMETRY,
+  );
 
   if (isLoading) return <DetailSkeleton />;
   if (!data) return null;
 
   const { animal, device } = data;
+  const showTelemetry = hasDevice && (Boolean(data.telemetry) || connected);
+
+  const deviceLive =
+    device && live
+      ? {
+          ...device,
+          battery: live.battery ?? device.battery,
+          coverStatus:
+            live.coverOpen !== undefined
+              ? live.coverOpen
+                ? ('open' as const)
+                : ('closed' as const)
+              : device.coverStatus,
+          lastCommunication: live.updatedAt,
+        }
+      : device;
 
   return (
     <div className="p-6 lg:p-8">
@@ -62,8 +82,8 @@ export function AnimalDetailContainer() {
         {/* Sol: resim + hayvan bilgileri + cihaz bilgileri */}
         <aside className="flex w-full shrink-0 flex-col gap-6 lg:w-80">
           <AnimalInfoCard animal={animal} />
-          {device ? (
-            <DeviceCard data={device} />
+          {deviceLive ? (
+            <DeviceCard data={deviceLive} />
           ) : (
             <Card className="flex flex-col items-center justify-center gap-2 bg-gradient-to-t from-primary/1 to-card py-10 text-center text-sm text-muted-foreground">
               <Cpu className="size-6 text-muted-foreground/50" />
@@ -74,8 +94,14 @@ export function AnimalDetailContainer() {
 
         {/* Sağ içerik */}
         <main className="flex flex-1 flex-col gap-6">
-          <TelemetryGrid data={live} />
-          {id && <TelemetryHistoryChart animalId={id} className="flex-1" />}
+          {device ? (
+            showTelemetry ? (
+              <TelemetryGrid data={live} />
+            ) : (
+              <p className="text-sm text-muted-foreground">{t('telemetry.waiting')}</p>
+            )
+          ) : null}
+          {device && id && <TelemetryHistoryChart animalId={id} className="flex-1" />}
         </main>
       </div>
     </div>

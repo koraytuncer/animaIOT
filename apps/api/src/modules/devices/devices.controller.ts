@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { DevicesService } from './devices.service';
-import { CreateDeviceDto, UpdateDeviceDto } from './dto/devices.dto';
+import { ClaimDeviceDto, CreateDeviceDto, UpdateDeviceDto } from './dto/devices.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
@@ -37,6 +37,12 @@ export class DevicesController {
     @Request() req: AuthenticatedRequest,
   ) {
     return this.devicesService.findOne(id, req.user.userId);
+  }
+
+  @Post('claim')
+  @ResponseMessage(MESSAGES.devices.success.claimed)
+  claim(@Request() req: AuthenticatedRequest, @Body() dto: ClaimDeviceDto) {
+    return this.devicesService.claim(req.user.userId, dto);
   }
 
   @Post()

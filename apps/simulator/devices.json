@@ -1,1 +1,33 @@
-[]
+[
+  {
+    "deviceCode": "HYO-A26-0001",
+    "deviceSecret": "ds_69707a89e7784766fa6e1a085f1bbc0392d1f6778949a409",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0",
+    "scenario": "normal"
+  },
+  {
+    "deviceCode": "HYO-A26-0002",
+    "deviceSecret": "ds_0ff5c62e8cebdc3c95fe4f2e341ece22221aead4e512481b",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  },
+  {
+    "deviceCode": "HYO-A26-0003",
+    "deviceSecret": "ds_8b688032116cbe264a11393b8eccd918493b623796bcf1c4",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  },
+  {
+    "deviceCode": "HYO-A26-0004",
+    "deviceSecret": "ds_02f475c1c727ceafcb027246b14f4d726c6c01965f889bd6",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  },
+  {
+    "deviceCode": "HYO-A26-0005",
+    "deviceSecret": "ds_79f5d752255589f3705a83e6837f7343f21768e71063c396",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0"
+  }
+]
