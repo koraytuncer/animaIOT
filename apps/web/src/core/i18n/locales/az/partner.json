@@ -62,6 +62,7 @@
     "ota": "OTA",
     "otaActive": "Aktiv",
     "otaPassive": "Passiv",
+    "configProfile": "Konfiqurasiya Profili",
     "updatePolicyValues": {
       "disabled": "Deaktiv",
       "manual": "Manual (USB)",

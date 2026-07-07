@@ -4,11 +4,13 @@ import {
   ForbiddenException,
   NotFoundException,
   BadRequestException,
+  type MessageEvent,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { AccountType, PartnerStatus } from '@repo/types';
+import { from, switchMap, type Observable } from 'rxjs';
+import { AccountType, PartnerStatus, UpdatePolicy } from '@repo/types';
 import { Partner, PartnerDocument } from './partner.schema';
 import { User, UserDocument } from '../auth/user.schema';
 import { Device, DeviceDocument } from '../devices/device.schema';
@@ -17,8 +19,13 @@ import { MESSAGES } from '../../common/messages';
 import { RefreshTokenService } from '../auth/refresh-token.service';
 import { CitiesService } from '../cities/cities.service';
 import { TelemetryService } from '../telemetry/telemetry.service';
+import { DeviceRuntimeConfigService } from '../devices/services/device-runtime-config.service';
 import { maskApiKey } from '../../common/utils/api-key.util';
 import { maskWebhookSecret } from '../../common/utils/webhook-secret.util';
+import {
+  withAdminDeviceDetailPopulates,
+  withAdminDeviceListPopulates,
+} from '../devices/utils/admin-device-list.util';
 
 @Injectable()
 export class PartnersService {
@@ -29,6 +36,7 @@ export class PartnersService {
     private refreshTokenService: RefreshTokenService,
     private citiesService: CitiesService,
     private telemetryService: TelemetryService,
+    private runtimeConfig: DeviceRuntimeConfigService,
   ) {}
 
   /** Partner girişi: company kullanıcı + partner.status===active kontrolü. */
@@ -106,28 +114,83 @@ export class PartnersService {
 
   /** Partnere atanmış cihazlar (read-only liste). */
   async getDevices(partnerId: string) {
-    return this.deviceModel
-      .find({ assignedToPartnerId: new Types.ObjectId(partnerId) })
-      .sort({ createdAt: -1 });
+    return withAdminDeviceListPopulates(
+      this.deviceModel
+        .find({ assignedToPartnerId: new Types.ObjectId(partnerId) })
+        .sort({ createdAt: -1 }),
+    );
   }
 
   /** Cihaz detayı + gerçek telemetri (partner sahipliği doğrulanır, hayvan atamasından bağımsız). */
   async getDeviceDetail(partnerId: string, deviceId: string) {
-    const device = await this.deviceModel.findOne({
-      _id: deviceId,
-      assignedToPartnerId: new Types.ObjectId(partnerId),
-    });
-    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    const device = await this.findPartnerDevice(partnerId, deviceId, true);
 
-    const [latest, history] = await Promise.all([
+    const [latest, history, effective, effectiveOta] = await Promise.all([
       this.telemetryService.getLatestByDevice(device._id),
       this.telemetryService.getHistoryByDevice(device._id),
+      this.runtimeConfig.getEffectiveConfig(device),
+      this.runtimeConfig.getEffectiveOtaPolicy(device),
     ]);
 
     return {
-      device,
+      device: this.toPartnerDeviceView(device, effective, effectiveOta),
       telemetry: latest ? this.toDeviceTelemetry(latest) : null,
       history: history.map((point) => this.toDeviceTelemetryPoint(point)).reverse(),
+    };
+  }
+
+  /** Canlı telemetri SSE — cihaz ingest sonrası anında güncellenir. */
+  streamDeviceTelemetry(partnerId: string, deviceId: string): Observable<MessageEvent> {
+    return from(this.findPartnerDevice(partnerId, deviceId)).pipe(
+      switchMap((device) =>
+        this.telemetryService.streamByDevice(device._id, (doc) =>
+          this.toDeviceTelemetry(doc),
+        ),
+      ),
+    );
+  }
+
+  private async findPartnerDevice(
+    partnerId: string,
+    deviceId: string,
+    populate = false,
+  ) {
+    const query = this.deviceModel.findOne({
+      _id: deviceId,
+      assignedToPartnerId: new Types.ObjectId(partnerId),
+    });
+    const device = await (populate
+      ? withAdminDeviceDetailPopulates(query)
+      : query);
+    if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
+    return device;
+  }
+
+  private toPartnerDeviceView(
+    device: DeviceDocument,
+    effective: Awaited<ReturnType<DeviceRuntimeConfigService['getEffectiveConfig']>>,
+    effectiveOta: Awaited<ReturnType<DeviceRuntimeConfigService['getEffectiveOtaPolicy']>>,
+  ) {
+    const profile =
+      device.configProfileId && typeof device.configProfileId === 'object'
+        ? (device.configProfileId as { profileName?: string })
+        : null;
+
+    return {
+      _id: device._id,
+      deviceCode: device.deviceCode,
+      status: device.status,
+      lastSeenAt: device.lastSeenAt,
+      firmwareVersion: device.currentFirmwareVersion,
+      hardwareType: device.hardwareType,
+      protocol: effective.protocol,
+      targetType: effective.targetType,
+      targetEndpoint: effective.targetEndpoint,
+      intervalSec: effective.intervalSec,
+      updatePolicy: effectiveOta.updatePolicy,
+      updateChannel: effectiveOta.updateChannel,
+      otaEnabled: effectiveOta.updatePolicy === UpdatePolicy.Ota,
+      configProfileName: profile?.profileName ?? null,
     };
   }
 

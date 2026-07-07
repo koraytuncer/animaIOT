@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model, Types } from 'mongoose';
@@ -20,6 +21,7 @@ import { MESSAGES } from '../../../common/messages';
 import { runInTransaction } from '../../../common/database/transaction.helper';
 import { CitiesService } from '../../cities/cities.service';
 import { PartnerCredentialsService } from './partner-credentials.service';
+import { withAdminDeviceListPopulates } from '../../devices/utils/admin-device-list.util';
 
 @Injectable()
 export class AdminPartnersService {
@@ -103,9 +105,9 @@ export class AdminPartnersService {
   async getPartner(id: string) {
     const partner = await this.partnerModel.findById(id);
     if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
-    const devices = await this.deviceModel
-      .find({ assignedToPartnerId: partner._id })
-      .sort({ createdAt: -1 });
+    const devices = await withAdminDeviceListPopulates(
+      this.deviceModel.find({ assignedToPartnerId: partner._id }).sort({ createdAt: -1 }),
+    );
     const locationLabel = await this.citiesService.resolveLocationLabel(
       partner.cityId?.toString(),
       partner.districtId?.toString(),
@@ -211,8 +213,20 @@ export class AdminPartnersService {
   async assignDevices(partnerId: string, dto: AssignDevicesDto) {
     const partner = await this.partnerModel.findById(partnerId);
     if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+
+    const deviceIds = dto.deviceIds.map((id) => new Types.ObjectId(id));
+    const devices = await this.deviceModel.find({ _id: { $in: deviceIds } });
+    if (devices.length !== deviceIds.length) {
+      throw new NotFoundException(MESSAGES.devices.error.notFound);
+    }
+
+    const claimedByFarmer = devices.some((device) => device.farmId);
+    if (claimedByFarmer) {
+      throw new BadRequestException(MESSAGES.devices.error.alreadyClaimed);
+    }
+
     await this.deviceModel.updateMany(
-      { _id: { $in: dto.deviceIds.map((d) => new Types.ObjectId(d)) } },
+      { _id: { $in: deviceIds } },
       {
         $set: { assignedToPartnerId: partner._id },
         $unset: { unassignReason: '', unassignedAt: '' },

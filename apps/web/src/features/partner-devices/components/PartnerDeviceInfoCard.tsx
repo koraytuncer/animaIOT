@@ -73,6 +73,9 @@ export function PartnerDeviceInfoCard({ device }: { device: PartnerDevice }) {
           label={t('devices.updateChannel')}
           value={device.updateChannel?.toUpperCase()}
         />
+        {device.configProfileName ? (
+          <InfoRow label={t('devices.configProfile')} value={device.configProfileName} />
+        ) : null}
         <InfoRow label={t('devices.ota')}>
           <Badge variant={device.otaEnabled ? 'default' : 'secondary'}>
             {device.otaEnabled ? t('devices.otaActive') : t('devices.otaPassive')}

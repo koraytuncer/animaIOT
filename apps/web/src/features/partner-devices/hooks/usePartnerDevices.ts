@@ -16,6 +16,8 @@ export function usePartnerDeviceDetail(id: string | undefined) {
     queryKey: [...PARTNER_DEVICES_KEY, 'detail', id],
     queryFn: () => partnerDevicesService.getDetail(id!),
     enabled: !!id,
-    refetchInterval: 10_000,
+    // Cihaz meta + geçmiş; canlı kartlar SSE ile güncellenir.
+    staleTime: 60_000,
+    refetchInterval: 60_000,
   });
 }

@@ -62,6 +62,7 @@
     "ota": "OTA",
     "otaActive": "Active",
     "otaPassive": "Passive",
+    "configProfile": "Configuration Profile",
     "updatePolicyValues": {
       "disabled": "Disabled",
       "manual": "Manual (USB)",

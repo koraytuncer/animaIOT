@@ -21,6 +21,7 @@ export interface PartnerDevice {
   updatePolicy?: UpdatePolicy;
   updateChannel?: UpdateChannel;
   otaEnabled?: boolean;
+  configProfileName?: string | null;
 }
 
 export interface DeviceTelemetry {

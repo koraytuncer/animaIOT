@@ -10,7 +10,8 @@
     "deviceCode": "HYO-A26-0002",
     "deviceSecret": "ds_0ff5c62e8cebdc3c95fe4f2e341ece22221aead4e512481b",
     "hardwareType": "ESP32",
-    "firmwareVersion": "1.0.0"
+    "firmwareVersion": "1.0.0",
+    "scenario": "low-battery"
   },
   {
     "deviceCode": "HYO-A26-0003",

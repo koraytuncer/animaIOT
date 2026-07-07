@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model, Types } from 'mongoose';
 import { Device, DeviceDocument } from '../device.schema';
@@ -19,6 +19,7 @@ import {
   FirmwareUpdateDto,
   UnassignDeviceDto,
 } from '../dto/admin-device.dto';
+import { withAdminDeviceListPopulates } from '../utils/admin-device-list.util';
 
 @Injectable()
 export class AdminDevicesService {
@@ -32,13 +33,9 @@ export class AdminDevicesService {
   ) {}
 
   async listDevices() {
-    return this.deviceModel
-      .find()
-      .select('-deviceSecret -pairingCode')
-      .sort({ createdAt: -1 })
-      .populate('assignedToPartnerId', 'name')
-      .populate('farmId', 'name')
-      .populate('configProfileId', 'profileName updatePolicy updateChannel');
+    return withAdminDeviceListPopulates(
+      this.deviceModel.find().sort({ createdAt: -1 }),
+    );
   }
 
   async createDevice(dto: AdminCreateDeviceDto) {
@@ -133,8 +130,14 @@ export class AdminDevicesService {
   }
 
   async updateDevice(id: string, dto: AdminUpdateDeviceDto) {
+    const existing = await this.deviceModel.findById(id);
+    if (!existing) throw new NotFoundException(MESSAGES.devices.error.notFound);
+
     const updates = this.normalizeDeviceFields(dto);
     if (dto.assignedToPartnerId) {
+      if (existing.farmId) {
+        throw new BadRequestException(MESSAGES.devices.error.alreadyClaimed);
+      }
       updates.assignedToPartnerId = dto.assignedToPartnerId;
     }
     if (dto.currentFirmwareId) {

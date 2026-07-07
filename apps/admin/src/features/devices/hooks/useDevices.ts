@@ -25,7 +25,8 @@ export function useUnassignedDevices() {
   const query = useDevices();
   return {
     ...query,
-    data: (query.data ?? []).filter((d) => !d.assignedToPartnerId),
+    // Partner envanteri: ne partnere atanmış ne de çiftçi tarafından claim edilmiş olmalı.
+    data: (query.data ?? []).filter((d) => !d.assignedToPartnerId && !d.farmId),
   };
 }
 
@@ -41,7 +42,10 @@ export function useCreateDevice() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: DeviceCreateInput) => devicesService.create(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: DEVICES_KEY });
+      qc.invalidateQueries({ queryKey: FIRMS_KEY });
+    },
   });
 }
 
@@ -49,7 +53,10 @@ export function useBulkCreateDevice() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: DeviceBulkCreateInput) => devicesService.bulkCreate(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: DEVICES_KEY });
+      qc.invalidateQueries({ queryKey: FIRMS_KEY });
+    },
   });
 }
 
@@ -61,6 +68,7 @@ export function useUpdateDevice() {
     onSuccess: (_data, { id }) => {
       qc.invalidateQueries({ queryKey: DEVICES_KEY });
       qc.invalidateQueries({ queryKey: deviceDetailKey(id) });
+      qc.invalidateQueries({ queryKey: FIRMS_KEY });
     },
   });
 }
@@ -105,6 +113,9 @@ export function useBulkUpdateDeviceConfig() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: BulkDeviceConfigInput) => devicesService.bulkUpdateConfig(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: DEVICES_KEY }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: DEVICES_KEY });
+      qc.invalidateQueries({ queryKey: FIRMS_KEY });
+    },
   });
 }

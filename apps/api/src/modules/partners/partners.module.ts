@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import { CitiesModule } from '../cities/cities.module';
 import { TelemetryModule } from '../telemetry/telemetry.module';
+import { DevicesModule } from '../devices/devices.module';
 import { AlarmsModule } from '../alarms/alarms.module';
 import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 import { Partner, PartnerSchema } from './partner.schema';
@@ -26,6 +27,7 @@ import { ApiKeyGuard } from '../../common/guards/api-key.guard';
     AuthModule,
     CitiesModule,
     TelemetryModule,
+    DevicesModule,
     AlarmsModule,
     AuditLogsModule,
     PartnerCredentialsModule,

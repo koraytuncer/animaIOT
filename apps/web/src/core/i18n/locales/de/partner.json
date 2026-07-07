@@ -52,7 +52,8 @@
     "noDevices": "Noch keine zugewiesenen Geräte",
     "detailTitle": "Gerätedetails",
     "back": "Zurück",
-    "openTicket": "Support-Ticket öffnen"
+    "openTicket": "Support-Ticket öffnen",
+    "configProfile": "Konfigurationsprofil"
   },
   "deviceStatus": {
     "online": "Online",

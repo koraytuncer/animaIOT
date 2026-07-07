@@ -1,12 +1,15 @@
 import { PARTNER_ROUTES } from '@/routes/paths';
 import { Button, Card, Skeleton } from '@repo/ui';
 import { ArrowLeft, LifeBuoy, SatelliteDish } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PartnerDeviceInfoCard } from '../components/PartnerDeviceInfoCard';
 import { PartnerTelemetryChart } from '../components/PartnerTelemetryChart';
 import { PartnerTelemetryGrid } from '../components/PartnerTelemetryGrid';
 import { usePartnerDeviceDetail } from '../hooks/usePartnerDevices';
+import { usePartnerTelemetryStream } from '../hooks/usePartnerTelemetryStream';
+import type { DeviceTelemetryPoint } from '../types/partnerDeviceTypes';
 
 function DetailSkeleton() {
   return (
@@ -27,11 +30,42 @@ function DetailSkeleton() {
   );
 }
 
+function toHistoryPoint(
+  telemetry: NonNullable<ReturnType<typeof usePartnerTelemetryStream>['telemetry']>,
+): DeviceTelemetryPoint {
+  return {
+    date: telemetry.updatedAt,
+    bodyTemperature: telemetry.bodyTemperature,
+    heartRate: telemetry.heartRate,
+    bloodOxygen: telemetry.bloodOxygen,
+    activity: telemetry.activity,
+    rumination: telemetry.rumination,
+    batteryLevel: telemetry.batteryLevel,
+    signalStrength: telemetry.signalStrength,
+  };
+}
+
 export function PartnerDeviceDetailContainer() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation('partner');
   const { data, isLoading, isError } = usePartnerDeviceDetail(id);
+  const { telemetry: live } = usePartnerTelemetryStream(id, data?.telemetry ?? null);
+  const [history, setHistory] = useState<DeviceTelemetryPoint[]>([]);
+
+  useEffect(() => {
+    if (data?.history) setHistory(data.history);
+  }, [data?.history]);
+
+  useEffect(() => {
+    if (!live) return;
+    const point = toHistoryPoint(live);
+    setHistory((prev) => {
+      const last = prev[prev.length - 1];
+      if (last?.date === point.date) return prev;
+      return [...prev.slice(-499), point];
+    });
+  }, [live]);
 
   if (isLoading) return <DetailSkeleton />;
   if (isError || !data) {
@@ -42,11 +76,11 @@ export function PartnerDeviceDetailContainer() {
     );
   }
 
-  const { device, telemetry, history } = data;
+  const { device } = data;
+  const displayTelemetry = live ?? data.telemetry;
 
   return (
     <div className="p-6 lg:p-8">
-      {/* Üst bar */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
@@ -66,15 +100,13 @@ export function PartnerDeviceDetailContainer() {
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row">
-        {/* Sol: cihaz bilgileri */}
         <aside className="w-full shrink-0 lg:w-80">
           <PartnerDeviceInfoCard device={device} />
         </aside>
 
-        {/* Sağ: cihaz telemetrisi */}
         <main className="flex min-w-0 flex-1 flex-col gap-6">
-          {telemetry ? (
-            <PartnerTelemetryGrid data={telemetry} />
+          {displayTelemetry ? (
+            <PartnerTelemetryGrid data={displayTelemetry} />
           ) : (
             <Card className="flex flex-col items-center justify-center gap-2 bg-gradient-to-t from-primary/1 to-card py-10 text-center text-sm text-muted-foreground">
               <SatelliteDish className="size-6 text-muted-foreground/50" />

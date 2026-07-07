@@ -62,6 +62,7 @@
     "ota": "OTA",
     "otaActive": "Активно",
     "otaPassive": "Неактивно",
+    "configProfile": "Профиль конфигурации",
     "updatePolicyValues": {
       "disabled": "Отключено",
       "manual": "Вручную (USB)",

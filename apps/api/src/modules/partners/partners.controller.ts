@@ -7,7 +7,10 @@ import {
   Param,
   Request,
   UseGuards,
+  Sse,
+  type MessageEvent,
 } from '@nestjs/common';
+import type { Observable } from 'rxjs';
 import { AccountType } from '@repo/types';
 import { PartnersService } from './partners.service';
 import { PartnerLoginDto, UpdatePartnerSettingsDto } from './partners.dto';
@@ -15,6 +18,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
+import { RawResponse } from '../../common/decorators/raw-response.decorator';
 import { MESSAGES } from '../../common/messages';
 import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
@@ -67,5 +71,16 @@ export class PartnersController {
     @Param('id') id: string,
   ) {
     return this.partnersService.getDeviceDetail(req.user.partnerId!, id);
+  }
+
+  @Sse('devices/:id/telemetry/stream')
+  @UseGuards(JwtAuthGuard)
+  @Roles(AccountType.Company)
+  @RawResponse()
+  streamDeviceTelemetry(
+    @Request() req: AuthenticatedRequest,
+    @Param('id') id: string,
+  ): Observable<MessageEvent> {
+    return this.partnersService.streamDeviceTelemetry(req.user.partnerId!, id);
   }
 }

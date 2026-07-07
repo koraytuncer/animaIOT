@@ -71,7 +71,7 @@ export function AssignDevicesSheet({
         <SheetHeader>
           <SheetTitle>Cihaz Ata</SheetTitle>
           <SheetDescription>
-            Partnerya atanacak cihazları seçin.
+            Partner envanterine atanacak, henüz çiftçiye bağlanmamış cihazları seçin.
           </SheetDescription>
         </SheetHeader>
 

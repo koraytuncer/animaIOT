@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { filter, from, map, merge, type Observable } from 'rxjs';
+import type { MessageEvent } from '@nestjs/common';
 import { Telemetry, TelemetryDocument } from './telemetry.schema';
 import { AssignmentsService } from '../assignments/assignments.service';
 import { RawTelemetryDto } from './dto/raw-telemetry.dto';
@@ -111,5 +113,27 @@ export class TelemetryService {
       .find({ deviceId, timestamp: { $gte: from } })
       .sort({ timestamp: -1 })
       .limit(1000);
+  }
+
+  /** Partner / cihaz detay SSE — hayvan atamasından bağımsız, doğrudan deviceId üzerinden. */
+  streamByDevice(
+    deviceId: Types.ObjectId,
+    mapPayload: (doc: TelemetryDocument) => Record<string, unknown>,
+  ): Observable<MessageEvent> {
+    const deviceKey = deviceId.toString();
+
+    const initial$ = from(
+      this.telemetryModel.findOne({ deviceId }).sort({ timestamp: -1 }).exec(),
+    ).pipe(
+      filter((doc): doc is NonNullable<typeof doc> => doc !== null),
+      map((doc): MessageEvent => ({ data: mapPayload(doc) })),
+    );
+
+    const live$ = this.telemetryEvents.observe().pipe(
+      filter((event) => event.deviceId === deviceKey),
+      map((event): MessageEvent => ({ data: mapPayload(event.doc) })),
+    );
+
+    return merge(initial$, live$);
   }
 }
