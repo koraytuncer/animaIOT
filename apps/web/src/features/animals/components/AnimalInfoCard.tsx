@@ -2,7 +2,8 @@ import { ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@repo/ui';
 import type { Animal } from '../types/animalTypes';
-import { getAnimalTypeLabel, getGenderLabel, getStatusLabel, STATUS_BADGE } from '../utils/labels';
+import { AnimalStatusBadge } from './AnimalStatusBadge';
+import { getAnimalTypeLabel, getGenderLabel } from '../utils/labels';
 
 function InfoRow({
   label,
@@ -18,17 +19,6 @@ function InfoRow({
       <span className="text-sm font-medium text-muted-foreground">{label}</span>
       {children ?? <span className="text-sm font-semibold">{value}</span>}
     </div>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const meta = STATUS_BADGE[status] ?? STATUS_BADGE.sold;
-  return (
-    <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${meta.className}`}
-    >
-      {getStatusLabel(status)}
-    </span>
   );
 }
 
@@ -66,7 +56,7 @@ export function AnimalInfoCard({ animal }: { animal: Animal }) {
           <InfoRow key={row.label} label={row.label} value={row.value} />
         ))}
         <InfoRow label={t('statusLabel')}>
-          <StatusBadge status={animal.status} />
+          <AnimalStatusBadge status={animal.status} />
         </InfoRow>
       </div>
     </Card>

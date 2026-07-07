@@ -1,12 +1,8 @@
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
+import type { ApiResponse } from '@repo/types';
 
-/** Backend tüm yanıtları bu zarfla döner. */
-export interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-}
+export type { ApiResponse };
 
 declare module 'axios' {
   export interface AxiosRequestConfig {

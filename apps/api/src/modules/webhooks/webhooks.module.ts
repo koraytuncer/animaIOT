@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
+import { PartnerCredentialsModule } from '../partners/partner-credentials.module';
 import { Webhook, WebhookSchema } from './schemas/webhook.schema';
 import { WebhookDelivery, WebhookDeliverySchema } from './schemas/webhook-delivery.schema';
 import { WebhooksService } from './services/webhooks.service';
@@ -16,6 +17,7 @@ import { Partner, PartnerSchema } from '../partners/partner.schema';
       { name: Partner.name, schema: PartnerSchema },
     ]),
     AuthModule,
+    PartnerCredentialsModule,
   ],
   controllers: [AdminWebhooksController],
   providers: [WebhooksService, WebhookDispatcherService],

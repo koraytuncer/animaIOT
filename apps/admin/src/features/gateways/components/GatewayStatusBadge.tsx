@@ -1,13 +1,12 @@
-import { Badge } from '@repo/ui';
-import type { GatewayStatus } from '@repo/types';
+import { GatewayStatus, GATEWAY_STATUS_SOFT_BADGE } from '@repo/types';
+import { SoftStatusBadge } from '@repo/ui';
 import { GATEWAY_STATUS_LABEL } from '@/lib/labels';
 
-const VARIANT: Record<GatewayStatus, 'default' | 'secondary' | 'destructive'> = {
-  online: 'default',
-  offline: 'destructive',
-  maintenance: 'secondary',
-};
-
 export function GatewayStatusBadge({ status }: { status: GatewayStatus }) {
-  return <Badge variant={VARIANT[status]}>{GATEWAY_STATUS_LABEL[status]}</Badge>;
+  return (
+    <SoftStatusBadge
+      label={GATEWAY_STATUS_LABEL[status]}
+      style={GATEWAY_STATUS_SOFT_BADGE[status]}
+    />
+  );
 }

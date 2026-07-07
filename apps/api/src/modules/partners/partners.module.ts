@@ -10,6 +10,7 @@ import { User, UserSchema } from '../auth/user.schema';
 import { Device, DeviceSchema } from '../devices/device.schema';
 import { PartnersService } from './partners.service';
 import { AdminPartnersService } from './services/admin-partners.service';
+import { PartnerCredentialsModule } from './partner-credentials.module';
 import { PartnersController } from './partners.controller';
 import { AdminPartnersController } from './controllers/admin-partners.controller';
 import { PartnerIntegrationController } from './controllers/partner-integration.controller';
@@ -27,9 +28,10 @@ import { ApiKeyGuard } from '../../common/guards/api-key.guard';
     TelemetryModule,
     AlarmsModule,
     AuditLogsModule,
+    PartnerCredentialsModule,
   ],
   controllers: [PartnersController, AdminPartnersController, PartnerIntegrationController],
   providers: [PartnersService, AdminPartnersService, ApiKeyGuard],
-  exports: [PartnersService, AdminPartnersService],
+  exports: [PartnersService, AdminPartnersService, PartnerCredentialsModule],
 })
 export class PartnersModule {}

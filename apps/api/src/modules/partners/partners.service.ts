@@ -18,6 +18,7 @@ import { RefreshTokenService } from '../auth/refresh-token.service';
 import { CitiesService } from '../cities/cities.service';
 import { TelemetryService } from '../telemetry/telemetry.service';
 import { maskApiKey } from '../../common/utils/api-key.util';
+import { maskWebhookSecret } from '../../common/utils/webhook-secret.util';
 
 @Injectable()
 export class PartnersService {
@@ -178,7 +179,7 @@ export class PartnersService {
       logoUrl: partner.logoUrl,
       apiKey: maskApiKey(partner.apiKeyHint),
       webhookUrl: partner.webhookUrl,
-      webhookSecret: partner.webhookSecret,
+      webhookSecret: maskWebhookSecret(partner.webhookSecretHint),
       status: partner.status,
     };
   }

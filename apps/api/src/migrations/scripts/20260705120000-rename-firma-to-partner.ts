@@ -17,13 +17,41 @@ import type { Migration } from '../runner';
 export const renameFirmaToPartner: Migration = {
   name: '20260705120000-rename-firma-to-partner',
   async up(db) {
-    // 1. Rename 'firmas' collection to 'partners' if it exists
-    const collections = await db.listCollections({ name: 'firmas' }).toArray();
-    if (collections.length > 0) {
+    const firmasExists = (await db.listCollections({ name: 'firmas' }).toArray()).length > 0;
+    const partnersExists = (await db.listCollections({ name: 'partners' }).toArray()).length > 0;
+
+    if (firmasExists && !partnersExists) {
       await db.collection('firmas').rename('partners');
-      console.log('  → ' + 'firmas koleksiyonu partners olarak yeniden adlandırıldı.');
+      console.log('  → firmas koleksiyonu partners olarak yeniden adlandırıldı.');
+    } else if (firmasExists && partnersExists) {
+      const firmasCount = await db.collection('firmas').countDocuments();
+      if (firmasCount === 0) {
+        await db.collection('firmas').drop();
+        console.log('  → firmas bos koleksiyonu silindi (partners zaten mevcut).');
+      } else {
+        const firmasDocs = await db.collection('firmas').find().toArray();
+        let merged = 0;
+        let skipped = 0;
+        for (const doc of firmasDocs) {
+          const byId = await db.collection('partners').findOne({ _id: doc._id });
+          const byEmail =
+            typeof doc.email === 'string'
+              ? await db.collection('partners').findOne({ email: doc.email })
+              : null;
+          if (byId || byEmail) {
+            skipped++;
+            continue;
+          }
+          await db.collection('partners').insertOne(doc);
+          merged++;
+        }
+        await db.collection('firmas').drop();
+        console.log(
+          `  → firmas partners ile birlestirildi (${merged} kayit, ${skipped} atlandi), firmas silindi.`,
+        );
+      }
     } else {
-      console.log('  → ' + 'firmas koleksiyonu bulunamadı (zaten adlandırılmış veya temiz kurulum).');
+      console.log('  → firmas koleksiyonu yok (zaten adlandırılmış veya temiz kurulum).');
     }
 
     // 2. Rename B2B fields in collections

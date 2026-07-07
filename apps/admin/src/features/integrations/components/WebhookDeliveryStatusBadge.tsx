@@ -1,13 +1,12 @@
-import { Badge } from '@repo/ui';
-import type { WebhookDeliveryStatus } from '@repo/types';
+import { WebhookDeliveryStatus, WEBHOOK_DELIVERY_STATUS_SOFT_BADGE } from '@repo/types';
+import { SoftStatusBadge } from '@repo/ui';
 import { WEBHOOK_DELIVERY_STATUS_LABEL } from '@/lib/labels';
 
-const VARIANT: Record<WebhookDeliveryStatus, 'default' | 'secondary' | 'destructive'> = {
-  success: 'default',
-  failed: 'destructive',
-  pending: 'secondary',
-};
-
 export function WebhookDeliveryStatusBadge({ status }: { status: WebhookDeliveryStatus }) {
-  return <Badge variant={VARIANT[status]}>{WEBHOOK_DELIVERY_STATUS_LABEL[status]}</Badge>;
+  return (
+    <SoftStatusBadge
+      label={WEBHOOK_DELIVERY_STATUS_LABEL[status]}
+      style={WEBHOOK_DELIVERY_STATUS_SOFT_BADGE[status]}
+    />
+  );
 }

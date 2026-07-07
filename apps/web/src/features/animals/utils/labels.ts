@@ -11,10 +11,3 @@ export function getGenderLabel(key: string): string {
 export function getStatusLabel(key: string): string {
   return i18n.t(`animals:status.${key}`, { defaultValue: key });
 }
-
-export const STATUS_BADGE: Record<string, { className: string }> = {
-  active: { className: 'bg-success text-white' },
-  sick: { className: 'bg-destructive text-white' },
-  sold: { className: 'bg-muted text-muted-foreground' },
-  dead: { className: 'bg-muted text-muted-foreground' },
-};

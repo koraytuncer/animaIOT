@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model, Types } from 'mongoose';
-import { randomBytes } from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { AccountType, PartnerStatus } from '@repo/types';
 import { Partner, PartnerDocument } from '../partner.schema';
@@ -19,13 +18,8 @@ import {
 } from '../dto/admin-partners.dto';
 import { MESSAGES } from '../../../common/messages';
 import { runInTransaction } from '../../../common/database/transaction.helper';
-import {
-  generateApiKey,
-  getApiKeyHint,
-  hashApiKey,
-  maskApiKey,
-} from '../../../common/utils/api-key.util';
 import { CitiesService } from '../../cities/cities.service';
+import { PartnerCredentialsService } from './partner-credentials.service';
 
 @Injectable()
 export class AdminPartnersService {
@@ -35,12 +29,9 @@ export class AdminPartnersService {
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     @InjectConnection() private connection: Connection,
     private readonly citiesService: CitiesService,
+    private readonly partnerCredentials: PartnerCredentialsService,
   ) {}
 
-  /**
-   * Admin partner oluşturur: Partner(Active) + bağlı company User aynı transaction'da.
-   * apiKey/webhookSecret sistem üretir, partner giriş yapınca onboarding'i tamamlar.
-   */
   async createPartner(dto: CreatePartnerDto) {
     const email = dto.email.toLowerCase();
     const existingPartner = await this.partnerModel.findOne({ email });
@@ -51,9 +42,7 @@ export class AdminPartnersService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const contactName = `${dto.contactFirstName} ${dto.contactLastName}`.trim();
-
-    const rawApiKey = generateApiKey();
-    const webhookSecret = `whsec_${randomBytes(24).toString('hex')}`;
+    const credentials = this.partnerCredentials.issue();
 
     return runInTransaction(this.connection, async (session) => {
       const [partner] = await this.partnerModel.create(
@@ -63,9 +52,7 @@ export class AdminPartnersService {
             email,
             phone: dto.phone,
             contactName,
-            apiKey: hashApiKey(rawApiKey),
-            apiKeyHint: getApiKeyHint(rawApiKey),
-            webhookSecret,
+            ...credentials.stored,
             status: PartnerStatus.Active,
           },
         ],
@@ -87,7 +74,11 @@ export class AdminPartnersService {
         { session },
       );
 
-      return { ...partner.toObject(), apiKey: rawApiKey, webhookSecret };
+      return {
+        ...partner.toObject(),
+        apiKey: credentials.rawApiKey,
+        webhookSecret: credentials.rawWebhookSecret,
+      };
     });
   }
 
@@ -96,7 +87,8 @@ export class AdminPartnersService {
     return Promise.all(
       partners.map(async (p) => ({
         ...p.toObject(),
-        apiKey: maskApiKey(p.apiKeyHint),
+        apiKey: this.partnerCredentials.maskApiKey(p.apiKeyHint),
+        webhookSecret: this.partnerCredentials.maskWebhookSecret(p.webhookSecretHint),
         locationLabel: await this.citiesService.resolveLocationLabel(
           p.cityId?.toString(),
           p.districtId?.toString(),
@@ -119,7 +111,12 @@ export class AdminPartnersService {
       partner.districtId?.toString(),
     );
     return {
-      partner: { ...partner.toObject(), apiKey: maskApiKey(partner.apiKeyHint), locationLabel },
+      partner: {
+        ...partner.toObject(),
+        apiKey: this.partnerCredentials.maskApiKey(partner.apiKeyHint),
+        webhookSecret: this.partnerCredentials.maskWebhookSecret(partner.webhookSecretHint),
+        locationLabel,
+      },
       devices,
     };
   }
@@ -142,7 +139,6 @@ export class AdminPartnersService {
     return partner;
   }
 
-  /** Partner temel bilgilerini + bağlı company kullanıcıyı aynı transaction'da günceller. */
   async updatePartnerInfo(id: string, dto: UpdatePartnerInfoDto) {
     const partner = await this.partnerModel.findById(id);
     if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
@@ -199,19 +195,20 @@ export class AdminPartnersService {
   }
 
   async regenerateApiKey(id: string) {
-    const rawApiKey = generateApiKey();
-    const webhookSecret = `whsec_${randomBytes(24).toString('hex')}`;
-    const partner = await this.partnerModel.findByIdAndUpdate(
-      id,
-      {
-        apiKey: hashApiKey(rawApiKey),
-        apiKeyHint: getApiKeyHint(rawApiKey),
-        webhookSecret,
-      },
-      { returnDocument: 'after' },
-    );
-    if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
-    return { apiKey: rawApiKey, webhookSecret };
+    const credentials = this.partnerCredentials.issue();
+
+    return runInTransaction(this.connection, async (session) => {
+      const partner = await this.partnerModel.findByIdAndUpdate(
+        id,
+        credentials.stored,
+        { returnDocument: 'after', session },
+      );
+      if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
+      return {
+        apiKey: credentials.rawApiKey,
+        webhookSecret: credentials.rawWebhookSecret,
+      };
+    });
   }
 
   async assignDevices(partnerId: string, dto: AssignDevicesDto) {

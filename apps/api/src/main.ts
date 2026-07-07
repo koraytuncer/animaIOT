@@ -5,6 +5,7 @@ import { I18nService } from 'nestjs-i18n';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { i18nValidationExceptionFactory } from './common/validation/i18n-validation.factory';
 
@@ -20,7 +21,10 @@ async function bootstrap() {
       exceptionFactory: i18nValidationExceptionFactory,
     }),
   );
-  app.useGlobalInterceptors(new TransformInterceptor(app.get(Reflector)));
+  app.useGlobalInterceptors(
+    new RequestLoggingInterceptor(),
+    new TransformInterceptor(app.get(Reflector)),
+  );
   app.useGlobalFilters(new AllExceptionsFilter(app.get(I18nService)));
 
   const configService = app.get(ConfigService);

@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { Webhook, WebhookDocument } from '../schemas/webhook.schema';
 import { WebhookDelivery, WebhookDeliveryDocument } from '../schemas/webhook-delivery.schema';
 import { Partner, PartnerDocument } from '../../partners/partner.schema';
+import { PartnerCredentialsService } from '../../partners/services/partner-credentials.service';
 
 @Injectable()
 export class WebhookDispatcherService {
@@ -15,6 +16,7 @@ export class WebhookDispatcherService {
     @InjectModel(Webhook.name) private readonly webhookModel: Model<WebhookDocument>,
     @InjectModel(WebhookDelivery.name) private readonly webhookDeliveryModel: Model<WebhookDeliveryDocument>,
     @InjectModel(Partner.name) private readonly partnerModel: Model<PartnerDocument>,
+    private readonly partnerCredentials: PartnerCredentialsService,
     private readonly config: ConfigService,
   ) {}
 
@@ -35,7 +37,7 @@ export class WebhookDispatcherService {
     if (partner.webhookUrl) {
       this.dispatch({
         url: partner.webhookUrl,
-        secret: partner.webhookSecret || '',
+        secret: this.partnerCredentials.decryptWebhookSecret(partner.webhookSecret),
         event,
         payload,
         partnerId: partner._id,

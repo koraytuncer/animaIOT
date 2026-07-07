@@ -6,7 +6,7 @@ import { CreateDeviceDto, UpdateDeviceDto } from './dto/devices.dto';
 import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
 import { FarmsService } from '../farms/farms.service';
 import { MESSAGES } from '../../common/messages';
-import { generateDeviceSecret } from './utils/device-secret.util';
+import { issueDeviceSecret } from './utils/device-secret.util';
 import { softDeletePatch } from '../../common/database/soft-delete.plugin';
 
 @Injectable()
@@ -21,15 +21,15 @@ export class DevicesService {
   async findAll(userId: string, farmId?: string) {
     if (farmId) {
       await this.farmsService.findOne(farmId, userId);
-      return this.deviceModel.find({ farmId });
+      return this.deviceModel.find({ farmId }).select('-deviceSecret');
     }
     const farmIds = await this.farmsService.getUserFarmIds(userId);
-    return this.deviceModel.find({ farmId: { $in: farmIds } });
+    return this.deviceModel.find({ farmId: { $in: farmIds } }).select('-deviceSecret');
   }
 
   /** Sahiplik doğrulamalı tekil erişim — diğer modüller de bunu kullanır. */
   async findOne(id: string, userId: string) {
-    const device = await this.deviceModel.findById(id);
+    const device = await this.deviceModel.findById(id).select('-deviceSecret');
     if (!device || !device.farmId) {
       throw new NotFoundException(MESSAGES.devices.error.notFound);
     }
@@ -43,12 +43,14 @@ export class DevicesService {
 
   async create(userId: string, dto: CreateDeviceDto) {
     await this.farmsService.findOne(dto.farmId, userId);
-    return this.deviceModel.create({
+    const { raw, hash } = issueDeviceSecret();
+    const device = await this.deviceModel.create({
       ...dto,
       farmId: dto.farmId,
       status: dto.status ?? DeviceStatus.Offline,
-      deviceSecret: generateDeviceSecret(),
+      deviceSecret: hash,
     });
+    return { ...device.toObject(), deviceSecret: raw };
   }
 
   async update(id: string, userId: string, dto: UpdateDeviceDto) {

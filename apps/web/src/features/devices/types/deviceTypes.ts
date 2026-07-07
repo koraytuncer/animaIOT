@@ -1,4 +1,6 @@
-export type DeviceStatus = 'online' | 'offline' | 'unknown';
+import type { DeviceStatus } from '@repo/types';
+
+export type { DeviceStatus };
 
 export interface Device {
   _id: string;

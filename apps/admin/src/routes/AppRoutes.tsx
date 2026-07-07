@@ -25,12 +25,13 @@ import { SimulatorContainer } from '@/features/simulator/containers/SimulatorCon
 
 import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
 import { GatewayDetailContainer } from '@/features/gateways/containers/GatewayDetailContainer';
+import { ROUTE_TITLES } from '@/lib/adminCopy';
 import { ROUTES } from './paths';
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<AuthLayout title="Yönetici Girişi" />}>
+      <Route element={<AuthLayout title={ROUTE_TITLES.login} />}>
         <Route path={ROUTES.login} element={<LoginContainer />} />
       </Route>
 

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -38,10 +38,14 @@ import { AlarmsModule } from './modules/alarms/alarms.module';
 import { HealthModule } from './modules/health/health.module';
 import { TelemetryEventsModule } from './modules/telemetry/telemetry-events.module';
 import { ensureReplicaSet } from './common/database/ensure-replica-set';
+import { validateEnv } from './config/env.validation';
+import { CryptoModule } from './common/crypto/crypto.module';
+import { RequestContextMiddleware } from './common/context/request-context.middleware';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    CryptoModule,
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     I18nModule.forRoot({
@@ -119,4 +123,8 @@ import { ensureReplicaSet } from './common/database/ensure-replica-set';
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(RequestContextMiddleware).forRoutes('*');
+  }
+}

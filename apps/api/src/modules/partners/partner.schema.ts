@@ -90,6 +90,9 @@ export class Partner {
   @Prop({ required: true })
   webhookSecret: string;
 
+  @Prop()
+  webhookSecretHint?: string;
+
   // --- Durum / onay ---
   @Prop({ type: String, enum: PARTNER_STATUS_VALUES, default: PartnerStatus.Pending })
   status: PartnerStatus;

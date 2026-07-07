@@ -24,6 +24,8 @@ import { alarmRulePartnerScopeIndex } from './scripts/20260704170000-alarm-rule-
 import { collapseForceOtaPolicy } from './scripts/20260704180000-collapse-force-ota-policy';
 import { renameFirmaToPartner } from './scripts/20260705120000-rename-firma-to-partner';
 import { hashPartnerApiKeys } from './scripts/20260707120000-hash-partner-api-keys';
+import { encryptPartnerWebhookSecrets } from './scripts/20260707130000-encrypt-partner-webhook-secrets';
+import { hashDeviceSecrets } from './scripts/20260707140000-hash-device-secrets';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -52,5 +54,7 @@ export const migrations: Migration[] = [
   collapseForceOtaPolicy,
   renameFirmaToPartner,
   hashPartnerApiKeys,
+  encryptPartnerWebhookSecrets,
+  hashDeviceSecrets,
 ];
 

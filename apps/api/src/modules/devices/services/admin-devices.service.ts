@@ -6,7 +6,7 @@ import { Animal, AnimalDocument } from '../../animals/animal.schema';
 import { Assignment, AssignmentDocument } from '../../assignments/assignment.schema';
 import { MESSAGES } from '../../../common/messages';
 import { DeviceConfigService } from './device-config.service';
-import { generateDeviceSecret } from '../utils/device-secret.util';
+import { generateDeviceSecret, hashDeviceSecret, issueDeviceSecret } from '../utils/device-secret.util';
 import { runInTransaction } from '../../../common/database/transaction.helper';
 import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 import {
@@ -33,21 +33,24 @@ export class AdminDevicesService {
   async listDevices() {
     return this.deviceModel
       .find()
+      .select('-deviceSecret')
       .sort({ createdAt: -1 })
       .populate('assignedToPartnerId', 'name')
       .populate('configProfileId', 'profileName updatePolicy updateChannel');
   }
 
   async createDevice(dto: AdminCreateDeviceDto) {
-    return this.deviceModel.create({
+    const { raw, hash } = issueDeviceSecret();
+    const device = await this.deviceModel.create({
       deviceCode: dto.deviceCode,
       hardwareId: dto.hardwareId,
       status: dto.status || 'offline',
       hardwareType: dto.hardwareType,
       assignedToPartnerId: dto.assignedToPartnerId ?? undefined,
       targetEndpoint: dto.targetEndpoint,
-      deviceSecret: generateDeviceSecret(),
+      deviceSecret: hash,
     });
+    return { ...device.toObject(), deviceSecret: raw };
   }
 
   async bulkCreateDevices(dto: AdminBulkCreateDeviceDto) {
@@ -82,7 +85,7 @@ export class AdminDevicesService {
         assignedToPartnerId: assignedToPartnerId ?? undefined,
         hardwareType,
         targetEndpoint,
-        deviceSecret: generateDeviceSecret(),
+        deviceSecret: hashDeviceSecret(generateDeviceSecret()),
       });
     }
 
@@ -92,6 +95,7 @@ export class AdminDevicesService {
   async getDevice(id: string) {
     const device = await this.deviceModel
       .findById(id)
+      .select('-deviceSecret')
       .populate('assignedToPartnerId', 'name email')
       .populate('configProfileId', 'profileName updatePolicy updateChannel');
     if (!device) throw new NotFoundException(MESSAGES.devices.error.notFound);
