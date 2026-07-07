@@ -2,9 +2,11 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  type MessageEvent,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { from, merge, NEVER, filter, map, switchMap, type Observable } from 'rxjs';
 import { Animal, AnimalDocument } from './animal.schema';
 import { AnimalTypesService } from './animal-types.service';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
@@ -13,6 +15,7 @@ import { MESSAGES } from '../../common/messages';
 import { Assignment, AssignmentDocument } from '../assignments/assignment.schema';
 import { Device, DeviceDocument } from '../devices/device.schema';
 import { Telemetry, TelemetryDocument } from '../telemetry/telemetry.schema';
+import { TelemetryEventsService } from '../telemetry/telemetry-events.service';
 import { softDeletePatch } from '../../common/database/soft-delete.plugin';
 
 @Injectable()
@@ -24,6 +27,7 @@ export class AnimalsService {
     @InjectModel(Telemetry.name) private telemetryModel: Model<TelemetryDocument>,
     private animalTypesService: AnimalTypesService,
     private farmsService: FarmsService,
+    private telemetryEvents: TelemetryEventsService,
   ) {}
 
   private async assertTaxonomy(dto: {
@@ -119,6 +123,46 @@ export class AnimalsService {
       bloodOxygen: doc.metrics.bloodOxygenLevel,
       updatedAt: doc.timestamp.toISOString(),
     };
+  }
+
+  /** Hayvanın aktif atama cihazını sahiplik doğrulamasıyla çözer. */
+  private async resolveActiveDevice(id: string, userId: string) {
+    await this.findOne(id, userId); // sahiplik — yetkisizde fırlatır
+    const assignment = await this.findActiveAssignment(id);
+    if (!assignment) return null;
+    return { deviceId: assignment.deviceId, startDate: assignment.startDate };
+  }
+
+  /**
+   * Canlı telemetri SSE akışı: ilk anlık okuma + o cihaza ait yeni okumalar.
+   * Gerçek cihaz verisi (MQTT/HTTP ingest → save → publish) — istemci tarafı simülasyon yok.
+   */
+  streamTelemetry(id: string, userId: string): Observable<MessageEvent> {
+    return from(this.resolveActiveDevice(id, userId)).pipe(
+      switchMap((ctx) => {
+        // Aktif cihaz yoksa bağlantı açık kalır ama veri akmaz (yeniden bağlanma döngüsü olmaz).
+        if (!ctx) return NEVER;
+        const { deviceId, startDate } = ctx;
+        const deviceKey = deviceId.toString();
+
+        const initial$ = from(
+          this.telemetryModel
+            .findOne({ deviceId, timestamp: { $gte: startDate } })
+            .sort({ timestamp: -1 })
+            .exec(),
+        ).pipe(
+          filter((doc): doc is NonNullable<typeof doc> => doc !== null),
+          map((doc): MessageEvent => ({ data: this.toAnimalTelemetry(doc) })),
+        );
+
+        const live$ = this.telemetryEvents.observe().pipe(
+          filter((event) => event.deviceId === deviceKey),
+          map((event): MessageEvent => ({ data: this.toAnimalTelemetry(event.doc) })),
+        );
+
+        return merge(initial$, live$);
+      }),
+    );
   }
 
   /**

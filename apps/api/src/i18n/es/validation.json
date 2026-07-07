@@ -1,1 +1,20 @@
-{}
+{
+  "invalid": "Hay un error en la información que ingresó",
+  "isNotEmpty": "Este campo es obligatorio",
+  "isString": "Este campo debe ser texto",
+  "isIn": "Seleccionó un valor no válido",
+  "isEnum": "Seleccionó un valor no válido",
+  "isEmail": "Ingrese un correo electrónico válido",
+  "isMongoId": "Identificador no válido",
+  "isInt": "Este campo debe ser un número entero",
+  "isNumber": "Este campo debe ser un número",
+  "isArray": "Este campo debe ser una lista",
+  "isBoolean": "Este campo debe ser verdadero/falso",
+  "isUrl": "Ingrese una URL válida",
+  "min": "El valor es inferior al mínimo permitido",
+  "max": "El valor supera el máximo permitido",
+  "minLength": "Este campo es demasiado corto",
+  "maxLength": "Este campo es demasiado largo",
+  "isDateString": "Ingrese una fecha válida",
+  "isIso8601": "Ingrese una fecha válida"
+}

@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': path.resolve(__dirname, './src'),
         '@repo/types': path.resolve(repoRoot, 'packages/types/src/index.ts'),
+        '@repo/http': path.resolve(repoRoot, 'packages/http/src/index.ts'),
       },
     },
     server: {

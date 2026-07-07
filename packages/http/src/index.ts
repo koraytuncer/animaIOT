@@ -1,35 +1,46 @@
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
-import i18n from '@/core/i18n';
-import type { ApiResponse } from '@/core/types/apiTypes';
 
-const MUTATING_METHODS = ['post', 'put', 'delete', 'patch'];
+/** Backend tüm yanıtları bu zarfla döner. */
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
     /** true ise mutasyon başarı toast'ı bastırılır (ör. kendi geçiş ekranı olan akışlar). */
     silentSuccess?: boolean;
+    /** İç kullanım — 401 sonrası tek seferlik retry işareti. */
+    _retry?: boolean;
   }
 }
+
+const MUTATING_METHODS = ['post', 'put', 'delete', 'patch'];
 
 interface TokenPair {
   access_token: string;
   refresh_token: string;
 }
 
-interface CreateHttpClientOptions {
+export interface CreateHttpClientOptions {
   getToken: () => string | null | undefined;
   getRefreshToken: () => string | null | undefined;
   setTokens: (accessToken: string, refreshToken: string) => void;
   clearSession: () => void;
   loginPath: string;
+  /** x-lang header değeri — backend nestjs-i18n buna göre çevirir. */
+  getLang: () => string;
+  /** Mesajsız (ağ/500) hatalarda gösterilecek yedek metin. */
+  getFallbackErrorMessage: () => string;
 }
 
 /**
  * Standart zarfı ({ success, message, data }) açan, merkezî toast bildirimi,
  * 401'de sessiz refresh deneyen ve başarısız olursa oturumu temizleyip
- * login'e yönlendiren ortak axios istemcisi.
- * `http` ve `partnerHttp` bu factory'nin farklı oturum kaynaklarıyla kurulmuş halleridir.
+ * login'e yönlendiren ortak axios istemcisi. Web (bireysel/partner) ve admin
+ * paneli bu factory'nin farklı oturum/dil kaynaklarıyla kurulmuş halleridir.
  */
 export function createHttpClient({
   getToken,
@@ -37,6 +48,8 @@ export function createHttpClient({
   setTokens,
   clearSession,
   loginPath,
+  getLang,
+  getFallbackErrorMessage,
 }: CreateHttpClientOptions) {
   const client = axios.create({
     baseURL: '/api',
@@ -73,7 +86,7 @@ export function createHttpClient({
       config.headers.Authorization = `Bearer ${token}`;
     }
     // Backend (nestjs-i18n) bu header'a göre yanıt mesajlarını çevirir.
-    config.headers['x-lang'] = i18n.resolvedLanguage ?? i18n.language;
+    config.headers['x-lang'] = getLang();
     return config;
   });
 
@@ -118,7 +131,7 @@ export function createHttpClient({
         }
       }
 
-      const message = error.response?.data?.message ?? i18n.t('common:status.unexpectedError');
+      const message = error.response?.data?.message ?? getFallbackErrorMessage();
       toast.error(message);
 
       return Promise.reject(error);

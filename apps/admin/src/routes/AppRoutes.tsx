@@ -23,9 +23,8 @@ import { OtaContainer } from '@/features/ota/containers/OtaContainer';
 import { OtaDetailContainer } from '@/features/ota/containers/OtaDetailContainer';
 import { SimulatorContainer } from '@/features/simulator/containers/SimulatorContainer';
 
-// TODO: Gateway modülü aktif edilecek
-// import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
-// import { GatewayDetailContainer } from '@/features/gateways/containers/GatewayDetailContainer';
+import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
+import { GatewayDetailContainer } from '@/features/gateways/containers/GatewayDetailContainer';
 import { ROUTES } from './paths';
 
 export function AppRoutes() {
@@ -61,10 +60,8 @@ export function AppRoutes() {
         <Route path={ROUTES.otaDetail} element={<OtaDetailContainer />} />
         <Route path={ROUTES.alarmRules} element={<AlarmRulesContainer />} />
         <Route path={ROUTES.simulator} element={<SimulatorContainer />} />
-
-        {/* TODO: Gateway modülü aktif edilecek */}
-        {/* <Route path={ROUTES.gateways} element={<GatewaysContainer />} /> */}
-        {/* <Route path={ROUTES.gatewayDetail} element={<GatewayDetailContainer />} /> */}
+        <Route path={ROUTES.gateways} element={<GatewaysContainer />} />
+        <Route path={ROUTES.gatewayDetail} element={<GatewayDetailContainer />} />
       </Route>
 
       <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

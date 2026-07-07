@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
         // CJS dist yerine kaynak TS — Vite named export'ları doğru çözer.
         '@repo/types': path.resolve(repoRoot, 'packages/types/src/index.ts'),
+        '@repo/http': path.resolve(repoRoot, 'packages/http/src/index.ts'),
       },
     },
     server: {

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/core/api/queryClient';
 import '@/core/i18n';
+import '@/core/theme/useTheme'; // temayı render öncesi uygula (FOUC engelle)
 import './index.css';
 import App from './App.tsx';
 

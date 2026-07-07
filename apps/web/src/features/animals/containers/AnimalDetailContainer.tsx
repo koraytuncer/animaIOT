@@ -3,7 +3,7 @@ import { ArrowLeft, Cpu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Skeleton } from '@repo/ui';
 import { useAnimalDetail } from '../hooks/useAnimals';
-import { useLiveTelemetry } from '../hooks/useLiveTelemetry';
+import { useTelemetryStream } from '../hooks/useTelemetryStream';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';
 import { DeviceCard } from '../components/DeviceCard';
 import { TelemetryGrid } from '../components/TelemetryGrid';
@@ -41,7 +41,7 @@ export function AnimalDetailContainer() {
   const navigate = useNavigate();
   const { t } = useTranslation('animals');
   const { data, isLoading } = useAnimalDetail(id);
-  const live = useLiveTelemetry(data?.telemetry ?? EMPTY_TELEMETRY);
+  const { telemetry: live } = useTelemetryStream(id, data?.telemetry ?? EMPTY_TELEMETRY);
 
   if (isLoading) return <DetailSkeleton />;
   if (!data) return null;

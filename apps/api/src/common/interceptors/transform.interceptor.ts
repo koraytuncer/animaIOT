@@ -8,6 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { I18nContext } from 'nestjs-i18n';
 import { map, Observable } from 'rxjs';
 import { RESPONSE_MESSAGE_KEY } from '../decorators/response-message.decorator';
+import { RAW_RESPONSE_KEY } from '../decorators/raw-response.decorator';
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -30,6 +31,10 @@ export class TransformInterceptor<T> implements NestInterceptor<
     context: ExecutionContext,
     next: CallHandler,
   ): Observable<ApiResponse<T>> {
+    // SSE/stream gibi ham yanıt döndüren route'lar zarfa sarılmaz.
+    const raw = this.reflector.get<boolean>(RAW_RESPONSE_KEY, context.getHandler());
+    if (raw) return next.handle() as Observable<ApiResponse<T>>;
+
     const messageKey =
       this.reflector.get<string>(RESPONSE_MESSAGE_KEY, context.getHandler()) ??
       '';

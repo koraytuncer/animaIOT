@@ -1,1 +1,20 @@
-{}
+{
+  "invalid": "Girdiğiniz bilgilerde bir hata var",
+  "isNotEmpty": "Bu alan zorunludur",
+  "isString": "Bu alan metin olmalıdır",
+  "isIn": "Geçersiz bir değer seçtiniz",
+  "isEnum": "Geçersiz bir değer seçtiniz",
+  "isEmail": "Geçerli bir e-posta adresi girin",
+  "isMongoId": "Geçersiz kimlik",
+  "isInt": "Bu alan tam sayı olmalıdır",
+  "isNumber": "Bu alan sayı olmalıdır",
+  "isArray": "Bu alan bir liste olmalıdır",
+  "isBoolean": "Bu alan doğru/yanlış olmalıdır",
+  "isUrl": "Geçerli bir URL girin",
+  "min": "Değer izin verilen alt sınırdan küçük",
+  "max": "Değer izin verilen üst sınırdan büyük",
+  "minLength": "Bu alan çok kısa",
+  "maxLength": "Bu alan çok uzun",
+  "isDateString": "Geçerli bir tarih girin",
+  "isIso8601": "Geçerli bir tarih girin"
+}

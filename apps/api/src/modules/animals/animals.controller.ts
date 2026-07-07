@@ -8,14 +8,18 @@ import {
   Param,
   Query,
   Request,
+  Sse,
   UseGuards,
+  type MessageEvent,
 } from '@nestjs/common';
+import type { Observable } from 'rxjs';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AnimalsService } from './animals.service';
 import { AnimalTypesService } from './animal-types.service';
 import type { AnimalTaxonomy } from './animal-taxonomy.types';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
+import { RawResponse } from '../../common/decorators/raw-response.decorator';
 import { MESSAGES } from '../../common/messages';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 import type { AuthenticatedRequest } from '../../common/types/auth.types';
@@ -51,6 +55,16 @@ export class AnimalsController {
   @Get(':id/detail')
   getDetail(@Param('id', ParseObjectIdPipe) id: string, @Request() req: AuthenticatedRequest) {
     return this.animalsService.getDetail(id, req.user.userId);
+  }
+
+  /** Canlı telemetri SSE akışı — zarf yok (RawResponse). Web fetch-event-source ile Bearer header gönderir. */
+  @Sse(':id/telemetry/stream')
+  @RawResponse()
+  streamTelemetry(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Request() req: AuthenticatedRequest,
+  ): Observable<MessageEvent> {
+    return this.animalsService.streamTelemetry(id, req.user.userId);
   }
 
   @Get(':id/history')

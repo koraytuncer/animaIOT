@@ -73,5 +73,11 @@
     "minutesAgo": "Hace {{count}} min",
     "hoursAgo": "Hace {{count}} horas",
     "daysAgo": "Hace {{count}} días"
+  },
+  "theme": {
+    "toggle": "Cambiar tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
   }
 }

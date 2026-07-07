@@ -1,1 +1,20 @@
-{}
+{
+  "invalid": "Daxil etdiyiniz məlumatlarda xəta var",
+  "isNotEmpty": "Bu sahə mütləqdir",
+  "isString": "Bu sahə mətn olmalıdır",
+  "isIn": "Yanlış dəyər seçdiniz",
+  "isEnum": "Yanlış dəyər seçdiniz",
+  "isEmail": "Düzgün e-poçt ünvanı daxil edin",
+  "isMongoId": "Yanlış identifikator",
+  "isInt": "Bu sahə tam ədəd olmalıdır",
+  "isNumber": "Bu sahə rəqəm olmalıdır",
+  "isArray": "Bu sahə siyahı olmalıdır",
+  "isBoolean": "Bu sahə doğru/yanlış olmalıdır",
+  "isUrl": "Düzgün URL daxil edin",
+  "min": "Dəyər icazə verilən minimumdan azdır",
+  "max": "Dəyər icazə verilən maksimumdan çoxdur",
+  "minLength": "Bu sahə çox qısadır",
+  "maxLength": "Bu sahə çox uzundur",
+  "isDateString": "Düzgün tarix daxil edin",
+  "isIso8601": "Düzgün tarix daxil edin"
+}

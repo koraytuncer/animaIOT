@@ -1,1 +1,20 @@
-{}
+{
+  "invalid": "Ihre Eingaben enthalten einen Fehler",
+  "isNotEmpty": "Dieses Feld ist erforderlich",
+  "isString": "Dieses Feld muss Text sein",
+  "isIn": "Ungültiger Wert ausgewählt",
+  "isEnum": "Ungültiger Wert ausgewählt",
+  "isEmail": "Geben Sie eine gültige E-Mail-Adresse ein",
+  "isMongoId": "Ungültige Kennung",
+  "isInt": "Dieses Feld muss eine Ganzzahl sein",
+  "isNumber": "Dieses Feld muss eine Zahl sein",
+  "isArray": "Dieses Feld muss eine Liste sein",
+  "isBoolean": "Dieses Feld muss wahr/falsch sein",
+  "isUrl": "Geben Sie eine gültige URL ein",
+  "min": "Wert liegt unter dem erlaubten Minimum",
+  "max": "Wert überschreitet das erlaubte Maximum",
+  "minLength": "Dieses Feld ist zu kurz",
+  "maxLength": "Dieses Feld ist zu lang",
+  "isDateString": "Geben Sie ein gültiges Datum ein",
+  "isIso8601": "Geben Sie ein gültiges Datum ein"
+}

@@ -123,6 +123,7 @@ export const MESSAGES = {
       invalidRefreshToken: 'auth.error.invalidRefreshToken',
       refreshTokenReused: 'auth.error.refreshTokenReused',
       usePartnerLogin: 'auth.error.usePartnerLogin',
+      accountInactive: 'auth.error.accountInactive',
     },
   },
   farms: {

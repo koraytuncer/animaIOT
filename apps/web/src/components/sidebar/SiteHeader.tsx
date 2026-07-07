@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Separator, SidebarTrigger } from '@repo/ui';
 import { ROUTES } from '@/routes/paths';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 // i18n key'leri ile route eşleştirmesi
 const PAGE_TITLE_KEYS: Record<string, string> = {
@@ -30,6 +31,9 @@ export function SiteHeader() {
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
         <h1 className="text-base font-medium">{title}</h1>
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

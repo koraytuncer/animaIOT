@@ -14,6 +14,7 @@ import {
     HardDrive,
     LayoutDashboard,
     LifeBuoy,
+    Router,
     ScrollText,
     Settings,
     ShieldCheck,
@@ -44,6 +45,7 @@ const groups: NavGroup[] = [
     label: 'Operasyon',
     items: [
       { title: 'Cihazlar', url: ROUTES.devices, icon: Cpu },
+      { title: "Gateway'ler", url: ROUTES.gateways, icon: Router },
       { title: 'Partnerler', url: ROUTES.partners, icon: Building2 },
       { title: 'Destek', url: ROUTES.tickets, icon: LifeBuoy },
     ],

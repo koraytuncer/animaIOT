@@ -37,14 +37,13 @@ import type { AnimalHistoryPoint } from '../types/animalDetailTypes';
 type MetricKey = keyof Omit<AnimalHistoryPoint, 'date'>;
 type MetricSelection = MetricKey | 'all';
 
-const GREEN = '#16a34a';
-
+// Renkler index.css'teki design token'larından gelir (hardcoded hex yok).
 const METRIC_COLORS: Record<MetricKey, string> = {
-  animalActivity: GREEN,
-  bodyTemperature: '#ea580c',
-  heartRate: '#dc2626',
-  bloodOxygen: '#2563eb',
-  rumination: '#9333ea',
+  animalActivity: 'var(--chart-activity)',
+  bodyTemperature: 'var(--chart-temperature)',
+  heartRate: 'var(--chart-heart)',
+  bloodOxygen: 'var(--chart-oxygen)',
+  rumination: 'var(--chart-rumination)',
 };
 
 const METRIC_LABEL_KEYS: Record<MetricKey, string> = {

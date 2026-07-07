@@ -81,6 +81,12 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    /* Telemetri metrik serileri — çok serili grafikte ayırt edilebilir kategorik renkler (OKLCH). */
+    --chart-activity: oklch(0.62 0.16 150);
+    --chart-temperature: oklch(0.68 0.17 50);
+    --chart-heart: oklch(0.6 0.22 25);
+    --chart-oxygen: oklch(0.6 0.16 255);
+    --chart-rumination: oklch(0.55 0.2 300);
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -119,6 +125,12 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    /* Telemetri metrik serileri — koyu temada biraz daha açık/canlı. */
+    --chart-activity: oklch(0.72 0.17 150);
+    --chart-temperature: oklch(0.75 0.16 50);
+    --chart-heart: oklch(0.7 0.2 25);
+    --chart-oxygen: oklch(0.7 0.16 255);
+    --chart-rumination: oklch(0.68 0.19 300);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);

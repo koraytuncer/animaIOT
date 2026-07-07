@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
 import {
   I18nModule,
   AcceptLanguageResolver,
@@ -34,11 +35,14 @@ import { SystemSettingsModule } from './modules/system-settings/system-settings.
 import { IotGatewaysModule } from './modules/iot-gateways/iot-gateways.module';
 import { AlarmRulesModule } from './modules/alarm-rules/alarm-rules.module';
 import { AlarmsModule } from './modules/alarms/alarms.module';
+import { HealthModule } from './modules/health/health.module';
+import { TelemetryEventsModule } from './modules/telemetry/telemetry-events.module';
 import { ensureReplicaSet } from './common/database/ensure-replica-set';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     I18nModule.forRoot({
       fallbackLanguage: 'tr',
@@ -85,6 +89,7 @@ import { ensureReplicaSet } from './common/database/ensure-replica-set';
         return { uri };
       },
     }),
+    TelemetryEventsModule,
     AuthModule,
     CitiesModule,
     FarmsModule,
@@ -106,6 +111,7 @@ import { ensureReplicaSet } from './common/database/ensure-replica-set';
     IotGatewaysModule,
     AlarmRulesModule,
     AlarmsModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

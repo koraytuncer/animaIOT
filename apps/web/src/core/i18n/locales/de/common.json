@@ -73,5 +73,11 @@
     "minutesAgo": "Vor {{count}} Min.",
     "hoursAgo": "Vor {{count}} Std.",
     "daysAgo": "Vor {{count}} Tagen"
+  },
+  "theme": {
+    "toggle": "Thema wechseln",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
   }
 }

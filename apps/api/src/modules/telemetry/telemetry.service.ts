@@ -5,6 +5,7 @@ import { Telemetry, TelemetryDocument } from './telemetry.schema';
 import { AssignmentsService } from '../assignments/assignments.service';
 import { RawTelemetryDto } from './dto/raw-telemetry.dto';
 import { AlarmEvaluationService } from '../alarms/services/alarm-evaluation.service';
+import { TelemetryEventsService } from './telemetry-events.service';
 
 export type RawTelemetryPayload = RawTelemetryDto;
 
@@ -15,6 +16,7 @@ export class TelemetryService {
     private telemetryModel: Model<TelemetryDocument>,
     private assignmentsService: AssignmentsService,
     private alarmEvaluationService: AlarmEvaluationService,
+    private telemetryEvents: TelemetryEventsService,
   ) {}
 
   /** MQTT + HTTP ingest ortak giris noktasi — transport'tan bagimsiz kalici kayit. */
@@ -43,6 +45,9 @@ export class TelemetryService {
     this.alarmEvaluationService.evaluate(telemetry).catch((err) => {
       console.error('Alarm evaluation error:', err);
     });
+
+    // Canlı SSE aboneleri için yayınla (cihaza göre filtrelenir).
+    this.telemetryEvents.publish({ deviceId: deviceId.toString(), doc: telemetry });
 
     return telemetry;
   }
