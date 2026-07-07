@@ -1,3 +1,4 @@
+import { COLUMN_LABELS } from '@/lib/adminCopy';
 import type { ColumnDef } from '@tanstack/react-table';
 import { TableRowActions } from '@repo/ui';
 import type { PartnerListItem } from '../types/partnerTypes';
@@ -12,16 +13,16 @@ export function createPartnerColumns({ onDetail, onEdit }: PartnerColumnsDeps): 
   return [
     {
       accessorKey: 'name',
-      header: 'Partner',
+      header: COLUMN_LABELS.partnerName,
       cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
     },
     {
       accessorKey: 'email',
-      header: 'E-posta',
+      header: COLUMN_LABELS.email,
     },
     {
       accessorKey: 'status',
-      header: 'Durum',
+      header: COLUMN_LABELS.status,
       cell: ({ row }) => <PartnerStatusBadge status={row.original.status} />,
     },
     {

@@ -1,3 +1,4 @@
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -49,7 +50,7 @@ export function AccountContainer() {
   return (
     <div className="p-6 lg:p-8">
       <PageHeader
-        title="Hesabım"
+        title={PAGE_HEADERS.account}
         description="Profil bilgilerinizi görüntüleyin ve güncelleyin."
       />
 

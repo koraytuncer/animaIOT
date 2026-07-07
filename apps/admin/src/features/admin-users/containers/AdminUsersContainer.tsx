@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { usePermission } from '@/hooks/usePermission';
 import { useAuthStore } from '@/store/authStore';
@@ -73,7 +74,7 @@ export function AdminUsersContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Ekip & Yetkiler"
+        title={PAGE_HEADERS.adminUsers}
         description="Sistem yoneticilerini ve erisim yetkilerini yonetin."
       />
       {isError ? (

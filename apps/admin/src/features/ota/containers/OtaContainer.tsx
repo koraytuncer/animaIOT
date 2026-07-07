@@ -12,6 +12,7 @@ import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareS
 import type { FirmwareRollout, FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
 import { formatDateTime } from '@/lib/date';
 import { firmwareDetailPath } from '@/routes/paths';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { FirmwareUpdateStatus } from '@repo/types';
 import {
   Badge,
@@ -185,7 +186,7 @@ export function OtaContainer() {
   return (
     <div className="p-4 lg:p-6 space-y-6">
       <PageHeader
-        title="OTA Güncellemeleri"
+        title={PAGE_HEADERS.ota}
         description="Firmware dağıtımlarını yönetin. Yeni bir rollout başlatın veya mevcut dağıtımları takip edin."
       />
 

@@ -8,6 +8,7 @@ import {
 import { createTicketColumns } from '../components/TicketColumns';
 import { useTickets } from '../hooks/useTickets';
 import { ticketDetailPath } from '@/routes/paths';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 
 export function TicketsContainer() {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ export function TicketsContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Destek Talepleri"
+        title={PAGE_HEADERS.tickets}
         description="Partner destek taleplerini görüntüleyin ve yanıtlayın."
       />
 

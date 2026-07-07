@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { createWebhookColumns } from '../components/WebhookColumns';
 import { WebhookFormSheet } from '../components/WebhookFormSheet';
@@ -61,7 +62,7 @@ export function IntegrationsContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Entegrasyonlar"
+        title={PAGE_HEADERS.integrations}
         description="Webhook'ları yönetin ve teslimat loglarını izleyin."
       />
       {isError ? (

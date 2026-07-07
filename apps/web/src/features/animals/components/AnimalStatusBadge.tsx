@@ -1,9 +1,9 @@
-import { Badge } from '@repo/ui';
-import { ANIMAL_STATUS_BADGE_VARIANT, type AnimalStatus } from '@repo/types';
+import { ANIMAL_STATUS_SOFT_BADGE, type AnimalStatus } from '@repo/types';
+import { SoftStatusBadge } from '@repo/ui';
 import { getStatusLabel } from '../utils/labels';
 
 export function AnimalStatusBadge({ status }: { status: AnimalStatus }) {
   return (
-    <Badge variant={ANIMAL_STATUS_BADGE_VARIANT[status]}>{getStatusLabel(status)}</Badge>
+    <SoftStatusBadge label={getStatusLabel(status)} style={ANIMAL_STATUS_SOFT_BADGE[status]} />
   );
 }

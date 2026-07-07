@@ -1,6 +1,5 @@
 import { Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
 import {
   AccountType,
   PartnerStatus,
@@ -18,12 +17,22 @@ import {
   getApiKeyHint,
   hashApiKey,
 } from '../../common/utils/api-key.util';
+import {
+  generateWebhookSecret,
+} from '../../common/utils/webhook-secret.util';
+import { hashDeviceSecret } from '../../common/utils/device-secret.util';
 
 const apiKey = () => {
   const raw = generateApiKey();
   return { hash: hashApiKey(raw), hint: getApiKeyHint(raw) };
 };
-const secret = () => `whsec_${randomBytes(24).toString('hex')}`;
+
+const DEMO_DEVICE_SECRETS: Record<string, string> = {
+  'STM32-SN-1001': 'ds_demo_stm32_sn_1001_secret0001',
+  'STM32-SN-1002': 'ds_demo_stm32_sn_1002_secret0002',
+  'STM32-SN-1003': 'ds_demo_stm32_sn_1003_secret0003',
+  'STM32-SN-1004': 'ds_demo_stm32_sn_1004_secret0004',
+};
 
 /**
  * Partner + admin + cihaz + ticket demo verisi.
@@ -90,7 +99,7 @@ export const seedPartnersAdmin: Migration = {
           city: demoCity?.label ?? 'Konya',
           apiKey: activeKey.hash,
           apiKeyHint: activeKey.hint,
-          webhookSecret: secret(),
+          webhookSecret: generateWebhookSecret(),
           status: PartnerStatus.Active,
           updatedAt: now,
         },
@@ -133,7 +142,7 @@ export const seedPartnersAdmin: Migration = {
           phone: '+905554443322',
           apiKey: pendingKey.hash,
           apiKeyHint: pendingKey.hint,
-          webhookSecret: secret(),
+          webhookSecret: generateWebhookSecret(),
           status: PartnerStatus.Pending,
           country: 'TR',
           updatedAt: now,
@@ -196,6 +205,7 @@ export const seedPartnersAdmin: Migration = {
               d.protocol === DeviceProtocol.Lora
                 ? { gateway: 'GW-01', frequency: 868, spreadingFactor: 7 }
                 : undefined,
+            deviceSecret: hashDeviceSecret(DEMO_DEVICE_SECRETS[d.code]),
             updatedAt: now,
           },
           $setOnInsert: { createdAt: now },

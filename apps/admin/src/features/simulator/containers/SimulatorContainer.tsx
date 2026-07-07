@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Play, Square, Plus, Copy, ServerCrash, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { PageHeader, Button, Badge, ConfirmDialog } from '@repo/ui';
 import { ProvisionDialog } from '../components/ProvisionDialog';
 import { SimDeviceTable } from '../components/SimDeviceTable';
@@ -42,7 +43,7 @@ export function SimulatorContainer() {
     return (
       <div className="p-4 lg:p-6">
         <PageHeader
-          title="Cihaz Simulatoru"
+          title={PAGE_HEADERS.simulator}
           description="Sanal cihazlarla sistemi uctan uca test edin."
         />
         <div className="mt-6 flex flex-col items-center gap-4 rounded-xl border border-dashed p-10 text-center">
@@ -73,7 +74,7 @@ export function SimulatorContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Cihaz Simulatoru"
+        title={PAGE_HEADERS.simulator}
         description="Sanal cihaz uret, filoyu baslat/durdur ve senaryolari canli degistir."
       />
 

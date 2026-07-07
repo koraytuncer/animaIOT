@@ -23,21 +23,59 @@ export interface IssuedPartnerCredentials {
   };
 }
 
+export interface IssuedApiKey {
+  rawApiKey: string;
+  stored: {
+    apiKey: string;
+    apiKeyHint: string;
+  };
+}
+
+export interface IssuedWebhookSecret {
+  raw: string;
+  stored: {
+    secret: string;
+    secretHint: string;
+  };
+}
+
 @Injectable()
 export class PartnerCredentialsService {
   constructor(private readonly crypto: SecretCryptoService) {}
 
   issue(): IssuedPartnerCredentials {
+    const apiKey = this.issueApiKey();
+    const webhook = this.issueWebhookSecret();
+    return {
+      rawApiKey: apiKey.rawApiKey,
+      rawWebhookSecret: webhook.raw,
+      stored: {
+        apiKey: apiKey.stored.apiKey,
+        apiKeyHint: apiKey.stored.apiKeyHint,
+        webhookSecret: webhook.stored.secret,
+        webhookSecretHint: webhook.stored.secretHint,
+      },
+    };
+  }
+
+  issueApiKey(): IssuedApiKey {
     const rawApiKey = generateApiKey();
-    const rawWebhookSecret = generateWebhookSecret();
     return {
       rawApiKey,
-      rawWebhookSecret,
       stored: {
         apiKey: hashApiKey(rawApiKey),
         apiKeyHint: getApiKeyHint(rawApiKey),
-        webhookSecret: this.crypto.encrypt(rawWebhookSecret),
-        webhookSecretHint: getWebhookSecretHint(rawWebhookSecret),
+      },
+    };
+  }
+
+  issueWebhookSecret(): IssuedWebhookSecret {
+    const raw = generateWebhookSecret();
+    return {
+      raw,
+      stored: {
+        secret: this.crypto.encrypt(raw),
+        secretHint: getWebhookSecretHint(raw),
       },
     };
   }

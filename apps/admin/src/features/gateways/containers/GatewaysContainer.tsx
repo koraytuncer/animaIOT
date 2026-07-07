@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { PageHeader, DataTable, ConfirmDialog, Button } from '@repo/ui';
 import { createGatewayColumns } from '../components/GatewayColumns';
 import { GatewayFormSheet } from '../components/GatewayFormSheet';
@@ -68,7 +69,7 @@ export function GatewaysContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Gateway'ler"
+        title={PAGE_HEADERS.gateways}
         description="LoRa gateway ve baz istasyonlarını yönetin."
       />
       {isError ? (

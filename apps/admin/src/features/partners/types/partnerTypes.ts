@@ -57,7 +57,6 @@ export interface PartnerDetail {
 
 export interface ApiKeyResult {
   apiKey: string;
-  webhookSecret: string;
 }
 
 export interface AssignDevicesResult {

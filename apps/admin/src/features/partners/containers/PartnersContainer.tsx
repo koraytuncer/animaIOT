@@ -1,3 +1,4 @@
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { partnerDetailPath } from '@/routes/paths';
 import { Button, DataTable, PageHeader } from '@repo/ui';
 import { Plus } from 'lucide-react';
@@ -45,7 +46,7 @@ export function PartnersContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Partnerler"
+        title={PAGE_HEADERS.partners}
         description="Partner oluşturun, cihaz atayın ve API anahtarlarını yönetin."
       />
       {isError ? (

@@ -1,21 +1,7 @@
 import { ROUTES } from '@/routes/paths';
+import { PAGE_TITLES } from '@/lib/adminCopy';
 import { Separator, SidebarTrigger } from '@repo/ui';
 import { useLocation } from 'react-router-dom';
-
-// Route → başlık eşleştirmesi
-const PAGE_TITLES: Record<string, string> = {
-  [ROUTES.home]: 'Genel Bakış',
-  [ROUTES.partners]: 'Partnerler',
-  [ROUTES.devices]: 'Cihazlar',
-  [ROUTES.tickets]: 'Destek Talepleri',
-  [ROUTES.account]: 'Hesabım',
-  [ROUTES.firmware]: 'OTA & Firmware',
-  [ROUTES.auditLogs]: 'Aktivite Logları',
-  [ROUTES.gateways]: "Gateway'ler",
-  [ROUTES.adminUsers]: 'Ekip & Yetkiler',
-  [ROUTES.integrations]: 'Entegrasyonlar',
-  [ROUTES.settings]: 'Sistem Ayarları',
-};
 
 function resolveTitle(pathname: string): string {
   if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];

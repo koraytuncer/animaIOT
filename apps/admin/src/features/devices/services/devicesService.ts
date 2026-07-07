@@ -9,6 +9,11 @@ import type {
   BulkDeviceConfigInput,
 } from '../schemas/deviceSchema';
 
+export interface BulkCreateDevicesResult {
+  devices: AdminDevice[];
+  issuedSecrets: { deviceCode: string; deviceSecret: string }[];
+}
+
 export const devicesService = {
   getAll: async (signal?: AbortSignal): Promise<AdminDevice[]> => {
     const { data } = await http.get<AdminDevice[]>('/admin/devices', { signal });
@@ -25,8 +30,8 @@ export const devicesService = {
     return data;
   },
 
-  bulkCreate: async (input: DeviceBulkCreateInput): Promise<AdminDevice[]> => {
-    const { data } = await http.post<AdminDevice[]>('/admin/devices/bulk', input);
+  bulkCreate: async (input: DeviceBulkCreateInput): Promise<BulkCreateDevicesResult> => {
+    const { data } = await http.post<BulkCreateDevicesResult>('/admin/devices/bulk', input);
     return data;
   },
 

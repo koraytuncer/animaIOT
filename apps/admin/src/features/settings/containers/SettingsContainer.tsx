@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { PageHeader, Button } from '@repo/ui';
 import { GeneralSettingsForm } from '../components/GeneralSettingsForm';
 import { SmtpSettingsForm } from '../components/SmtpSettingsForm';
@@ -24,7 +25,7 @@ export function SettingsContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Sistem Ayarlari"
+        title={PAGE_HEADERS.settings}
         description="Platform genelinde gecerli olan parametreleri yonetin."
       />
 

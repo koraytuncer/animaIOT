@@ -1,5 +1,6 @@
 import { firmwareDetailPath } from '@/routes/paths';
 import { usePermission } from '@/hooks/usePermission';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { Button, ConfirmDialog, DataTable, PageHeader } from '@repo/ui';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -37,7 +38,7 @@ export function FirmwareContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Firmware"
+        title={PAGE_HEADERS.firmware}
         description="Firmware dosyalarini yukleyin ve surumleri yonetin."
       />
       {isError ? (

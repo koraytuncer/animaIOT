@@ -45,7 +45,7 @@ export function IntegrationDetailContainer() {
         <Card className="gap-0 overflow-hidden p-0">
           <div className="divide-y divide-border/60 px-5 py-1">
             <InfoRow label="URL" value={webhook.url} />
-            <InfoRow label="Secret" value={webhook.secret ? '••••••••' : '—'} />
+            <InfoRow label="Secret" value={webhook.secret || '—'} />
             <InfoRow label="Durum" value={webhook.isActive ? 'Aktif' : 'Pasif'} />
             <InfoRow label="Kapsam" value={webhook.partnerName ?? 'Global'} />
             <InfoRow label="Oluşturulma" value={formatDateTime(webhook.createdAt)} />

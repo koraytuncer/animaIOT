@@ -195,19 +195,16 @@ export class AdminPartnersService {
   }
 
   async regenerateApiKey(id: string) {
-    const credentials = this.partnerCredentials.issue();
+    const apiKey = this.partnerCredentials.issueApiKey();
 
     return runInTransaction(this.connection, async (session) => {
       const partner = await this.partnerModel.findByIdAndUpdate(
         id,
-        credentials.stored,
+        apiKey.stored,
         { returnDocument: 'after', session },
       );
       if (!partner) throw new NotFoundException(MESSAGES.partners.error.notFound);
-      return {
-        apiKey: credentials.rawApiKey,
-        webhookSecret: credentials.rawWebhookSecret,
-      };
+      return { apiKey: apiKey.rawApiKey };
     });
   }
 

@@ -1,4 +1,5 @@
 import { ROUTES } from '@/routes/paths';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { Card, CardContent, CardHeader, CardTitle, PageHeader } from '@repo/ui';
 import { Building2, Cpu, LifeBuoy } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -28,7 +29,7 @@ export function DashboardContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Genel Bakış"
+        title={PAGE_HEADERS.dashboard}
         description="HeyeIO yönetim paneline hoş geldiniz."
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

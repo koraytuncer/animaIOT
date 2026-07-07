@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { TableRowActions, Badge } from '@repo/ui';
 import type { AdminDevice } from '../types/deviceTypes';
 import { DeviceStatusBadge } from './DeviceStatusBadge';
+import { COLUMN_LABELS } from '@/lib/adminCopy';
 import { UPDATE_POLICY_LABEL } from '@/lib/labels';
 import { UpdatePolicy, UpdateChannel } from '@repo/types';
 
@@ -44,12 +45,12 @@ export function createDeviceColumns({
   return [
     {
       accessorKey: 'deviceCode',
-      header: 'Cihaz Kodu',
+      header: COLUMN_LABELS.deviceCode,
       cell: ({ row }) => <span className="font-medium">{row.original.deviceCode}</span>,
     },
     {
       accessorKey: 'status',
-      header: 'Durum',
+      header: COLUMN_LABELS.status,
       cell: ({ row }) => <DeviceStatusBadge status={row.original.status} />,
     },
     {
@@ -110,7 +111,7 @@ export function createDeviceColumns({
       ? [
           {
             id: 'partner',
-            header: 'Partner',
+            header: COLUMN_LABELS.partner,
             cell: ({ row }: { row: { original: AdminDevice } }) => partnerName(row.original),
           } satisfies ColumnDef<AdminDevice>,
         ]

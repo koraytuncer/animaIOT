@@ -5,6 +5,7 @@ import {
   GatewayStatus,
   PartnerStatus,
   TicketStatus,
+  TicketPriority,
   WebhookDeliveryStatus,
 } from './enums';
 
@@ -17,6 +18,34 @@ export const TICKET_STATUS_BADGE_VARIANT: Record<TicketStatus, StatusBadgeVarian
   [TicketStatus.InProgress]: 'default',
   [TicketStatus.Resolved]: 'secondary',
   [TicketStatus.Closed]: 'outline',
+};
+
+export const ANIMAL_STATUS_SOFT_BADGE: Record<AnimalStatus, SoftBadgeStyle> = {
+  [AnimalStatus.Active]: {
+    badge: 'border-success/30 bg-success/10 text-success',
+    dot: 'bg-success',
+  },
+  [AnimalStatus.Sick]: {
+    badge: 'border-destructive/30 bg-destructive/10 text-destructive',
+    dot: 'bg-destructive',
+  },
+  [AnimalStatus.Sold]: {
+    badge: 'border-border bg-muted text-muted-foreground',
+    dot: 'bg-muted-foreground',
+  },
+  [AnimalStatus.Dead]: {
+    badge: 'border-border bg-muted text-muted-foreground',
+    dot: 'bg-muted-foreground',
+  },
+};
+
+export const TICKET_PRIORITY_BADGE_VARIANT: Record<
+  TicketPriority,
+  StatusBadgeVariant
+> = {
+  [TicketPriority.Low]: 'outline',
+  [TicketPriority.Normal]: 'secondary',
+  [TicketPriority.High]: 'destructive',
 };
 
 export const ANIMAL_STATUS_BADGE_VARIANT: Record<

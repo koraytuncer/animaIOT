@@ -56,7 +56,7 @@ export class WebhookDispatcherService {
     for (const webhook of adminWebhooks) {
       this.dispatch({
         url: webhook.url,
-        secret: webhook.secret,
+        secret: this.partnerCredentials.decryptWebhookSecret(webhook.secret),
         event,
         payload,
         webhookId: webhook._id,

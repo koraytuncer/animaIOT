@@ -6,7 +6,7 @@ import { Animal, AnimalDocument } from '../../animals/animal.schema';
 import { Assignment, AssignmentDocument } from '../../assignments/assignment.schema';
 import { MESSAGES } from '../../../common/messages';
 import { DeviceConfigService } from './device-config.service';
-import { generateDeviceSecret, hashDeviceSecret, issueDeviceSecret } from '../utils/device-secret.util';
+import { issueDeviceSecret } from '../utils/device-secret.util';
 import { runInTransaction } from '../../../common/database/transaction.helper';
 import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 import {
@@ -72,12 +72,14 @@ export class AdminDevicesService {
     }
 
     const startIndex = maxNum + 1;
-    const devicesToCreate: any[] = [];
+    const devicesToCreate: Array<Record<string, unknown>> = [];
+    const issuedSecrets: { deviceCode: string; deviceSecret: string }[] = [];
 
     for (let i = 0; i < count; i++) {
       const currentNum = startIndex + i;
       const paddedNum = String(currentNum).padStart(4, '0');
       const deviceCode = `${prefix}-${batchCode}-${paddedNum}`;
+      const { raw, hash } = issueDeviceSecret();
 
       devicesToCreate.push({
         deviceCode,
@@ -85,11 +87,13 @@ export class AdminDevicesService {
         assignedToPartnerId: assignedToPartnerId ?? undefined,
         hardwareType,
         targetEndpoint,
-        deviceSecret: hashDeviceSecret(generateDeviceSecret()),
+        deviceSecret: hash,
       });
+      issuedSecrets.push({ deviceCode, deviceSecret: raw });
     }
 
-    return this.deviceModel.insertMany(devicesToCreate);
+    const devices = await this.deviceModel.insertMany(devicesToCreate);
+    return { devices, issuedSecrets };
   }
 
   async getDevice(id: string) {

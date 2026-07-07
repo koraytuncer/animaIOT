@@ -2,6 +2,7 @@ import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
 } from '@/lib/labels';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { Button, ConfirmDialog, DataTable, PageHeader, TableRowActions } from '@repo/ui';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
@@ -113,7 +114,7 @@ export function ConfigProfilesContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Cihaz Profili"
+        title={PAGE_HEADERS.configProfiles}
         description="Cihazlara atanabilecek ortak konfigürasyon profillerini (şablonlarını) yönetin."
       />
       {isError ? (

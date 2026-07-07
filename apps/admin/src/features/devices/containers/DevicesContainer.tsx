@@ -1,10 +1,12 @@
 import { DeviceConfigDialog } from '@/features/firmware/components/DeviceConfigDialog';
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { Button, ConfirmDialog, DataTable, PageHeader } from '@repo/ui';
 import { Plus, Settings2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { createDeviceColumns } from '../components/DeviceColumns';
 import { DeviceDetailDialog } from '../components/DeviceDetailDialog';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
+import { BulkDeviceSecretsDialog } from '../components/BulkDeviceSecretsDialog';
 
 import {
   useBulkCreateDevice,
@@ -34,6 +36,9 @@ export function DevicesContainer() {
   const [initialSelectedDeviceIds, setInitialSelectedDeviceIds] = useState<string[]>([]);
 
 
+  const [bulkSecrets, setBulkSecrets] = useState<{ deviceCode: string; deviceSecret: string }[]>([]);
+  const [secretsDialogOpen, setSecretsDialogOpen] = useState(false);
+
   const isSaving = createDevice.isPending || bulkCreateDevice.isPending || updateDevice.isPending;
 
   function handleFormOpenChange(open: boolean) {
@@ -46,7 +51,15 @@ export function DevicesContainer() {
   }
 
   function handleBulkCreate(values: DeviceBulkCreateInput) {
-    bulkCreateDevice.mutate(values, { onSuccess: () => handleFormOpenChange(false) });
+    bulkCreateDevice.mutate(values, {
+      onSuccess: (result) => {
+        handleFormOpenChange(false);
+        if (result.issuedSecrets.length > 0) {
+          setBulkSecrets(result.issuedSecrets);
+          setSecretsDialogOpen(true);
+        }
+      },
+    });
   }
 
   function handleUpdate(values: DeviceCreateInput) {
@@ -81,7 +94,7 @@ export function DevicesContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Cihazlar"
+        title={PAGE_HEADERS.devices}
         description="Cihaz kütüğünü yönetin, konfigürasyon ve firmware atayın."
       />
       {isError ? (
@@ -156,6 +169,11 @@ export function DevicesContainer() {
         initialSelectedIds={initialSelectedDeviceIds}
       />
 
+      <BulkDeviceSecretsDialog
+        open={secretsDialogOpen}
+        onOpenChange={setSecretsDialogOpen}
+        secrets={bulkSecrets}
+      />
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => !open && setDeleteId(null)}

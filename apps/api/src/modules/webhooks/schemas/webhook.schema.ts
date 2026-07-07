@@ -18,6 +18,9 @@ export class Webhook {
   @Prop({ required: true })
   secret: string;
 
+  @Prop()
+  secretHint?: string;
+
   @Prop({ type: [String], required: true })
   events: string[];
 

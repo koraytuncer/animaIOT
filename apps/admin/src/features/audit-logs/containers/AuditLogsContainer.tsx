@@ -1,3 +1,4 @@
+import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { PageHeader, DataTable } from '@repo/ui';
 import { createAuditLogColumns } from '../components/AuditLogColumns';
 import { useAuditLogs } from '../hooks/useAuditLogs';
@@ -10,7 +11,7 @@ export function AuditLogsContainer() {
   return (
     <div className="p-4 lg:p-6">
       <PageHeader
-        title="Aktivite Loglari"
+        title={PAGE_HEADERS.auditLogs}
         description="Sistem genelindeki yonetici islemlerini ve degisiklikleri takip edin."
       />
       {isError ? (

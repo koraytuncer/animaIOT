@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@repo/http": "*",
     "@repo/ui": "*",
     "@repo/types": "*",
     "@hookform/resolvers": "^5.4.0",

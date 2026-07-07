@@ -26,6 +26,8 @@ import { renameFirmaToPartner } from './scripts/20260705120000-rename-firma-to-p
 import { hashPartnerApiKeys } from './scripts/20260707120000-hash-partner-api-keys';
 import { encryptPartnerWebhookSecrets } from './scripts/20260707130000-encrypt-partner-webhook-secrets';
 import { hashDeviceSecrets } from './scripts/20260707140000-hash-device-secrets';
+import { encryptAdminWebhookSecrets } from './scripts/20260707150000-encrypt-admin-webhook-secrets';
+import { seedDemoDeviceSecrets } from './scripts/20260707160000-seed-demo-device-secrets';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -56,5 +58,7 @@ export const migrations: Migration[] = [
   hashPartnerApiKeys,
   encryptPartnerWebhookSecrets,
   hashDeviceSecrets,
+  encryptAdminWebhookSecrets,
+  seedDemoDeviceSecrets,
 ];
 

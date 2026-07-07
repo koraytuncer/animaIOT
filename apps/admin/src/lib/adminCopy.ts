@@ -3,9 +3,135 @@
  * Enum etiketleri: @/lib/labels.ts
  */
 
+import { ROUTES } from '@/routes/paths';
+import {
+  Bell,
+  Building2,
+  Cpu,
+  FlaskConical,
+  HardDrive,
+  LayoutDashboard,
+  LifeBuoy,
+  Router,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Sliders,
+  Upload,
+  Webhook,
+  type LucideIcon,
+} from 'lucide-react';
+
 export const ROUTE_TITLES = {
   login: 'Yönetici Girişi',
 } as const;
+
+export const PAGE_TITLES: Record<string, string> = {
+  [ROUTES.home]: 'Genel Bakış',
+  [ROUTES.partners]: 'Partnerler',
+  [ROUTES.devices]: 'Cihazlar',
+  [ROUTES.tickets]: 'Destek Talepleri',
+  [ROUTES.account]: 'Hesabım',
+  [ROUTES.firmware]: 'OTA & Firmware',
+  [ROUTES.auditLogs]: 'Aktivite Logları',
+  [ROUTES.gateways]: "Gateway'ler",
+  [ROUTES.adminUsers]: 'Ekip & Yetkiler',
+  [ROUTES.integrations]: 'Entegrasyonlar',
+  [ROUTES.settings]: 'Sistem Ayarları',
+  [ROUTES.configProfiles]: 'Cihaz Profilleri',
+  [ROUTES.ota]: 'OTA Güncellemeleri',
+  [ROUTES.alarmRules]: 'Alarm Kuralları',
+  [ROUTES.simulator]: 'Cihaz Simülatörü',
+};
+
+export const PAGE_HEADERS = {
+  dashboard: 'Genel Bakış',
+  partners: 'Partnerler',
+  devices: 'Cihazlar',
+  tickets: 'Destek Talepleri',
+  account: 'Hesabım',
+  firmware: 'Firmware',
+  auditLogs: 'Aktivite Logları',
+  gateways: "Gateway'ler",
+  adminUsers: 'Ekip & Yetkiler',
+  integrations: 'Entegrasyonlar',
+  settings: 'Sistem Ayarları',
+  configProfiles: 'Cihaz Profili',
+  ota: 'OTA Güncellemeleri',
+  alarmRules: 'Alarm Kuralları',
+  simulator: 'Cihaz Simülatörü',
+} as const;
+
+export const COLUMN_LABELS = {
+  deviceCode: 'Cihaz Kodu',
+  partner: 'Partner',
+  status: 'Durum',
+  hardwareType: 'Donanım Tipi',
+  updatePolicy: 'Güncelleme Politikası',
+  updateChannel: 'Kanal',
+  lastSeen: 'Son Görülme',
+  partnerName: 'Partner Adı',
+  email: 'E-posta',
+  deviceCount: 'Cihaz Sayısı',
+  contact: 'Yetkili',
+  phone: 'Telefon',
+  subject: 'Konu',
+  priority: 'Öncelik',
+  createdAt: 'Oluşturulma',
+  name: 'Ad',
+  url: 'URL',
+  events: 'Olaylar',
+  active: 'Aktif',
+} as const;
+
+export interface NavItemCopy {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+}
+
+export interface NavGroupCopy {
+  label: string;
+  items: NavItemCopy[];
+}
+
+export const NAV_GROUPS: NavGroupCopy[] = [
+  {
+    label: 'Genel',
+    items: [{ title: 'Genel Bakış', url: ROUTES.home, icon: LayoutDashboard }],
+  },
+  {
+    label: 'Operasyon',
+    items: [
+      { title: 'Cihazlar', url: ROUTES.devices, icon: Cpu },
+      { title: "Gateway'ler", url: ROUTES.gateways, icon: Router },
+      { title: 'Partnerler', url: ROUTES.partners, icon: Building2 },
+      { title: 'Destek', url: ROUTES.tickets, icon: LifeBuoy },
+    ],
+  },
+  {
+    label: 'IoT Kontrol Planı',
+    items: [
+      { title: 'Cihaz Profilleri', url: ROUTES.configProfiles, icon: Sliders },
+      { title: 'Firmware', url: ROUTES.firmware, icon: HardDrive },
+      { title: 'OTA Güncellemeleri', url: ROUTES.ota, icon: Upload },
+      { title: 'Alarm Kuralları', url: ROUTES.alarmRules, icon: Bell },
+    ],
+  },
+  {
+    label: 'Yönetim',
+    items: [
+      { title: 'Ekip & Yetkiler', url: ROUTES.adminUsers, icon: ShieldCheck },
+      { title: 'Sistem Ayarları', url: ROUTES.settings, icon: Settings },
+      { title: 'Entegrasyonlar', url: ROUTES.integrations, icon: Webhook },
+      { title: 'Aktivite Logları', url: ROUTES.auditLogs, icon: ScrollText },
+    ],
+  },
+  {
+    label: 'Geliştirme',
+    items: [{ title: 'Cihaz Simülatörü', url: ROUTES.simulator, icon: FlaskConical }],
+  },
+];
 
 export const ROLLOUT_COPY = {
   dialogTitle: 'Yeni OTA Güncellemesi Başlat',
