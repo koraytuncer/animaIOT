@@ -18,6 +18,8 @@
   "deleteTitle": "Gerät löschen",
   "deleteDescription": "Sind Sie sicher, dass Sie dieses Gerät löschen möchten?",
   "assignTitle": "Gerät einem Tier zuweisen",
+  "unassignTitle": "Zuweisung Entfernen",
+  "unassignDescription": "Möchten Sie die Tierzuweisung dieses Geräts wirklich beenden?",
   "assignAnimal": "Tier",
   "assignAnimalPlaceholder": "Tier auswählen",
   "status": {

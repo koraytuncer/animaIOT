@@ -20,6 +20,7 @@
   "breedSearch": "Cins axtar...",
   "breedEmpty": "Cins tapılmadı",
   "birthDate": "Doğum Tarixi",
+  "birthDatePlaceholder": "İİİİ-AA-GG",
   "statusLabel": "Vəziyyət",
   "statusPlaceholder": "Vəziyyət seçin",
   "uploadImage": "Şəkil Yüklə",
@@ -70,5 +71,7 @@
     "alertTitle": "Xəbərdarlıq",
     "alertInfo": "Xəbərdarlıq məlumatı"
   },
-  "emptyDescription": "Aktiv fermanıza qeydiyyatdan keçmiş heyvanlar burada görünəcək."
+  "emptyDescription": "Aktiv fermanıza qeydiyyatdan keçmiş heyvanlar burada görünəcək.",
+  "noTelemetry": "Hələ telemetriya məlumatı yoxdur",
+  "noHistory": "Bu aralıqda tarixçə məlumatı tapılmadı"
 }

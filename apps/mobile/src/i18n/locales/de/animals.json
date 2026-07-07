@@ -20,6 +20,7 @@
   "breedSearch": "Rasse suchen...",
   "breedEmpty": "Keine Rasse gefunden",
   "birthDate": "Geburtsdatum",
+  "birthDatePlaceholder": "JJJJ-MM-TT",
   "statusLabel": "Status",
   "statusPlaceholder": "Status auswählen",
   "uploadImage": "Bild hochladen",
@@ -70,5 +71,7 @@
     "alertTitle": "Warnung",
     "alertInfo": "Warnungsinformation"
   },
-  "emptyDescription": "Tiere des aktiven Betriebs werden hier angezeigt."
+  "emptyDescription": "Tiere des aktiven Betriebs werden hier angezeigt.",
+  "noTelemetry": "Noch keine Telemetriedaten",
+  "noHistory": "Keine Verlaufsdaten für diesen Zeitraum"
 }
