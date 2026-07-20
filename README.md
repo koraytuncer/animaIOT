@@ -9,10 +9,26 @@ apps/
   api/    → NestJS backend (REST API, MQTT consumer)
   web/    → Bireysel çiftçi + partner kullanıcı arayüzü (Vite + React + shadcn/ui)
   admin/  → Yönetim paneli (cihaz envanteri, OTA, partnerlar, destek)
+  mobile/ → ESKİ mobil uygulama (NativeWind) — yerini ayrı repo aldı, bkz. aşağısı
 packages/
   types/  → Paylaşılan tipler (@repo/types)
   ui/     → Paylaşımlı shadcn bileşenleri (@repo/ui)
 ```
+
+### 📱 Mobil uygulama ayrı repoda
+
+Mobil artık bu monorepo'da geliştirilmiyor: **`animalot-mobile`** (Obytes iskeleti +
+Tamagui v2 + Expo SDK 57). Ayrılma sebepleri:
+
+- Mobil, EAS üzerinden tamamen farklı bir pipeline ile dağıtılıyor.
+- `@repo/types` bağı yalnızca 3 satırdı ve derlenmiş `dist/` çıktısına bağlı olması
+  kırılgandı (kaynakta var olan export'lar dist'te güncellenmeyince API build'i
+  patlamıştı). Yeni repoda bu tipler yerel olarak tutuluyor.
+
+`apps/mobile` **henüz silinmedi** — yeni uygulamanın ekranları hâlâ mock veriyle
+çalışıyor; gerçek API hook'ları (`useAnimals`, `useFarms`, `useDevices`,
+`useDashboardSummary`) ve servis katmanı oradan taşınacak. Taşıma bitince
+`apps/mobile` ve kök `package.json`'daki `mobile` script'i kaldırılacak.
 
 ### Kullanıcı tipleri
 

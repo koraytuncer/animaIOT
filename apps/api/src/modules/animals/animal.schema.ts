@@ -21,7 +21,7 @@ export class Animal {
   @Prop()
   name: string;
 
-  @Prop({ enum: ANIMAL_GENDER_VALUES, required: true })
+  @Prop({ type: String, enum: ANIMAL_GENDER_VALUES, required: true })
   gender: AnimalGender;
 
   @Prop({ required: true })
@@ -33,7 +33,7 @@ export class Animal {
   @Prop({ type: Date })
   birthDate: Date;
 
-  @Prop({ enum: ANIMAL_STATUS_VALUES, default: AnimalStatus.Active })
+  @Prop({ type: String, enum: ANIMAL_STATUS_VALUES, default: AnimalStatus.Active })
   status: AnimalStatus;
 }
 
