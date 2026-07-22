@@ -16,6 +16,13 @@
 - Admin route'lari ilgili domain modulunde `controllers/admin-*.controller.ts`
 - Detay: [apps/api/src/modules/README.md](apps/api/src/modules/README.md)
 
+## Dokumantasyon
+- Kanonik proje dokumantasyonu `docs/` altindadir — insan dokumantasyonu buraya yazilir, `.claude/` altina yazilmaz
+- `docs/architecture.md` — sistemin uctan uca isleyisi; `docs/database-schema.md` — MongoDB semalari
+- `docs/api/<modul>.md` — modul basina endpoint referansi; `docs/panels/*.md` — web/admin/mobile/simulator panelleri
+- **Yeni endpoint/modul/sayfa eklendiginde ilgili docs dosyasi ayni PR icinde guncellenir**
+- `.claude/docs/` yalnizca Claude plan/oturum ciktilaridir — kalici bilgi oraya degil `docs/`a tasinir
+
 ## Tasarim Sistemi
 
 ### Temel Yaklasim
