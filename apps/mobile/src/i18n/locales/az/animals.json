@@ -73,5 +73,6 @@
   },
   "emptyDescription": "Aktiv fermanıza qeydiyyatdan keçmiş heyvanlar burada görünəcək.",
   "noTelemetry": "Hələ telemetriya məlumatı yoxdur",
-  "noHistory": "Bu aralıqda tarixçə məlumatı tapılmadı"
+  "noHistory": "Bu aralıqda tarixçə məlumatı tapılmadı",
+  "basicInfo": "Əsas Məlumatlar"
 }

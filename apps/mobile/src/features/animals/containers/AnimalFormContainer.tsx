@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, DatePicker, FormMessage, Input, Label } from '@/components/ui';
 import { Select } from '@/components/ui/select';
 import { Screen } from '@/components/common/Screen';
@@ -39,6 +40,7 @@ const EMPTY_VALUES: AnimalCreateValues = {
 export function AnimalFormContainer({ animalId }: { animalId?: string }) {
   const { t } = useTranslation('animals');
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const isEdit = Boolean(animalId);
 
   const { data: taxonomy } = useAnimalTaxonomy();
@@ -165,15 +167,20 @@ export function AnimalFormContainer({ animalId }: { animalId?: string }) {
             </View>
           </View>
 
-          <View className="flex-row gap-3 pt-2">
-            <Button variant="outline" className="flex-1" onPress={() => router.back()}>
-              {t('common:actions.cancel')}
-            </Button>
-            <Button onPress={handleSubmit(onSubmit)} loading={isSaving} className="flex-1">
-              {isEdit ? t('common:actions.update') : t('common:actions.save')}
-            </Button>
-          </View>
         </ScrollView>
+
+        {/* Sabit alt aksiyon çubuğu — butonlar içerikle kaymaz, her zaman ekranın altında. */}
+        <View
+          className="flex-row gap-3 border-t border-border bg-background px-4 pt-3"
+          style={{ paddingBottom: insets.bottom + 12 }}
+        >
+          <Button variant="outline" className="flex-1" onPress={() => router.back()}>
+            {t('common:actions.cancel')}
+          </Button>
+          <Button onPress={handleSubmit(onSubmit)} loading={isSaving} className="flex-1">
+            {isEdit ? t('common:actions.update') : t('common:actions.save')}
+          </Button>
+        </View>
       </KeyboardAvoidingView>
     </Screen>
   );

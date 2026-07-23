@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Cpu, Pencil, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, Cpu, ImagePlus, Pencil, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, CardContent, Icon, Skeleton, Text } from '@/components/ui';
-import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
+import { StatusBadge } from '@/components/widgets';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';
 import { DeviceInfoCard } from '../components/DeviceInfoCard';
 import { TelemetryGrid } from '../components/TelemetryGrid';
@@ -22,23 +23,59 @@ const EMPTY_TELEMETRY: AnimalTelemetry = {
   updatedAt: new Date().toISOString(),
 };
 
+const STATUS_TONE = {
+  active: 'success',
+  sick: 'warning',
+  dead: 'destructive',
+  sold: 'muted',
+} as const;
+
+/** Hero üzerine binen yuvarlak aksiyon butonu (geri/düzenle/sil). */
+function FloatingAction({
+  icon,
+  onPress,
+  destructive = false,
+}: {
+  icon: typeof ArrowLeft;
+  onPress: () => void;
+  destructive?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      className="h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 active:opacity-70"
+    >
+      <Icon as={icon} size={18} className={destructive ? 'text-destructive' : 'text-foreground'} />
+    </Pressable>
+  );
+}
+
 function DetailSkeleton() {
   return (
-    <View className="flex-1 bg-background p-4">
-      <Skeleton className="mb-4 h-8 w-40" />
-      <Skeleton className="mb-4 h-64 w-full rounded-lg" />
-      <View className="flex-row flex-wrap gap-3">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 min-w-[46%] flex-1 rounded-lg" />
-        ))}
+    <View className="flex-1 bg-background">
+      <Skeleton className="h-72 w-full rounded-none" />
+      <View className="gap-4 p-4">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-40 w-full rounded-lg" />
+        <View className="flex-row flex-wrap gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 min-w-[46%] flex-1 rounded-lg" />
+          ))}
+        </View>
       </View>
     </View>
   );
 }
 
+/**
+ * Hayvan detayı — referans yerleşim: tam genişlik görsel hero, üzerine binen yuvarlak
+ * aksiyonlar, hero'nun üstüne kıvrılan içerik yüzeyi (üst köşe 20px — AppBottomSheet ile aynı chrome).
+ */
 export function AnimalDetailContainer() {
   const { t } = useTranslation('animals');
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isLoading } = useAnimalDetail(id);
   const { data: taxonomy } = useAnimalTaxonomy();
@@ -67,53 +104,71 @@ export function AnimalDetailContainer() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView
-        contentContainerClassName="gap-4 p-4"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2">
-            <Pressable onPress={() => router.back()} hitSlop={8} className="rounded-full p-1 active:bg-accent">
-              <Icon as={ArrowLeft} size={22} className="text-foreground" />
-            </Pressable>
-            <Text className="text-lg font-bold text-foreground">{t('detailTitle')}</Text>
-          </View>
-          <View className="flex-row gap-1">
-            <Pressable onPress={() => router.push(`/animals/edit/${id}`)} hitSlop={8} className="rounded-full p-2 active:bg-accent">
-              <Icon as={Pencil} size={18} className="text-muted-foreground" />
-            </Pressable>
-            <Pressable onPress={confirmDelete} hitSlop={8} className="rounded-full p-2 active:bg-accent">
-              <Icon as={Trash2} size={18} className="text-destructive" />
-            </Pressable>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
+        {/* Hero — görsel alanı (foto alanı hazır, yükleme özelliği eklenince gerçek görsel gelir) */}
+        <View className="h-72 w-full items-center justify-center bg-muted">
+          <View className="items-center gap-2">
+            <Icon as={ImagePlus} size={36} className="text-muted-foreground" />
+            <Text className="text-sm font-medium text-muted-foreground">{t('uploadImage')}</Text>
           </View>
         </View>
 
-        <AnimalInfoCard animal={animal} taxonomy={taxonomy} />
+        {/* İçerik yüzeyi — hero'nun üstüne kıvrılır */}
+        <View
+          className="-mt-5 gap-4 bg-background px-4 pt-5"
+          style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+        >
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="min-w-0 flex-1">
+              <Text className="text-2xl font-bold text-foreground" numberOfLines={1}>
+                {animal.name || animal.earTag}
+              </Text>
+              <Text className="text-sm text-muted-foreground">{animal.earTag}</Text>
+            </View>
+            <StatusBadge
+              label={t(`status.${animal.status}`)}
+              tone={STATUS_TONE[animal.status as keyof typeof STATUS_TONE] ?? 'muted'}
+            />
+          </View>
 
-        {device ? (
-          <DeviceInfoCard device={device} />
-        ) : (
-          <Card>
-            <CardContent className="items-center gap-2 py-8">
-              <Icon as={Cpu} size={28} className="text-muted-foreground/50" />
-              <Text className="text-sm text-muted-foreground">{t('devices:unassigned')}</Text>
-            </CardContent>
-          </Card>
-        )}
+          <AnimalInfoCard animal={animal} taxonomy={taxonomy} />
 
-        {telemetry ? (
-          <TelemetryGrid data={live} />
-        ) : (
-          <Card>
-            <CardContent className="items-center py-6">
-              <Text className="text-sm text-muted-foreground">{t('noTelemetry')}</Text>
-            </CardContent>
-          </Card>
-        )}
+          {device ? (
+            <DeviceInfoCard device={device} />
+          ) : (
+            <Card>
+              <CardContent className="items-center gap-2 py-8">
+                <Icon as={Cpu} size={28} className="text-muted-foreground/50" />
+                <Text className="text-sm text-muted-foreground">{t('devices:unassigned')}</Text>
+              </CardContent>
+            </Card>
+          )}
 
-        {id ? <TelemetryHistoryChart animalId={id} /> : null}
+          {telemetry ? (
+            <TelemetryGrid data={live} />
+          ) : (
+            <Card>
+              <CardContent className="items-center py-6">
+                <Text className="text-sm text-muted-foreground">{t('noTelemetry')}</Text>
+              </CardContent>
+            </Card>
+          )}
+
+          {id ? <TelemetryHistoryChart animalId={id} /> : null}
+        </View>
       </ScrollView>
+
+      {/* Hero üzerine binen aksiyonlar */}
+      <View
+        className="absolute left-4 right-4 flex-row items-center justify-between"
+        style={{ top: insets.top + 8 }}
+      >
+        <FloatingAction icon={ArrowLeft} onPress={() => router.back()} />
+        <View className="flex-row gap-2">
+          <FloatingAction icon={Pencil} onPress={() => router.push(`/animals/edit/${id}`)} />
+          <FloatingAction icon={Trash2} onPress={confirmDelete} destructive />
+        </View>
+      </View>
     </View>
   );
 }

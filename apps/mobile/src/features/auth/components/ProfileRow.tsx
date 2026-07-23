@@ -11,7 +11,7 @@ interface ProfileRowProps {
 
 export function ProfileRow({ icon, label, value, onPress }: ProfileRowProps) {
   const content = (
-    <View className="flex-row items-center gap-3 py-3">
+    <View className="flex-row items-center gap-3 px-4 py-3">
       <View className="h-9 w-9 items-center justify-center rounded-md bg-secondary">
         <Icon as={icon} size={16} className="text-muted-foreground" />
       </View>

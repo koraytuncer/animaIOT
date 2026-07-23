@@ -29,6 +29,9 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı tasarım dilini ve i18n altya
 - `(app)/_layout.tsx` = **Stack** (auth guard burada). Sekmeler `(app)/(tabs)/` grubunda (Tabs + özel `AppTabBar`).
 - **Detay ve form sayfaları Stack seviyesindedir** (`(app)/animals/[id].tsx`, `animals/new.tsx`, `animals/edit/[id].tsx`) → tab'ların üzerine **kayarak** gelir ve alt bar otomatik gizlenir.
 - **Büyük ekle/düzenle formları tam ekran sayfadır** (bottom sheet değil). Küçük/hızlı seçimler (dil, çiftlik değiştir, cihaz ata) bottom sheet kalır.
+- **Form sayfalarında aksiyon butonları sabit footer'dadır** (`border-t` + safe-area padding) — içerikle kaymaz.
+- **Detay sayfası yerleşimi:** tam genişlik görsel hero + üzerine binen yuvarlak aksiyonlar (geri/düzenle/sil) + hero üstüne kıvrılan içerik yüzeyi (üst köşe 20px — `AppBottomSheet` ile aynı chrome). Örnek: `AnimalDetailContainer`.
+- **Ana sayfa hava kartı** (`WeatherCard`): mock veriyle çalışır, hava API'sı bağlanınca gerçek veriye geçer; kartın başlığı aktif **çiftlik seçicisidir** (`FarmSwitcher variant="inline"`).
 
 ## Dizin yapısı
 

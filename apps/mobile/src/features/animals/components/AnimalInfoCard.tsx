@@ -1,34 +1,31 @@
-import { ImagePlus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Card, CardContent, Icon, Text } from '@/components/ui';
-import { StatusBadge } from '@/components/widgets';
+import { Text } from '@/components/ui';
 import type { Animal } from '../types/animalTypes';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { findLabel, findType } from '../types/animalTaxonomyTypes';
 import { formatDate } from '../utils/format';
-
-const STATUS_TONE = {
-  active: 'success',
-  sick: 'warning',
-  dead: 'destructive',
-  sold: 'muted',
-} as const;
 
 interface AnimalInfoCardProps {
   animal: Animal;
   taxonomy?: AnimalTaxonomy;
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+/** Tek bilgi kutusu — etiket üstte, değer altta (referanstaki "Basic Information" ızgara hücresi). */
+function InfoBox({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-row items-center justify-between gap-4 py-2.5">
-      <Text className="text-sm text-muted-foreground">{label}</Text>
-      <Text className="text-sm font-semibold text-foreground">{value}</Text>
+    <View className="w-[48%] gap-1 rounded-md border border-border bg-card p-3">
+      <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+        {label}
+      </Text>
+      <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
+        {value}
+      </Text>
     </View>
   );
 }
 
+/** Temel bilgiler — her alan kendi kutusunda, 2 kolonlu ızgara (referans yerleşimi). */
 export function AnimalInfoCard({ animal, taxonomy }: AnimalInfoCardProps) {
   const { t } = useTranslation('animals');
 
@@ -40,30 +37,23 @@ export function AnimalInfoCard({ animal, taxonomy }: AnimalInfoCardProps) {
     ? findLabel(taxonomy.genders, animal.gender)
     : t(`genderLabel.${animal.gender}`, animal.gender);
 
-  return (
-    <Card className="overflow-hidden">
-      <View className="items-center border-b border-border/60 p-5">
-        <View className="aspect-square w-full max-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/30">
-          <Icon as={ImagePlus} size={32} className="text-muted-foreground" />
-          <Text className="text-sm font-medium text-muted-foreground">{t('uploadImage')}</Text>
-        </View>
-        <Text className="mt-4 text-xl font-bold text-foreground">{animal.name || animal.earTag}</Text>
-        <Text className="text-sm text-muted-foreground">{animal.earTag}</Text>
-      </View>
+  const fields = [
+    { label: t('earTag'), value: animal.earTag },
+    { label: t('animalType'), value: typeLabel },
+    { label: t('breed'), value: animal.breed },
+    { label: t('gender'), value: genderLabel },
+    { label: t('birthDate'), value: formatDate(animal.birthDate) },
+    { label: t('statusLabel'), value: t(`status.${animal.status}`) },
+  ];
 
-      <CardContent className="gap-0 px-5 pb-5">
-        <InfoRow label={t('animalType')} value={typeLabel} />
-        <InfoRow label={t('breed')} value={animal.breed} />
-        <InfoRow label={t('gender')} value={genderLabel} />
-        <InfoRow label={t('birthDate')} value={formatDate(animal.birthDate)} />
-        <View className="flex-row items-center justify-between gap-4 py-2.5">
-          <Text className="text-sm text-muted-foreground">{t('statusLabel')}</Text>
-          <StatusBadge
-            label={t(`status.${animal.status}`)}
-            tone={STATUS_TONE[animal.status] ?? 'muted'}
-          />
-        </View>
-      </CardContent>
-    </Card>
+  return (
+    <View className="gap-3">
+      <Text className="text-base font-semibold text-foreground">{t('basicInfo')}</Text>
+      <View className="flex-row flex-wrap justify-between gap-y-3">
+        {fields.map((field) => (
+          <InfoBox key={field.label} label={field.label} value={field.value} />
+        ))}
+      </View>
+    </View>
   );
 }

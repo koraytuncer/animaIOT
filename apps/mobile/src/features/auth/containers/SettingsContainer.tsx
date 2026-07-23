@@ -2,13 +2,24 @@ import { Building2, Globe, LogOut, Mail, Phone, User } from 'lucide-react-native
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, View } from 'react-native';
-import { Button, Card, CardContent, Icon, Separator, Text } from '@/components/ui';
+import { Button, Card, Icon, Separator, Text } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { LanguagePickerSheet, ScreenScroll } from '@/components/widgets';
+import { LanguagePickerSheet } from '@/components/widgets';
+import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
 import { useLanguage } from '@/i18n/useLanguage';
 import { ProfileRow } from '../components/ProfileRow';
 import { useAuth } from '../hooks/useAuth';
+
+/** Bölüm başlığı + p-0 kart — satırlar kendi padding'ini taşır, ayraçlar tam genişliktir. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View className="gap-2">
+      <Text className="px-1 text-base font-semibold text-foreground">{title}</Text>
+      <Card className="gap-0 p-0">{children}</Card>
+    </View>
+  );
+}
 
 export function SettingsContainer() {
   const { t } = useTranslation(['auth', 'common']);
@@ -29,67 +40,57 @@ export function SettingsContainer() {
     <Screen>
       <ScreenHeader title={t('auth:settings.title')} subtitle={t('auth:settings.subtitle')} />
 
-      <ScreenScroll>
-        <ScrollView contentContainerClassName="gap-4 px-4" showsVerticalScrollIndicator={false}>
-          <Card className="items-center gap-3 py-6">
-            <View className="h-16 w-16 items-center justify-center rounded-full bg-primary">
-              <Text className="text-xl font-bold text-primary-foreground">{initials || '?'}</Text>
-            </View>
-            <View className="items-center gap-0.5">
-              <Text className="text-lg font-semibold text-foreground">
-                {user?.firstName} {user?.lastName}
-              </Text>
-              <Text className="text-sm text-muted-foreground">{user?.email}</Text>
-            </View>
-          </Card>
+      <ScrollView
+        contentContainerClassName="gap-5 px-4"
+        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Card className="items-center gap-3 py-6">
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-primary">
+            <Text className="text-xl font-bold text-primary-foreground">{initials || '?'}</Text>
+          </View>
+          <View className="items-center gap-0.5">
+            <Text className="text-lg font-semibold text-foreground">
+              {user?.firstName} {user?.lastName}
+            </Text>
+            <Text className="text-sm text-muted-foreground">{user?.email}</Text>
+          </View>
+        </Card>
 
-          <Card>
-            <CardContent className="gap-0">
-              <Text className="mb-1 text-sm font-semibold text-foreground">{t('auth:settings.profileSection')}</Text>
-              <ProfileRow icon={User} label={t('auth:register.firstName')} value={user?.firstName} />
-              <Separator />
-              <ProfileRow icon={User} label={t('auth:register.lastName')} value={user?.lastName} />
-              <Separator />
-              <ProfileRow icon={Mail} label={t('auth:login.email')} value={user?.email} />
-              <Separator />
-              <ProfileRow icon={Phone} label={t('auth:register.phone')} value={user?.phone} />
-            </CardContent>
-          </Card>
+        <Section title={t('auth:settings.profileSection')}>
+          <ProfileRow icon={User} label={t('auth:register.firstName')} value={user?.firstName} />
+          <Separator />
+          <ProfileRow icon={User} label={t('auth:register.lastName')} value={user?.lastName} />
+          <Separator />
+          <ProfileRow icon={Mail} label={t('auth:login.email')} value={user?.email} />
+          <Separator />
+          <ProfileRow icon={Phone} label={t('auth:register.phone')} value={user?.phone} />
+        </Section>
 
-          <Card>
-            <CardContent className="gap-0">
-              <Text className="mb-1 text-sm font-semibold text-foreground">{t('auth:settings.languageSection')}</Text>
-              <ProfileRow
-                icon={Globe}
-                label={t('common:language.label')}
-                value={currentLabel}
-                onPress={() => setLanguageOpen(true)}
-              />
-            </CardContent>
-          </Card>
+        <Section title={t('auth:settings.languageSection')}>
+          <ProfileRow
+            icon={Globe}
+            label={t('common:language.label')}
+            value={currentLabel}
+            onPress={() => setLanguageOpen(true)}
+          />
+        </Section>
 
-          {isCorporate && (
-            <Card>
-              <CardContent className="gap-0">
-                <View className="mb-1 flex-row items-center gap-2">
-                  <Icon as={Building2} size={16} className="text-foreground" />
-                  <Text className="text-sm font-semibold text-foreground">{t('auth:settings.companySection')}</Text>
-                </View>
-                <ProfileRow icon={Building2} label={t('farms:onboarding.companyName')} value={user?.companyName} />
-                <Separator />
-                <ProfileRow icon={Building2} label={t('farms:onboarding.taxNumber')} value={user?.taxNumber} />
-                <Separator />
-                <ProfileRow icon={Building2} label={t('farms:onboarding.taxOffice')} value={user?.taxOffice} />
-              </CardContent>
-            </Card>
-          )}
+        {isCorporate && (
+          <Section title={t('auth:settings.companySection')}>
+            <ProfileRow icon={Building2} label={t('farms:onboarding.companyName')} value={user?.companyName} />
+            <Separator />
+            <ProfileRow icon={Building2} label={t('farms:onboarding.taxNumber')} value={user?.taxNumber} />
+            <Separator />
+            <ProfileRow icon={Building2} label={t('farms:onboarding.taxOffice')} value={user?.taxOffice} />
+          </Section>
+        )}
 
-          <Button variant="destructive" onPress={handleLogout} className="mt-2">
-            <Icon as={LogOut} size={18} className="text-white" />
-            {t('common:actions.logout')}
-          </Button>
-        </ScrollView>
-      </ScreenScroll>
+        <Button variant="destructive" onPress={handleLogout} className="mt-1">
+          <Icon as={LogOut} size={18} className="text-white" />
+          {t('common:actions.logout')}
+        </Button>
+      </ScrollView>
 
       <LanguagePickerSheet open={languageOpen} onOpenChange={setLanguageOpen} />
     </Screen>

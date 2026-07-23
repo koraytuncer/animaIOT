@@ -38,5 +38,13 @@
     "title": "Hayvan Sağlık Durumu",
     "description": "Toplam {{count}} hayvanın durum dağılımı",
     "empty": "Aktif çiftlikte hayvan yok."
+  },
+  "weather": {
+    "humidity": "Nem",
+    "precipitation": "Yağış",
+    "pressure": "Basınç",
+    "wind": "Rüzgar",
+    "sunrise": "Gün doğumu",
+    "sunset": "Gün batımı"
   }
 }

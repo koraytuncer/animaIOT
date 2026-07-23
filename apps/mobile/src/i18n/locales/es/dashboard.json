@@ -38,5 +38,13 @@
     "title": "Estado de Salud Animal",
     "description": "Distribución de estado de {{count}} animales en total",
     "empty": "No hay animales en la granja activa."
+  },
+  "weather": {
+    "humidity": "Humedad",
+    "precipitation": "Precipitación",
+    "pressure": "Presión",
+    "wind": "Viento",
+    "sunrise": "Amanecer",
+    "sunset": "Atardecer"
   }
 }

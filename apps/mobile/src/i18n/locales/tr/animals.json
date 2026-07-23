@@ -73,5 +73,6 @@
   },
   "emptyDescription": "Aktif çiftliğinize kayıtlı hayvanlar burada listelenir.",
   "noTelemetry": "Henüz telemetri verisi yok",
-  "noHistory": "Bu aralıkta geçmiş veri bulunamadı"
+  "noHistory": "Bu aralıkta geçmiş veri bulunamadı",
+  "basicInfo": "Temel Bilgiler"
 }

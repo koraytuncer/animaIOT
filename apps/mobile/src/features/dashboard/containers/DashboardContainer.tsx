@@ -2,16 +2,16 @@ import { Bell, Cpu, Link, PawPrint, Plus, Warehouse } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Card, Icon, Text } from '@/components/ui';
+import { Card, Text } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { LoadingScreen, StatCard } from '@/components/widgets';
 import { useThemeColors, type ThemeColors } from '@/lib/colors';
 import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FarmSwitcher } from '@/features/farms/components/FarmSwitcher';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 import { useFarmStore } from '@/store/farmStore';
 import { DashboardIconButton } from '../components/DashboardIconButton';
+import { WeatherCard } from '../components/WeatherCard';
 import { useDashboardSummary } from '../hooks/useDashboard';
 
 const statusTint: Record<string, keyof Pick<ThemeColors, 'success' | 'warning' | 'destructive' | 'mutedForeground'>> = {
@@ -63,27 +63,7 @@ export function DashboardContainer() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-          <FarmSwitcher />
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.duration(400).delay(120)}>
-          <View className="flex-row items-center gap-4 rounded-lg bg-info/10 p-5">
-            <View className="h-14 w-14 items-center justify-center rounded-md bg-info">
-              <Icon as={PawPrint} size={26} className="text-white" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-medium text-foreground">{t('overview.title')}</Text>
-              <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-                {t('overview.subtitle')}
-              </Text>
-            </View>
-            <View className="flex-row items-baseline gap-1">
-              <Text className="text-4xl font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
-                {summary?.animals.active ?? 0}
-              </Text>
-              <Text className="text-xs font-medium text-muted-foreground">{t('overview.unit')}</Text>
-            </View>
-          </View>
+          <WeatherCard />
         </Animated.View>
 
         <View className="flex-row flex-wrap justify-between gap-y-3">

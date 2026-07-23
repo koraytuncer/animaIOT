@@ -73,5 +73,6 @@
   },
   "emptyDescription": "Los animales de tu granja activa aparecerán aquí.",
   "noTelemetry": "Aún no hay datos de telemetría",
-  "noHistory": "No hay datos históricos para este rango"
+  "noHistory": "No hay datos históricos para este rango",
+  "basicInfo": "Información Básica"
 }
