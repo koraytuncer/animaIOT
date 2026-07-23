@@ -13,7 +13,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui';
 import { useThemeColors } from '@/lib/colors';
-import { elevatedShadow } from '@/lib/styles';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -118,8 +117,9 @@ export function AppBottomSheet({
               backgroundColor: colors.card,
               borderTopLeftRadius: 20,
               borderTopRightRadius: 20,
+              // Sheet arka plandan ayrışsın diye yukarı yönlü hafif gölge (kart gölgesiyle aynı dil).
+              boxShadow: '0 -4px 24px rgba(0, 0, 0, 0.12)',
             },
-            elevatedShadow,
           ]}
         >
           {/* Sürükleme göstergesi */}

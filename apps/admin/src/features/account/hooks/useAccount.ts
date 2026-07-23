@@ -17,8 +17,10 @@ export function useUpdateAccount() {
   return useMutation({
     mutationFn: (input: AccountInput) => accountService.updateProfile(input),
     onSuccess: (user) => {
-      const token = useAuthStore.getState().token;
-      if (token) useAuthStore.getState().setSession({ access_token: token, user });
+      const { token, refreshToken } = useAuthStore.getState();
+      if (token && refreshToken) {
+        useAuthStore.getState().setSession({ access_token: token, refresh_token: refreshToken, user });
+      }
       qc.invalidateQueries({ queryKey: ACCOUNT_KEY });
     },
   });

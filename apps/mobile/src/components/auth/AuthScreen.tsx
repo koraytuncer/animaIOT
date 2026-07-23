@@ -1,8 +1,7 @@
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Sprout } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Icon, Text } from '@/components/ui';
-import { elevatedShadow } from '@/lib/styles';
+import { Card, Icon, Text } from '@/components/ui';
 
 interface AuthScreenProps {
   title: string;
@@ -28,10 +27,7 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
         showsVerticalScrollIndicator={false}
       >
         <View className="mb-10 items-center gap-4">
-          <View
-            style={elevatedShadow}
-            className="h-20 w-20 items-center justify-center rounded-lg bg-primary"
-          >
+          <View className="h-20 w-20 items-center justify-center rounded-lg bg-primary">
             <Icon as={Sprout} size={36} className="text-primary-foreground" />
           </View>
           <View className="items-center gap-1">
@@ -40,13 +36,13 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
           </View>
         </View>
 
-        <View style={elevatedShadow} className="rounded-lg border border-border bg-card p-6">
+        <Card className="p-6">
           <View className="mb-6 gap-1">
             <Text className="text-2xl font-bold text-card-foreground">{title}</Text>
             {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}
           </View>
           {children}
-        </View>
+        </Card>
 
         {footer ? <View className="mt-8">{footer}</View> : null}
       </ScrollView>

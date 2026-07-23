@@ -3,7 +3,6 @@ import { Info } from 'lucide-react-native';
 import { Alert, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, Icon, Text } from '@/components/ui';
-import { softShadow } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import type { TelemetryAlert } from '../utils/telemetryThresholds';
 
@@ -24,7 +23,6 @@ export function TelemetryMetricCard({ label, value, icon, alert }: TelemetryMetr
 
   return (
     <Card
-      style={softShadow}
       className={cn(
         'relative flex-1 min-w-[46%]',
         alert ? 'border-destructive/50 bg-destructive/5' : 'bg-card',

@@ -1,8 +1,7 @@
 import { View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Icon, Text } from '@/components/ui';
-import { softShadow } from '@/lib/styles';
+import { Card, Icon, Text } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
 type StatTint = 'primary' | 'success' | 'warning' | 'info';
@@ -35,7 +34,7 @@ interface StatCardProps {
 export function StatCard({ icon, tint, label, value, footer, delay = 0, className }: StatCardProps) {
   return (
     <Animated.View entering={FadeInDown.duration(400).delay(delay)} className={cn('w-[48%]', className)}>
-      <View style={softShadow} className="gap-3 rounded-lg border border-border bg-card p-4">
+      <Card className="gap-3">
         <View className={cn('h-11 w-11 items-center justify-center rounded-md', tintBadge[tint])}>
           <Icon as={icon} size={22} className={tintIcon[tint]} />
         </View>
@@ -46,7 +45,7 @@ export function StatCard({ icon, tint, label, value, footer, delay = 0, classNam
           <Text className="text-sm font-medium text-foreground">{label}</Text>
           {footer ? <Text className="text-xs text-muted-foreground">{footer}</Text> : null}
         </View>
-      </View>
+      </Card>
     </Animated.View>
   );
 }

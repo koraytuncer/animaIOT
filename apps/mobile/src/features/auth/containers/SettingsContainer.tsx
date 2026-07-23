@@ -6,7 +6,6 @@ import { Button, Card, CardContent, Icon, Separator, Text } from '@/components/u
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { LanguagePickerSheet, ScreenScroll } from '@/components/widgets';
-import { softShadow } from '@/lib/styles';
 import { useLanguage } from '@/i18n/useLanguage';
 import { ProfileRow } from '../components/ProfileRow';
 import { useAuth } from '../hooks/useAuth';
@@ -32,7 +31,7 @@ export function SettingsContainer() {
 
       <ScreenScroll>
         <ScrollView contentContainerClassName="gap-4 px-4" showsVerticalScrollIndicator={false}>
-          <Card style={softShadow} className="items-center gap-3 py-6">
+          <Card className="items-center gap-3 py-6">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-primary">
               <Text className="text-xl font-bold text-primary-foreground">{initials || '?'}</Text>
             </View>
@@ -44,7 +43,7 @@ export function SettingsContainer() {
             </View>
           </Card>
 
-          <Card style={softShadow}>
+          <Card>
             <CardContent className="gap-0">
               <Text className="mb-1 text-sm font-semibold text-foreground">{t('auth:settings.profileSection')}</Text>
               <ProfileRow icon={User} label={t('auth:register.firstName')} value={user?.firstName} />
@@ -57,7 +56,7 @@ export function SettingsContainer() {
             </CardContent>
           </Card>
 
-          <Card style={softShadow}>
+          <Card>
             <CardContent className="gap-0">
               <Text className="mb-1 text-sm font-semibold text-foreground">{t('auth:settings.languageSection')}</Text>
               <ProfileRow
@@ -70,7 +69,7 @@ export function SettingsContainer() {
           </Card>
 
           {isCorporate && (
-            <Card style={softShadow}>
+            <Card>
               <CardContent className="gap-0">
                 <View className="mb-1 flex-row items-center gap-2">
                   <Icon as={Building2} size={16} className="text-foreground" />

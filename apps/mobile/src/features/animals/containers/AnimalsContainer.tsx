@@ -1,17 +1,14 @@
 import { useRouter } from 'expo-router';
-import { Pencil, PawPrint, Plus, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { PawPrint, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, View } from 'react-native';
+import { FlatList } from 'react-native';
 import { Button, Icon } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { EmptyState, ListRowCard, ListSkeleton, StatusBadge } from '@/components/widgets';
+import { EmptyState, ListRow, ListRowSeparator, ListSkeleton, StatusBadge } from '@/components/widgets';
 import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
-import { AnimalFormSheet } from '../components/AnimalFormSheet';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
-import { useAnimals, useDeleteAnimal } from '../hooks/useAnimals';
-import type { Animal } from '../types/animalTypes';
+import { useAnimals } from '../hooks/useAnimals';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 import { useFarmStore } from '@/store/farmStore';
 
@@ -30,25 +27,6 @@ export function AnimalsContainer() {
   const farmId = activeFarmId ?? farms?.[0]?._id;
   const { data: taxonomy } = useAnimalTaxonomy();
   const { data: animals = [], isLoading } = useAnimals(farmId, { enabled: !!farmId });
-  const deleteAnimal = useDeleteAnimal();
-  const [formOpen, setFormOpen] = useState(false);
-  const [editAnimal, setEditAnimal] = useState<Animal | null>(null);
-
-  function confirmDelete(animal: Animal) {
-    Alert.alert(t('deleteTitle'), t('deleteDescription'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      {
-        text: t('common:actions.delete'),
-        style: 'destructive',
-        onPress: () => deleteAnimal.mutate(animal._id),
-      },
-    ]);
-  }
-
-  function openCreate() {
-    setEditAnimal(null);
-    setFormOpen(true);
-  }
 
   if (isLoading || !taxonomy) return <ListSkeleton />;
 
@@ -59,7 +37,7 @@ export function AnimalsContainer() {
         subtitle={t('description')}
         right={
           farmId ? (
-            <Button size="sm" onPress={openCreate}>
+            <Button size="sm" onPress={() => router.push('/animals/new')}>
               <Icon as={Plus} size={16} className="text-primary-foreground" />
               {t('new')}
             </Button>
@@ -70,69 +48,36 @@ export function AnimalsContainer() {
       <FlatList
         data={animals}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="gap-3 px-4"
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={ListRowSeparator}
         ListEmptyComponent={
           <EmptyState
             icon={PawPrint}
             title={t('empty')}
             description={t('emptyDescription')}
             actionLabel={farmId ? t('new') : undefined}
-            onAction={farmId ? openCreate : undefined}
+            onAction={farmId ? () => router.push('/animals/new') : undefined}
           />
         }
         renderItem={({ item }) => (
-          <View>
-            <ListRowCard
-              title={item.name || item.earTag}
-              subtitle={`${item.earTag} · ${item.breed}`}
-              icon={PawPrint}
-              iconTintClassName="bg-success/10"
-              showChevron
-              onPress={() => router.push(`/animals/${item._id}`)}
-              trailing={
-                <StatusBadge
-                  label={t(`status.${item.status}`)}
-                  tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
-                />
-              }
-            />
-            <View className="-mt-2 flex-row justify-end gap-1 px-2 pb-1">
-              <Pressable
-                onPress={() => {
-                  setEditAnimal(item);
-                  setFormOpen(true);
-                }}
-                hitSlop={8}
-                className="rounded-full p-2 active:bg-accent"
-              >
-                <Icon as={Pencil} size={16} className="text-muted-foreground" />
-              </Pressable>
-              <Pressable
-                onPress={() => confirmDelete(item)}
-                hitSlop={8}
-                className="rounded-full p-2 active:bg-accent"
-              >
-                <Icon as={Trash2} size={16} className="text-destructive" />
-              </Pressable>
-            </View>
-          </View>
+          <ListRow
+            title={item.name || item.earTag}
+            subtitle={`${item.earTag} · ${item.breed}`}
+            icon={PawPrint}
+            iconTintClassName="bg-success/10"
+            iconColorClassName="text-success"
+            showChevron
+            onPress={() => router.push(`/animals/${item._id}`)}
+            trailing={
+              <StatusBadge
+                label={t(`status.${item.status}`)}
+                tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
+              />
+            }
+          />
         )}
       />
-
-      {farmId && taxonomy ? (
-        <AnimalFormSheet
-          open={formOpen}
-          onOpenChange={(open) => {
-            setFormOpen(open);
-            if (!open) setEditAnimal(null);
-          }}
-          taxonomy={taxonomy}
-          farmId={farmId}
-          animal={editAnimal}
-        />
-      ) : null}
     </Screen>
   );
 }

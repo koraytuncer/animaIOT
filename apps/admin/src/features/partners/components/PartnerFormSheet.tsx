@@ -8,7 +8,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
   Input,
   Sheet,
@@ -74,6 +73,14 @@ export function PartnerFormSheet({
 }: PartnerFormSheetProps) {
   const isEdit = !!partner;
   const [showPassword, setShowPassword] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setShowPassword(false);
+    }
+  }
 
   const form = useForm<PartnerCreateInput | PartnerEditInput>({
     resolver: zodResolver(isEdit ? partnerEditSchema : partnerCreateSchema),
@@ -83,7 +90,6 @@ export function PartnerFormSheet({
   // Form'u dialog açılırken sıfırla (kapanışta değil)
   useEffect(() => {
     if (!open) return;
-    setShowPassword(false);
     if (partner) {
       const { contactFirstName, contactLastName } = splitContactName(partner.contactName);
       form.reset({

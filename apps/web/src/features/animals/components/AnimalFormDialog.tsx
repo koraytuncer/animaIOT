@@ -32,7 +32,7 @@ import {
   type AnimalCreateValues,
   type AnimalUpdateValues,
 } from '../schemas/animalSchema';
-import { ANIMAL_STATUS_VALUES, type AnimalStatus } from '@repo/types';
+import { ANIMAL_STATUS_VALUES } from '@repo/types';
 import type { Animal } from '../types/animalTypes';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { AnimalTaxonomyFields } from './AnimalTaxonomyFields';

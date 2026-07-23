@@ -1,8 +1,7 @@
 import { Pressable, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text } from '@/components/ui';
 import { useThemeColors } from '@/lib/colors';
+import { cn } from '@/lib/utils';
 
 type TabBarIcon = (props: { focused: boolean; color: string; size: number }) => React.ReactNode;
 
@@ -17,18 +16,18 @@ interface AppTabBarProps {
 }
 
 /**
- * Yüzen alt sekme çubuğu — kartlarla aynı rounded-lg köşe. Aktif sekme koyu etiketli
- * (ikon + başlık), pasif sekmeler sade ikon.
+ * Yüzen alt sekme çubuğu — açık gri kapsül içinde her sekme kendi yuvarlak kutusunda.
+ * Aktif sekme beyaz (bg-background) kutuyla vurgulanır (segmented control tarzı), etiketsiz.
  */
 export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={{ paddingBottom: insets.bottom || 12 }} className="bg-transparent">
+    <View style={{ paddingBottom: insets.bottom || 12 }} className="items-center bg-transparent">
       <View
-        style={{ boxShadow: '0 10px 30px rgba(0, 0, 0, 0.12)' }}
-        className="mx-4 flex-row items-center justify-between rounded-lg border border-border bg-card p-1.5"
+        style={{ boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)' }}
+        className="flex-row items-center gap-1 rounded-2xl border border-border bg-secondary p-1.5"
       >
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
@@ -36,7 +35,7 @@ export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
           if (!options.tabBarIcon) return null;
 
           const focused = state.index === index;
-          const iconColor = focused ? colors.primaryForeground : colors.mutedForeground;
+          const iconColor = focused ? colors.foreground : colors.mutedForeground;
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -50,24 +49,13 @@ export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
               accessibilityRole="button"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options.title}
-              className={
-                focused
-                  ? 'flex-row items-center gap-2 rounded-md bg-primary px-4 py-2.5 active:opacity-90'
-                  : 'items-center justify-center rounded-md px-3.5 py-2.5 active:opacity-60'
-              }
-            >
-              {options.tabBarIcon({ focused, color: iconColor, size: 22 })}
-              {focused && (
-                <Animated.View entering={FadeIn.duration(200)}>
-                  <Text
-                    numberOfLines={1}
-                    style={{ color: colors.primaryForeground }}
-                    className="text-sm font-semibold"
-                  >
-                    {options.title}
-                  </Text>
-                </Animated.View>
+              style={focused ? { boxShadow: '0 2px 6px rgba(0, 0, 0, 0.10)' } : undefined}
+              className={cn(
+                'h-12 w-12 items-center justify-center rounded-xl',
+                focused ? 'bg-background' : 'active:bg-accent',
               )}
+            >
+              {options.tabBarIcon({ focused, color: iconColor, size: 24 })}
             </Pressable>
           );
         })}

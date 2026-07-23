@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Card, CardContent, Icon, Text } from '@/components/ui';
 import { StatusBadge } from '@/components/widgets';
-import { softShadow } from '@/lib/styles';
 import type { Animal } from '../types/animalTypes';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { findLabel, findType } from '../types/animalTaxonomyTypes';
@@ -42,7 +41,7 @@ export function AnimalInfoCard({ animal, taxonomy }: AnimalInfoCardProps) {
     : t(`genderLabel.${animal.gender}`, animal.gender);
 
   return (
-    <Card style={softShadow} className="overflow-hidden">
+    <Card className="overflow-hidden">
       <View className="items-center border-b border-border/60 p-5">
         <View className="aspect-square w-full max-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/30">
           <Icon as={ImagePlus} size={32} className="text-muted-foreground" />

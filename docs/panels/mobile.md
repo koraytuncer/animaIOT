@@ -25,6 +25,11 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı tasarım dilini ve i18n altya
 
 `(app)/` grubu kimlik doğrulaması gerektirir (JWT + refresh — web ile aynı sözleşme).
 
+### Navigasyon mimarisi
+- `(app)/_layout.tsx` = **Stack** (auth guard burada). Sekmeler `(app)/(tabs)/` grubunda (Tabs + özel `AppTabBar`).
+- **Detay ve form sayfaları Stack seviyesindedir** (`(app)/animals/[id].tsx`, `animals/new.tsx`, `animals/edit/[id].tsx`) → tab'ların üzerine **kayarak** gelir ve alt bar otomatik gizlenir.
+- **Büyük ekle/düzenle formları tam ekran sayfadır** (bottom sheet değil). Küçük/hızlı seçimler (dil, çiftlik değiştir, cihaz ata) bottom sheet kalır.
+
 ## Dizin yapısı
 
 ```
@@ -32,7 +37,7 @@ src/
   app/                    expo-router rotaları ((app)/, login, register, onboarding)
   components/ui/          button, input, card, select, date-picker, text ...
   components/common/      Screen, AppTabBar, ScreenHeader
-  components/widgets/     AppBottomSheet, StatCard, OptionListSheet, LanguagePickerSheet ...
+  components/widgets/     AppBottomSheet, StatCard, ListRow, OptionListSheet, LanguagePickerSheet ...
   features/<domain>/      animals, farms, devices, auth, dashboard, cities
   i18n/                   locales + config
   lib/                    colors (useThemeColors), styles, theme, utils (cn)
@@ -42,6 +47,9 @@ src/
 
 - RN prop'larına `rgb(var(...))` verilmez — renkler `useThemeColors` (`src/lib/colors.ts`) üzerinden.
 - Radius ölçeği: kartlar `rounded-lg`, rozetler `rounded-md`; `xl/2xl/3xl` kullanılmaz.
+- **İkon: yalnızca `lucide-react-native`** (proje geneli kural). `@expo/vector-icons` / MaterialCommunityIcons kullanılmaz — font tabanlı setler RN'de yüklenmezse görünmez.
+- **Gölge politikası — stock RNR:** yüzey gölgesi yalnızca `<Card>`'ın gömülü `shadow-sm`'i üzerinden gelir. `style={softShadow}` gibi ek/ikinci gölge katmanı yasak (çift gölge → soluk, tutarsız görünüm). Kart yüzeyi gereken her yerde elle `<View border bg-card>` değil `<Card>` kullanılır.
+- **Liste verisi = satır, kart değil:** kayıt listeleri (`farms/animals/devices`) `ListRow` + `ItemSeparatorComponent={ListRowSeparator}` ile gösterilir (iOS/Material "list row" deseni). Her kayıt için ayrı kart kullanılmaz; kart yalnızca içerik-zengin/heterojen bloklar içindir (dashboard özeti, detay panelleri).
 - `EXPO_PUBLIC_API_URL` cihazdan erişilebilir olmalı (localhost değil, makine IP'si).
 - Yeni native modül eklenince Metro reload yetmez — dev/native build yeniden derlenir.
 

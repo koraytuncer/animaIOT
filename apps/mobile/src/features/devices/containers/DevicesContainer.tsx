@@ -5,7 +5,7 @@ import { Alert, FlatList, Pressable, View } from 'react-native';
 import { Button, Icon } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { EmptyState, ListRowCard, ListSkeleton, StatusBadge } from '@/components/widgets';
+import { EmptyState, ListRow, ListRowSeparator, ListSkeleton, StatusBadge } from '@/components/widgets';
 import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
 import { AssignDeviceSheet } from '../components/AssignDeviceSheet';
@@ -94,9 +94,9 @@ export function DevicesContainer() {
       <FlatList
         data={devices}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="gap-3 px-4"
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={ListRowSeparator}
         ListEmptyComponent={
           <EmptyState
             icon={Cpu}
@@ -115,48 +115,47 @@ export function DevicesContainer() {
               : t('unassigned');
 
           return (
-            <View>
-              <ListRowCard
-                title={item.deviceCode}
-                subtitle={subtitle}
-                icon={Cpu}
-                iconTintClassName="bg-info/10"
-                trailing={
+            <ListRow
+              title={item.deviceCode}
+              subtitle={subtitle}
+              icon={Cpu}
+              iconTintClassName="bg-info/10"
+              iconColorClassName="text-info"
+              trailing={
+                <View className="flex-row items-center gap-1">
                   <StatusBadge
                     label={t(`status.${item.status}`)}
                     tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
                   />
-                }
-              />
-              <View className="-mt-2 flex-row justify-end gap-1 px-2 pb-1">
-                {assignment ? (
-                  <Pressable
-                    onPress={() => confirmUnassign(assignment.assignmentId)}
-                    hitSlop={8}
-                    className="flex-row items-center gap-1 rounded-full px-2 py-2 active:bg-accent"
-                  >
-                    <Icon as={Unlink} size={16} className="text-warning" />
-                  </Pressable>
-                ) : (
-                  <Pressable
-                    onPress={() => setAssignDeviceId(item._id)}
-                    hitSlop={8}
-                    className="flex-row items-center gap-1 rounded-full px-2 py-2 active:bg-accent"
-                  >
-                    <Icon as={Link2} size={16} className="text-primary" />
-                  </Pressable>
-                )}
-                {!assignment ? (
-                  <Pressable
-                    onPress={() => confirmDelete(item)}
-                    hitSlop={8}
-                    className="rounded-full p-2 active:bg-accent"
-                  >
-                    <Icon as={Trash2} size={16} className="text-destructive" />
-                  </Pressable>
-                ) : null}
-              </View>
-            </View>
+                  {assignment ? (
+                    <Pressable
+                      onPress={() => confirmUnassign(assignment.assignmentId)}
+                      hitSlop={8}
+                      className="h-9 w-9 items-center justify-center rounded-md active:bg-accent"
+                    >
+                      <Icon as={Unlink} size={16} className="text-warning" />
+                    </Pressable>
+                  ) : (
+                    <>
+                      <Pressable
+                        onPress={() => setAssignDeviceId(item._id)}
+                        hitSlop={8}
+                        className="h-9 w-9 items-center justify-center rounded-md active:bg-accent"
+                      >
+                        <Icon as={Link2} size={16} className="text-primary" />
+                      </Pressable>
+                      <Pressable
+                        onPress={() => confirmDelete(item)}
+                        hitSlop={8}
+                        className="h-9 w-9 items-center justify-center rounded-md active:bg-accent"
+                      >
+                        <Icon as={Trash2} size={16} className="text-destructive" />
+                      </Pressable>
+                    </>
+                  )}
+                </View>
+              }
+            />
           );
         }}
       />

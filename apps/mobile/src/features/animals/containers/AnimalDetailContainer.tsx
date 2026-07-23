@@ -1,11 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Cpu, Pencil, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Card, CardContent, Icon, Skeleton, Text } from '@/components/ui';
 import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
-import { AnimalFormSheet } from '../components/AnimalFormSheet';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';
 import { DeviceInfoCard } from '../components/DeviceInfoCard';
 import { TelemetryGrid } from '../components/TelemetryGrid';
@@ -14,8 +12,6 @@ import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
 import { useAnimalDetail, useDeleteAnimal } from '../hooks/useAnimals';
 import { useLiveTelemetry } from '../hooks/useLiveTelemetry';
 import type { AnimalTelemetry } from '../types/animalDetailTypes';
-import { useFarms } from '@/features/farms/hooks/useFarms';
-import { useFarmStore } from '@/store/farmStore';
 
 const EMPTY_TELEMETRY: AnimalTelemetry = {
   animalActivity: 0,
@@ -46,11 +42,7 @@ export function AnimalDetailContainer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isLoading } = useAnimalDetail(id);
   const { data: taxonomy } = useAnimalTaxonomy();
-  const { data: farms } = useFarms();
-  const activeFarmId = useFarmStore((s) => s.activeFarmId);
-  const farmId = activeFarmId ?? farms?.[0]?._id;
   const deleteAnimal = useDeleteAnimal();
-  const [formOpen, setFormOpen] = useState(false);
 
   const live = useLiveTelemetry(data?.telemetry ?? EMPTY_TELEMETRY);
 
@@ -88,7 +80,7 @@ export function AnimalDetailContainer() {
             <Text className="text-lg font-bold text-foreground">{t('detailTitle')}</Text>
           </View>
           <View className="flex-row gap-1">
-            <Pressable onPress={() => setFormOpen(true)} hitSlop={8} className="rounded-full p-2 active:bg-accent">
+            <Pressable onPress={() => router.push(`/animals/edit/${id}`)} hitSlop={8} className="rounded-full p-2 active:bg-accent">
               <Icon as={Pencil} size={18} className="text-muted-foreground" />
             </Pressable>
             <Pressable onPress={confirmDelete} hitSlop={8} className="rounded-full p-2 active:bg-accent">
@@ -122,16 +114,6 @@ export function AnimalDetailContainer() {
 
         {id ? <TelemetryHistoryChart animalId={id} /> : null}
       </ScrollView>
-
-      {farmId && taxonomy ? (
-        <AnimalFormSheet
-          open={formOpen}
-          onOpenChange={setFormOpen}
-          taxonomy={taxonomy}
-          farmId={farmId}
-          animal={animal}
-        />
-      ) : null}
     </View>
   );
 }

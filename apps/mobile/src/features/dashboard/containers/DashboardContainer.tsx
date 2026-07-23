@@ -2,11 +2,11 @@ import { Bell, Cpu, Link, PawPrint, Plus, Warehouse } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Icon, Text } from '@/components/ui';
+import { Card, Icon, Text } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { LoadingScreen, StatCard } from '@/components/widgets';
 import { useThemeColors, type ThemeColors } from '@/lib/colors';
-import { softShadow, TAB_BAR_CONTENT_INSET } from '@/lib/styles';
+import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FarmSwitcher } from '@/features/farms/components/FarmSwitcher';
 import { useFarms } from '@/features/farms/hooks/useFarms';
@@ -44,10 +44,7 @@ export function DashboardContainer() {
       >
         <Animated.View entering={FadeInDown.duration(400)} className="flex-row items-center justify-between">
           <View className="flex-1 flex-row items-center gap-3">
-            <View
-              style={softShadow}
-              className="h-12 w-12 items-center justify-center rounded-full border border-border bg-secondary"
-            >
+            <View className="h-12 w-12 items-center justify-center rounded-full border border-border bg-secondary">
               <Text className="text-base font-bold text-foreground">{initials || '?'}</Text>
             </View>
             <View className="flex-1">
@@ -70,7 +67,7 @@ export function DashboardContainer() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(400).delay(120)}>
-          <View style={softShadow} className="flex-row items-center gap-4 rounded-lg bg-info/10 p-5">
+          <View className="flex-row items-center gap-4 rounded-lg bg-info/10 p-5">
             <View className="h-14 w-14 items-center justify-center rounded-md bg-info">
               <Icon as={PawPrint} size={26} className="text-white" />
             </View>
@@ -129,7 +126,7 @@ export function DashboardContainer() {
         </View>
 
         <Animated.View entering={FadeInDown.duration(400).delay(320)}>
-          <View style={softShadow} className="gap-4 rounded-lg border border-border bg-card p-5">
+          <Card className="p-5">
             <Text className="text-base font-semibold text-foreground">{t('health.title')}</Text>
             {summary && summary.animals.total > 0 ? (
               <View className="gap-3">
@@ -151,7 +148,7 @@ export function DashboardContainer() {
             ) : (
               <Text className="text-sm text-muted-foreground">{t('health.empty')}</Text>
             )}
-          </View>
+          </Card>
         </Animated.View>
       </ScrollView>
     </Screen>

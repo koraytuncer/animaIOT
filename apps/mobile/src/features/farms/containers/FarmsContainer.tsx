@@ -5,7 +5,7 @@ import { Alert, FlatList, Pressable, View } from 'react-native';
 import { Button, Icon } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { EmptyState, ListRowCard, ListSkeleton, StatusBadge } from '@/components/widgets';
+import { EmptyState, ListRow, ListRowSeparator, ListSkeleton, StatusBadge } from '@/components/widgets';
 import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
 import { useCities } from '@/features/cities/hooks/useCities';
 import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
@@ -58,9 +58,9 @@ export function FarmsContainer() {
       <FlatList
         data={farms}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="gap-3 px-4"
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={ListRowSeparator}
         ListEmptyComponent={
           <EmptyState
             icon={Warehouse}
@@ -73,7 +73,7 @@ export function FarmsContainer() {
         renderItem={({ item }) => {
           const isActive = item._id === activeFarmId || (!activeFarmId && farms[0]?._id === item._id);
           return (
-            <ListRowCard
+            <ListRow
               title={item.name}
               subtitle={formatFarmLocation(cityTaxonomy, item.cityId, item.districtId)}
               icon={Warehouse}

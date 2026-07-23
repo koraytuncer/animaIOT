@@ -11,11 +11,13 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss()],
     resolve: {
+      dedupe: ['react', 'react-dom', '@tanstack/react-query'],
       alias: {
         '@': path.resolve(__dirname, './src'),
         // CJS dist yerine kaynak TS — Vite named export'ları doğru çözer.
         '@repo/types': path.resolve(repoRoot, 'packages/types/src/index.ts'),
         '@repo/http': path.resolve(repoRoot, 'packages/http/src/index.ts'),
+        '@repo/ui': path.resolve(repoRoot, 'packages/ui/src/index.ts'),
       },
     },
     server: {

@@ -29,7 +29,7 @@ import type { ProvisionPayload } from '../services/simulatorControlService';
 const provisionSchema = z.object({
   prefix: z.string().trim().min(1, 'Prefix zorunlu'),
   batch: z.string().trim().min(1, 'Parti kodu zorunlu'),
-  count: z.coerce.number().int().min(1, 'En az 1').max(500, 'En fazla 500'),
+  count: z.number().int().min(1, 'En az 1').max(500, 'En fazla 500'),
   hw: z.string().trim().min(1, 'Donanim tipi zorunlu'),
   partnerId: z.string().optional(),
 });
@@ -115,7 +115,13 @@ export function ProvisionDialog({ open, onOpenChange, loading, onSubmit }: Provi
                   <FormItem>
                     <FormLabel>Adet</FormLabel>
                     <FormControl>
-                      <Input type="number" min={1} max={500} {...field} />
+                      <Input
+                        type="number"
+                        min={1}
+                        max={500}
+                        {...field}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Card, CardContent, Skeleton, Text } from '@/components/ui';
-import { softShadow } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import { useAnimalHistory } from '../hooks/useAnimals';
 import type { AnimalHistoryPoint } from '../types/animalDetailTypes';
@@ -99,7 +98,7 @@ export function TelemetryHistoryChart({ animalId }: TelemetryHistoryChartProps) 
   const padding = 8;
 
   return (
-    <Card style={softShadow}>
+    <Card>
       <CardContent className="gap-4 p-4">
         <Text className="text-base font-semibold text-foreground">{t('telemetry.chartTitle')}</Text>
 
