@@ -37,4 +37,4 @@ EXPOSE 3000
 # nest build çıktısı dist/src/main.js — tsconfig src dışındaki scripts/'i de
 # kapsadığı için rootDir apps/api'ye kayıyor. i18n JSON'ları dist/i18n'de kalıyor
 # ve app.module.ts cwd=/app iken oraya çözüyor.
-CMD ["node", "apps/api/dist/src/main.js"]
+CMD ["sh", "/app/apps/api/start.sh"]
