@@ -6,6 +6,7 @@
     "watchPatterns": ["apps/admin/**", "packages/**", "package-lock.json"]
   },
   "deploy": {
+    "startCommand": "caddy run --config /etc/caddy/Caddyfile --adapter caddyfile",
     "healthcheckPath": "/",
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
