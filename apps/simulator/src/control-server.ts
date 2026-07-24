@@ -117,10 +117,22 @@ async function route(
 /**
  * Simülatör kontrol HTTP sunucusu — admin paneli buraya istek atarak
  * cihaz üretir, filoyu baslatir/durdurur ve senaryo degistirir.
- * Yalnizca localhost'a bind edilir (dev araci). animaIOT API'sinden bagimsizdir.
+ * animaIOT API'sinden bagimsizdir.
+ *
+ * Varsayilan olarak yalnizca loopback'e bind edilir (dev araci). Konteynerde
+ * calistirmak icin SIM_CONTROL_HOST verilir (Railway private network: '::');
+ * bu durumda loopback korumasi kalktigi icin SIM_CONTROL_TOKEN zorunludur.
  */
 export function startControlServer(port: number, fleet: FleetManager): http.Server {
   const token = process.env.SIM_CONTROL_TOKEN;
+  const host = process.env.SIM_CONTROL_HOST || '127.0.0.1';
+  const isLoopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+
+  if (!isLoopback && !token) {
+    throw new Error(
+      `SIM_CONTROL_HOST=${host} (loopback disi) ile calistirmak icin SIM_CONTROL_TOKEN zorunludur.`,
+    );
+  }
 
   const server = http.createServer(async (req, res) => {
     // CORS — admin dev origin'i icin (istek origin'ini yansit)
@@ -153,8 +165,8 @@ export function startControlServer(port: number, fleet: FleetManager): http.Serv
     }
   });
 
-  server.listen(port, '127.0.0.1', () => {
-    logger.log(`Kontrol sunucusu dinlemede: http://127.0.0.1:${port}`);
+  server.listen(port, host, () => {
+    logger.log(`Kontrol sunucusu dinlemede: ${host}:${port}`);
     if (token) logger.log('Token korumasi aktif (X-Sim-Token gerekli).');
   });
 
