@@ -5,7 +5,12 @@
 
 import { useAuthStore } from '@/store/authStore';
 
-const BASE_URL = import.meta.env.VITE_SIM_CONTROL_URL || 'http://localhost:3005';
+// Dev'de kontrol sunucusu ayri portta (vite proxy'si /sim'i tasimaz) — mutlak adres.
+// Prod'da bos birakilir: istekler admin ile ayni origin'e gider, Caddy /sim/* yolunu
+// simulator servisine proxy'ler (apps/admin/Caddyfile). VITE_SIM_CONTROL_URL verilirse
+// her iki durumda da o kazanir.
+const BASE_URL =
+  import.meta.env.VITE_SIM_CONTROL_URL ?? (import.meta.env.DEV ? 'http://localhost:3005' : '');
 const TOKEN = import.meta.env.VITE_SIM_CONTROL_TOKEN as string | undefined;
 
 export interface SimDeviceStatus {
