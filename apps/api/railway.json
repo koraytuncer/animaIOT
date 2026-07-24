@@ -6,8 +6,7 @@
     "watchPatterns": ["apps/api/**", "packages/types/**", "package-lock.json"]
   },
   "deploy": {
-    "startCommand": "node apps/api/dist/src/main.js",
-    "preDeployCommand": "npm run setup:replica-set -w apps/api && npm run migrate -w apps/api",
+    "startCommand": "npm run setup:replica-set -w apps/api && npm run migrate -w apps/api && node apps/api/dist/src/main.js",
     "healthcheckPath": "/api/health",
     "healthcheckTimeout": 180,
     "restartPolicyType": "ON_FAILURE",
