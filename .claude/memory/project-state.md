@@ -91,12 +91,14 @@ Neden: Dialog kapanis animasyonu sirasinda reset alanlari gorunur sekilde sifirl
 | Dosya | Icerik |
 |-------|--------|
 | `README.md` | Kok ozet |
-| `CLAUDE.md` | Kodlama kurallari |
+| `CLAUDE.md` | Hafif gotcha + skill yonlendirmesi |
+| `.claude/skills/` | i18n, ui-conventions, verify (progressive disclosure) |
+| `docs/` | Kanonik mimari / API / panel dokumanlari |
 | `apps/api/README.md` | API modul haritasi + replica set |
 | `apps/web/README.md` | Feature haritasi + form konvansiyonu |
 | `apps/admin/README.md` | Admin feature haritasi |
 | `apps/api/src/modules/README.md` | Modul klasor kurallari |
-| `.claude/docs/animalot-mimari.md` | Genis mimari vizyon |
+| `.claude/docs/animalot-mimari.md` | Genis mimari vizyon (oturum ciktilari; kalici degil) |
 
 ## Bekleyen / plan
 
