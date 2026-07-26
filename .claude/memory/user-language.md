@@ -1,10 +1,10 @@
 ---
 name: user-language
-description: Kullanici Turkce konusuyor, kod Ingilizce, yorumlar Turkce, UI metinleri i18n uzerinden
+description: Kullanıcı Türkçe konuşuyor; kod İngilizce; yorumlar Türkçe; UI metinleri i18n
 metadata:
   type: user
 ---
 
-Kullanici Turkce konusuyor. Iletisim dili Turkce.
-Kod ve degisken isimleri Ingilizce, yorum satirlari Turkce.
-Kullaniciya gorunen tum metinler i18n uzerinden gelir — hardcoded string yasak.
+Kullanıcı Türkçe konuşuyor — iletişim dili Türkçe.
+Kod ve değişken isimleri İngilizce; yorum satırları Türkçe.
+Kullanıcıya görünen metinler i18n üzerinden — ayrıntı için i18n skill.
