@@ -1,6 +1,6 @@
 import { http } from '@/api/http';
 import type { Device } from '../types/deviceTypes';
-import type { DeviceCreateValues, DeviceUpdateValues } from '../schemas/deviceSchema';
+import type { DeviceClaimValues } from '../schemas/deviceSchema';
 
 export const devicesService = {
   getAll: async (farmId?: string, signal?: AbortSignal): Promise<Device[]> => {
@@ -11,13 +11,9 @@ export const devicesService = {
     return data;
   },
 
-  create: async (input: DeviceCreateValues & { farmId: string }): Promise<Device> => {
-    const { data } = await http.post<Device>('/devices', input);
-    return data;
-  },
-
-  update: async (id: string, input: DeviceUpdateValues): Promise<Device> => {
-    const { data } = await http.put<Device>(`/devices/${id}`, input);
+  /** Envanterdeki cihazı aktivasyon koduyla çiftliğe bağlar (düz POST /devices yalnızca admin içindir). */
+  claim: async (input: DeviceClaimValues & { farmId: string }): Promise<Device> => {
+    const { data } = await http.post<Device>('/devices/claim', input);
     return data;
   },
 

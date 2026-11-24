@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Icon, Text } from '@/components/ui';
-import { elevatedShadow } from '@/lib/styles';
 
 interface OnboardingCardProps {
   icon: LucideIcon;
@@ -10,14 +9,17 @@ interface OnboardingCardProps {
   children: React.ReactNode;
 }
 
+/** Onboarding adım çerçevesi — düz: form doğrudan arka plan üzerinde (kart/gölge yok). */
 export function OnboardingCard({ icon, title, description, children }: OnboardingCardProps) {
   return (
-    <View style={elevatedShadow} className="gap-4 rounded-lg border border-border bg-card p-5">
-      <View className="items-center gap-3">
-        <View className="h-16 w-16 items-center justify-center rounded-md bg-primary/10">
-          <Icon as={icon} size={30} className="text-primary" />
+    <View className="gap-4">
+      <View className="items-center gap-3 pb-2">
+        <View className="h-16 w-16 items-center justify-center rounded-lg bg-secondary">
+          <Icon as={icon} size={30} className="text-foreground" />
         </View>
-        <Text className="text-center text-xl font-bold text-foreground">{title}</Text>
+        <Text role="heading" className="text-center text-xl font-bold text-foreground">
+          {title}
+        </Text>
         <Text className="text-center text-sm leading-5 text-muted-foreground">{description}</Text>
       </View>
       {children}

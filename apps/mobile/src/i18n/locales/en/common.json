@@ -14,7 +14,10 @@
     "unassign": "Remove",
     "confirm": "Confirm",
     "dismiss": "Cancel",
-    "upload": "Upload"
+    "upload": "Upload",
+    "retry": "Try Again",
+    "more": "More actions",
+    "close": "Close"
   },
   "country": "Country",
   "countryPlaceholder": "Select country",
@@ -38,7 +41,12 @@
     "loading": "Loading...",
     "noRecords": "No records found",
     "noResults": "No results found",
-    "unexpectedError": "An unexpected error occurred"
+    "unexpectedError": "An unexpected error occurred",
+    "loadErrorTitle": "Couldn't load data",
+    "loadErrorDescription": "Check your connection and try again.",
+    "networkError": "Couldn't reach the server. Check your connection.",
+    "offlineTitle": "Can't connect",
+    "offlineDescription": "We couldn't load your farms. Check your internet connection and try again."
   },
   "table": {
     "actions": "Actions",
@@ -66,7 +74,8 @@
     "home": "Home",
     "farms": "Farms",
     "animals": "Animals",
-    "devices": "Devices"
+    "devices": "Devices",
+    "settings": "Settings"
   },
   "sidebar": {
     "mobileDescription": "Mobile sidebar",

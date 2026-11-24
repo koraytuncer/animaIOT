@@ -14,7 +14,10 @@
     "unassign": "Çıxar",
     "confirm": "Təsdiqlə",
     "dismiss": "İmtina et",
-    "upload": "Yüklə"
+    "upload": "Yüklə",
+    "retry": "Yenidən cəhd et",
+    "more": "Digər əməliyyatlar",
+    "close": "Bağla"
   },
   "country": "Ölkə",
   "countryPlaceholder": "Ölkə seçin",
@@ -38,7 +41,12 @@
     "loading": "Yüklənir...",
     "noRecords": "Qeyd tapılmadı",
     "noResults": "Nəticə tapılmadı",
-    "unexpectedError": "Gözlənilməz xəta baş verdi"
+    "unexpectedError": "Gözlənilməz xəta baş verdi",
+    "loadErrorTitle": "Məlumatlar yüklənmədi",
+    "loadErrorDescription": "Bağlantınızı yoxlayıb yenidən cəhd edin.",
+    "networkError": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın.",
+    "offlineTitle": "Bağlantı qurulmadı",
+    "offlineDescription": "Ferma məlumatlarınız alınmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin."
   },
   "table": {
     "actions": "Əməliyyatlar",
@@ -66,7 +74,8 @@
     "home": "Ana Səhifə",
     "farms": "Fermalar",
     "animals": "Heyvanlar",
-    "devices": "Cihazlar"
+    "devices": "Cihazlar",
+    "settings": "Ayarlar"
   },
   "sidebar": {
     "mobileDescription": "Mobil yan panel",

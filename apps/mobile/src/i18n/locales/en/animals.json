@@ -23,7 +23,6 @@
   "birthDatePlaceholder": "Select date",
   "statusLabel": "Status",
   "statusPlaceholder": "Select status",
-  "uploadImage": "Upload Image",
   "empty": "No animals in this farm yet",
   "deleteTitle": "Delete animal",
   "deleteDescription": "Are you sure you want to delete this animal?",
@@ -61,7 +60,9 @@
     "7d": "7 Days",
     "30d": "30 Days",
     "90d": "3 Months",
-    "365d": "1 Year"
+    "365d": "1 Year",
+    "title": "Latest Readings",
+    "updatedAt": "Updated {{time}}"
   },
   "alerts": {
     "temperature": "Body temperature is above normal range (>39.5°C). The animal may have fever or infection; inspection is recommended.",

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@repo/types';
 import i18n from '@/i18n';
 
 export const loginSchema = z.object({
@@ -7,11 +8,15 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  firstName: z.string().min(1, { error: () => i18n.t('auth:validation.firstNameRequired') }),
-  lastName: z.string().min(1, { error: () => i18n.t('auth:validation.lastNameRequired') }),
+  firstName: z.string().trim().min(1, { error: () => i18n.t('auth:validation.firstNameRequired') }),
+  lastName: z.string().trim().min(1, { error: () => i18n.t('auth:validation.lastNameRequired') }),
   email: z.email({ error: () => i18n.t('auth:validation.validEmail') }),
   phone: z.string().optional(),
-  password: z.string().min(6, { error: () => i18n.t('auth:validation.minPassword') }),
+  // Backend kayıt kuralıyla aynı: en az 8 karakter.
+  password: z
+    .string()
+    .min(PASSWORD_MIN_LENGTH, { error: () => i18n.t('auth:validation.minPassword') })
+    .max(PASSWORD_MAX_LENGTH, { error: () => i18n.t('auth:validation.maxPassword') }),
   country: z.string().optional(),
   language: z.string().optional(),
   accountType: z.enum(['individual', 'corporate']),
@@ -74,3 +79,37 @@ export const settingsSchema = z
   });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, { error: () => i18n.t('auth:changePassword.currentRequired') }),
+    newPassword: z
+      .string()
+      .min(PASSWORD_MIN_LENGTH, {
+        error: () => i18n.t('auth:changePassword.minLength', { count: PASSWORD_MIN_LENGTH }),
+      })
+      .max(PASSWORD_MAX_LENGTH, {
+        error: () => i18n.t('auth:changePassword.maxLength', { count: PASSWORD_MAX_LENGTH }),
+      }),
+    confirmPassword: z.string(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.newPassword !== val.confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['confirmPassword'],
+        message: i18n.t('auth:changePassword.mismatch'),
+      });
+    }
+    if (val.newPassword && val.newPassword === val.currentPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['newPassword'],
+        message: i18n.t('auth:changePassword.sameAsCurrent'),
+      });
+    }
+  });
+
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

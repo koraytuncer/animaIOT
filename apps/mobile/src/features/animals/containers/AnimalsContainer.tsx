@@ -2,18 +2,28 @@ import { useRouter } from 'expo-router';
 import { Pencil, PawPrint, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, View } from 'react-native';
+import { Alert, FlatList, RefreshControl } from 'react-native';
 import { Button, Icon } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { EmptyState, ListRowCard, ListSkeleton, StatusBadge } from '@/components/widgets';
-import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
+import {
+  ActionSheet,
+  EmptyState,
+  ErrorState,
+  ListRow,
+  ListSeparator,
+  ListSkeleton,
+  RowMoreButton,
+  StatusBadge,
+  rowPosition,
+  type ActionSheetItem,
+} from '@/components/widgets';
+import { useThemeColors } from '@/lib/colors';
+import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
 import { AnimalFormSheet } from '../components/AnimalFormSheet';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
 import { useAnimals, useDeleteAnimal } from '../hooks/useAnimals';
 import type { Animal } from '../types/animalTypes';
-import { useFarms } from '@/features/farms/hooks/useFarms';
-import { useFarmStore } from '@/store/farmStore';
 
 const STATUS_TONE = {
   active: 'success',
@@ -25,14 +35,21 @@ const STATUS_TONE = {
 export function AnimalsContainer() {
   const { t } = useTranslation('animals');
   const router = useRouter();
-  const { data: farms } = useFarms();
-  const activeFarmId = useFarmStore((s) => s.activeFarmId);
-  const farmId = activeFarmId ?? farms?.[0]?._id;
-  const { data: taxonomy } = useAnimalTaxonomy();
-  const { data: animals = [], isLoading } = useAnimals(farmId, { enabled: !!farmId });
+  const colors = useThemeColors();
+  const farmId = useActiveFarmId();
+  const taxonomyQuery = useAnimalTaxonomy();
+  const taxonomy = taxonomyQuery.data;
+  const {
+    data: animals,
+    isPending,
+    isError,
+    refetch,
+    isRefetching,
+  } = useAnimals(farmId, { enabled: !!farmId });
   const deleteAnimal = useDeleteAnimal();
   const [formOpen, setFormOpen] = useState(false);
   const [editAnimal, setEditAnimal] = useState<Animal | null>(null);
+  const [menuAnimal, setMenuAnimal] = useState<Animal | null>(null);
 
   function confirmDelete(animal: Animal) {
     Alert.alert(t('deleteTitle'), t('deleteDescription'), [
@@ -50,7 +67,34 @@ export function AnimalsContainer() {
     setFormOpen(true);
   }
 
-  if (isLoading || !taxonomy) return <ListSkeleton />;
+  if (isPending && !!farmId) return <ListSkeleton />;
+
+  const list = animals ?? [];
+  // Form sınıflandırma (tür/ırk) verisine bağlı; o yüklenemediyse ekleme/düzenleme kapalı kalır.
+  const canEdit = !!farmId && !!taxonomy;
+  const failed = (isError && !animals) || (taxonomyQuery.isError && !taxonomy);
+
+  const menuActions: ActionSheetItem[] = menuAnimal
+    ? [
+        {
+          key: 'edit',
+          label: t('common:actions.edit'),
+          icon: Pencil,
+          disabled: !canEdit,
+          onPress: () => {
+            setEditAnimal(menuAnimal);
+            setFormOpen(true);
+          },
+        },
+        {
+          key: 'delete',
+          label: t('common:actions.delete'),
+          icon: Trash2,
+          destructive: true,
+          onPress: () => confirmDelete(menuAnimal),
+        },
+      ]
+    : [];
 
   return (
     <Screen>
@@ -58,7 +102,7 @@ export function AnimalsContainer() {
         title={t('title')}
         subtitle={t('description')}
         right={
-          farmId ? (
+          canEdit ? (
             <Button size="sm" onPress={openCreate}>
               <Icon as={Plus} size={16} className="text-primary-foreground" />
               {t('new')}
@@ -67,58 +111,66 @@ export function AnimalsContainer() {
         }
       />
 
-      <FlatList
-        data={animals}
-        keyExtractor={(item) => item._id}
-        contentContainerClassName="gap-3 px-4"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, flexGrow: 1 }}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <EmptyState
-            icon={PawPrint}
-            title={t('empty')}
-            description={t('emptyDescription')}
-            actionLabel={farmId ? t('new') : undefined}
-            onAction={farmId ? openCreate : undefined}
-          />
-        }
-        renderItem={({ item }) => (
-          <View>
-            <ListRowCard
+      {failed ? (
+        <ErrorState
+          onRetry={() => {
+            void refetch();
+            void taxonomyQuery.refetch();
+          }}
+          retrying={isRefetching || taxonomyQuery.isRefetching}
+        />
+      ) : (
+        <FlatList
+          data={list}
+          keyExtractor={(item) => item._id}
+          contentContainerClassName="flex-grow px-4 pb-6"
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => void refetch()}
+              tintColor={colors.mutedForeground}
+            />
+          }
+          ItemSeparatorComponent={ListSeparator}
+          ListEmptyComponent={
+            <EmptyState
+              icon={PawPrint}
+              title={t('empty')}
+              description={t('emptyDescription')}
+              actionLabel={canEdit ? t('new') : undefined}
+              onAction={canEdit ? openCreate : undefined}
+            />
+          }
+          renderItem={({ item, index }) => (
+            <ListRow
+              position={rowPosition(index, list.length)}
               title={item.name || item.earTag}
               subtitle={`${item.earTag} · ${item.breed}`}
               icon={PawPrint}
-              iconTintClassName="bg-success/10"
-              showChevron
               onPress={() => router.push(`/animals/${item._id}`)}
               trailing={
-                <StatusBadge
-                  label={t(`status.${item.status}`)}
-                  tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
-                />
+                <>
+                  <StatusBadge
+                    label={t(`status.${item.status}`)}
+                    tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
+                  />
+                  <RowMoreButton
+                    label={`${item.name || item.earTag}: ${t('common:actions.more')}`}
+                    onPress={() => setMenuAnimal(item)}
+                  />
+                </>
               }
             />
-            <View className="-mt-2 flex-row justify-end gap-1 px-2 pb-1">
-              <Pressable
-                onPress={() => {
-                  setEditAnimal(item);
-                  setFormOpen(true);
-                }}
-                hitSlop={8}
-                className="rounded-full p-2 active:bg-accent"
-              >
-                <Icon as={Pencil} size={16} className="text-muted-foreground" />
-              </Pressable>
-              <Pressable
-                onPress={() => confirmDelete(item)}
-                hitSlop={8}
-                className="rounded-full p-2 active:bg-accent"
-              >
-                <Icon as={Trash2} size={16} className="text-destructive" />
-              </Pressable>
-            </View>
-          </View>
-        )}
+          )}
+        />
+      )}
+
+      <ActionSheet
+        open={menuAnimal !== null}
+        onOpenChange={(open) => !open && setMenuAnimal(null)}
+        title={menuAnimal ? menuAnimal.name || menuAnimal.earTag : undefined}
+        actions={menuActions}
       />
 
       {farmId && taxonomy ? (

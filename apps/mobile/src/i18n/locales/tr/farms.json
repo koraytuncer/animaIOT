@@ -77,5 +77,6 @@
     "taxOfficeRequired": "Vergi dairesi zorunlu"
   },
   "emptyDescription": "Hayvan ve cihaz yönetimine başlamak için ilk çiftliğinizi ekleyin.",
-  "activeFarm": "Aktif"
+  "activeFarm": "Aktif",
+  "setActive": "Aktif çiftlik yap"
 }

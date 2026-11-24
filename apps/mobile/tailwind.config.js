@@ -53,6 +53,14 @@ module.exports = {
       borderWidth: {
         hairline: hairlineWidth(),
       },
+      // İnce ayırıcı çizgiler (inset hairline) için yükseklik karşılığı.
+      height: {
+        hairline: hairlineWidth(),
+      },
+      // TextInput gibi Text sarmalayıcısından geçmeyen bileşenler için Geist.
+      fontFamily: {
+        geist: ['Geist_400Regular'],
+      },
       keyframes: {
         'accordion-down': {
           from: { height: '0' },

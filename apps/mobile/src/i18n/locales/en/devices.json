@@ -4,8 +4,6 @@
   "new": "New Device",
   "editTitle": "Edit Device",
   "newTitle": "New Device",
-  "device": "Device",
-  "devicePlaceholder": "Select device",
   "deviceCode": "Device Code",
   "farm": "Farm",
   "assignedAnimal": "Assigned Animal",
@@ -28,8 +26,9 @@
     "unknown": "Unknown"
   },
   "validation": {
-    "deviceRequired": "Select a device",
-    "animalRequired": "Select an animal"
+    "animalRequired": "Select an animal",
+    "deviceCodeRequired": "Enter the device code",
+    "pairingCodeRequired": "Enter the 6-character activation code"
   },
   "battery": "Battery",
   "cover": "Cover",
@@ -37,5 +36,10 @@
   "coverOpen": "Open",
   "lastCommunication": "Last Contact",
   "deviceInfo": "Device Info",
-  "emptyDescription": "IoT devices linked to your farm will appear here."
+  "emptyDescription": "IoT devices linked to your farm will appear here.",
+  "claimAction": "Add Device",
+  "deviceCodePlaceholder": "HYO-A26-0001",
+  "pairingCode": "Activation Code",
+  "pairingCodePlaceholder": "6-character code",
+  "pairingCodeHint": "The 6-character code on the box or setup document."
 }

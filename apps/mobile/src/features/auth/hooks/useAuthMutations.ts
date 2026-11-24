@@ -1,46 +1,57 @@
 import { useMutation } from '@tanstack/react-query';
+import type { AuthResult, ChangePasswordInput, ProfileUpdateInput } from '@repo/types';
 import i18n from '@/i18n';
 import { authService } from '../services/authService';
 import { useAuthStore } from '@/store/authStore';
 import type { LoginInput, RegisterInput } from '../schemas/authSchema';
 
-function syncLanguage(language?: string) {
+function startSession(result: AuthResult) {
+  useAuthStore.getState().setSession({
+    accessToken: result.access_token,
+    refreshToken: result.refresh_token,
+    profile: result.user,
+  });
+  const language = result.user.language;
   if (language && i18n.language !== language) {
     void i18n.changeLanguage(language);
   }
 }
 
 export function useLogin() {
-  const setSession = useAuthStore((s) => s.setSession);
   return useMutation({
     mutationFn: (input: LoginInput) => authService.login(input),
-    onSuccess: (result) => {
-      setSession(result);
-      syncLanguage(result.user.language);
-    },
+    onSuccess: startSession,
   });
 }
 
 export function useRegister() {
-  const setSession = useAuthStore((s) => s.setSession);
   return useMutation({
     mutationFn: (input: RegisterInput) => authService.register(input),
-    onSuccess: (result) => {
-      setSession(result);
-      syncLanguage(result.user.language);
-    },
+    onSuccess: startSession,
   });
 }
 
 /** Kurumsal onboarding adım 1 — şirket bilgilerini günceller. */
 export function useUpdateProfile(options?: { silentSuccess?: boolean }) {
-  const user = useAuthStore((s) => s.user);
   return useMutation({
-    mutationFn: (input: Record<string, unknown>) =>
-      authService.updateProfile(input, options?.silentSuccess),
+    mutationFn: (input: ProfileUpdateInput) => authService.updateProfile(input, options),
     onSuccess: (updatedUser) => {
-      if (user) {
-        useAuthStore.setState({ user: { ...user, ...updatedUser } });
+      const current = useAuthStore.getState().profile;
+      if (current) useAuthStore.getState().setProfile({ ...current, ...updatedUser });
+    },
+  });
+}
+
+/**
+ * Parola değişimi: backend tüm oturumları kapatır ve bu cihaz için yeni token çifti döner;
+ * çift hemen saklanır, aksi halde eski refresh token ile bir sonraki yenileme oturumu düşürür.
+ */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: ChangePasswordInput) => authService.changePassword(input),
+    onSuccess: (tokens) => {
+      if (tokens.refresh_token) {
+        useAuthStore.getState().setTokens(tokens.access_token, tokens.refresh_token);
       }
     },
   });

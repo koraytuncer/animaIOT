@@ -7,7 +7,7 @@ import { ActivityIndicator, Platform, Pressable } from 'react-native';
 
 const buttonVariants = cva(
   cn(
-    'group shrink-0 flex-row items-center justify-center gap-2 rounded-md shadow-none',
+    'group shrink-0 flex-row items-center justify-center gap-2 rounded-md',
     Platform.select({
       web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     }),
@@ -16,23 +16,23 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: cn(
-          'bg-primary active:bg-primary/90 shadow-sm shadow-black/5',
+          'bg-primary active:bg-primary/90',
           Platform.select({ web: 'hover:bg-primary/90' }),
         ),
         destructive: cn(
-          'bg-destructive active:bg-destructive/90 dark:bg-destructive/60 shadow-sm shadow-black/5',
+          'bg-destructive active:bg-destructive/90 dark:bg-destructive/60',
           Platform.select({
             web: 'hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
           }),
         ),
         outline: cn(
-          'border-border bg-background active:bg-accent dark:bg-input/30 dark:border-input dark:active:bg-input/50 border shadow-sm shadow-black/5',
+          'border-border bg-background active:bg-accent dark:bg-input/30 dark:border-input dark:active:bg-input/50 border',
           Platform.select({
             web: 'hover:bg-accent dark:hover:bg-input/50',
           }),
         ),
         secondary: cn(
-          'bg-secondary active:bg-secondary/80 shadow-sm shadow-black/5',
+          'bg-secondary active:bg-secondary/80',
           Platform.select({ web: 'hover:bg-secondary/80' }),
         ),
         ghost: cn(
@@ -61,7 +61,7 @@ const buttonTextVariants = cva(
     variants: {
       variant: {
         default: 'text-primary-foreground',
-        destructive: 'text-white',
+        destructive: 'text-destructive-foreground',
         outline: cn(
           'group-active:text-accent-foreground',
           Platform.select({ web: 'group-hover:text-accent-foreground' }),
@@ -103,6 +103,7 @@ function Button({ className, variant, size, loading = false, disabled, children,
       : variant === 'secondary'
         ? colors.secondaryForeground
         : colors.primaryForeground;
+  // Erişilebilirlik: ekran okuyucu yüklenme/pasif durumunu duyurur.
 
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
@@ -110,6 +111,7 @@ function Button({ className, variant, size, loading = false, disabled, children,
         className={cn(isDisabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         disabled={isDisabled}
         role="button"
+        accessibilityState={{ disabled: !!isDisabled, busy: loading }}
         {...props}
       >
         {loading && <ActivityIndicator size="small" color={spinnerColor} />}

@@ -4,8 +4,6 @@
   "new": "Neues Gerät",
   "editTitle": "Gerät bearbeiten",
   "newTitle": "Neues Gerät",
-  "device": "Gerät",
-  "devicePlaceholder": "Gerät auswählen",
   "deviceCode": "Gerätecode",
   "farm": "Betrieb",
   "assignedAnimal": "Zugewiesenes Tier",
@@ -28,8 +26,9 @@
     "unknown": "Unbekannt"
   },
   "validation": {
-    "deviceRequired": "Gerät auswählen",
-    "animalRequired": "Tier auswählen"
+    "animalRequired": "Tier auswählen",
+    "deviceCodeRequired": "Gerätecode eingeben",
+    "pairingCodeRequired": "6-stelligen Aktivierungscode eingeben"
   },
   "battery": "Akku",
   "cover": "Abdeckung",
@@ -37,5 +36,10 @@
   "coverOpen": "Geöffnet",
   "lastCommunication": "Letzte Kommunikation",
   "deviceInfo": "Geräteinformationen",
-  "emptyDescription": "Mit Ihrem Betrieb verknüpfte IoT-Geräte werden hier angezeigt."
+  "emptyDescription": "Mit Ihrem Betrieb verknüpfte IoT-Geräte werden hier angezeigt.",
+  "claimAction": "Gerät hinzufügen",
+  "deviceCodePlaceholder": "HYO-A26-0001",
+  "pairingCode": "Aktivierungscode",
+  "pairingCodePlaceholder": "6-stelliger Code",
+  "pairingCodeHint": "Der 6-stellige Code auf der Verpackung oder im Setup-Dokument."
 }

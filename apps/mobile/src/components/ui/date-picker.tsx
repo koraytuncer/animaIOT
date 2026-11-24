@@ -5,9 +5,11 @@ import DateTimePicker, {
 import { Calendar } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
+import { AppBottomSheet } from '@/components/widgets/AppBottomSheet';
 import i18n from '@/i18n';
 import { useThemeColors } from '@/lib/colors';
+import { FIELD_CLASS } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 import { Icon } from './icon';
@@ -33,10 +35,12 @@ function toISODate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+/** 'YYYY-MM-DD' → yerel gün başlangıcı (new Date('YYYY-MM-DD') UTC sayar, bir gün kayabilir). */
 function parseDate(value?: string): Date {
   if (value) {
-    const d = new Date(value);
-    if (!Number.isNaN(d.getTime())) return d;
+    const [y, m, d] = value.slice(0, 10).split('-').map(Number);
+    const local = new Date(y, (m ?? 1) - 1, d ?? 1);
+    if (!Number.isNaN(local.getTime())) return local;
   }
   return new Date();
 }
@@ -61,7 +65,7 @@ export function DatePicker({
   const [iosTemp, setIosTemp] = useState<Date>(() => parseDate(value));
 
   const max = maximumDate ?? new Date();
-  const display = value ? new Date(value).toLocaleDateString(i18n.language) : (placeholder ?? '');
+  const display = value ? parseDate(value).toLocaleDateString(i18n.language) : (placeholder ?? '');
 
   function openAndroid() {
     DateTimePickerAndroid.open({
@@ -90,11 +94,9 @@ export function DatePicker({
       <Pressable
         disabled={disabled}
         onPress={onPress}
-        className={cn(
-          'h-11 flex-row items-center justify-between rounded-md border border-input bg-background px-3',
-          disabled && 'opacity-50',
-          className,
-        )}
+        accessibilityRole="button"
+        accessibilityLabel={value ? display : placeholder}
+        className={cn(FIELD_CLASS, 'flex-row items-center justify-between', disabled && 'opacity-50', className)}
       >
         <Text className={cn('text-base', value ? 'text-foreground' : 'text-muted-foreground')} numberOfLines={1}>
           {display}
@@ -103,36 +105,27 @@ export function DatePicker({
       </Pressable>
 
       {Platform.OS === 'ios' ? (
-        <Modal visible={iosOpen} transparent animationType="slide" onRequestClose={() => setIosOpen(false)}>
-          <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-            <Pressable
-              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)' }}
-              onPress={() => setIosOpen(false)}
+        <AppBottomSheet open={iosOpen} onOpenChange={setIosOpen} scrollable={false}>
+          <View className="gap-2">
+            <DateTimePicker
+              value={iosTemp}
+              mode="date"
+              display="spinner"
+              maximumDate={max}
+              minimumDate={minimumDate}
+              onChange={(_e: DateTimePickerEvent, d?: Date) => d && setIosTemp(d)}
+              textColor={colors.foreground}
             />
-            <View
-              style={{ backgroundColor: colors.card, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
-              className="gap-2 p-4"
+            <Button
+              onPress={() => {
+                onChange(toISODate(iosTemp));
+                setIosOpen(false);
+              }}
             >
-              <DateTimePicker
-                value={iosTemp}
-                mode="date"
-                display="spinner"
-                maximumDate={max}
-                minimumDate={minimumDate}
-                onChange={(_e: DateTimePickerEvent, d?: Date) => d && setIosTemp(d)}
-                textColor={colors.foreground}
-              />
-              <Button
-                onPress={() => {
-                  onChange(toISODate(iosTemp));
-                  setIosOpen(false);
-                }}
-              >
-                {t('actions.confirm')}
-              </Button>
-            </View>
+              {t('actions.confirm')}
+            </Button>
           </View>
-        </Modal>
+        </AppBottomSheet>
       ) : null}
     </>
   );

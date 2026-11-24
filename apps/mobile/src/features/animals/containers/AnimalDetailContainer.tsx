@@ -1,10 +1,14 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Cpu, Pencil, Trash2 } from 'lucide-react-native';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { Cpu, Pencil, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
-import { Card, CardContent, Icon, Skeleton, Text } from '@/components/ui';
-import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
+import { Alert, RefreshControl, ScrollView, View } from 'react-native';
+import { Icon, Skeleton, Text } from '@/components/ui';
+import { Screen } from '@/components/common/Screen';
+import { HeaderIconButton, ScreenHeader } from '@/components/common/ScreenHeader';
+import { ErrorState } from '@/components/widgets';
+import { useThemeColors } from '@/lib/colors';
+import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
 import { AnimalFormSheet } from '../components/AnimalFormSheet';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';
 import { DeviceInfoCard } from '../components/DeviceInfoCard';
@@ -12,30 +16,27 @@ import { TelemetryGrid } from '../components/TelemetryGrid';
 import { TelemetryHistoryChart } from '../components/TelemetryHistoryChart';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
 import { useAnimalDetail, useDeleteAnimal } from '../hooks/useAnimals';
-import { useLiveTelemetry } from '../hooks/useLiveTelemetry';
-import type { AnimalTelemetry } from '../types/animalDetailTypes';
-import { useFarms } from '@/features/farms/hooks/useFarms';
-import { useFarmStore } from '@/store/farmStore';
-
-const EMPTY_TELEMETRY: AnimalTelemetry = {
-  animalActivity: 0,
-  rumination: 0,
-  bodyTemperature: 0,
-  heartRate: 0,
-  bloodOxygen: 0,
-  updatedAt: new Date().toISOString(),
-};
 
 function DetailSkeleton() {
   return (
-    <View className="flex-1 bg-background p-4">
-      <Skeleton className="mb-4 h-8 w-40" />
-      <Skeleton className="mb-4 h-64 w-full rounded-lg" />
+    <View className="gap-4 px-4">
+      <Skeleton className="h-14 w-2/3 rounded-lg bg-secondary" />
+      <Skeleton className="h-44 w-full rounded-lg bg-secondary" />
       <View className="flex-row flex-wrap gap-3">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 min-w-[46%] flex-1 rounded-lg" />
+          <Skeleton key={i} className="h-28 min-w-[46%] flex-1 rounded-lg bg-secondary" />
         ))}
       </View>
+    </View>
+  );
+}
+
+/** İçerik yokken gösterilen düz bilgi yüzeyi (cihaz atanmamış / telemetri yok). */
+function EmptySurface({ icon, message }: { icon?: React.ComponentProps<typeof Icon>['as']; message: string }) {
+  return (
+    <View className="items-center gap-2 rounded-lg bg-secondary px-4 py-8">
+      {icon ? <Icon as={icon} size={28} className="text-muted-foreground" /> : null}
+      <Text className="text-center text-sm text-muted-foreground">{message}</Text>
     </View>
   );
 }
@@ -43,16 +44,15 @@ function DetailSkeleton() {
 export function AnimalDetailContainer() {
   const { t } = useTranslation('animals');
   const router = useRouter();
+  const colors = useThemeColors();
+  // Sekmeler monte kaldığı için polling yalnızca bu ekran görünürken çalıştırılır.
+  const isFocused = useIsFocused();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, isLoading } = useAnimalDetail(id);
+  const { data, isPending, isError, refetch, isRefetching } = useAnimalDetail(id, { polling: isFocused });
   const { data: taxonomy } = useAnimalTaxonomy();
-  const { data: farms } = useFarms();
-  const activeFarmId = useFarmStore((s) => s.activeFarmId);
-  const farmId = activeFarmId ?? farms?.[0]?._id;
+  const farmId = useActiveFarmId();
   const deleteAnimal = useDeleteAnimal();
   const [formOpen, setFormOpen] = useState(false);
-
-  const live = useLiveTelemetry(data?.telemetry ?? EMPTY_TELEMETRY);
 
   function confirmDelete() {
     if (!data) return;
@@ -69,56 +69,47 @@ export function AnimalDetailContainer() {
     ]);
   }
 
-  if (isLoading || !data) return <DetailSkeleton />;
+  if (!data) {
+    return (
+      <Screen>
+        <ScreenHeader title={t('detailTitle')} onBack={() => router.back()} />
+        {isPending ? <DetailSkeleton /> : null}
+        {isError ? <ErrorState onRetry={() => void refetch()} retrying={isRefetching} /> : null}
+      </Screen>
+    );
+  }
 
   const { animal, telemetry, device } = data;
 
   return (
-    <View className="flex-1 bg-background">
-      <ScrollView
-        contentContainerClassName="gap-4 p-4"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2">
-            <Pressable onPress={() => router.back()} hitSlop={8} className="rounded-full p-1 active:bg-accent">
-              <Icon as={ArrowLeft} size={22} className="text-foreground" />
-            </Pressable>
-            <Text className="text-lg font-bold text-foreground">{t('detailTitle')}</Text>
+    <Screen>
+      <ScreenHeader
+        title={t('detailTitle')}
+        onBack={() => router.back()}
+        right={
+          <View className="flex-row gap-2">
+            <HeaderIconButton icon={Pencil} label={t('common:actions.edit')} onPress={() => setFormOpen(true)} />
+            <HeaderIconButton icon={Trash2} label={t('common:actions.delete')} onPress={confirmDelete} destructive />
           </View>
-          <View className="flex-row gap-1">
-            <Pressable onPress={() => setFormOpen(true)} hitSlop={8} className="rounded-full p-2 active:bg-accent">
-              <Icon as={Pencil} size={18} className="text-muted-foreground" />
-            </Pressable>
-            <Pressable onPress={confirmDelete} hitSlop={8} className="rounded-full p-2 active:bg-accent">
-              <Icon as={Trash2} size={18} className="text-destructive" />
-            </Pressable>
-          </View>
-        </View>
+        }
+      />
 
+      <ScrollView
+        contentContainerClassName="gap-6 px-4 pb-6"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={colors.mutedForeground}
+          />
+        }
+      >
         <AnimalInfoCard animal={animal} taxonomy={taxonomy} />
 
-        {device ? (
-          <DeviceInfoCard device={device} />
-        ) : (
-          <Card>
-            <CardContent className="items-center gap-2 py-8">
-              <Icon as={Cpu} size={28} className="text-muted-foreground/50" />
-              <Text className="text-sm text-muted-foreground">{t('devices:unassigned')}</Text>
-            </CardContent>
-          </Card>
-        )}
+        {device ? <DeviceInfoCard device={device} /> : <EmptySurface icon={Cpu} message={t('devices:unassigned')} />}
 
-        {telemetry ? (
-          <TelemetryGrid data={live} />
-        ) : (
-          <Card>
-            <CardContent className="items-center py-6">
-              <Text className="text-sm text-muted-foreground">{t('noTelemetry')}</Text>
-            </CardContent>
-          </Card>
-        )}
+        {telemetry ? <TelemetryGrid data={telemetry} /> : <EmptySurface message={t('noTelemetry')} />}
 
         {id ? <TelemetryHistoryChart animalId={id} /> : null}
       </ScrollView>
@@ -132,6 +123,6 @@ export function AnimalDetailContainer() {
           animal={animal}
         />
       ) : null}
-    </View>
+    </Screen>
   );
 }

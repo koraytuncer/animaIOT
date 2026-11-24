@@ -10,7 +10,8 @@ Bireysel ve kurumsal **çiftçi** kullanıcıları için Expo (React Native) mob
 - **React Query** (veri çekme) + **Zustand** (istemci durumu)
 - **React Hook Form + Zod** (formlar)
 - **i18n** (`react-i18next`) — 6 dil: `tr, en, de, az, es, ru` (`src/i18n/locales/`)
-- Bottom sheet: `src/components/widgets/AppBottomSheet.tsx` (çekirdek RN `Modal` + `Animated`)
+- Bottom sheet: `src/components/widgets/AppBottomSheet.tsx` (çekirdek RN `Modal` + `Animated`); satır aksiyonları `ActionSheet`
+- İkon: yalnızca Lucide (`lucide-react-native`)
 
 ## Çalıştırma
 
@@ -32,7 +33,7 @@ npm run ios -w apps/mobile
 
 `apps/mobile/.env`:
 
-- `EXPO_PUBLIC_API_URL` — Backend API taban adresi (cihazdan erişilebilir olmalı; `localhost` yerine makine IP'si).
+- `EXPO_PUBLIC_API_URL` — Backend API taban adresi (cihazdan erişilebilir olmalı; `localhost` yerine makine IP'si). Yayın derlemelerinde `https` zorunlu; EAS profilleri `eas.json`'da.
 
 ## Dizin Yapısı
 
@@ -44,20 +45,24 @@ src/
   components/
     ui/             temel bileşenler (button, input, card, select, date-picker, text ...)
     common/         Screen, AppTabBar, ScreenHeader
-    widgets/        AppBottomSheet, StatCard, OptionListSheet, LanguagePickerSheet ...
+    widgets/        AppBottomSheet, ActionSheet, ListRow/ListGroup, ErrorState, StatCard, OptionListSheet ...
   features/<domain>/ hooks / services / schemas / types / components (animals, farms, devices, auth, dashboard, cities)
   i18n/             locales/<dil>/<namespace>.json + config
-  lib/              colors (useThemeColors), styles (softShadow), theme, utils (cn)
-  store/            zustand store'ları (auth, farm)
+  lib/              theme (ham renkler), colors (useThemeColors), styles (FIELD_CLASS), utils (cn)
+  store/            zustand store'ları (auth + SecureStore adaptörü, farm) ve resetSession
 ```
 
 ## Konvansiyonlar (kısa)
 
-- **Renk:** RN prop'larına (Ionicons `color`, `placeholderTextColor`) `rgb(var(--token))` verilmez — `useThemeColors()` (`src/lib/colors.ts`) kullanılır. className tarafında semantic token (`bg-primary`, `text-muted-foreground`).
-- **Radius:** Tasarım sistemi ölçeği — kartlar `rounded-lg`, ikon rozetleri `rounded-md`; `rounded-full` yalnız avatar/nokta/pill.
+- **Düz tasarım:** Kart, gölge ve elevation yok. Yüzeyler `bg-secondary` dolgu + `rounded-lg`; satırlar arası inset hairline (`ListGroup` / `ListSeparator`). Form alanları çerçevesiz `bg-secondary` (`FIELD_CLASS`).
+- **Renk:** Ham renk yalnızca `src/lib/theme.ts`'te. RN prop'larına (ikon `color`, `placeholderTextColor`, SVG `stroke`) `rgb(var(--token))` verilmez — `useThemeColors()` (`src/lib/colors.ts`) kullanılır. className tarafında semantic token (`bg-secondary`, `text-muted-foreground`).
+- **Radius:** yüzeyler `rounded-lg`, rozet/ikon karosu/çip `rounded-md`; `rounded-full` yalnız avatar/nokta/ilerleme çubuğu; `xl/2xl/3xl` yok.
 - **Yazı tipi:** Ağırlık sınıfları (`font-bold` vb.) `Text` sarmalayıcısında doğru Geist ailesine eşlenir; yeni ağırlık gerekirse hem `app/_layout.tsx` `useFonts`'a hem `text.tsx`'e eklenir.
 - **i18n:** Kullanıcıya görünen her metin `t('key')` ile gelir; yeni metin 6 dile de eklenir (hardcoded string yok).
-- **Auth:** JWT access + refresh; `src/api` HTTP istemcisi 401'de sessiz refresh dener.
+- **Auth:** JWT access + refresh; `src/api` HTTP istemcisi 401'de sessiz refresh dener. Token'lar `expo-secure-store`'da; çıkışta `resetSession()` önbelleği de temizler.
+- **Hata/bildirim:** Sorgu hataları ekranda `ErrorState` ile gösterilir; toast yalnız mutasyonlar içindir.
+
+Ayrıntı ve bilinen eksikler: [docs/panels/mobile.md](../../docs/panels/mobile.md)
 - Kod ve değişken adları İngilizce, yorumlar Türkçe.
 
 Genel proje mimarisi için kök [README](../../README.md) ve API detayları için [apps/api/README](../api/README.md).

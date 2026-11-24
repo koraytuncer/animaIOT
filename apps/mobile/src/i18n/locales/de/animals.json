@@ -23,7 +23,6 @@
   "birthDatePlaceholder": "Datum wählen",
   "statusLabel": "Status",
   "statusPlaceholder": "Status auswählen",
-  "uploadImage": "Bild hochladen",
   "empty": "Noch keine Tiere in diesem Betrieb",
   "deleteTitle": "Tier löschen",
   "deleteDescription": "Sind Sie sicher, dass Sie dieses Tier löschen möchten?",
@@ -61,7 +60,9 @@
     "7d": "7 Tage",
     "30d": "30 Tage",
     "90d": "3 Monate",
-    "365d": "1 Jahr"
+    "365d": "1 Jahr",
+    "title": "Letzte Messwerte",
+    "updatedAt": "Aktualisiert: {{time}}"
   },
   "alerts": {
     "temperature": "Körpertemperatur über dem Normalbereich (>39,5 °C). Möglicherweise Fieber oder Infektion beim Tier – eine Überprüfung wird empfohlen.",

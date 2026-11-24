@@ -5,11 +5,12 @@ import type { FarmFormValues } from '../schemas/farmSchema';
 
 const FARMS_KEY = ['farms'] as const;
 
-export function useFarms() {
+export function useFarms(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: FARMS_KEY,
-    queryFn: farmsService.getAll,
+    queryFn: ({ signal }) => farmsService.getAll(signal),
     staleTime: Infinity,
+    enabled: options?.enabled ?? true,
   });
 }
 
@@ -22,6 +23,7 @@ export function useCreateFarm(options?: { silentSuccess?: boolean }) {
       // aksi halde onboarding sonrası dashboard'a yönlenince guard henüz
       // yenilenmemiş (boş) listeyi görüp kullanıcıyı tekrar onboarding'e atar.
       qc.setQueryData<Farm[]>(FARMS_KEY, (prev) => (prev ? [...prev, farm] : [farm]));
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }
@@ -39,6 +41,9 @@ export function useDeleteFarm() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => farmsService.remove(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: FARMS_KEY }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: FARMS_KEY });
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+    },
   });
 }

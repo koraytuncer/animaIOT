@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon, Input, Text } from '@/components/ui';
 import { OptionListSheet } from '@/components/widgets';
 import { COUNTRIES, getCountryByCode } from '@/features/auth/constants/countries';
+import { FIELD_CLASS } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 
 function CountryPickerSheet({
@@ -62,6 +63,7 @@ export function PhoneInput({
   onCountryChange,
   placeholder,
 }: PhoneInputProps) {
+  const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
   const country = getCountryByCode(countryCode) ?? COUNTRIES[0];
   const Flag = country.Flag;
@@ -71,7 +73,9 @@ export function PhoneInput({
       <View className="flex-row">
         <Pressable
           onPress={() => setOpen(true)}
-          className="h-11 flex-row items-center gap-1.5 rounded-l-md border border-r-0 border-input bg-background px-2.5"
+          accessibilityRole="button"
+          accessibilityLabel={`${t('countryPlaceholder')}: ${country.phoneCode}`}
+          className="mr-2 h-11 flex-row items-center gap-1.5 rounded-md bg-secondary px-2.5"
         >
           <Flag width={22} height={16} />
           <Text className="text-sm text-foreground">{country.phoneCode}</Text>
@@ -83,7 +87,7 @@ export function PhoneInput({
           onBlur={onBlur}
           placeholder={placeholder}
           keyboardType="phone-pad"
-          className="flex-1 rounded-l-none"
+          className="flex-1"
         />
       </View>
 
@@ -114,7 +118,9 @@ export function CountrySelect({ value, onValueChange, placeholder }: CountrySele
     <>
       <Pressable
         onPress={() => setOpen(true)}
-        className="h-11 flex-row items-center justify-between rounded-md border border-input bg-background px-3"
+        accessibilityRole="button"
+        accessibilityLabel={country ? t(`countries.${country.code}`) : (placeholder ?? t('countryPlaceholder'))}
+        className={cn(FIELD_CLASS, 'flex-row items-center justify-between')}
       >
         <View className="flex-1 flex-row items-center gap-2">
           {Flag ? <Flag width={22} height={16} /> : null}

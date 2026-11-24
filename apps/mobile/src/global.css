@@ -2,8 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Web'deki apps/web/src/index.css (OKLCH) ile aynı grayscale+accent felsefesi —
-   NativeWind/RN style engine OKLCH'i desteklemediği için hex karşılıkları kullanılır. */
+/* Web'deki apps/web/src/index.css (OKLCH) ile aynı grayscale+accent token seti —
+   NativeWind/RN style engine OKLCH'i desteklemediği için sRGB karşılıkları kullanılır.
+   Değer değişirse src/lib/theme.ts de güncellenir (RN prop renkleri oradan okunur).
+   Koyu temada web'in yarı saydam beyaz border/input değerleri arka plan üzerine düzleştirilmiştir. */
 @layer base {
   :root {
     --background: 255 255 255;
@@ -17,7 +19,7 @@
     --secondary: 247 247 247;
     --secondary-foreground: 52 52 52;
     --muted: 247 247 247;
-    --muted-foreground: 141 141 141;
+    --muted-foreground: 115 115 115;
     --accent: 247 247 247;
     --accent-foreground: 52 52 52;
     --destructive: 201 68 45;
@@ -42,15 +44,15 @@
     --secondary: 68 68 68;
     --secondary-foreground: 251 251 251;
     --muted: 68 68 68;
-    --muted-foreground: 180 180 180;
+    --muted-foreground: 161 161 161;
     --accent: 68 68 68;
     --accent-foreground: 251 251 251;
     --destructive: 224 100 79;
     --success: 118 189 122;
     --info: 118 165 235;
     --warning: 219 175 96;
-    --border: 255 255 255;
-    --input: 255 255 255;
+    --border: 59 59 59;
+    --input: 70 70 70;
     --ring: 141 141 141;
   }
 }

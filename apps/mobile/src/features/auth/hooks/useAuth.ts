@@ -1,15 +1,15 @@
-import { useAuthStore } from '@/store/authStore';
+import { useAuthHydrated, useAuthStore } from '@/store/authStore';
+import { resetSession } from '@/store/session';
 import { authService } from '../services/authService';
 
 /**
- * Auth durumuna okuma erişimi (token, user) ve logout.
+ * Auth durumuna okuma erişimi ve logout.
  * Giriş/kayıt mutasyonları için useLogin / useRegister kullanın.
  */
 export function useAuth() {
-  const user = useAuthStore((s) => s.user);
-  const token = useAuthStore((s) => s.token);
-  const hasHydrated = useAuthStore((s) => s.hasHydrated);
-  const clear = useAuthStore((s) => s.clear);
+  const user = useAuthStore((s) => s.profile);
+  const token = useAuthStore((s) => s.accessToken);
+  const hasHydrated = useAuthHydrated();
 
   async function logout() {
     const refreshToken = useAuthStore.getState().refreshToken;
@@ -17,10 +17,11 @@ export function useAuth() {
       try {
         await authService.logout(refreshToken);
       } catch {
-        // best-effort: token zaten yerelde temizlenecek
+        // best-effort: sunucuya ulaşılamasa da yerel oturum temizlenir
       }
     }
-    clear();
+    // Token + aktif çiftlik + sorgu önbelleği birlikte sıfırlanır (hesaplar arası veri sızmasın).
+    resetSession();
   }
 
   return { user, token, logout, isAuthenticated: !!token, hasHydrated };

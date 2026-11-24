@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useRouter } from 'expo-router';
+import { Building2, CircleCheck, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import {
   Button,
   CountrySelect,
   FormMessage,
+  Icon,
   Input,
   Label,
   PasswordInput,
@@ -18,21 +19,19 @@ import {
   Text,
 } from '@/components/ui';
 import { getCountryByCode } from '../constants/countries';
-import { useThemeColors } from '@/lib/colors';
 import { cn } from '@/lib/utils';
-import { LANGUAGES } from '@/i18n/config';
+import { LANGUAGES, type LanguageCode } from '@/i18n/config';
 import { useRegister } from '../hooks/useAuthMutations';
 import { registerSchema, type RegisterInput } from '../schemas/authSchema';
 
 const ACCOUNT_TYPES = [
-  { value: 'individual' as const, icon: 'person' as const, labelKey: 'register.individual', descKey: 'register.individualDesc' },
-  { value: 'corporate' as const, icon: 'business' as const, labelKey: 'register.corporate', descKey: 'register.corporateDesc' },
+  { value: 'individual' as const, icon: User, labelKey: 'register.individual', descKey: 'register.individualDesc' },
+  { value: 'corporate' as const, icon: Building2, labelKey: 'register.corporate', descKey: 'register.corporateDesc' },
 ];
 
 export function RegisterContainer() {
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
   const router = useRouter();
-  const colors = useThemeColors();
   const { mutate, isPending } = useRegister();
   const [phoneCountry, setPhoneCountry] = useState('TR');
 
@@ -49,7 +48,8 @@ export function RegisterContainer() {
       phone: '',
       password: '',
       country: 'TR',
-      language: 'tr',
+      // Kayıt dili varsayılan olarak uygulamanın o anki dilidir.
+      language: (i18n.resolvedLanguage ?? i18n.language) as LanguageCode,
       accountType: 'individual',
     },
   });
@@ -90,34 +90,30 @@ export function RegisterContainer() {
                     <Pressable
                       key={type.value}
                       onPress={() => onChange(type.value)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isSelected }}
+                      accessibilityLabel={`${t(type.labelKey)}. ${t(type.descKey)}`}
                       className={cn(
-                        'relative flex-1 gap-2 rounded-md border-2 border-border p-3',
-                        isSelected ? 'bg-primary/5' : 'bg-card',
+                        'flex-1 gap-2 rounded-lg border p-3',
+                        isSelected ? 'border-primary bg-secondary' : 'border-transparent bg-secondary',
                       )}
                     >
-                      {isSelected && (
-                        <Ionicons
-                          name="checkmark-circle"
-                          size={20}
-                          color={colors.primary}
-                          style={{ position: 'absolute', right: 10, top: 10 }}
-                        />
-                      )}
-                      <View
-                        className={cn(
-                          'h-10 w-10 items-center justify-center rounded-lg',
-                          isSelected ? 'bg-primary' : 'bg-muted',
-                        )}
-                      >
-                        <Ionicons
-                          name={type.icon}
-                          size={20}
-                          color={isSelected ? colors.primaryForeground : colors.mutedForeground}
-                        />
+                      <View className="flex-row items-start justify-between">
+                        <View
+                          className={cn(
+                            'h-10 w-10 items-center justify-center rounded-md',
+                            isSelected ? 'bg-primary' : 'bg-background',
+                          )}
+                        >
+                          <Icon
+                            as={type.icon}
+                            size={20}
+                            className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}
+                          />
+                        </View>
+                        {isSelected ? <Icon as={CircleCheck} size={20} className="text-foreground" /> : null}
                       </View>
-                      <Text className={cn('text-sm font-semibold', isSelected ? 'text-primary' : 'text-foreground')}>
-                        {t(type.labelKey)}
-                      </Text>
+                      <Text className="text-sm font-semibold text-foreground">{t(type.labelKey)}</Text>
                       <Text className="text-xs leading-normal text-muted-foreground">{t(type.descKey)}</Text>
                     </Pressable>
                   );

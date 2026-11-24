@@ -1,7 +1,6 @@
 import '../global.css';
 import '../i18n';
 
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { PortalHost } from '@rn-primitives/portal';
 import {
@@ -34,7 +33,7 @@ export default function RootLayout() {
   const scheme = colorScheme ?? 'light';
 
   // Web ile aynı yazı tipi: Geist (ağırlıklar ayrı aile adıyla yüklenir — bkz. components/ui/text.tsx).
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Geist_300Light,
     Geist_400Regular,
     Geist_500Medium,
@@ -44,29 +43,32 @@ export default function RootLayout() {
     Geist_900Black,
   });
 
-  useEffect(() => {
-    if (fontsLoaded) SplashScreen.hideAsync();
-  }, [fontsLoaded]);
+  // Font yüklenemese bile (ör. bozuk önbellek) uygulama açılış ekranında takılı kalmaz.
+  const ready = fontsLoaded || !!fontError;
 
-  if (!fontsLoaded) return null;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
+    // GestureHandlerRootView NativeWind className'ini işlemez — kök esneme style ile verilir.
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider value={NAV_THEME[scheme]}>
-            <BottomSheetModalProvider>
-              <ToastProvider>
-                <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="login" />
-                  <Stack.Screen name="register" />
-                  <Stack.Screen name="onboarding" />
-                  <Stack.Screen name="(app)" />
-                </Stack>
-                <PortalHost />
-              </ToastProvider>
-            </BottomSheetModalProvider>
+            {/* Toast kök seviyede mutlak konumlu bir görünümdür (Modal değil). */}
+            <ToastProvider>
+              <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="login" />
+                <Stack.Screen name="register" />
+                <Stack.Screen name="onboarding" />
+                <Stack.Screen name="(app)" />
+              </Stack>
+              <PortalHost />
+            </ToastProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

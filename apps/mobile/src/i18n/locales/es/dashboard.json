@@ -38,5 +38,6 @@
     "title": "Estado de Salud Animal",
     "description": "Distribución de estado de {{count}} animales en total",
     "empty": "No hay animales en la granja activa."
-  }
+  },
+  "greeting": "Hola, {{name}}"
 }

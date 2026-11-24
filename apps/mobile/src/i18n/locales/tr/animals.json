@@ -23,7 +23,6 @@
   "birthDatePlaceholder": "Tarih seçin",
   "statusLabel": "Durum",
   "statusPlaceholder": "Durum seçin",
-  "uploadImage": "Resim Yükle",
   "empty": "Bu çiftlikte henüz hayvan yok",
   "deleteTitle": "Hayvanı sil",
   "deleteDescription": "Bu hayvanı silmek istediğinize emin misiniz?",
@@ -61,7 +60,9 @@
     "7d": "7 Gün",
     "30d": "30 Gün",
     "90d": "3 Ay",
-    "365d": "1 Yıl"
+    "365d": "1 Yıl",
+    "title": "Son Ölçümler",
+    "updatedAt": "Güncelleme: {{time}}"
   },
   "alerts": {
     "temperature": "Vücut sıcaklığı normal aralığın üzerinde (>39.5°C). Hayvanda ateş ya da enfeksiyon olabilir, kontrol etmeniz önerilir.",

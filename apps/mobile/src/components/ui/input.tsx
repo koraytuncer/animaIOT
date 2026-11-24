@@ -1,4 +1,5 @@
 import { useThemeColors } from '@/lib/colors';
+import { FIELD_CLASS } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 import { forwardRef } from 'react';
 import { Platform, TextInput, type TextInputProps } from 'react-native';
@@ -12,7 +13,8 @@ const Input = forwardRef<TextInput, TextInputProps & { className?: string }>(
         ref={ref}
         placeholderTextColor={colors.mutedForeground}
         className={cn(
-          'dark:bg-input/30 border-input bg-background text-foreground flex h-11 w-full min-w-0 flex-row items-center rounded-md border px-3 py-1 text-base leading-5 shadow-sm shadow-black/5',
+          FIELD_CLASS,
+          'text-foreground font-geist flex w-full min-w-0 flex-row items-center py-1 text-base leading-5',
           props.editable === false &&
             cn(
               'opacity-50',
@@ -20,11 +22,10 @@ const Input = forwardRef<TextInput, TextInputProps & { className?: string }>(
             ),
           Platform.select({
             web: cn(
-              'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground outline-none transition-[color,box-shadow] md:text-sm',
-              'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-              'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
+              'selection:bg-primary selection:text-primary-foreground outline-none md:text-sm',
+              'focus-visible:border-ring',
+              'aria-invalid:border-destructive',
             ),
-            native: 'placeholder:text-muted-foreground/50',
           }),
           className,
         )}

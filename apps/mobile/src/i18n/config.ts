@@ -14,8 +14,11 @@ export const LANGUAGES = [
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
-export const DEFAULT_LANGUAGE: LanguageCode = 'tr';
-export const FALLBACK_LANGUAGE: LanguageCode = 'tr';
+/**
+ * İlk açılışta cihaz dili kullanılır (bkz. index.ts); desteklenmeyen cihaz dilinde ve
+ * eksik çeviri anahtarında İngilizce'ye düşülür.
+ */
+export const FALLBACK_LANGUAGE: LanguageCode = 'en';
 
 /** AsyncStorage'da seçili dilin saklandığı anahtar. */
 export const LANGUAGE_STORAGE_KEY = 'heyeio-language';

@@ -1,15 +1,15 @@
 import { Text } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
-type StatusTone = 'default' | 'success' | 'warning' | 'destructive' | 'info' | 'muted';
+export type StatusTone = 'default' | 'success' | 'warning' | 'destructive' | 'info' | 'muted';
 
 const toneClass: Record<StatusTone, string> = {
-  default: 'bg-secondary',
+  default: 'bg-background',
   success: 'bg-success/10',
   warning: 'bg-warning/10',
   destructive: 'bg-destructive/10',
   info: 'bg-info/10',
-  muted: 'bg-muted',
+  muted: 'bg-border',
 };
 
 const toneTextClass: Record<StatusTone, string> = {
@@ -21,12 +21,12 @@ const toneTextClass: Record<StatusTone, string> = {
   muted: 'text-muted-foreground',
 };
 
-/** Semantik durum rozeti — liste ve detay ekranlarında tutarlı pill. */
+/** Semantik durum rozeti — radius ölçeği gereği `rounded-md` (pill değil). */
 export function StatusBadge({ label, tone = 'default' }: { label: string; tone?: StatusTone }) {
   return (
     <Text
       className={cn(
-        'overflow-hidden rounded-full px-2.5 py-1 text-xs font-medium',
+        'overflow-hidden rounded-md px-2 py-1 text-xs font-medium',
         toneClass[tone],
         toneTextClass[tone],
       )}

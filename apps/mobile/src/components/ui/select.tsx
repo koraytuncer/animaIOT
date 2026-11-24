@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon, Input, Text } from '@/components/ui';
 import { OptionListSheet } from '@/components/widgets';
+import { FIELD_CLASS } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 
 export interface SelectOption {
@@ -54,13 +55,15 @@ export function Select({
       <Pressable
         disabled={disabled}
         onPress={() => setOpen(true)}
-        className={cn(
-          'h-11 flex-row items-center justify-between rounded-md border border-input bg-background px-3',
-          disabled && 'opacity-50',
-          className,
-        )}
+        accessibilityRole="button"
+        accessibilityLabel={selectedLabel ?? resolvedPlaceholder}
+        accessibilityState={{ disabled: !!disabled }}
+        className={cn(FIELD_CLASS, 'flex-row items-center justify-between gap-2', disabled && 'opacity-50', className)}
       >
-        <Text className={cn('text-base', selectedLabel ? 'text-foreground' : 'text-muted-foreground')}>
+        <Text
+          numberOfLines={1}
+          className={cn('flex-1 text-base', selectedLabel ? 'text-foreground' : 'text-muted-foreground')}
+        >
           {selectedLabel ?? resolvedPlaceholder}
         </Text>
         <Icon as={ChevronDown} size={16} className="text-muted-foreground" />
@@ -68,7 +71,11 @@ export function Select({
 
       <OptionListSheet
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          setOpen(next);
+          // Kapanınca arama sıfırlanır; bir sonraki açılışta tüm seçenekler görünür.
+          if (!next) setQuery('');
+        }}
         options={filtered.map((o) => ({ code: o.code, label: o.label }))}
         value={value}
         onSelect={onValueChange}
@@ -81,8 +88,8 @@ export function Select({
               placeholder={resolvedSearchPlaceholder}
               className="flex-1"
             />
-            <Pressable onPress={() => setOpen(false)} hitSlop={8}>
-              <Text className="text-sm font-medium text-primary">{t('actions.cancel')}</Text>
+            <Pressable onPress={() => setOpen(false)} hitSlop={8} accessibilityRole="button">
+              <Text className="text-sm font-medium text-foreground">{t('actions.cancel')}</Text>
             </Pressable>
           </View>
         }

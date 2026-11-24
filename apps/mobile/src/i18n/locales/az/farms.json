@@ -77,5 +77,6 @@
     "taxOfficeRequired": "Vergi idarəsi tələb olunur"
   },
   "emptyDescription": "Heyvan və cihaz idarəetməsinə başlamaq üçün ilk fermanızı əlavə edin.",
-  "activeFarm": "Aktiv"
+  "activeFarm": "Aktiv",
+  "setActive": "Aktiv ferma et"
 }

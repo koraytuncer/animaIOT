@@ -18,8 +18,20 @@ export function batteryStyle(battery: number): { bar: string; text: string } {
   return { bar: 'bg-success', text: 'text-success' };
 }
 
-/** Tarih formatı — locale'e göre kısa gösterim. */
+/** Date → 'YYYY-MM-DD' (yerel saat; toISOString UTC'ye çevirip gece yarısına yakın bir gün kaydırır). */
+export function toLocalISODate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Tarih formatı — locale'e göre kısa gösterim. Salt tarih ('YYYY-MM-DD') yerel gün olarak yorumlanır. */
 export function formatDate(iso?: string): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString(i18n.language);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  const date = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(iso);
+  return date.toLocaleDateString(i18n.language);
 }

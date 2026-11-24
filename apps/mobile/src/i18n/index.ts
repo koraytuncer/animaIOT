@@ -1,7 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n, { type Resource } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { DEFAULT_LANGUAGE, DEFAULT_NAMESPACE, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY } from './config';
+import { getLocales } from 'expo-localization';
+import {
+  DEFAULT_NAMESPACE,
+  FALLBACK_LANGUAGE,
+  LANGUAGE_STORAGE_KEY,
+  LANGUAGES,
+  type LanguageCode,
+} from './config';
 
 // Metro'da import.meta.glob yok (Vite'a özgü) — namespace'ler statik import edilir.
 import trCommon from './locales/tr/common.json';
@@ -55,12 +62,19 @@ const resources: Resource = {
   de: { common: deCommon, auth: deAuth, farms: deFarms, animals: deAnimals, devices: deDevices, dashboard: deDashboard },
 };
 
+/** Cihaz dili destekleniyorsa onu, değilse İngilizce'yi seçer (ilk açılış için). */
+function resolveDeviceLanguage(): LanguageCode {
+  const deviceCode = getLocales()[0]?.languageCode;
+  const supported = LANGUAGES.some((lang) => lang.code === deviceCode);
+  return supported ? (deviceCode as LanguageCode) : FALLBACK_LANGUAGE;
+}
+
 void i18n
   .use(initReactI18next)
   .init({
     resources,
-    // Uygulama varsayılan olarak Türkçe açılır; kullanıcı seçimi (AsyncStorage) bunu geçersiz kılar.
-    lng: DEFAULT_LANGUAGE,
+    // İlk açılışta cihaz dili kullanılır; kullanıcının elle seçtiği dil (AsyncStorage) bunu geçersiz kılar.
+    lng: resolveDeviceLanguage(),
     fallbackLng: FALLBACK_LANGUAGE,
     defaultNS: DEFAULT_NAMESPACE,
     interpolation: {
@@ -68,14 +82,22 @@ void i18n
     },
   });
 
-// Kullanıcının elle seçtiği dil varsa (AsyncStorage) cihaz dilinin önüne geçer.
-void AsyncStorage.getItem(LANGUAGE_STORAGE_KEY).then((stored) => {
-  if (stored && stored !== i18n.language) {
-    void i18n.changeLanguage(stored);
-  }
-});
+let userSelectionLoaded = false;
+
+// Kullanıcının elle seçtiği dil varsa cihaz dilinin önüne geçer.
+void AsyncStorage.getItem(LANGUAGE_STORAGE_KEY)
+  .then((stored) => {
+    if (stored && stored !== i18n.language) {
+      return i18n.changeLanguage(stored);
+    }
+  })
+  .finally(() => {
+    userSelectionLoaded = true;
+  });
 
 i18n.on('languageChanged', (lng) => {
+  // Açılıştaki cihaz-dili ataması "kullanıcı seçimi" olarak kaydedilmez.
+  if (!userSelectionLoaded) return;
   void AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
 });
 

@@ -1,26 +1,33 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Redirect, Tabs } from 'expo-router';
-import { ActivityIndicator, View, type ColorValue } from 'react-native';
+import { Cpu, LayoutDashboard, PawPrint, UserCog, Warehouse, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import type { ColorValue } from 'react-native';
 import { AppTabBar } from '@/components/common/AppTabBar';
+import { ErrorState, LoadingScreen } from '@/components/widgets';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 
-// Domain'e uygun premium ikonlar (MaterialCommunityIcons).
-type MciName = keyof typeof MaterialCommunityIcons.glyphMap;
-function tabIcon(name: MciName) {
-  return ({ color, size }: { color: ColorValue; size: number }) => (
-    <MaterialCommunityIcons name={name} size={size} color={color} />
-  );
+// Sekme ikonları — uygulamanın tek ikon seti olan Lucide'dan.
+function tabIcon(IconComponent: LucideIcon) {
+  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <IconComponent size={size} color={color} />;
+  };
 }
 
 /** Bireysel/kurumsal auth durumu + çiftlik/şirket-profil kontrolü — web'deki ProtectedRoute+RequireFarm karşılığı. */
 export default function AppLayout() {
   const { t } = useTranslation();
   const { isAuthenticated, hasHydrated, user } = useAuth();
-  const { data: farms, isLoading: farmsLoading } = useFarms();
+  // Hydration bitmeden ve token yokken istek atılmaz (boşuna 401 + refresh rotasyonu olmasın).
+  const {
+    data: farms,
+    isPending: farmsPending,
+    isError: farmsError,
+    refetch: refetchFarms,
+    isRefetching: farmsRefetching,
+  } = useFarms({ enabled: hasHydrated && isAuthenticated });
 
-  if (!hasHydrated) return null;
+  if (!hasHydrated) return <LoadingScreen />;
   if (!isAuthenticated) return <Redirect href="/login" />;
 
   const isCorporate = user?.accountType === 'corporate';
@@ -30,13 +37,21 @@ export default function AppLayout() {
     return <Redirect href="/onboarding" />;
   }
 
-  if (farmsLoading) {
+  // Çiftlik listesi alınamadıysa (çevrimdışı / sunucu hatası) kullanıcı "çiftlik oluştur"
+  // akışına ATILMAZ — hata söylenir, tekrar deneme sunulur.
+  if (farmsError && !farms) {
     return (
-      <View className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator size="large" />
-      </View>
+      <ErrorState
+        fullScreen
+        title={t('common:status.offlineTitle')}
+        description={t('common:status.offlineDescription')}
+        onRetry={() => void refetchFarms()}
+        retrying={farmsRefetching}
+      />
     );
   }
+
+  if (farmsPending) return <LoadingScreen />;
 
   if (!farms || farms.length === 0) {
     return <Redirect href="/onboarding" />;
@@ -46,39 +61,12 @@ export default function AppLayout() {
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <AppTabBar {...props} />}>
       <Tabs.Screen
         name="index"
-        options={{
-          title: t('common:nav.home'),
-          tabBarIcon: tabIcon('view-dashboard'),
-        }}
+        options={{ title: t('common:nav.home'), tabBarIcon: tabIcon(LayoutDashboard) }}
       />
-      <Tabs.Screen
-        name="farms/index"
-        options={{
-          title: t('farms:title'),
-          tabBarIcon: tabIcon('barn'),
-        }}
-      />
-      <Tabs.Screen
-        name="animals/index"
-        options={{
-          title: t('animals:title'),
-          tabBarIcon: tabIcon('cow'),
-        }}
-      />
-      <Tabs.Screen
-        name="devices/index"
-        options={{
-          title: t('devices:title'),
-          tabBarIcon: tabIcon('chip'),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: t('auth:settings.title'),
-          tabBarIcon: tabIcon('account-cog'),
-        }}
-      />
+      <Tabs.Screen name="farms/index" options={{ title: t('farms:title'), tabBarIcon: tabIcon(Warehouse) }} />
+      <Tabs.Screen name="animals/index" options={{ title: t('animals:title'), tabBarIcon: tabIcon(PawPrint) }} />
+      <Tabs.Screen name="devices/index" options={{ title: t('devices:title'), tabBarIcon: tabIcon(Cpu) }} />
+      <Tabs.Screen name="settings" options={{ title: t('common:nav.settings'), tabBarIcon: tabIcon(UserCog) }} />
     </Tabs>
   );
 }

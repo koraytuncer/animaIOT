@@ -14,7 +14,10 @@
     "unassign": "Kaldır",
     "confirm": "Onayla",
     "dismiss": "Vazgeç",
-    "upload": "Yükle"
+    "upload": "Yükle",
+    "retry": "Tekrar Dene",
+    "more": "Diğer işlemler",
+    "close": "Kapat"
   },
   "country": "Ülke",
   "countryPlaceholder": "Ülke seçin",
@@ -38,7 +41,12 @@
     "loading": "Yükleniyor...",
     "noRecords": "Kayıt bulunamadı",
     "noResults": "Sonuç bulunamadı",
-    "unexpectedError": "Beklenmeyen bir hata oluştu"
+    "unexpectedError": "Beklenmeyen bir hata oluştu",
+    "loadErrorTitle": "Veriler yüklenemedi",
+    "loadErrorDescription": "Bağlantınızı kontrol edip tekrar deneyin.",
+    "networkError": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",
+    "offlineTitle": "Bağlantı kurulamadı",
+    "offlineDescription": "Çiftlik bilgileriniz alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
   },
   "table": {
     "actions": "İşlemler",
@@ -66,7 +74,8 @@
     "home": "Ana Sayfa",
     "farms": "Çiftlikler",
     "animals": "Hayvanlar",
-    "devices": "Cihazlar"
+    "devices": "Cihazlar",
+    "settings": "Ayarlar"
   },
   "sidebar": {
     "mobileDescription": "Mobil kenar çubuğu",

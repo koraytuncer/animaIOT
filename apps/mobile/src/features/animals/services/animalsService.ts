@@ -12,16 +12,21 @@ export const animalsService = {
     return data;
   },
 
-  getDetail: async (id: string): Promise<AnimalDetail> => {
-    const { data } = await http.get<AnimalDetail>(`/animals/${id}/detail`);
+  getDetail: async (id: string, signal?: AbortSignal): Promise<AnimalDetail> => {
+    const { data } = await http.get<AnimalDetail>(`/animals/${id}/detail`, { signal });
     return data;
   },
 
-  getHistory: async (id: string, from?: string, to?: string): Promise<AnimalHistoryPoint[]> => {
+  getHistory: async (
+    id: string,
+    from?: string,
+    to?: string,
+    signal?: AbortSignal,
+  ): Promise<AnimalHistoryPoint[]> => {
     const params: Record<string, string> = {};
     if (from) params.from = from;
     if (to) params.to = to;
-    const { data } = await http.get<AnimalHistoryPoint[]>(`/animals/${id}/history`, { params });
+    const { data } = await http.get<AnimalHistoryPoint[]>(`/animals/${id}/history`, { params, signal });
     return data;
   },
 

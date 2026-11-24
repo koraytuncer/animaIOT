@@ -38,5 +38,6 @@
     "title": "Hayvan Sağlık Durumu",
     "description": "Toplam {{count}} hayvanın durum dağılımı",
     "empty": "Aktif çiftlikte hayvan yok."
-  }
+  },
+  "greeting": "Merhaba, {{name}}"
 }

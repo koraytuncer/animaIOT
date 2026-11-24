@@ -77,5 +77,6 @@
     "taxOfficeRequired": "La oficina fiscal es obligatoria"
   },
   "emptyDescription": "Añade tu primera granja para gestionar animales y dispositivos.",
-  "activeFarm": "Activa"
+  "activeFarm": "Activa",
+  "setActive": "Establecer como granja activa"
 }

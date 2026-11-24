@@ -18,8 +18,8 @@ export const assignmentsService = {
     await http.post('/assignments', input);
   },
 
-  getActive: async (): Promise<ActiveAssignment[]> => {
-    const { data } = await http.get<ActiveAssignment[]>('/assignments/active');
+  getActive: async (signal?: AbortSignal): Promise<ActiveAssignment[]> => {
+    const { data } = await http.get<ActiveAssignment[]>('/assignments/active', { signal });
     return data;
   },
 

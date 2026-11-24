@@ -4,8 +4,6 @@
   "new": "Nuevo Dispositivo",
   "editTitle": "Editar Dispositivo",
   "newTitle": "Nuevo Dispositivo",
-  "device": "Dispositivo",
-  "devicePlaceholder": "Seleccione un dispositivo",
   "deviceCode": "Código de Dispositivo",
   "farm": "Granja",
   "assignedAnimal": "Animal Asignado",
@@ -28,8 +26,9 @@
     "unknown": "Desconocido"
   },
   "validation": {
-    "deviceRequired": "Seleccione un dispositivo",
-    "animalRequired": "Seleccione un animal"
+    "animalRequired": "Seleccione un animal",
+    "deviceCodeRequired": "Introduzca el código del dispositivo",
+    "pairingCodeRequired": "Introduzca el código de activación de 6 caracteres"
   },
   "battery": "Batería",
   "cover": "Tapa",
@@ -37,5 +36,10 @@
   "coverOpen": "Abierta",
   "lastCommunication": "Última Comunicación",
   "deviceInfo": "Información del Dispositivo",
-  "emptyDescription": "Los dispositivos IoT vinculados a tu granja aparecerán aquí."
+  "emptyDescription": "Los dispositivos IoT vinculados a tu granja aparecerán aquí.",
+  "claimAction": "Añadir Dispositivo",
+  "deviceCodePlaceholder": "HYO-A26-0001",
+  "pairingCode": "Código de Activación",
+  "pairingCodePlaceholder": "Código de 6 caracteres",
+  "pairingCodeHint": "El código de 6 caracteres en la caja o documento de configuración."
 }

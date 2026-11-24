@@ -77,5 +77,6 @@
     "taxOfficeRequired": "Tax office is required"
   },
   "emptyDescription": "Add your first farm to start managing animals and devices.",
-  "activeFarm": "Active"
+  "activeFarm": "Active",
+  "setActive": "Set as active farm"
 }

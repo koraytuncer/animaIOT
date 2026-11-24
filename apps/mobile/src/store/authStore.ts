@@ -1,36 +1,32 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-import type { AuthResult, AuthUser } from '@/features/auth/types/authTypes';
+import { createAuthStore, createPersistHydratedHook } from '@repo/http';
+import type { AuthUserProfile } from '@repo/types';
+import { authStorage } from './authStorage';
 
-interface AuthState {
-  token: string | null;
-  refreshToken: string | null;
-  user: AuthUser | null;
-  hasHydrated: boolean;
-  setSession: (result: AuthResult) => void;
-  setTokens: (accessToken: string, refreshToken: string) => void;
-  clear: () => void;
+interface LegacyAuthState {
+  token?: string | null;
+  refreshToken?: string | null;
+  user?: AuthUserProfile | null;
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      token: null,
-      refreshToken: null,
-      user: null,
-      hasHydrated: false,
-      setSession: (result) =>
-        set({ token: result.access_token, refreshToken: result.refresh_token, user: result.user }),
-      setTokens: (accessToken, refreshToken) => set({ token: accessToken, refreshToken }),
-      clear: () => set({ token: null, refreshToken: null, user: null }),
-    }),
-    {
-      name: 'heyeio-auth',
-      storage: createJSONStorage(() => AsyncStorage),
-      onRehydrateStorage: () => () => {
-        useAuthStore.setState({ hasHydrated: true });
-      },
-    },
-  ),
-);
+/**
+ * Mobil auth store'u — web/admin ile aynı fabrikadan (`@repo/http`) üretilir; tek fark
+ * token'ların da kalıcı olmasıdır (SecureStore), çünkü native'de httpOnly cookie modeli yoktur.
+ */
+export const useAuthStore = createAuthStore<AuthUserProfile>({
+  name: 'heyeio-auth',
+  persistTokens: true,
+  storage: authStorage,
+  version: 2,
+  // v2 öncesi alan adları: token / user. Oturum korunarak yeni biçime çevrilir.
+  migrate: (persisted) => {
+    const legacy = (persisted ?? {}) as LegacyAuthState;
+    return {
+      accessToken: legacy.token ?? null,
+      refreshToken: legacy.refreshToken ?? null,
+      profile: legacy.user ?? null,
+    };
+  },
+});
+
+/** Kalıcı oturum depodan okunduktan sonra true olur — guard'lar bundan önce yönlendirme yapmaz. */
+export const useAuthHydrated = createPersistHydratedHook(useAuthStore);

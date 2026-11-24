@@ -1,13 +1,25 @@
 import { Cpu, Link2, Plus, Trash2, Unlink } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, View } from 'react-native';
+import { Alert, FlatList, RefreshControl } from 'react-native';
 import { Button, Icon } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { EmptyState, ListRowCard, ListSkeleton, StatusBadge } from '@/components/widgets';
-import { TAB_BAR_CONTENT_INSET } from '@/lib/styles';
+import {
+  ActionSheet,
+  EmptyState,
+  ErrorState,
+  ListRow,
+  ListSeparator,
+  ListSkeleton,
+  RowMoreButton,
+  StatusBadge,
+  rowPosition,
+  type ActionSheetItem,
+} from '@/components/widgets';
+import { useThemeColors } from '@/lib/colors';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
+import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
 import { AssignDeviceSheet } from '../components/AssignDeviceSheet';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
 import {
@@ -17,8 +29,6 @@ import {
   useEndAssignment,
 } from '../hooks/useDevices';
 import type { Device } from '../types/deviceTypes';
-import { useFarms } from '@/features/farms/hooks/useFarms';
-import { useFarmStore } from '@/store/farmStore';
 
 const STATUS_TONE = {
   online: 'success',
@@ -28,31 +38,36 @@ const STATUS_TONE = {
 
 export function DevicesContainer() {
   const { t } = useTranslation('devices');
-  const { data: farms } = useFarms();
-  const activeFarmId = useFarmStore((s) => s.activeFarmId);
-  const farmId = activeFarmId ?? farms?.[0]?._id;
-  const { data: devices = [], isLoading } = useDevices(farmId, { enabled: !!farmId });
+  const colors = useThemeColors();
+  const farmId = useActiveFarmId();
+  const {
+    data: devices,
+    isPending,
+    isError,
+    refetch,
+    isRefetching,
+  } = useDevices(farmId, { enabled: !!farmId });
   const { data: animals = [] } = useAnimals(farmId, { enabled: !!farmId });
-  const { data: activeAssignments = [] } = useActiveAssignments();
+  const assignmentsQuery = useActiveAssignments();
+  const activeAssignments = assignmentsQuery.data;
   const deleteDevice = useDeleteDevice();
   const endAssignment = useEndAssignment();
   const [formOpen, setFormOpen] = useState(false);
   const [assignDeviceId, setAssignDeviceId] = useState<string | null>(null);
+  const [menuDevice, setMenuDevice] = useState<Device | null>(null);
 
   const assignmentMap = useMemo(() => {
+    const animalById = new Map(animals.map((animal) => [animal._id, animal]));
     const map = new Map<string, { assignmentId: string; animalLabel: string }>();
-    for (const a of activeAssignments) {
-      const animal = animals.find((an) => an._id === a.animalId);
-      const label = animal
-        ? `${animal.earTag}${animal.name ? ` - ${animal.name}` : ''}`
-        : '—';
+    for (const a of activeAssignments ?? []) {
+      const animal = animalById.get(a.animalId);
+      const label = animal ? `${animal.earTag}${animal.name ? ` - ${animal.name}` : ''}` : '—';
       map.set(a.deviceId, { assignmentId: a._id, animalLabel: label });
     }
     return map;
   }, [activeAssignments, animals]);
 
   function confirmDelete(device: Device) {
-    if (assignmentMap.has(device._id)) return;
     Alert.alert(t('deleteTitle'), t('deleteDescription'), [
       { text: t('common:actions.cancel'), style: 'cancel' },
       {
@@ -74,7 +89,47 @@ export function DevicesContainer() {
     ]);
   }
 
-  if (isLoading) return <ListSkeleton />;
+  function refreshAll() {
+    void refetch();
+    void assignmentsQuery.refetch();
+  }
+
+  if (isPending && !!farmId) return <ListSkeleton />;
+
+  const list = devices ?? [];
+  const menuAssignment = menuDevice ? assignmentMap.get(menuDevice._id) : undefined;
+
+  // Atanmış cihaz silinemez — önce atama kaldırılır; bu yüzden aksiyonlar atama durumuna göre değişir.
+  const menuActions: ActionSheetItem[] = menuDevice
+    ? menuAssignment
+      ? [
+          {
+            key: 'unassign',
+            label: t('unassignTitle'),
+            icon: Unlink,
+            destructive: true,
+            onPress: () => confirmUnassign(menuAssignment.assignmentId),
+          },
+        ]
+      : [
+          {
+            key: 'assign',
+            label: t('assignTitle'),
+            icon: Link2,
+            // Atama listesi alınamadıysa cihazın boşta olduğu bilinemez; atama kapalı tutulur.
+            disabled: !activeAssignments,
+            onPress: () => setAssignDeviceId(menuDevice._id),
+          },
+          {
+            key: 'delete',
+            label: t('common:actions.delete'),
+            icon: Trash2,
+            destructive: true,
+            disabled: !activeAssignments,
+            onPress: () => confirmDelete(menuDevice),
+          },
+        ]
+    : [];
 
   return (
     <Screen>
@@ -91,74 +146,64 @@ export function DevicesContainer() {
         }
       />
 
-      <FlatList
-        data={devices}
-        keyExtractor={(item) => item._id}
-        contentContainerClassName="gap-3 px-4"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET, flexGrow: 1 }}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <EmptyState
-            icon={Cpu}
-            title={t('empty')}
-            description={t('emptyDescription')}
-            actionLabel={farmId ? t('new') : undefined}
-            onAction={farmId ? () => setFormOpen(true) : undefined}
-          />
-        }
-        renderItem={({ item }) => {
-          const assignment = assignmentMap.get(item._id);
-          const subtitle = assignment
-            ? `${t('assignedAnimal')}: ${assignment.animalLabel}`
-            : item.firmwareVersion
-              ? `v${item.firmwareVersion} · ${t('unassigned')}`
-              : t('unassigned');
+      {isError && !devices ? (
+        <ErrorState onRetry={refreshAll} retrying={isRefetching} />
+      ) : (
+        <FlatList
+          data={list}
+          keyExtractor={(item) => item._id}
+          contentContainerClassName="flex-grow px-4 pb-6"
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={isRefetching} onRefresh={refreshAll} tintColor={colors.mutedForeground} />
+          }
+          ItemSeparatorComponent={ListSeparator}
+          ListEmptyComponent={
+            <EmptyState
+              icon={Cpu}
+              title={t('empty')}
+              description={t('emptyDescription')}
+              actionLabel={farmId ? t('new') : undefined}
+              onAction={farmId ? () => setFormOpen(true) : undefined}
+            />
+          }
+          renderItem={({ item, index }) => {
+            const assignment = assignmentMap.get(item._id);
+            const subtitle = assignment
+              ? `${t('assignedAnimal')}: ${assignment.animalLabel}`
+              : item.firmwareVersion
+                ? `v${item.firmwareVersion} · ${t('unassigned')}`
+                : t('unassigned');
 
-          return (
-            <View>
-              <ListRowCard
+            return (
+              <ListRow
+                position={rowPosition(index, list.length)}
                 title={item.deviceCode}
                 subtitle={subtitle}
                 icon={Cpu}
-                iconTintClassName="bg-info/10"
                 trailing={
-                  <StatusBadge
-                    label={t(`status.${item.status}`)}
-                    tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
-                  />
+                  <>
+                    <StatusBadge
+                      label={t(`status.${item.status}`)}
+                      tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
+                    />
+                    <RowMoreButton
+                      label={`${item.deviceCode}: ${t('common:actions.more')}`}
+                      onPress={() => setMenuDevice(item)}
+                    />
+                  </>
                 }
               />
-              <View className="-mt-2 flex-row justify-end gap-1 px-2 pb-1">
-                {assignment ? (
-                  <Pressable
-                    onPress={() => confirmUnassign(assignment.assignmentId)}
-                    hitSlop={8}
-                    className="flex-row items-center gap-1 rounded-full px-2 py-2 active:bg-accent"
-                  >
-                    <Icon as={Unlink} size={16} className="text-warning" />
-                  </Pressable>
-                ) : (
-                  <Pressable
-                    onPress={() => setAssignDeviceId(item._id)}
-                    hitSlop={8}
-                    className="flex-row items-center gap-1 rounded-full px-2 py-2 active:bg-accent"
-                  >
-                    <Icon as={Link2} size={16} className="text-primary" />
-                  </Pressable>
-                )}
-                {!assignment ? (
-                  <Pressable
-                    onPress={() => confirmDelete(item)}
-                    hitSlop={8}
-                    className="rounded-full p-2 active:bg-accent"
-                  >
-                    <Icon as={Trash2} size={16} className="text-destructive" />
-                  </Pressable>
-                ) : null}
-              </View>
-            </View>
-          );
-        }}
+            );
+          }}
+        />
+      )}
+
+      <ActionSheet
+        open={menuDevice !== null}
+        onOpenChange={(open) => !open && setMenuDevice(null)}
+        title={menuDevice?.deviceCode}
+        actions={menuActions}
       />
 
       {farmId ? <DeviceFormSheet open={formOpen} onOpenChange={setFormOpen} farmId={farmId} /> : null}

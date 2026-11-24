@@ -14,7 +14,10 @@
     "unassign": "Desasignar",
     "confirm": "Conpartnerr",
     "dismiss": "Descartar",
-    "upload": "Subir"
+    "upload": "Subir",
+    "retry": "Reintentar",
+    "more": "Más acciones",
+    "close": "Cerrar"
   },
   "country": "País",
   "countryPlaceholder": "Seleccionar país",
@@ -38,7 +41,12 @@
     "loading": "Cargando...",
     "noRecords": "No se encontraron registros",
     "noResults": "No se encontraron resultados",
-    "unexpectedError": "Ocurrió un error inesperado"
+    "unexpectedError": "Ocurrió un error inesperado",
+    "loadErrorTitle": "No se pudieron cargar los datos",
+    "loadErrorDescription": "Comprueba tu conexión e inténtalo de nuevo.",
+    "networkError": "No se pudo conectar con el servidor. Comprueba tu conexión.",
+    "offlineTitle": "Sin conexión",
+    "offlineDescription": "No se pudieron cargar tus granjas. Comprueba tu conexión a internet e inténtalo de nuevo."
   },
   "table": {
     "actions": "Acciones",
@@ -66,7 +74,8 @@
     "home": "Inicio",
     "farms": "Granjas",
     "animals": "Animales",
-    "devices": "Dispositivos"
+    "devices": "Dispositivos",
+    "settings": "Ajustes"
   },
   "sidebar": {
     "mobileDescription": "Barra lateral móvil",

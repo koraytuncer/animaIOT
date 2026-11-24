@@ -1,7 +1,6 @@
 import { Check } from 'lucide-react-native';
 import { FlatList, Pressable, View } from 'react-native';
 import { Icon, Text } from '@/components/ui';
-import { cn } from '@/lib/utils';
 import { AppBottomSheet } from './AppBottomSheet';
 
 export interface OptionItem {
@@ -40,7 +39,7 @@ export function OptionListSheet({
         data={options}
         keyExtractor={(item) => item.code}
         keyboardShouldPersistTaps="handled"
-        style={{ maxHeight: 420 }}
+        className="max-h-[420px]"
         ListEmptyComponent={
           emptyMessage ? (
             <Text className="py-6 text-center text-sm text-muted-foreground">{emptyMessage}</Text>
@@ -50,22 +49,24 @@ export function OptionListSheet({
           const active = item.code === value;
           return (
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: active }}
               onPress={() => {
                 onSelect(item.code);
                 onOpenChange(false);
               }}
-              className={cn(
-                'flex-row items-center gap-3 rounded-md px-3 py-3.5 active:bg-accent',
-                active && 'bg-accent',
-              )}
+              className="flex-row items-center gap-3 py-3.5 active:opacity-60"
             >
               {item.leading}
-              <Text className="flex-1 text-base text-foreground">{item.label}</Text>
-              {active ? <Icon as={Check} size={18} className="text-primary" /> : null}
+              <Text className={active ? 'flex-1 text-base font-medium text-foreground' : 'flex-1 text-base text-foreground'}>
+                {item.label}
+              </Text>
+              {active ? <Icon as={Check} size={18} className="text-foreground" /> : null}
             </Pressable>
           );
         }}
-        ItemSeparatorComponent={() => <View className="h-px bg-border/50" />}
+        ItemSeparatorComponent={() => <View className="h-hairline bg-border" />}
       />
     </AppBottomSheet>
   );

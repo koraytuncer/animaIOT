@@ -4,8 +4,6 @@
   "new": "Yeni Cihaz",
   "editTitle": "Cihazı Redaktə et",
   "newTitle": "Yeni Cihaz",
-  "device": "Cihaz",
-  "devicePlaceholder": "Cihaz seçin",
   "deviceCode": "Cihaz Kodu",
   "farm": "Ferma",
   "assignedAnimal": "Təyin Edilmiş Heyvan",
@@ -28,8 +26,9 @@
     "unknown": "Bilinmir"
   },
   "validation": {
-    "deviceRequired": "Cihaz seçin",
-    "animalRequired": "Heyvan seçin"
+    "animalRequired": "Heyvan seçin",
+    "deviceCodeRequired": "Cihaz kodunu daxil edin",
+    "pairingCodeRequired": "6 simvollu aktivasiya kodunu daxil edin"
   },
   "battery": "Batareya",
   "cover": "Qapaq",
@@ -37,5 +36,10 @@
   "coverOpen": "Açıq",
   "lastCommunication": "Son Əlaqə",
   "deviceInfo": "Cihaz Məlumatları",
-  "emptyDescription": "Fermanıza bağlı IoT cihazları burada görünəcək."
+  "emptyDescription": "Fermanıza bağlı IoT cihazları burada görünəcək.",
+  "claimAction": "Cihazı Əlavə et",
+  "deviceCodePlaceholder": "HYO-A26-0001",
+  "pairingCode": "Aktivasiya Kodu",
+  "pairingCodePlaceholder": "6 simvol",
+  "pairingCodeHint": "Qutuda və ya quraşdırma sənədində olan 6 simvollu kod."
 }

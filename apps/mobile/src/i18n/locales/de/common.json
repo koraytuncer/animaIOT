@@ -14,7 +14,10 @@
     "unassign": "Entfernen",
     "confirm": "Bestätigen",
     "dismiss": "Verwerfen",
-    "upload": "Hochladen"
+    "upload": "Hochladen",
+    "retry": "Erneut versuchen",
+    "more": "Weitere Aktionen",
+    "close": "Schließen"
   },
   "country": "Land",
   "countryPlaceholder": "Land auswählen",
@@ -38,7 +41,12 @@
     "loading": "Wird geladen...",
     "noRecords": "Keine Datensätze gefunden",
     "noResults": "Keine Ergebnisse gefunden",
-    "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten"
+    "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten",
+    "loadErrorTitle": "Daten konnten nicht geladen werden",
+    "loadErrorDescription": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "networkError": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung.",
+    "offlineTitle": "Keine Verbindung",
+    "offlineDescription": "Ihre Betriebe konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
   },
   "table": {
     "actions": "Aktionen",
@@ -66,7 +74,8 @@
     "home": "Startseite",
     "farms": "Betriebe",
     "animals": "Tiere",
-    "devices": "Geräte"
+    "devices": "Geräte",
+    "settings": "Einstellungen"
   },
   "sidebar": {
     "mobileDescription": "Mobile Seitenleiste",

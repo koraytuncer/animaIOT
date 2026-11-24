@@ -4,8 +4,6 @@
   "new": "Новое Устройство",
   "editTitle": "Редактировать Устройство",
   "newTitle": "Новое Устройство",
-  "device": "Устройство",
-  "devicePlaceholder": "Выберите устройство",
   "deviceCode": "Код Устройства",
   "farm": "Ферма",
   "assignedAnimal": "Назначенное Животное",
@@ -28,8 +26,9 @@
     "unknown": "Неизвестно"
   },
   "validation": {
-    "deviceRequired": "Выберите устройство",
-    "animalRequired": "Выберите животное"
+    "animalRequired": "Выберите животное",
+    "deviceCodeRequired": "Введите код устройства",
+    "pairingCodeRequired": "Введите 6-символьный код активации"
   },
   "battery": "Батарея",
   "cover": "Крышка",
@@ -37,5 +36,10 @@
   "coverOpen": "Открыта",
   "lastCommunication": "Последняя Связь",
   "deviceInfo": "Информация об Устройстве",
-  "emptyDescription": "IoT-устройства, привязанные к ферме, будут отображаться здесь."
+  "emptyDescription": "IoT-устройства, привязанные к ферме, будут отображаться здесь.",
+  "claimAction": "Добавить Устройство",
+  "deviceCodePlaceholder": "HYO-A26-0001",
+  "pairingCode": "Код Активации",
+  "pairingCodePlaceholder": "6 символов",
+  "pairingCodeHint": "6-символьный код на коробке или в документации."
 }

@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, SlideInRight } from 'react-native-reanimated';
 import { Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import i18n from '@/i18n';
 import { CorporateInfoStep } from '../components/CorporateInfoStep';
 import { FarmOnboardingStep } from '../components/FarmOnboardingStep';
 import { OnboardingStepperBar } from '../components/OnboardingStepperBar';
@@ -15,6 +16,7 @@ import {
 } from '../components/OnboardingTransitionScreen';
 
 export function OnboardingContainer() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const { user } = useAuth();
   const isCorporate = user?.accountType === 'corporate';
@@ -54,16 +56,22 @@ export function OnboardingContainer() {
   );
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-10" keyboardShouldPersistTaps="handled">
-        <Animated.View entering={FadeInDown.duration(500)} className="mb-8 items-center gap-2">
-          <Text className="text-2xl font-bold text-foreground">HeyeIO</Text>
-          <Text className="text-sm text-muted-foreground">{i18n.t('common:tagline')}</Text>
-        </Animated.View>
+    <SafeAreaView className="flex-1 bg-background">
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerClassName="flex-grow justify-center px-6 py-10"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <Animated.View entering={FadeInDown.duration(500)} className="mb-8 items-center gap-2">
+            <Text className="text-2xl font-bold text-foreground">{t('appName')}</Text>
+            <Text className="text-sm text-muted-foreground">{t('tagline')}</Text>
+          </Animated.View>
 
-        {isCorporate && user ? <OnboardingStepperBar current={step} total={2} /> : null}
-        {content}
-      </ScrollView>
-    </KeyboardAvoidingView>
+          {isCorporate && user ? <OnboardingStepperBar current={step} total={2} /> : null}
+          {content}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
