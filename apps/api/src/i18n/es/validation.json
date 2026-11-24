@@ -11,6 +11,7 @@
   "isArray": "Este campo debe ser una lista",
   "isBoolean": "Este campo debe ser verdadero/falso",
   "isUrl": "Ingrese una URL válida",
+  "isWebhookUrl": "Introduzca una URL HTTPS válida y pública",
   "min": "El valor es inferior al mínimo permitido",
   "max": "El valor supera el máximo permitido",
   "minLength": "Este campo es demasiado corto",

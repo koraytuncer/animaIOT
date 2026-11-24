@@ -1,5 +1,9 @@
 {
   "success": {
     "released": "Firmware update released"
+  },
+  "error": {
+    "noActiveUpdate": "There is no active update for this device",
+    "invalidRange": "Invalid Range header"
   }
 }

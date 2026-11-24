@@ -11,7 +11,7 @@
 
 | Method | Path | Auth | Açıklama |
 |--------|------|------|----------|
-| POST | `/partners/login` | Public | Partner girişi → `{ access_token, refresh_token, user }` |
+| POST | `/partners/login` | Public | Partner girişi → `{ access_token, refresh_token?, partner }` (web: `x-auth-session: partner` ile refresh token httpOnly cookie'de — bkz. [auth.md](auth.md)) |
 | GET | `/partners/me` | JWT (partner) | Partner profili + ayarları |
 | PUT | `/partners/me/settings` | JWT (partner) | Partner ayarlarını günceller (webhook secret vb.) |
 | GET | `/partners/devices` | JWT (partner) | Partnera atanmış cihaz filosu |
@@ -45,3 +45,19 @@
 - API key partnera özeldir; regenerate edilince eski key geçersizleşir.
 - Webhook secret partner modelinde tutulur; olay bildirimleri için bkz. [webhooks](webhooks.md).
 - Partner'a cihaz atama, cihazın bireysel akıştaki `farmId` yolundan bağımsızdır (iki paralel hiyerarşi — bkz. [architecture.md §2](../architecture.md)).
+
+## Güvenlik kuralları
+
+- `POST /partners/login` dakikada 5 istekle sınırlıdır (`/auth/login` ile aynı).
+- **Askıya alma**: `PUT /admin/partners/:id` ile durum `active` dışına alındığında partnerin tüm
+  refresh token'ları aynı transaction'da revoke edilir; mevcut access token'lar da bir sonraki
+  istekte reddedilir (`JwtStrategy` partner durumunu kontrol eder).
+- **Webhook URL** (`webhookUrl`, partner ayarları ve admin güncellemesi): production'da yalnızca
+  herkese açık `https` adresi kabul edilir — `localhost`, `*.local`, `*.internal`, özel/link-local IP
+  ve kimlik bilgisi içeren URL'ler reddedilir (`validation.isWebhookUrl`). Geliştirmede `http` ve
+  `localhost` serbesttir (simülatör dinleyicisi). Boş string webhook'u temizler.
+- Admin yanıtlarının tümü (liste, detay, onay, güncelleme) API key ve webhook secret'ı **maskeli**
+  döner; ham değerler yalnızca oluşturma ve `apikey` yenileme yanıtında bir kez görünür.
+- `deviceDefaults` yalnızca bilinen alanlarla saklanır: `protocol`, `targetType`, `targetEndpoint`,
+  `updatePolicy`, `firmwareMode`, `intervalSec`, `lora.{gateway,frequency,spreadingFactor}`.
+- Admin yazma uçları `admin`/`superadmin` rolü ister (bkz. [README](README.md) — admin alt rolleri).

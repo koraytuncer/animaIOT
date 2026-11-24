@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsMongoId, IsIn } from 'class-validator';
+import { IsString, IsOptional, IsMongoId, IsIn, MaxLength } from 'class-validator';
 import {
   TicketStatus,
   TICKET_STATUS_VALUES,
@@ -10,9 +10,11 @@ import { MESSAGES } from '../../common/messages';
 /** Partner destek talebi açar. */
 export class CreateTicketDto {
   @IsString()
+  @MaxLength(200)
   subject: string;
 
   @IsString()
+  @MaxLength(5000)
   message: string;
 
   @IsOptional()
@@ -32,6 +34,7 @@ export class UpdateTicketDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(5000)
   adminResponse?: string;
 
   @IsOptional()

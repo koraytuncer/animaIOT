@@ -7,7 +7,7 @@
 | Konu | Değer |
 |------|-------|
 | Base URL | `http://localhost:3000/api` (dev) — tüm path'ler `/api` prefix'lidir |
-| Auth | `Authorization: Bearer <access_token>`; yenileme `POST /auth/refresh` (opaque refresh token, rotation) |
+| Auth | `Authorization: Bearer <access_token>`; yenileme `POST /auth/refresh` (opaque refresh token, rotation). Tarayıcı istemcileri `x-auth-session` başlığıyla refresh token'ı httpOnly cookie'de taşır — bkz. [auth.md](auth.md) |
 | Dil | `x-lang: tr \| en \| az \| es \| ru` (varsayılan `tr`) |
 | Başarılı yanıt | `{ success: true, message: string, data: T }` |
 | Hata yanıtı | `AllExceptionsFilter` — i18n çevrilmiş mesaj, uygun HTTP status |
@@ -21,7 +21,7 @@ Bu klasördeki endpoint tablolarında kullanılan kısaltmalar:
 | Public | Kimlik doğrulama yok (`@Public()`) |
 | JWT | Giriş yapmış kullanıcı (bireysel/partner — controller bağlamına göre) |
 | Admin | JWT + `@Roles(AccountType.Admin)` — admin paneli kullanıcısı |
-| Admin (superadmin) / (admin+) | Ek `@MinAdminRole(...)` şartı |
+| Admin (superadmin) / (admin+) / (support+) | Ek `@MinAdminRole(...)` şartı |
 | API Key | `ApiKeyGuard` — partner sunucu-sunucu entegrasyonu (`/v1/*`) |
 | Device | `deviceCode + deviceSecret` body doğrulaması (`DeviceAuthService`) |
 
@@ -59,3 +59,13 @@ Bu klasördeki endpoint tablolarında kullanılan kısaltmalar:
 - **Soft delete**: users, partners, farms, animals, devices, config-profiles, firmware, gateways,
   webhooks koleksiyonlarında (`deletedAt`); listeler silinmişleri getirmez.
 - **Audit**: admin mutasyonları `AuditLogsService`'e kayıt düşer.
+- **Admin alt rolleri (deny-by-default)**: `@Roles(AccountType.Admin)` altındaki GET dışı her uç,
+  ayrıca `@MinAdminRole` verilmemişse yalnızca `admin` ve `superadmin` rolüne açıktır (`RolesGuard`).
+  `observer` salt-okunurdur; `support` yalnızca açıkça izin verilen işlemleri yapar
+  (şu an: `PUT /admin/tickets/:id`). Tablolarda "Admin" yazan yazma uçları bu kurala tabidir.
+- **Liste sınırı**: liste uçları dizi döner; sayfalama verilmese de en fazla 5000 kayıt döner
+  (`MAX_LIST_LIMIT`). `GET /admin/devices`, `/admin/partners`, `/admin/tickets`, `/admin/audit-logs`
+  opsiyonel `?page=&limit=` kabul eder (yanıt şekli değişmez).
+- **Proxy arkasında çalışma**: gerçek istemci IP'si (rate limit + audit) için `TRUST_PROXY` ayarlanmalıdır.
+- **Request log**: yalnızca path loglanır, query string loglanmaz. `x-request-id` yalnızca
+  `[A-Za-z0-9._-]{1,64}` biçimindeyse kabul edilir.

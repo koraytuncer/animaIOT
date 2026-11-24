@@ -9,8 +9,23 @@ import {
 } from '../schemas/alarm-rule.constants';
 import { UpdatePartnerAlarmRuleDto, UpdateSystemAlarmRuleDto } from '../dto/alarm-rules.dto';
 
+type EffectiveThresholds = typeof DEFAULT_ALARM_THRESHOLDS & { enabled: boolean };
+
+/** Efektif esik onbellegi omru — her telemetri okumasinda 1-4 kural sorgusu yapilmasin. */
+const THRESHOLD_CACHE_TTL_MS = 30_000;
+const THRESHOLD_CACHE_MAX = 20_000;
+
 @Injectable()
 export class AlarmRulesService {
+  /**
+   * Surec-ici kisa omurlu onbellek (cihaz/ciftlik/partner anahtarli). Kural degisince
+   * bu instance'ta hemen temizlenir; diger instance'lar en gec TTL kadar eski kural gorur.
+   */
+  private readonly thresholdCache = new Map<
+    string,
+    { value: EffectiveThresholds; expiresAt: number }
+  >();
+
   constructor(
     @InjectModel(AlarmRule.name)
     private alarmRuleModel: Model<AlarmRuleDocument>,
@@ -29,8 +44,14 @@ export class AlarmRulesService {
     return rule;
   }
 
+  /** Kural degisti — efektif esik onbellegini bosalt. */
+  invalidateThresholdCache(): void {
+    this.thresholdCache.clear();
+  }
+
   /** Sistem varsayilan alarm kuralini guncelle. */
   async updateSystemRule(dto: UpdateSystemAlarmRuleDto) {
+    this.invalidateThresholdCache();
     return this.alarmRuleModel.findOneAndUpdate(
       { scope: AlarmRuleScopes.System },
       {
@@ -71,6 +92,7 @@ export class AlarmRulesService {
       entityId: partnerId,
     });
     const base = existing ?? (await this.getSystemRule());
+    this.invalidateThresholdCache();
 
     const rule = await this.alarmRuleModel.findOneAndUpdate(
       { scope: AlarmRuleScopes.Partner, entityId: partnerId },
@@ -91,29 +113,62 @@ export class AlarmRulesService {
       scope: AlarmRuleScopes.Partner,
       entityId: partnerId,
     });
+    this.invalidateThresholdCache();
     return this.getPartnerRule(partnerId);
   }
 
-  /** Etkin esikleri coz: cihaz -> ciftlik -> partner -> sistem (ilk bulunan kazanir). */
+  /**
+   * Etkin esikleri coz: cihaz -> ciftlik -> partner -> sistem (ilk bulunan kazanir).
+   * Tum kapsamlar tek sorguda okunur ve sonuc kisa sureligine onbelleklenir.
+   */
   async getEffectiveThresholds(
     deviceId: Types.ObjectId,
     farmId?: Types.ObjectId,
     partnerId?: Types.ObjectId,
-  ): Promise<typeof DEFAULT_ALARM_THRESHOLDS & { enabled: boolean }> {
+  ): Promise<EffectiveThresholds> {
+    const cacheKey = [deviceId, farmId, partnerId]
+      .map((id) => id?.toString() ?? '')
+      .join('|');
+    const now = Date.now();
+    const cached = this.thresholdCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) return cached.value;
+
     const scopes: Array<{ scope: AlarmRuleScope; entityId: Types.ObjectId }> = [
       { scope: AlarmRuleScopes.Device, entityId: deviceId },
     ];
     if (farmId) scopes.push({ scope: AlarmRuleScopes.Farm, entityId: farmId });
     if (partnerId) scopes.push({ scope: AlarmRuleScopes.Partner, entityId: partnerId });
 
-    for (const query of scopes) {
-      const rule = await this.alarmRuleModel.findOne(query);
-      if (rule) {
-        return { ...rule.thresholds, enabled: rule.enabled };
-      }
+    const rules = await this.alarmRuleModel
+      .find({ $or: [...scopes, { scope: AlarmRuleScopes.System }] })
+      .lean();
+
+    // Oncelik: scopes dizisindeki sira (cihaz, ciftlik, partner), en sonda sistem kurali
+    let match = scopes
+      .map((query) =>
+        rules.find(
+          (rule) =>
+            rule.scope === query.scope &&
+            rule.entityId?.toString() === query.entityId.toString(),
+        ),
+      )
+      .find((rule) => rule !== undefined);
+    match ??= rules.find((rule) => rule.scope === AlarmRuleScopes.System);
+
+    let value: EffectiveThresholds;
+    if (match) {
+      value = { ...match.thresholds, enabled: match.enabled };
+    } else {
+      // Sistem kurali henuz yok — olustur (ilk calistirma)
+      const systemRule = await this.getSystemRule();
+      value = { ...systemRule.thresholds, enabled: systemRule.enabled };
     }
 
-    const systemRule = await this.getSystemRule();
-    return { ...systemRule.thresholds, enabled: systemRule.enabled };
+    if (this.thresholdCache.size >= THRESHOLD_CACHE_MAX) this.thresholdCache.clear();
+    this.thresholdCache.set(cacheKey, {
+      value,
+      expiresAt: now + THRESHOLD_CACHE_TTL_MS,
+    });
+    return value;
   }
 }

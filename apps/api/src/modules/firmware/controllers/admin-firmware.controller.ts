@@ -19,6 +19,8 @@ import { MinAdminRole } from '../../../common/decorators/admin-role.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { CurrentAuditActor } from '../../../common/decorators/current-audit-actor.decorator';
 import { MESSAGES } from '../../../common/messages';
+import { ParseObjectIdPipe } from '../../../common/pipes/parse-object-id.pipe';
+import { FirmwareTempCleanupInterceptor } from '../config/firmware-temp-cleanup.interceptor';
 import { FirmwareService } from '../services/firmware.service';
 import { DeployFirmwareUseCase } from '../use-cases/deploy-firmware.use-case';
 import {
@@ -55,19 +57,19 @@ export class AdminFirmwareController {
 
   /** Rollout detay + cihaz kayıtları */
   @Get('rollouts/:rolloutId')
-  getRolloutDetail(@Param('rolloutId') rolloutId: string) {
+  getRolloutDetail(@Param('rolloutId', ParseObjectIdPipe) rolloutId: string) {
     return this.firmwareService.getRolloutDetail(rolloutId);
   }
 
   /** Rollout iptal */
   @Post('rollouts/:rolloutId/cancel')
   @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
-  cancelRollout(@Param('rolloutId') rolloutId: string) {
+  cancelRollout(@Param('rolloutId', ParseObjectIdPipe) rolloutId: string) {
     return this.firmwareService.cancelRollout(rolloutId);
   }
 
   @Get(':id/download')
-  async downloadFirmware(@Param('id') id: string) {
+  async downloadFirmware(@Param('id', ParseObjectIdPipe) id: string) {
     const { stream, fileName, size } = await this.firmwareService.getFirmwareFile(id);
     return new StreamableFile(stream, {
       type: 'application/octet-stream',
@@ -77,19 +79,23 @@ export class AdminFirmwareController {
   }
 
   @Get(':id/devices')
-  listFirmwareDevices(@Param('id') id: string) {
+  listFirmwareDevices(@Param('id', ParseObjectIdPipe) id: string) {
     return this.firmwareService.listDevicesByFirmware(id);
   }
 
   @Get(':id')
-  getFirmware(@Param('id') id: string) {
+  getFirmware(@Param('id', ParseObjectIdPipe) id: string) {
     return this.firmwareService.getFirmware(id);
   }
 
   @Post()
   @ResponseMessage(MESSAGES.admin.firmware.success.uploaded)
   @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
-  @UseInterceptors(FileInterceptor('file', createFirmwareUploadOptions(getFirmwareMaxBytes())))
+  // Cleanup interceptor DISTA olmali: DTO/servis hatasinda da gecici dosya silinir
+  @UseInterceptors(
+    FirmwareTempCleanupInterceptor,
+    FileInterceptor('file', createFirmwareUploadOptions(getFirmwareMaxBytes())),
+  )
   uploadFirmware(
     @Body() dto: FirmwareUploadDto,
     @UploadedFile() file: FirmwareUploadFile | undefined,
@@ -103,7 +109,7 @@ export class AdminFirmwareController {
   @Delete(':id')
   @ResponseMessage(MESSAGES.admin.firmware.success.deleted)
   @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
-  removeFirmware(@Param('id') id: string) {
+  removeFirmware(@Param('id', ParseObjectIdPipe) id: string) {
     return this.firmwareService.removeFirmware(id);
   }
 
@@ -111,7 +117,7 @@ export class AdminFirmwareController {
   @ResponseMessage(MESSAGES.admin.firmware.success.rolloutCreated)
   @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
   async createRollout(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @Body() dto: FirmwareRolloutDto,
     @CurrentAuditActor() actor: AuditActor,
   ) {

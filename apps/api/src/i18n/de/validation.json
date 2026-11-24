@@ -11,6 +11,7 @@
   "isArray": "Dieses Feld muss eine Liste sein",
   "isBoolean": "Dieses Feld muss wahr/falsch sein",
   "isUrl": "Geben Sie eine gültige URL ein",
+  "isWebhookUrl": "Geben Sie eine gültige, öffentlich erreichbare HTTPS-URL ein",
   "min": "Wert liegt unter dem erlaubten Minimum",
   "max": "Wert überschreitet das erlaubte Maximum",
   "minLength": "Dieses Feld ist zu kurz",

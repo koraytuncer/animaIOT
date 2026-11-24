@@ -11,6 +11,7 @@
   "isArray": "This field must be a list",
   "isBoolean": "This field must be true/false",
   "isUrl": "Enter a valid URL",
+  "isWebhookUrl": "Enter a valid, publicly reachable HTTPS URL",
   "min": "Value is below the allowed minimum",
   "max": "Value exceeds the allowed maximum",
   "minLength": "This field is too short",

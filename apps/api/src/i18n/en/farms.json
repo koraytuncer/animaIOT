@@ -9,6 +9,7 @@
     "invalidCity": "Invalid city selection",
     "invalidDistrict": "Selected district does not match the city",
     "invalidLocation": "Invalid location information",
-    "invalidCountry": "Invalid country selection"
+    "invalidCountry": "Invalid country selection",
+    "hasChildren": "A farm with animals or devices cannot be deleted; remove them first"
   }
 }

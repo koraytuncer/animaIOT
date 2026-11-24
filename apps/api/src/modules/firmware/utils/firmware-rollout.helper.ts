@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { Model, Types } from 'mongoose';
 import { DeviceDocument } from '../../devices/device.schema';
 import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-version.schema';
@@ -183,3 +184,66 @@ export const ACTIVE_UPDATE_STATUSES: FirmwareUpdateStatus[] = [
 ];
 
 export const MAX_OTA_ATTEMPTS = 3;
+
+/**
+ * Ack gelmeden izin verilen indirme sayisi. Flash sirasinda cokup hic ack gondermeyen
+ * cihaz bu sayiya ulasinca kayit basarisiz sayilir (sonsuza kadar `update: true` almaz).
+ */
+export const MAX_OTA_DOWNLOADS = 5;
+
+/** Bu donanimda zaten hedef surum calisiyorsa rollout'a dahil edilmez. */
+export function isAlreadyOnVersion(
+  device: { currentFirmwareVersion?: string },
+  version: string,
+): boolean {
+  return device.currentFirmwareVersion === version;
+}
+
+/**
+ * Kademeli (staged) rollout kohortu — deterministik.
+ *
+ * Cihazlar sha256(seed + deviceId) degerine gore siralanir ve ilk ceil(n * yuzde / 100)
+ * tanesi secilir. Seed firmware kimligi oldugundan:
+ *  - ayni firmware icin %10 kohortu, %50 kohortunun alt kumesidir (yuzdeyi artirmak
+ *    yeni cihaz EKLER, mevcutlari degistirmez),
+ *  - farkli firmware'lerde "kanarya" yuku hep ayni cihazlara binmez.
+ * Uygun cihaz varsa ve yuzde > 0 ise en az bir cihaz secilir.
+ */
+export function selectRolloutCohort<T extends { _id: { toString(): string } }>(
+  devices: T[],
+  seed: string,
+  percentage: number | undefined,
+): T[] {
+  const pct = percentage === undefined ? 100 : Math.min(100, Math.max(0, percentage));
+  if (pct >= 100 || devices.length === 0) return devices;
+  if (pct <= 0) return [];
+
+  const count = Math.max(1, Math.ceil((devices.length * pct) / 100));
+  return devices
+    .map((device) => ({
+      device,
+      rank: createHash('sha256').update(`${seed}:${device._id.toString()}`).digest('hex'),
+    }))
+    .sort((a, b) => (a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : 0))
+    .slice(0, count)
+    .map((entry) => entry.device);
+}
+
+export interface RolloutHaltInput {
+  successCount: number;
+  failedCount: number;
+  /** Tamamlananlar icindeki hata orani esigi (%). 0 veya altı → otomatik durdurma kapali. */
+  thresholdPercent: number;
+  /** Durdurma icin gereken en az hata sayisi (tek bir hatayla %100 oran cikmasin). */
+  minFailures: number;
+}
+
+/** Rollout hata orani esigini asti mi (otomatik durdurma karari). */
+export function shouldHaltRollout(input: RolloutHaltInput): boolean {
+  const { successCount, failedCount, thresholdPercent, minFailures } = input;
+  if (thresholdPercent <= 0) return false;
+  if (failedCount < Math.max(1, minFailures)) return false;
+  const completed = successCount + failedCount;
+  if (completed === 0) return false;
+  return (failedCount / completed) * 100 >= thresholdPercent;
+}

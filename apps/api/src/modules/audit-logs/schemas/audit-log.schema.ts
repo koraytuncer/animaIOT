@@ -32,3 +32,8 @@ export class AuditLog {
 }
 
 export const AuditLogSchema = SchemaFactory.createForClass(AuditLog);
+
+// Liste her zaman yeniden eskiye siralanir; filtreler aksiyon ve admin kullanici uzerinden
+AuditLogSchema.index({ createdAt: -1 });
+AuditLogSchema.index({ action: 1, createdAt: -1 });
+AuditLogSchema.index({ adminUserId: 1, createdAt: -1 });

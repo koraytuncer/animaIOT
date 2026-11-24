@@ -1,7 +1,27 @@
-import { Controller, Post, Get, Patch, Body, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Patch,
+  Body,
+  UseGuards,
+  Request,
+  Req,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
+import type { Request as HttpRequest, Response as HttpResponse } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto, UpdateProfileDto, RefreshTokenDto } from './auth.dto';
+import { AuthCookieService } from './auth-cookie.service';
+import {
+  RegisterDto,
+  LoginDto,
+  UpdateProfileDto,
+  RefreshTokenDto,
+  LogoutDto,
+  ChangePasswordDto,
+} from './auth.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -10,37 +30,104 @@ import type { AuthenticatedRequest } from '../../common/types/auth.types';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly authCookies: AuthCookieService,
+  ) {}
 
   @Post('register')
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.register)
-  register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  async register(
+    @Body() dto: RegisterDto,
+    @Req() req: HttpRequest,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ) {
+    return this.authCookies.deliver(req, res, await this.authService.register(dto));
   }
 
   @Post('login')
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.login)
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  async login(
+    @Body() dto: LoginDto,
+    @Req() req: HttpRequest,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ) {
+    return this.authCookies.deliver(req, res, await this.authService.login(dto));
   }
 
+  /**
+   * Refresh token rotation. Tarayıcı istemcileri (x-auth-session başlığı) token'ı httpOnly
+   * cookie'den gönderir ve yenisini yine cookie'de alır; mobil/API istemcileri gövdede taşır.
+   */
   @Post('refresh')
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  // Cookie modunda her sayfa yüklemesi/sekme bir yenileme yapar — sınır buna göre geniş tutulur.
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.tokenRefreshed)
-  refresh(@Body() dto: RefreshTokenDto) {
-    return this.authService.refresh(dto.refresh_token);
+  async refresh(
+    @Body() dto: RefreshTokenDto,
+    @Req() req: HttpRequest,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ) {
+    const session = this.authCookies.resolveSession(req);
+    if (!session) {
+      if (!dto.refresh_token) {
+        throw new UnauthorizedException(MESSAGES.auth.error.invalidRefreshToken);
+      }
+      return this.authService.refresh(dto.refresh_token);
+    }
+
+    this.authCookies.assertTrustedOrigin(req);
+    const token = this.authCookies.readRefreshToken(req, session);
+    if (!token) throw new UnauthorizedException(MESSAGES.auth.error.invalidRefreshToken);
+    try {
+      return this.authCookies.deliver(req, res, await this.authService.refresh(token));
+    } catch (error) {
+      // Geçersiz/yeniden kullanılmış token: tarayıcıdaki cookie de silinir.
+      if (error instanceof UnauthorizedException) this.authCookies.clearRefreshToken(res, session);
+      throw error;
+    }
   }
 
+  /**
+   * Çıkış: refresh token'a sahip olmak onu iptal etmeye yeterlidir (access token süresi dolmuş
+   * olsa da çıkış yapılabilsin diye JWT gerekmez). Cookie modunda cookie de silinir.
+   */
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
+  @Public()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.auth.success.logout)
-  logout(@Body() dto: RefreshTokenDto) {
-    return this.authService.logout(dto.refresh_token);
+  async logout(
+    @Body() dto: LogoutDto,
+    @Req() req: HttpRequest,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ) {
+    const session = this.authCookies.resolveSession(req);
+    if (session) this.authCookies.assertTrustedOrigin(req);
+    const token = session ? this.authCookies.readRefreshToken(req, session) : dto.refresh_token;
+    if (token) await this.authService.logout(token);
+    if (session) this.authCookies.clearRefreshToken(res, session);
+  }
+
+  /**
+   * Parola değişimi — bireysel, partner (company) ve admin kullanıcıların tümü kullanır.
+   * Tüm oturumlar kapatılır; yanıtta çağıran istemci için yeni token çifti döner.
+   */
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ResponseMessage(MESSAGES.auth.success.passwordChanged)
+  async changePassword(
+    @Request() req: AuthenticatedRequest & HttpRequest,
+    @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ) {
+    const tokens = await this.authService.changePassword(req.user.userId, dto);
+    return this.authCookies.deliver(req, res, tokens);
   }
 
   @Get('me')

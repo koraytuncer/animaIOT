@@ -18,4 +18,7 @@ başkasının çiftliğine erişim engellenir.
 ## İş kuralları
 
 - Konum bilgisi [cities](cities.md) taksonomisinden seçilir.
-- Çiftlik silinirken bağlı hayvan/cihaz ilişkileri servis katmanında ele alınır; hayvanlar bkz. [animals](animals.md).
+- **Silme koruması**: çiftlikte silinmemiş hayvan veya cihaz varken `DELETE /farms/:id`
+  `409 farms.error.hasChildren` döner; önce hayvanlar silinmeli, cihazlar çiftlikten çıkarılmalıdır.
+  (Aksi halde hayvanlar görünmez olur, cihazlar silinmiş çiftliğe bağlı kalırdı.)
+- Başka kullanıcıya ait çiftlik `403` yerine `404 farms.error.notFound` döner (id varlığı sızdırılmaz).

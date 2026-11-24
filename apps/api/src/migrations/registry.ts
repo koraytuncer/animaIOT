@@ -32,6 +32,8 @@ import { seedDevicePairingCodes } from './scripts/20260707170000-seed-device-pai
 import { normalizeFarmUserId } from './scripts/20260707180000-normalize-farm-userid';
 import { normalizeAnimalFarmId } from './scripts/20260707190000-normalize-animal-farmid';
 import { normalizeDeviceFarmId } from './scripts/20260707200000-normalize-device-farmid';
+import { securityHardeningIndexes } from './scripts/20261124120000-security-hardening-indexes';
+import { iotPipelineHardening } from './scripts/20261124130000-iot-pipeline-hardening';
 
 /** Sıralı migration listesi — yeni migration en alta eklenir */
 export const migrations: Migration[] = [
@@ -68,5 +70,7 @@ export const migrations: Migration[] = [
   normalizeFarmUserId,
   normalizeAnimalFarmId,
   normalizeDeviceFarmId,
+  securityHardeningIndexes,
+  iotPipelineHardening,
 ];
 

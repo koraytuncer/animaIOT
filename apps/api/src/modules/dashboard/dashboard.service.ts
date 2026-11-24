@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Animal, AnimalDocument } from '../animals/animal.schema';
 import {
   Assignment,
@@ -8,6 +8,7 @@ import {
 } from '../assignments/assignment.schema';
 import { Device, DeviceDocument } from '../devices/device.schema';
 import { FarmsService } from '../farms/farms.service';
+import { userFarmIdsScopeFilter } from '../../common/database/farm-scope.util';
 import type { DashboardSummary } from './dashboard.types';
 
 interface StatusCount {
@@ -26,11 +27,18 @@ export class DashboardService {
   ) {}
 
   async getSummary(userId: string, farmId?: string): Promise<DashboardSummary> {
-    const farmIds = farmId
-      ? [farmId]
-      : await this.farmsService.getUserFarmIds(userId);
+    let farmIds: Types.ObjectId[];
+    if (farmId) {
+      // Sahiplik doğrulaması — başkasının çiftliği için 404 fırlatır
+      const farm = await this.farmsService.findOne(farmId, userId);
+      farmIds = [farm._id];
+    } else {
+      farmIds = await this.farmsService.getUserFarmIds(userId);
+    }
 
-    const farmFilter = { farmId: { $in: farmIds } };
+    // aggregate() Mongoose cast'i ve soft-delete plugin'ini atlar:
+    // farmId değerleri ObjectId (+ eski string kayıtlar) olarak verilir, silinmişler elle dışlanır.
+    const farmFilter = { ...userFarmIdsScopeFilter(farmIds), deletedAt: null };
 
     const farmDeviceIds = await this.deviceModel
       .find(farmFilter)

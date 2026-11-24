@@ -11,6 +11,7 @@
   "isArray": "Bu alan bir liste olmalıdır",
   "isBoolean": "Bu alan doğru/yanlış olmalıdır",
   "isUrl": "Geçerli bir URL girin",
+  "isWebhookUrl": "Geçerli ve herkese açık bir HTTPS adresi girin",
   "min": "Değer izin verilen alt sınırdan küçük",
   "max": "Değer izin verilen üst sınırdan büyük",
   "minLength": "Bu alan çok kısa",

@@ -30,7 +30,8 @@ export class DeviceAuthService {
 
   /** Sessiz basarisizlik (null) — OTA check gibi cihaz varligini sizdirmamasi gereken uc noktalar icin. */
   async tryAuthenticate(deviceCode: string, deviceSecret: string): Promise<DeviceDocument | null> {
-    const device = await this.deviceModel.findOne({ deviceCode });
+    // deviceSecret semada select:false — yalnizca burada acikca istenir
+    const device = await this.deviceModel.findOne({ deviceCode }).select('+deviceSecret');
     if (!device || !isDeviceSecretValid(device.deviceSecret, deviceSecret)) {
       return null;
     }

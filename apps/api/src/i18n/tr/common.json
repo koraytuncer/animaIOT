@@ -1,6 +1,7 @@
 {
   "unexpectedError": "Beklenmeyen bir hata oluştu",
   "invalidId": "Geçersiz kayıt kimliği",
+  "invalidDateRange": "Geçersiz tarih aralığı",
   "forbidden": "Bu kayda erişim yetkiniz yok",
   "duplicate": "Bu kayıt zaten mevcut",
   "duplicateField": {

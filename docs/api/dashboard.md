@@ -9,9 +9,12 @@ verilerini (farm, animal, device, telemetry, alarm) toplar.
 
 | Method | Path | Auth | Açıklama |
 |--------|------|------|----------|
-| GET | `/dashboard/summary` | JWT | Oturum sahibinin kapsamına göre özet: sayılar (çiftlik/hayvan/cihaz), son telemetri, aktif alarm özetleri |
+| GET | `/dashboard/summary?farmId=` | JWT | Oturum sahibinin kapsamına göre özet: sayılar (çiftlik/hayvan/cihaz), son telemetri, aktif alarm özetleri |
 
 ## Notlar
 
 - Yanıt içeriği hesap tipine göre şekillenir (bireysel kullanıcı kendi çiftlikleri; sorgu parametreleriyle filtrelenebilir).
 - Admin panelinin dashboard'u kendi admin uçlarını (`/admin/*` listeleri) tüketir.
+
+- `farmId` verildiğinde çiftliğin oturum sahibine ait olduğu doğrulanır (değilse `404`); geçersiz id `400`.
+- Sayımlar soft-delete edilmiş hayvan ve cihazları içermez.

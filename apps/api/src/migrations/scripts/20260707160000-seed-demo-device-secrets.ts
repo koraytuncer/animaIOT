@@ -1,4 +1,4 @@
-import type { Migration } from '../runner';
+import { isProductionEnv, type Migration } from '../runner';
 import { hashDeviceSecret } from '../../common/utils/device-secret.util';
 
 /** Demo seed cihazlarina bilinen deviceSecret hash'i ekler (simulator uyumlu). */
@@ -12,6 +12,12 @@ const DEMO_DEVICE_SECRETS: Record<string, string> = {
 export const seedDemoDeviceSecrets: Migration = {
   name: '20260707160000-seed-demo-device-secrets',
   async up(db) {
+    // Herkesçe bilinen demo secret'lar production cihazlarına yazılmaz
+    if (isProductionEnv()) {
+      console.log('  → production: demo cihaz secret seed atlandi');
+      return;
+    }
+
     let updated = 0;
     for (const [deviceCode, rawSecret] of Object.entries(DEMO_DEVICE_SECRETS)) {
       const result = await db.collection('devices').updateOne(

@@ -1,12 +1,16 @@
 import {
   Injectable,
   NotFoundException,
-  ForbiddenException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Farm, FarmDocument } from './farm.schema';
+import { Animal, AnimalDocument } from '../animals/animal.schema';
+import { Device, DeviceDocument } from '../devices/device.schema';
+import { farmIdScopeFilter } from '../../common/database/farm-scope.util';
+import { resolveListWindow } from '../../common/dto/pagination-query.dto';
 import { CreateFarmDto, UpdateFarmDto } from './farms.dto';
 import { CitiesService } from '../cities/cities.service';
 import { MESSAGES } from '../../common/messages';
@@ -16,6 +20,8 @@ import { softDeletePatch } from '../../common/database/soft-delete.plugin';
 export class FarmsService {
   constructor(
     @InjectModel(Farm.name) private farmModel: Model<FarmDocument>,
+    @InjectModel(Animal.name) private animalModel: Model<AnimalDocument>,
+    @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     private citiesService: CitiesService,
   ) {}
 
@@ -47,14 +53,14 @@ export class FarmsService {
   }
 
   async findAll(userId: string) {
-    return this.farmModel.find(this.userIdFilter(userId));
+    return this.farmModel.find(this.userIdFilter(userId)).limit(resolveListWindow().limit);
   }
 
   async findOne(id: string, userId: string) {
     const farm = await this.farmModel.findById(id);
-    if (!farm) throw new NotFoundException(MESSAGES.farms.error.notFound);
-    if (farm.userId.toString() !== userId)
-      throw new ForbiddenException(MESSAGES.common.forbidden);
+    // Baskasinin ciftligi de 'bulunamadi' doner — 403/404 farki id varlik bilgisini sizdirir
+    if (!farm || farm.userId.toString() !== userId)
+      throw new NotFoundException(MESSAGES.farms.error.notFound);
     return farm;
   }
 
@@ -102,6 +108,18 @@ export class FarmsService {
 
   async remove(id: string, userId: string) {
     await this.findOne(id, userId);
+
+    // Bagli hayvan veya cihaz varken silme reddedilir: aksi halde hayvanlar gorunmez olur,
+    // cihazlar ise silinmis ciftlige bagli kalip kimse tarafindan yeniden eslestirilemez.
+    const scope = farmIdScopeFilter(id);
+    const [hasAnimals, hasDevices] = await Promise.all([
+      this.animalModel.exists(scope),
+      this.deviceModel.exists(scope),
+    ]);
+    if (hasAnimals || hasDevices) {
+      throw new ConflictException(MESSAGES.farms.error.hasChildren);
+    }
+
     // Soft delete — kayit korunur, sorgulardan otomatik dislanir
     await this.farmModel.findByIdAndUpdate(id, softDeletePatch(userId));
   }

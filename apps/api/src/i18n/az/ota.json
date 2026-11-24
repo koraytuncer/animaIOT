@@ -1,5 +1,9 @@
 {
   "success": {
     "released": "Proqram təminatı yeniləməsi yayımlandı"
+  },
+  "error": {
+    "noActiveUpdate": "Bu cihaz üçün aktiv yeniləmə yoxdur",
+    "invalidRange": "Yanlış Range başlığı"
   }
 }

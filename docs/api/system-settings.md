@@ -18,3 +18,8 @@ Sistem geneli ayarlar + SMTP (e-posta) yapılandırması. Yalnızca admin paneli
 
 - SMTP ayarları mail gönderen servisler tarafından runtime'da okunur — yeniden başlatma gerekmez.
 - Mutasyonlar audit log'a düşer.
+
+- SMTP parolası veritabanında **AES-256-GCM** ile şifreli saklanır (`SecretCryptoService`) ve hiçbir
+  yanıtta dönmez — `GET` ve `PUT` yanıtlarında `********` maskesi görünür. `PUT` gövdesinde parola
+  boş veya maske ise mevcut parola korunur.
+- Yazma uçları `admin`/`superadmin` rolü ister.

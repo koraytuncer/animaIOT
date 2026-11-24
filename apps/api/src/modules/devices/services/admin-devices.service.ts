@@ -20,6 +20,10 @@ import {
   UnassignDeviceDto,
 } from '../dto/admin-device.dto';
 import { withAdminDeviceListPopulates } from '../utils/admin-device-list.util';
+import {
+  resolveListWindow,
+  type PaginationQueryDto,
+} from '../../../common/dto/pagination-query.dto';
 
 @Injectable()
 export class AdminDevicesService {
@@ -32,9 +36,10 @@ export class AdminDevicesService {
     private readonly deviceConfigService: DeviceConfigService,
   ) {}
 
-  async listDevices() {
+  async listDevices(query?: PaginationQueryDto) {
+    const { skip, limit } = resolveListWindow(query);
     return withAdminDeviceListPopulates(
-      this.deviceModel.find().sort({ createdAt: -1 }),
+      this.deviceModel.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
     );
   }
 
@@ -103,7 +108,14 @@ export class AdminDevicesService {
       });
     }
 
-    const devices = await this.deviceModel.insertMany(devicesToCreate);
+    const inserted = await this.deviceModel.insertMany(devicesToCreate);
+    // Hash'ler yanita girmez — ham kimlik bilgileri yalnizca issuedCredentials'ta bir kez doner
+    const devices = (inserted as unknown as DeviceDocument[]).map((doc) => {
+      const plain = doc.toObject() as unknown as Record<string, unknown>;
+      delete plain.deviceSecret;
+      delete plain.pairingCode;
+      return plain;
+    });
     return { devices, issuedCredentials };
   }
 

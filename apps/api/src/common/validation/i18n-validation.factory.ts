@@ -19,6 +19,7 @@ const KNOWN_CONSTRAINTS = new Set([
   'isArray',
   'isBoolean',
   'isUrl',
+  'isWebhookUrl',
   'min',
   'max',
   'minLength',

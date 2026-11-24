@@ -17,6 +17,7 @@ import {
   refIdIn,
   userFarmIdsScopeFilter,
 } from '../../common/database/farm-scope.util';
+import { resolveListWindow } from '../../common/dto/pagination-query.dto';
 
 @Injectable()
 export class DevicesService {
@@ -32,12 +33,14 @@ export class DevicesService {
       await this.farmsService.findOne(farmId, userId);
       return this.deviceModel
         .find(farmIdScopeFilter(farmId))
-        .select('-deviceSecret -pairingCode');
+        .select('-deviceSecret -pairingCode')
+        .limit(resolveListWindow().limit);
     }
     const farmIds = await this.farmsService.getUserFarmIds(userId);
     return this.deviceModel
       .find(userFarmIdsScopeFilter(farmIds))
-      .select('-deviceSecret -pairingCode');
+      .select('-deviceSecret -pairingCode')
+      .limit(resolveListWindow().limit);
   }
 
   /** Sahiplik doğrulamalı tekil erişim — diğer modüller de bunu kullanır. */
@@ -63,22 +66,30 @@ export class DevicesService {
       status: dto.status ?? DeviceStatus.Offline,
       deviceSecret: hash,
     });
-    return { ...device.toObject(), deviceSecret: raw };
+    // Ham secret yalnizca olusturma yanitinda bir kez doner; hash ve pairingCode donmez
+    const created = device.toObject() as unknown as Record<string, unknown>;
+    delete created.pairingCode;
+    return { ...created, deviceSecret: raw };
   }
 
   /** Satın alınan / envanterdeki cihazi ciftlige baglar; yeni kayit olusturmaz. */
   async claim(userId: string, dto: ClaimDeviceDto) {
     await this.farmsService.findOne(dto.farmId, userId);
-    const device = await this.deviceModel.findOne({ deviceCode: dto.deviceCode });
+    // pairingCode semada select:false — dogrulama icin acikca istenir
+    const device = await this.deviceModel
+      .findOne({ deviceCode: dto.deviceCode })
+      .select('+pairingCode');
     if (!device || !isPairingCodeValid(device.pairingCode, dto.pairingCode)) {
       throw new BadRequestException(MESSAGES.devices.error.invalidPairingCode);
     }
     if (device.farmId) {
       throw new BadRequestException(MESSAGES.devices.error.alreadyClaimed);
     }
+    // Kosullu guncelleme: cihaz hala sahipsizse ve kod degismediyse baglanir —
+    // es zamanli iki gecerli claim'den yalnizca biri kazanir.
     const claimed = await this.deviceModel
-      .findByIdAndUpdate(
-        device._id,
+      .findOneAndUpdate(
+        { _id: device._id, farmId: null, pairingCode: device.pairingCode },
         {
           $set: { farmId: new Types.ObjectId(dto.farmId) },
           $unset: { pairingCode: 1 },
@@ -86,19 +97,32 @@ export class DevicesService {
         { returnDocument: 'after' },
       )
       .select('-deviceSecret -pairingCode');
+    if (!claimed) {
+      throw new BadRequestException(MESSAGES.devices.error.alreadyClaimed);
+    }
     return claimed;
   }
 
   async update(id: string, userId: string, dto: UpdateDeviceDto) {
-    await this.findOne(id, userId);
+    const existing = await this.findOne(id, userId);
     const { farmId, ...rest } = dto;
     const updates: Record<string, unknown> = { ...rest };
-    if (farmId) {
+    if (farmId && existing.farmId?.toString() !== farmId) {
       // Devredilen çiftlik de aynı kullanıcıya ait olmalı
       await this.farmsService.findOne(farmId, userId);
+      // Aktif ataması olan cihaz başka çiftliğe taşınamaz (hayvan eski çiftlikte kalır)
+      const hasActiveAssignment = await this.assignmentModel.exists({
+        deviceId: refIdIn(id),
+        endDate: null,
+      });
+      if (hasActiveAssignment) {
+        throw new BadRequestException(MESSAGES.devices.error.hasActiveAssignment);
+      }
       updates.farmId = new Types.ObjectId(farmId);
     }
-    return this.deviceModel.findByIdAndUpdate(id, updates, { returnDocument: 'after' });
+    return this.deviceModel
+      .findByIdAndUpdate(id, updates, { returnDocument: 'after' })
+      .select('-deviceSecret -pairingCode');
   }
 
   async remove(id: string, userId: string) {

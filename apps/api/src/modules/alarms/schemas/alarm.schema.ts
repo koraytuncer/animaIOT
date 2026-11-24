@@ -43,3 +43,14 @@ export class Alarm {
 export const AlarmSchema = SchemaFactory.createForClass(Alarm);
 
 AlarmSchema.index({ deviceId: 1, type: 1, status: 1 });
+
+// Cihaz + tip basina en fazla BIR aktif alarm — es zamanli degerlendirmelerde (veya birden
+// fazla API instance'inda) cift alarm/webhook olusmasini DB seviyesinde engeller.
+AlarmSchema.index(
+  { deviceId: 1, type: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: 'active' },
+    name: 'deviceId_type_active_unique',
+  },
+);

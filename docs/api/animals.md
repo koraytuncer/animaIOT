@@ -26,3 +26,11 @@ Tüm uçlar oturum sahibinin çiftliklerine sahiplik kontrolü yapar.
 - `history` ve SSE verisi [telemetry](telemetry.md) servisinden okunur; hayvana bağlı kayıtlar
   aktif [assignment](assignments.md) üzerinden eşleşmiştir.
 - SSE akışı `TelemetryEventsService` üzerinden gerçek zamanlıdır — polling yoktur.
+
+## Güvenlik ve tutarlılık
+
+- **Silme**: `DELETE /animals/:id` hayvanın açık atamalarını aynı **transaction** içinde kapatır —
+  cihaz serbest kalır ve yeniden atanabilir.
+- `check-ear-tag`: `earTag` zorunlu (1–64 karakter), `excludeId` geçerli ObjectId olmalıdır.
+- `history`: `from` / `to` ISO 8601 olmalıdır. Aralık 2000 noktadan fazlaysa **en yeni** 2000 nokta
+  döner (eskiden yeniye sıralı).

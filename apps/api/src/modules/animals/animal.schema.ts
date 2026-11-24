@@ -40,6 +40,9 @@ export class Animal {
 export const AnimalSchema = SchemaFactory.createForClass(Animal);
 AnimalSchema.plugin(softDeletePlugin);
 
+// Ciftlik bazli listeleme ve dashboard sayimlari bu alan uzerinden filtreler
+AnimalSchema.index({ farmId: 1, status: 1 });
+
 // earTag benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
 AnimalSchema.index(
   { earTag: 1 },

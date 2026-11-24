@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { AccountType, AdminRole, AuditAction } from '@repo/types';
@@ -15,6 +16,8 @@ import { MinAdminRole } from '../../../common/decorators/admin-role.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { CurrentAuditActor } from '../../../common/decorators/current-audit-actor.decorator';
 import { MESSAGES } from '../../../common/messages';
+import { ParseObjectIdPipe } from '../../../common/pipes/parse-object-id.pipe';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { AdminDevicesService } from '../services/admin-devices.service';
 import {
   AuditLogsService,
@@ -41,8 +44,8 @@ export class AdminDevicesController {
   ) {}
 
   @Get()
-  listDevices() {
-    return this.adminDevicesService.listDevices();
+  listDevices(@Query() query: PaginationQueryDto) {
+    return this.adminDevicesService.listDevices(query);
   }
 
   @Post()
@@ -64,13 +67,13 @@ export class AdminDevicesController {
   }
 
   @Get(':id')
-  getDevice(@Param('id') id: string) {
+  getDevice(@Param('id', ParseObjectIdPipe) id: string) {
     return this.adminDevicesService.getDevice(id);
   }
 
   @Put(':id')
   @ResponseMessage(MESSAGES.devices.success.updated)
-  updateDevice(@Param('id') id: string, @Body() dto: AdminUpdateDeviceDto) {
+  updateDevice(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: AdminUpdateDeviceDto) {
     return this.adminDevicesService.updateDevice(id, dto);
   }
 
@@ -100,7 +103,7 @@ export class AdminDevicesController {
   @ResponseMessage(MESSAGES.devices.success.deleted)
   @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
   async removeDevice(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @CurrentAuditActor() actor: AuditActor,
   ) {
     await this.adminDevicesService.removeDevice(id);
@@ -114,19 +117,19 @@ export class AdminDevicesController {
 
   @Put(':id/config')
   @ResponseMessage(MESSAGES.devices.success.updated)
-  updateConfig(@Param('id') id: string, @Body() dto: DeviceConfigDto) {
+  updateConfig(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: DeviceConfigDto) {
     return this.adminDevicesService.updateConfig(id, dto);
   }
 
   @Post(':id/firmware')
   @ResponseMessage(MESSAGES.devices.success.updated)
-  updateFirmware(@Param('id') id: string, @Body() dto: FirmwareUpdateDto) {
+  updateFirmware(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: FirmwareUpdateDto) {
     return this.adminDevicesService.updateFirmware(id, dto);
   }
 
   @Post(':id/unassign')
   @ResponseMessage(MESSAGES.devices.success.unassigned)
-  unassignDevice(@Param('id') id: string, @Body() dto: UnassignDeviceDto) {
+  unassignDevice(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: UnassignDeviceDto) {
     return this.adminDevicesService.unassignFromPartner(id, dto);
   }
 }

@@ -1,8 +1,9 @@
-import { IsString, IsOptional, IsMongoId } from 'class-validator';
+import { IsString, IsOptional, IsMongoId, MaxLength } from 'class-validator';
 import { MESSAGES } from '../../common/messages';
 
 export class CreateFarmDto {
   @IsString()
+  @MaxLength(200)
   name: string;
 
   @IsMongoId({ message: MESSAGES.common.invalidId })
@@ -16,6 +17,7 @@ export class CreateFarmDto {
 export class UpdateFarmDto {
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   name?: string;
 
   @IsOptional()

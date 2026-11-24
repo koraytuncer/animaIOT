@@ -12,6 +12,9 @@ import {
 import { Webhook, WebhookDocument } from '../schemas/webhook.schema';
 import { WebhookDispatcherService } from './webhook-dispatcher.service';
 
+export const WEBHOOK_DELIVERIES_DEFAULT_LIMIT = 50;
+export const WEBHOOK_DELIVERIES_MAX_LIMIT = 200;
+
 @Injectable()
 export class WebhooksService {
   constructor(
@@ -48,6 +51,8 @@ export class WebhooksService {
   }
 
   async create(dto: CreateWebhookDto) {
+    // SSRF: ic ag / localhost / http (prod) hedefleri kayit aninda reddedilir
+    this.webhookDispatcher.assertUrlAllowed(dto.url);
     const issued = this.credentials.issueWebhookSecret();
     const webhook = await this.webhookModel.create({
       name: dto.name,
@@ -61,6 +66,7 @@ export class WebhooksService {
   }
 
   async update(id: string, dto: UpdateWebhookDto) {
+    if (dto.url !== undefined) this.webhookDispatcher.assertUrlAllowed(dto.url);
     const webhook = await this.webhookModel.findByIdAndUpdate(id, dto, {
       returnDocument: 'after',
     });
@@ -80,10 +86,16 @@ export class WebhooksService {
     }
   }
 
-  async getDeliveries(webhookId: string) {
+  /** Teslimat gecmisi — en yeni once, sinirli (varsayilan 50, en fazla 200). */
+  async getDeliveries(webhookId: string, limit?: number) {
+    const safeLimit =
+      limit !== undefined && Number.isInteger(limit) && limit > 0
+        ? Math.min(limit, WEBHOOK_DELIVERIES_MAX_LIMIT)
+        : WEBHOOK_DELIVERIES_DEFAULT_LIMIT;
     return this.webhookDeliveryModel
       .find({ webhookId })
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(safeLimit);
   }
 
   async test(webhookId: string) {

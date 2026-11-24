@@ -4,13 +4,25 @@ import {
   IsBoolean,
   IsArray,
   IsUrl,
+  MaxLength,
 } from 'class-validator';
+
+/**
+ * Sema/format on kontrolu. Ic ag / localhost / http(prod) reddi servis katmaninda
+ * (WebhookDispatcherService.assertUrlAllowed) ve her gonderimde DNS cozumuyle yapilir.
+ */
+const WEBHOOK_URL_OPTIONS = {
+  protocols: ['http', 'https'],
+  require_protocol: true,
+  require_tld: false,
+};
 
 export class CreateWebhookDto {
   @IsString()
   name: string;
 
-  @IsUrl()
+  @IsUrl(WEBHOOK_URL_OPTIONS)
+  @MaxLength(2048)
   url: string;
 
   @IsArray()
@@ -28,7 +40,8 @@ export class UpdateWebhookDto {
   name?: string;
 
   @IsOptional()
-  @IsUrl()
+  @IsUrl(WEBHOOK_URL_OPTIONS)
+  @MaxLength(2048)
   url?: string;
 
   @IsOptional()

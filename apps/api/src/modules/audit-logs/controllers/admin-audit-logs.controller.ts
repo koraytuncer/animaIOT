@@ -3,6 +3,7 @@ import { AccountType } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { AuditLogsService } from '../services/audit-logs.service';
+import { AuditLogQueryDto } from '../dto/audit-log-query.dto';
 
 @Controller('admin/audit-logs')
 @UseGuards(JwtAuthGuard)
@@ -11,17 +12,14 @@ export class AdminAuditLogsController {
   constructor(private readonly auditLogsService: AuditLogsService) {}
 
   @Get()
-  listAuditLogs(
-    @Query('action') action?: string,
-    @Query('adminUserId') adminUserId?: string,
-    @Query('from') from?: string,
-    @Query('to') to?: string,
-  ) {
+  listAuditLogs(@Query() query: AuditLogQueryDto) {
     return this.auditLogsService.list({
-      action,
-      adminUserId,
-      startDate: from,
-      endDate: to,
+      action: query.action,
+      adminUserId: query.adminUserId,
+      startDate: query.from,
+      endDate: query.to,
+      page: query.page,
+      limit: query.limit,
     });
   }
 }

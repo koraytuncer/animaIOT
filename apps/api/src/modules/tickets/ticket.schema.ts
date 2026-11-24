@@ -41,3 +41,7 @@ export class Ticket {
 }
 
 export const TicketSchema = SchemaFactory.createForClass(Ticket);
+
+// Partnerin kendi talepleri (yeniden eskiye) ve admin durum filtreli liste
+TicketSchema.index({ partnerId: 1, createdAt: -1 });
+TicketSchema.index({ status: 1, createdAt: -1 });

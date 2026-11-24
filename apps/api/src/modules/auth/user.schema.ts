@@ -74,6 +74,10 @@ export class User {
   /** Son giriş zamanı. */
   @Prop()
   lastLoginAt?: Date;
+
+  /** Son parola değişimi — bu andan önce üretilmiş access token'lar reddedilir (JwtStrategy). */
+  @Prop()
+  passwordChangedAt?: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

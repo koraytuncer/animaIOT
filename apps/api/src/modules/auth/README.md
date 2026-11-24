@@ -54,7 +54,7 @@ sequenceDiagram
 | `POST` | `/api/auth/register` | Hayır | Bireysel kayıt (throttle: 5/dk) |
 | `POST` | `/api/auth/login` | Hayır | Giriş (individual + admin) |
 | `POST` | `/api/auth/refresh` | Hayır | Token rotation |
-| `POST` | `/api/auth/logout` | JWT | Refresh token iptal |
+| `POST` | `/api/auth/logout` | Hayır (refresh token) | Refresh token iptal; cookie modunda cookie silinir |
 | `GET` | `/api/auth/me` | JWT | Profil oku |
 | `PATCH` | `/api/auth/me` | JWT | Profil güncelle |
 
@@ -90,7 +90,11 @@ sequenceDiagram
 
 ### POST `/api/auth/logout`
 
-**Body:** `{ "refresh_token": "string" }` — JWT zorunlu.
+**Body:** `{ "refresh_token": "string" }` (gövde modu) ya da boş (cookie modu). JWT gerekmez — token'a sahip olmak onu iptal etmeye yeterlidir.
+
+> **Cookie modu:** tarayıcı istemcileri `x-auth-session: user | partner | admin` başlığı gönderir; refresh token
+> gövde yerine httpOnly cookie'de (`heyeio_rt_<oturum>`) taşınır (`AuthCookieService`). Ayrıntı ve ortam
+> değişkenleri: [docs/api/auth.md](../../../../../docs/api/auth.md).
 
 ### GET / PATCH `/api/auth/me`
 

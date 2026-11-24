@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsMongoId } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsMongoId, MaxLength } from 'class-validator';
 import { DeviceStatus } from '../device.schema';
 import { MESSAGES } from '../../../common/messages';
 
@@ -7,10 +7,12 @@ export class CreateDeviceDto {
   farmId: string;
 
   @IsString()
+  @MaxLength(64)
   deviceCode: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   firmwareVersion?: string;
 
   @IsOptional()
@@ -24,9 +26,11 @@ export class ClaimDeviceDto {
   farmId: string;
 
   @IsString()
+  @MaxLength(64)
   deviceCode: string;
 
   @IsString()
+  @MaxLength(32)
   pairingCode: string;
 }
 
@@ -37,9 +41,9 @@ export class UpdateDeviceDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   firmwareVersion?: string;
 
-  @IsOptional()
-  @IsEnum(DeviceStatus)
-  status?: DeviceStatus;
+  // Not: `status` bilerek yok — online/offline durumu yalnizca cihazin kendi
+  // check-in'i ve izleme servisi tarafindan belirlenir, kullanici tarafindan degil.
 }

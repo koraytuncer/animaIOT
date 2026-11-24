@@ -66,4 +66,26 @@ export class CitiesService {
     const district = city.districts.find((d) => d._id.toString() === districtId);
     return district ? `${city.label} / ${district.label}` : city.label;
   }
+
+  /**
+   * Birden fazla kaydın lokasyon etiketini tek sorguda çözer (liste ekranlarında N+1 önler).
+   * Dönen dizi girdi sırasıyla birebir eşleşir.
+   */
+  async resolveLocationLabels(
+    items: Array<{ cityId?: string; districtId?: string }>,
+  ): Promise<Array<string | undefined>> {
+    const cityIds = [...new Set(items.map((i) => i.cityId).filter((id): id is string => !!id))];
+    if (cityIds.length === 0) return items.map(() => undefined);
+
+    const cities = await this.cityModel.find({ _id: { $in: cityIds } }).lean();
+    const byId = new Map(cities.map((city) => [city._id.toString(), city]));
+
+    return items.map(({ cityId, districtId }) => {
+      const city = cityId ? byId.get(cityId) : undefined;
+      if (!city) return undefined;
+      if (!districtId) return city.label;
+      const district = city.districts.find((d) => d._id.toString() === districtId);
+      return district ? `${city.label} / ${district.label}` : city.label;
+    });
+  }
 }

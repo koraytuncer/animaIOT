@@ -15,6 +15,7 @@ import { MinAdminRole } from '../../../common/decorators/admin-role.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { CurrentAuditActor } from '../../../common/decorators/current-audit-actor.decorator';
 import { MESSAGES } from '../../../common/messages';
+import { ParseObjectIdPipe } from '../../../common/pipes/parse-object-id.pipe';
 import { UsersService } from '../services/users.service';
 import {
   AuditLogsService,
@@ -37,7 +38,7 @@ export class AdminUsersController {
   }
 
   @Get(':id')
-  getAdminUser(@Param('id') id: string) {
+  getAdminUser(@Param('id', ParseObjectIdPipe) id: string) {
     return this.usersService.getAdminUser(id);
   }
 
@@ -63,7 +64,7 @@ export class AdminUsersController {
   @ResponseMessage(MESSAGES.admin.users.success.updated)
   @MinAdminRole(AdminRole.SuperAdmin)
   async updateAdminUser(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @Body() dto: UpdateAdminUserDto,
     @CurrentAuditActor() actor: AuditActor,
   ) {
@@ -82,10 +83,10 @@ export class AdminUsersController {
   @ResponseMessage(MESSAGES.admin.users.success.deleted)
   @MinAdminRole(AdminRole.SuperAdmin)
   async removeAdminUser(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @CurrentAuditActor() actor: AuditActor,
   ) {
-    await this.usersService.removeAdminUser(id);
+    await this.usersService.removeAdminUser(id, actor.userId);
     await this.auditLogs.record({
       action: AuditAction.AdminDeleted,
       actor,

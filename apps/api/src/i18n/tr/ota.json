@@ -1,5 +1,9 @@
 {
   "success": {
     "released": "Firmware güncelleme yayınlandı"
+  },
+  "error": {
+    "noActiveUpdate": "Bu cihaz için aktif bir güncelleme yok",
+    "invalidRange": "Geçersiz Range başlığı"
   }
 }

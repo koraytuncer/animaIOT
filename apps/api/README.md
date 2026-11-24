@@ -104,3 +104,18 @@ Zaten PRIMARY ise atlanır (idempotent).
 `rs.status()` ile `PRIMARY` doğrulanabilir.
 
 Bu adım atlanırsa transaction kullanan işlemler (refresh rotate, atama, rollout, cihaz/admin user silme) çalışma zamanında hata verir.
+
+### İlk admin ve sırlar (production)
+
+- **Demo hesaplar production'da oluşturulmaz.** `NODE_ENV=production` iken `npm run migrate`,
+  `admin@heyeio.com / admin123` gibi demo admin/partner hesaplarını ve bilinen demo cihaz secret'larını
+  yazmaz. Bunlar yalnızca geliştirme ortamı içindir.
+- **İlk süper admin**: `INITIAL_ADMIN_EMAIL` ve `INITIAL_ADMIN_PASSWORD` (en az 8 karakter) tanımlayın.
+  API açılışında sistemde hiç süper admin yoksa hesap oluşturulur. Ardından değişkenleri ortamdan
+  kaldırın ve `POST /api/auth/change-password` ile parolayı değiştirin.
+- **Ortam doğrulaması**: production'da `JWT_SECRET` en az 32 karakter olmalı ve örnek değer
+  (`change-me-in-production`) olamaz; `SECRETS_ENCRYPTION_KEY` tam 64 hex karakter olmalı ve
+  `.env.example`'daki örnek anahtar olamaz. Aksi halde API başlamaz.
+- **Reverse proxy**: load balancer / nginx arkasında `TRUST_PROXY` ayarlayın (ör. `1`). Ayarlanmazsa
+  tüm istemciler proxy IP'sini paylaşır: giriş rate limit'i herkes için ortaklaşır ve audit log IP'leri anlamsızlaşır.
+- **Migration kilidi**: `npm run migrate` aynı anda yalnızca bir kez çalışır (`migration_locks`).

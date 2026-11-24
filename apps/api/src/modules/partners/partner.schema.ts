@@ -105,6 +105,12 @@ export class Partner {
 export const PartnerSchema = SchemaFactory.createForClass(Partner);
 PartnerSchema.plugin(softDeletePlugin);
 
+// Entegrasyon API'si (`/v1/*`) her istekte apiKey hash'i ile partner arar
+PartnerSchema.index(
+  { apiKey: 1 },
+  { unique: true, partialFilterExpression: { deletedAt: null }, name: 'apiKey_active_unique' },
+);
+
 // email benzersizligi yalnizca silinmemis kayitlar arasinda (soft delete uyumlu)
 PartnerSchema.index(
   { email: 1 },

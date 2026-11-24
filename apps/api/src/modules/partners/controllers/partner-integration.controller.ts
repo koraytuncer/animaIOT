@@ -3,6 +3,7 @@ import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../../common/decorators/public.decorator';
 import { ApiKeyGuard } from '../../../common/guards/api-key.guard';
 import type { ApiKeyRequest } from '../../../common/guards/api-key.guard';
+import { ParseObjectIdPipe } from '../../../common/pipes/parse-object-id.pipe';
 import { AlarmsService } from '../../alarms/services/alarms.service';
 import { PartnersService } from '../partners.service';
 
@@ -30,7 +31,7 @@ export class PartnerIntegrationController {
 
   /** Cihaz detayi + son telemetri + geçmis (sahiplik dogrulanir). */
   @Get('devices/:id')
-  getDeviceDetail(@Req() req: ApiKeyRequest, @Param('id') id: string) {
+  getDeviceDetail(@Req() req: ApiKeyRequest, @Param('id', ParseObjectIdPipe) id: string) {
     return this.partnersService.getDeviceDetail(req.partner.id, id);
   }
 

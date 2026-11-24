@@ -1,6 +1,7 @@
 {
   "unexpectedError": "Gözlənilməz xəta baş verdi",
   "invalidId": "Yanlış qeyd kimliyi",
+  "invalidDateRange": "Yanlış tarix aralığı",
   "forbidden": "Bu qeydə giriş icazəniz yoxdur",
   "duplicate": "Bu qeyd artıq mövcuddur",
   "duplicateField": {

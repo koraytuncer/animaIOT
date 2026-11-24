@@ -11,6 +11,7 @@
   "isArray": "Bu sahə siyahı olmalıdır",
   "isBoolean": "Bu sahə doğru/yanlış olmalıdır",
   "isUrl": "Düzgün URL daxil edin",
+  "isWebhookUrl": "Etibarlı və hamıya açıq HTTPS ünvanı daxil edin",
   "min": "Dəyər icazə verilən minimumdan azdır",
   "max": "Dəyər icazə verilən maksimumdan çoxdur",
   "minLength": "Bu sahə çox qısadır",

@@ -1,6 +1,7 @@
 {
   "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten",
   "invalidId": "Ungültige Datensatz-ID",
+  "invalidDateRange": "Ungültiger Datumsbereich",
   "forbidden": "Sie haben keine Berechtigung, auf diesen Datensatz zuzugreifen",
   "duplicate": "Dieser Datensatz existiert bereits",
   "duplicateField": {

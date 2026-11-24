@@ -32,7 +32,8 @@ export class RequestLoggingInterceptor implements NestInterceptor {
       JSON.stringify({
         requestId: getRequestId(),
         method: req.method,
-        path: req.originalUrl,
+        // Query string loglanmaz — cihaz secret'ı gibi hassas parametreler URL'de taşınabiliyor
+        path: req.originalUrl.split('?')[0],
         statusCode,
         durationMs: Date.now() - started,
       }),

@@ -1,12 +1,14 @@
 # Device Gateway Modülü
 
+> Kanonik doküman: [docs/api/device-gateway.md](../../../../../docs/api/device-gateway.md)
+
 ## Amaç
 
 Bu modül **cihaz sözleşmesinin** (device contract) ana giriş noktasıdır: bootstrap (config alma) ve HTTP telemetri gönderimi. `ota` modülü ile birlikte, gerçek bir cihazın (veya simülatörün) API ile konuştuğu **tek** yer burasıdır. Admin panelinden yönetim dışında, cihaz kimliğiyle (deviceCode + deviceSecret) yapılan tüm istekler bu iki modülden geçer.
 
 ## Kimlik Doğrulama
 
-Header yok, API key yok — cihaz `deviceCode` + `deviceSecret` çiftini body'de gönderir. `deviceSecret` admin panelinde cihaz oluşturulurken üretilir (`ds_<48 hex>`), sabit-zamanlı karşılaştırmayla doğrulanır (`devices/utils/device-secret.util.ts`). Başarısız kimlik doğrulama burada (OTA'nın aksine) **401** döner — bootstrap/telemetri "sessiz false" değil, açık hata bekler.
+API key yok — cihaz `deviceCode` + `deviceSecret` çiftini body'de gönderir (OTA firmware indirmede `x-device-code` / `x-device-secret` başlıkları kullanılır; sır asla URL'de taşınmaz). `deviceSecret` admin panelinde cihaz oluşturulurken üretilir (`ds_<48 hex>`), SHA-256 özeti olarak saklanır ve sabit-zamanlı karşılaştırmayla doğrulanır (`common/utils/device-secret.util.ts`). Başarısız kimlik doğrulama burada (OTA'nın aksine) **401** döner — bootstrap/telemetri "sessiz false" değil, açık hata bekler.
 
 ## Endpoint'ler
 
@@ -48,7 +50,14 @@ Yanıt (`data`):
 
 ### `POST /api/device-gateway/telemetry`
 
-Body = `RawTelemetryDto` (bkz. `telemetry/dto/raw-telemetry.dto.ts`) + `deviceSecret`. `MQTT` yolunun aksine (`telemetry/{deviceCode}` topic'i, secret kontrolü yok) bu uç nokta kimlik doğrular. Yanıt: `{ ok: true, configHash }` — cihaz her göndermede config değişip değişmediğini ucuza öğrenir.
+Body = `RawTelemetryDto` (bkz. `telemetry/dto/raw-telemetry.dto.ts`) + `deviceSecret`. MQTT yolu (`telemetry/{deviceCode}`) da aynı sırrı payload içinde taşır ve aynı `DeviceAuthService` ile doğrulanır. Yanıt: `{ ok: true, configHash }` — cihaz her göndermede config değişip değişmediğini ucuza öğrenir.
+
+- Metrikler fiziksel aralıklara, `timestamp` kabul penceresine (şimdi − 30 gün … + 5 dk) göre doğrulanır.
+- Idempotent: aynı `timestamp` tekrar gönderilirse ikinci kez yazılmaz, yanıt `duplicate: true` taşır.
+
+## Hız Sınırı
+
+`DeviceRateLimitGuard` (`guards/device-rate-limit.guard.ts`): `deviceCode` başına `DEVICE_RATE_LIMIT_PER_MIN` (60/dk) + IP başına `DEVICE_RATE_LIMIT_IP_PER_MIN` (6000/dk). Global IP bazlı throttle bu controller'da `@SkipThrottle()` ile atlanır. Aynı guard OTA controller'ında da kullanılır.
 
 ## Config Senkronizasyonu
 

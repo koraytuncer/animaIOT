@@ -17,6 +17,6 @@ import { AlarmsModule } from '../alarms/alarms.module';
     AlarmsModule,
   ],
   providers: [TelemetryService, MqttConsumerService],
-  exports: [TelemetryService],
+  exports: [TelemetryService, MqttConsumerService],
 })
 export class TelemetryModule {}

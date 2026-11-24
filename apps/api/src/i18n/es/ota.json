@@ -1,5 +1,9 @@
 {
   "success": {
     "released": "Actualización de firmware publicada"
+  },
+  "error": {
+    "noActiveUpdate": "No hay ninguna actualización activa para este dispositivo",
+    "invalidRange": "Encabezado Range no válido"
   }
 }

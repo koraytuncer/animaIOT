@@ -33,11 +33,44 @@ export class FirmwareUpdateRecord {
   @Prop()
   errorMessage?: string;
 
+  /**
+   * Cihazin firmware'i kac kez indirmeye basladigi. Ack gelmeden tekrar tekrar indiren
+   * (flash sirasinda cokup yeniden baslayan) cihaz sonsuza kadar `update: true` almasin diye sayilir.
+   */
+  @Prop({ default: 0 })
+  downloadCount: number;
+
+  /** Guncellemenin cihaza /ota/check ile en son ne zaman teklif edildigi. */
+  @Prop()
+  lastOfferedAt?: Date;
+
   @Prop({ required: true })
   startedAt: Date;
 
   @Prop()
   completedAt?: Date;
+
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const FirmwareUpdateRecordSchema = SchemaFactory.createForClass(FirmwareUpdateRecord);
+
+// /ota/check: cihazin aktif kaydi (her poll'da calisir — index'siz tam tarama yapiyordu)
+FirmwareUpdateRecordSchema.index({ deviceId: 1, status: 1, createdAt: -1 });
+// Rollout ilerleme sayimi / aktif kayit var mi kontrolu
+FirmwareUpdateRecordSchema.index({ rolloutId: 1, status: 1 });
+// Firmware detayindaki gecmis listesi
+FirmwareUpdateRecordSchema.index({ firmwareId: 1, createdAt: -1 });
+// Zaman asimina ugrayan aktif kayitlarin taranmasi
+FirmwareUpdateRecordSchema.index({ status: 1, startedAt: 1 });
+// Cihaz basina en fazla BIR aktif guncelleme kaydi — cakisan rollout'lar eskisini
+// "supersede" eder; iki instance ayni anda kayit acamaz.
+FirmwareUpdateRecordSchema.index(
+  { deviceId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: { $in: ['pending', 'in_progress'] } },
+    name: 'deviceId_active_unique',
+  },
+);

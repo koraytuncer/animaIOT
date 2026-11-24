@@ -1,6 +1,7 @@
-/** Multer memory storage ile gelen firmware dosyasi. */
+/** Multer disk storage ile gelen firmware dosyasi (icerik `path`teki gecici dosyadadir). */
 export interface FirmwareUploadFile {
   originalname: string;
   size: number;
-  buffer: Buffer;
+  /** Isletim sistemi gecici dizinindeki dosya yolu. */
+  path: string;
 }

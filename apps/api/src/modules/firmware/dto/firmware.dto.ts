@@ -8,6 +8,9 @@ import {
   Max,
   ValidateNested,
   IsIn,
+  IsISO8601,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import {
@@ -23,9 +26,11 @@ import {
 
 export class FirmwareUploadDto {
   @IsString()
+  @MaxLength(64)
   version: string;
 
   @IsString()
+  @MaxLength(64)
   hardwareType: string;
 
   @IsOptional()
@@ -49,6 +54,14 @@ export class FirmwareUploadDto {
   @IsOptional()
   @IsString()
   minimumBootloader?: string;
+
+  /**
+   * Opsiyonel: dosyanin beklenen SHA-256 ozeti (64 hex). Verilirse sunucunun hesapladigi
+   * ozetle karsilastirilir; uyusmazsa yukleme reddedilir.
+   */
+  @IsOptional()
+  @Matches(/^[a-fA-F0-9]{64}$/)
+  expectedSha256?: string;
 }
 
 export class RolloutTargetDto {
@@ -101,14 +114,28 @@ export class FirmwareRolloutDto {
   scheduleType?: RolloutScheduleType;
 
   @IsOptional()
-  @IsString()
+  @IsISO8601()
   scheduledAt?: string;
 
+  /**
+   * Kademeli (staged) rollout yuzdesi. Uygun cihazlarin deterministik bir alt kumesi
+   * secilir; ayni firmware icin daha yuksek yuzdeyle acilan rollout oncekini kapsar.
+   */
   @IsOptional()
   @IsInt()
   @Min(1)
   @Max(100)
   percentage?: number;
+
+  /**
+   * Otomatik durdurma esigi (%): tamamlanan guncellemelerdeki hata orani bu degere
+   * ulasirsa rollout durdurulur. Verilmezse OTA_ROLLOUT_FAILURE_THRESHOLD_PERCENT.
+   */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  failureThresholdPercent?: number;
 
   @IsOptional()
   @IsMongoId()

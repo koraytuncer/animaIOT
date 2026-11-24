@@ -1,4 +1,13 @@
-import { IsOptional, IsInt, IsBoolean, IsString, IsEmail, Min, Max } from 'class-validator';
+import {
+  IsOptional,
+  IsInt,
+  IsBoolean,
+  IsString,
+  IsEmail,
+  Min,
+  Max,
+  MaxLength,
+} from 'class-validator';
 
 export class UpdateSystemSettingsDto {
   @IsOptional()
@@ -14,6 +23,7 @@ export class UpdateSystemSettingsDto {
 
 export class UpdateSmtpSettingsDto {
   @IsString()
+  @MaxLength(255)
   host: string;
 
   @IsInt()
@@ -25,15 +35,18 @@ export class UpdateSmtpSettingsDto {
   secure: boolean;
 
   @IsString()
+  @MaxLength(255)
   user: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   password?: string;
 
   @IsEmail()
   fromAddress: string;
 
   @IsString()
+  @MaxLength(200)
   fromName: string;
 }

@@ -5,17 +5,21 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
 import { User, UserSchema } from './user.schema';
 import { RefreshToken, RefreshTokenSchema } from './schemas/refresh-token.schema';
+import { Partner, PartnerSchema } from '../partners/partner.schema';
 import { AuthService } from './auth.service';
 import { RefreshTokenService } from './refresh-token.service';
+import { AuthCookieService } from './auth-cookie.service';
+import { InitialAdminService } from './initial-admin.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from '../../common/guards/jwt.strategy';
-
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: RefreshToken.name, schema: RefreshTokenSchema },
+      // Yalnızca şema: partner durumu (askıya alma) token doğrulamada kontrol edilir.
+      { name: Partner.name, schema: PartnerSchema },
     ]),
     PassportModule,
     JwtModule.registerAsync({
@@ -24,12 +28,20 @@ import { JwtStrategy } from '../../common/guards/jwt.strategy';
         secret: config.get<string>('JWT_SECRET')!,
         signOptions: {
           expiresIn: config.get('JWT_EXPIRES_IN', '15m'),
+          algorithm: 'HS256',
         },
+        verifyOptions: { algorithms: ['HS256'] },
       }),
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, RefreshTokenService, JwtStrategy],
-  exports: [JwtModule, RefreshTokenService],
+  providers: [
+    AuthService,
+    RefreshTokenService,
+    AuthCookieService,
+    InitialAdminService,
+    JwtStrategy,
+  ],
+  exports: [JwtModule, RefreshTokenService, AuthCookieService],
 })
 export class AuthModule {}

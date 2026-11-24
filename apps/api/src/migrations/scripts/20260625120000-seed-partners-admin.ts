@@ -11,7 +11,7 @@ import {
   TicketStatus,
   TicketPriority,
 } from '@repo/types';
-import type { Migration } from '../runner';
+import { isProductionEnv, type Migration } from '../runner';
 import {
   generateApiKey,
   getApiKeyHint,
@@ -41,6 +41,14 @@ const DEMO_DEVICE_SECRETS: Record<string, string> = {
 export const seedPartnersAdmin: Migration = {
   name: '20260625120000-seed-partners-admin',
   async up(db) {
+    // Demo hesaplar (admin123 / partner123) ve bilinen cihaz secret'ları production'a
+    // asla yazılmaz. Production'da ilk süper admin INITIAL_ADMIN_EMAIL /
+    // INITIAL_ADMIN_PASSWORD ile API açılışında oluşturulur (bkz. InitialAdminService).
+    if (isProductionEnv()) {
+      console.log('  → production: demo partner/admin/cihaz seed atlandi');
+      return;
+    }
+
     const activeKey = apiKey();
     const pendingKey = apiKey();
     const now = new Date();

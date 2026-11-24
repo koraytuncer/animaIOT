@@ -4,8 +4,8 @@ import {
   NotFoundException,
   type MessageEvent,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model, Types } from 'mongoose';
 import { from, merge, NEVER, filter, map, switchMap, type Observable } from 'rxjs';
 import { Animal, AnimalDocument } from './animal.schema';
 import { AnimalTypesService } from './animal-types.service';
@@ -17,6 +17,10 @@ import { Device, DeviceDocument } from '../devices/device.schema';
 import { Telemetry, TelemetryDocument } from '../telemetry/telemetry.schema';
 import { TelemetryEventsService } from '../telemetry/telemetry-events.service';
 import { softDeletePatch } from '../../common/database/soft-delete.plugin';
+import { runInTransaction } from '../../common/database/transaction.helper';
+import { parseTelemetryRange } from '../telemetry/utils/telemetry-range.util';
+import { withSseLifecycle } from '../telemetry/utils/sse-lifecycle.util';
+import { resolveListWindow } from '../../common/dto/pagination-query.dto';
 import {
   farmIdScopeFilter,
   refIdIn,
@@ -30,6 +34,7 @@ export class AnimalsService {
     @InjectModel(Assignment.name) private assignmentModel: Model<AssignmentDocument>,
     @InjectModel(Device.name) private deviceModel: Model<DeviceDocument>,
     @InjectModel(Telemetry.name) private telemetryModel: Model<TelemetryDocument>,
+    @InjectConnection() private connection: Connection,
     private animalTypesService: AnimalTypesService,
     private farmsService: FarmsService,
     private telemetryEvents: TelemetryEventsService,
@@ -59,10 +64,12 @@ export class AnimalsService {
     if (farmId) {
       // Çiftlik bu kullanıcıya ait mi? (404/403 farmsService'ten gelir)
       await this.farmsService.findOne(farmId, userId);
-      return this.animalModel.find(farmIdScopeFilter(farmId));
+      return this.animalModel.find(farmIdScopeFilter(farmId)).limit(resolveListWindow().limit);
     }
     const farmIds = await this.farmsService.getUserFarmIds(userId);
-    return this.animalModel.find(userFarmIdsScopeFilter(farmIds));
+    return this.animalModel
+      .find(userFarmIdsScopeFilter(farmIds))
+      .limit(resolveListWindow().limit);
   }
 
   /** Sahiplik doğrulamalı tekil erişim — diğer modüller de bunu kullanır. */
@@ -162,13 +169,15 @@ export class AnimalsService {
           map((doc): MessageEvent => ({ data: this.toAnimalTelemetry(doc) })),
         );
 
-        const live$ = this.telemetryEvents.observe().pipe(
-          filter((event) => event.deviceId === deviceKey),
+        const live$ = this.telemetryEvents.observeDevice(deviceKey).pipe(
           map((event): MessageEvent => ({ data: this.toAnimalTelemetry(event.doc) })),
         );
 
         return merge(initial$, live$);
       }),
+      // Heartbeat + azami ömür: proxy idle kapanmasını önler, süre dolunca istemci yeniden
+      // bağlanır ve JWT + sahiplik kontrolü tekrar çalışır.
+      (source$) => withSseLifecycle(source$),
     );
   }
 
@@ -192,16 +201,16 @@ export class AnimalsService {
 
     const filter: Record<string, unknown> = { $or: windows };
     if (from || to) {
-      const range: Record<string, Date> = {};
-      if (from) range.$gte = new Date(from);
-      if (to) range.$lte = new Date(to);
-      filter.timestamp = range;
+      // Geçersiz tarih / ters aralık 400 döner; aşırı geniş aralık en yeni veriye doğru daraltılır.
+      const range = parseTelemetryRange(from, to);
+      filter.timestamp = { $gte: range.from, $lte: range.to };
     }
 
-    const docs = await this.telemetryModel
-      .find(filter)
-      .sort({ timestamp: 1 })
-      .limit(2000);
+    // En yeni 2000 nokta alinir ve grafik icin eskiden yeniye cevrilir — uzun araliklarda
+    // kesilen kisim en eski veridir (onceden en guncel veri sessizce dusuyordu).
+    const docs = (
+      await this.telemetryModel.find(filter).sort({ timestamp: -1 }).limit(2000)
+    ).reverse();
 
     return docs.map((doc) => ({
       date: doc.timestamp.toISOString(),
@@ -235,7 +244,16 @@ export class AnimalsService {
 
   async remove(id: string, userId: string) {
     await this.findOne(id, userId);
-    // Soft delete — kayit korunur, sorgulardan otomatik dislanir
-    await this.animalModel.findByIdAndUpdate(id, softDeletePatch(userId));
+    await runInTransaction(this.connection, async (session) => {
+      // Hayvanin acik atamalari ayni transaction'da kapatilir — aksi halde cihaz
+      // silinmis hayvana bagli kalir, ne serbest birakilabilir ne yeniden atanabilir.
+      await this.assignmentModel.updateMany(
+        { animalId: refIdIn(id), endDate: null },
+        { endDate: new Date() },
+        { session },
+      );
+      // Soft delete — kayit korunur, sorgulardan otomatik dislanir
+      await this.animalModel.findByIdAndUpdate(id, softDeletePatch(userId), { session });
+    });
   }
 }

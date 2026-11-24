@@ -18,6 +18,7 @@ import { AnimalsService } from './animals.service';
 import { AnimalTypesService } from './animal-types.service';
 import type { AnimalTaxonomy } from './animal-taxonomy.types';
 import { CreateAnimalDto, UpdateAnimalDto } from './animals.dto';
+import { AnimalHistoryQueryDto, CheckEarTagQueryDto } from './animal-query.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { RawResponse } from '../../common/decorators/raw-response.decorator';
 import { MESSAGES } from '../../common/messages';
@@ -38,8 +39,8 @@ export class AnimalsController {
   }
 
   @Get('check-ear-tag')
-  checkEarTag(@Query('earTag') earTag: string, @Query('excludeId') excludeId?: string) {
-    return this.animalsService.checkEarTag(earTag, excludeId);
+  checkEarTag(@Query() query: CheckEarTagQueryDto) {
+    return this.animalsService.checkEarTag(query.earTag, query.excludeId);
   }
 
   @Get()
@@ -71,10 +72,9 @@ export class AnimalsController {
   getHistory(
     @Param('id', ParseObjectIdPipe) id: string,
     @Request() req: AuthenticatedRequest,
-    @Query('from') from?: string,
-    @Query('to') to?: string,
+    @Query() query: AnimalHistoryQueryDto,
   ) {
-    return this.animalsService.getHistory(id, req.user.userId, from, to);
+    return this.animalsService.getHistory(id, req.user.userId, query.from, query.to);
   }
 
   @Post()

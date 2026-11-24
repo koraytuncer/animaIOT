@@ -51,12 +51,15 @@ export class Device {
   @Prop()
   hardwareId?: string;
 
-  /** OTA/telemetri isteklerinde cihaz kimligini dogrulamak icin kullanilan paylasilan sir. */
-  @Prop()
+  /**
+   * OTA/telemetri isteklerinde cihaz kimligini dogrulamak icin kullanilan paylasilan sir (SHA-256 hash).
+   * select:false — hicbir sorguda varsayilan olarak donmez; dogrulama icin `.select('+deviceSecret')` gerekir.
+   */
+  @Prop({ select: false })
   deviceSecret?: string;
 
-  /** Ciftci claim icin kisa aktivasyon kodu (SHA-256 hash). */
-  @Prop()
+  /** Ciftci claim icin kisa aktivasyon kodu (SHA-256 hash). select:false — bkz. deviceSecret. */
+  @Prop({ select: false })
   pairingCode?: string;
 
   @Prop()
@@ -137,6 +140,9 @@ DeviceSchema.plugin(softDeletePlugin);
 // Partner bazli, duruma gore cihaz listeleme (online/offline filtreleri)
 // — assignedToPartnerId prefix'i tekil sorgulari da karsilar.
 DeviceSchema.index({ assignedToPartnerId: 1, status: 1 });
+
+// Offline izleme servisi: online cihazları son görülme zamanına göre tarar
+DeviceSchema.index({ status: 1, lastSeenAt: 1 });
 
 // deviceCode/hardwareId benzersizligi yalnizca silinmemis kayitlar arasinda
 DeviceSchema.index(

@@ -5,6 +5,8 @@ export interface AuditLogFilters {
   adminUserId?: string;
   startDate?: string;
   endDate?: string;
+  page?: number;
+  limit?: number;
 }
 
 /** Denetim kaydinin aktoru — controller'da req.user'dan alinir. */

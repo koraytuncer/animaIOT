@@ -18,3 +18,7 @@ yazılır (ör. cihaz silme, partner onayı, firmware rollout, admin user CRUD).
 ## Notlar
 
 - Kayıtlar salt okunurdur; silme/güncelleme ucu bilinçli olarak yoktur.
+
+- Sorgu parametreleri: `action` (bilinen aksiyonlardan biri), `adminUserId` (ObjectId), `from` / `to`
+  (ISO 8601), `page`, `limit`. Sayfalama verilmezse en yeni 1000 kayıt döner (üst sınır 5000).
+- Otomatik silme (TTL/retention) yoktur — denetim izi bilinçli olarak korunur.

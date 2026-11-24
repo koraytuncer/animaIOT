@@ -9,6 +9,7 @@
     "invalidCity": "Yanlış şəhər seçimi",
     "invalidDistrict": "Seçilmiş rayon şəhərə uyğun deyil",
     "invalidLocation": "Yanlış məkan məlumatı",
-    "invalidCountry": "Yanlış ölkə seçimi"
+    "invalidCountry": "Yanlış ölkə seçimi",
+    "hasChildren": "Təsərrüfatda heyvan və ya cihaz olduqda silinə bilməz; əvvəlcə onları silin"
   }
 }

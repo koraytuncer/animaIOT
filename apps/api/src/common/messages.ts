@@ -25,6 +25,8 @@ export type FirmwareMessageMap = {
     duplicateVersion: MessageKey;
     invalidSchedule: MessageKey;
     rolloutNotFound: MessageKey;
+    rolloutNotCancellable: MessageKey;
+    checksumMismatch: MessageKey;
   };
 };
 
@@ -42,6 +44,8 @@ export const ADMIN_FIRMWARE_MESSAGES: FirmwareMessageMap = {
     duplicateVersion: 'admin.firmware.error.duplicateVersion',
     invalidSchedule: 'admin.firmware.error.invalidSchedule',
     rolloutNotFound: 'admin.firmware.error.rolloutNotFound',
+    rolloutNotCancellable: 'admin.firmware.error.rolloutNotCancellable',
+    checksumMismatch: 'admin.firmware.error.checksumMismatch',
   },
 };
 
@@ -53,6 +57,8 @@ export const ADMIN_USERS_MESSAGES = {
   },
   error: {
     notFound: 'admin.users.error.notFound',
+    cannotDeleteSelf: 'admin.users.error.cannotDeleteSelf',
+    lastSuperAdmin: 'admin.users.error.lastSuperAdmin',
   },
 } as const;
 
@@ -65,6 +71,7 @@ export const ADMIN_WEBHOOKS_MESSAGES = {
   },
   error: {
     notFound: 'admin.webhooks.error.notFound',
+    unsafeUrl: 'admin.webhooks.error.unsafeUrl',
   },
 } as const;
 
@@ -106,6 +113,7 @@ export const MESSAGES = {
   common: {
     unexpectedError: 'common.unexpectedError',
     invalidId: 'common.invalidId',
+    invalidDateRange: 'common.invalidDateRange',
     forbidden: 'common.forbidden',
     duplicate: 'common.duplicate',
   },
@@ -116,6 +124,7 @@ export const MESSAGES = {
       profileUpdated: 'auth.success.profileUpdated',
       tokenRefreshed: 'auth.success.tokenRefreshed',
       logout: 'auth.success.logout',
+      passwordChanged: 'auth.success.passwordChanged',
     },
     error: {
       emailInUse: 'auth.error.emailInUse',
@@ -124,6 +133,8 @@ export const MESSAGES = {
       refreshTokenReused: 'auth.error.refreshTokenReused',
       usePartnerLogin: 'auth.error.usePartnerLogin',
       accountInactive: 'auth.error.accountInactive',
+      invalidCurrentPassword: 'auth.error.invalidCurrentPassword',
+      untrustedOrigin: 'auth.error.untrustedOrigin',
     },
   },
   farms: {
@@ -138,6 +149,7 @@ export const MESSAGES = {
       invalidDistrict: 'farms.error.invalidDistrict',
       invalidLocation: 'farms.error.invalidLocation',
       invalidCountry: 'farms.error.invalidCountry',
+      hasChildren: 'farms.error.hasChildren',
     },
   },
   animals: {
@@ -188,6 +200,10 @@ export const MESSAGES = {
   ota: {
     success: {
       released: 'ota.success.released',
+    },
+    error: {
+      noActiveUpdate: 'ota.error.noActiveUpdate',
+      invalidRange: 'ota.error.invalidRange',
     },
   },
   partners: {

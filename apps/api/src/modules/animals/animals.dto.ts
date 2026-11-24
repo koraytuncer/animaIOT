@@ -4,6 +4,7 @@ import {
   IsEnum,
   IsDateString,
   IsMongoId,
+  MaxLength,
 } from 'class-validator';
 import { AnimalGender, AnimalStatus } from './animal.enums';
 import { MESSAGES } from '../../common/messages';
@@ -13,19 +14,23 @@ export class CreateAnimalDto {
   farmId: string;
 
   @IsString()
+  @MaxLength(64)
   earTag: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   name?: string;
 
   @IsEnum(AnimalGender)
   gender: AnimalGender;
 
   @IsString()
+  @MaxLength(64)
   animalType: string;
 
   @IsString()
+  @MaxLength(64)
   breed: string;
 
   @IsOptional()
@@ -40,10 +45,12 @@ export class CreateAnimalDto {
 export class UpdateAnimalDto {
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   earTag?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   name?: string;
 
   @IsOptional()
@@ -52,10 +59,12 @@ export class UpdateAnimalDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   animalType?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   breed?: string;
 
   @IsOptional()

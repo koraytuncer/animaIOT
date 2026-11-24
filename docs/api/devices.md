@@ -45,3 +45,17 @@ Cihazın kendisinin konuştuğu uçlar burada değil, [device-gateway](device-ga
 - Device hem `farmId` (bireysel) hem `assignedToPartnerId` (partner) taşıyabilir — iki sahiplik yolu.
 - Silme işlemleri transaction içinde: bağlı assignment/telemetri ilişkileri tutarlı kapanır.
 - `deviceSecret` yalnızca cihaz sözleşmesinde kullanılır; panellere dönmez.
+
+## Güvenlik kuralları
+
+- `deviceSecret` ve `pairingCode` hash'leri şemada `select: false`'tur — hiçbir sorguda varsayılan
+  olarak dönmez. Ham değerler yalnızca oluşturma yanıtında bir kez görünür.
+- `POST /devices/claim` dakikada 10 istekle sınırlıdır; bağlama koşullu güncellemedir (cihaz hâlâ
+  sahipsizse) — eş zamanlı iki claim'den yalnızca biri kazanır.
+- `PUT /devices/:id` gövdesinde `status` kabul edilmez (online/offline yalnızca cihaz check-in'i ve
+  izleme servisi tarafından belirlenir). Aktif ataması olan cihaz başka çiftliğe taşınamaz
+  (`400 devices.error.hasActiveAssignment`).
+- `POST /devices` yalnızca admin hesaplarına açıktır (envanter dışı cihaz üretimini önlemek için);
+  çiftçiler cihazı `POST /devices/claim` ile bağlar. Web ve mobil yalnızca claim akışını kullanır.
+- Admin yazma uçları `admin`/`superadmin` rolü ister; `GET /admin/devices` opsiyonel
+  `?page=&limit=` kabul eder.

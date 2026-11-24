@@ -10,6 +10,7 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { DevicesService } from './devices.service';
 import { ClaimDeviceDto, CreateDeviceDto, UpdateDeviceDto } from './dto/devices.dto';
@@ -17,6 +18,8 @@ import { ResponseMessage } from '../../common/decorators/response-message.decora
 import { MESSAGES } from '../../common/messages';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 import type { AuthenticatedRequest } from '../../common/types/auth.types';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AccountType } from '@repo/types';
 
 @UseGuards(JwtAuthGuard)
 @Controller('devices')
@@ -39,13 +42,17 @@ export class DevicesController {
     return this.devicesService.findOne(id, req.user.userId);
   }
 
+  // Aktivasyon kodu kaba kuvvet denemelerine karsi siki sinir
   @Post('claim')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ResponseMessage(MESSAGES.devices.success.claimed)
   claim(@Request() req: AuthenticatedRequest, @Body() dto: ClaimDeviceDto) {
     return this.devicesService.claim(req.user.userId, dto);
   }
 
+  // Envanter dışı cihaz üretimini önlemek için yalnızca admin; çiftçi akışı POST /devices/claim
   @Post()
+  @Roles(AccountType.Admin)
   @ResponseMessage(MESSAGES.devices.success.created)
   create(@Request() req: AuthenticatedRequest, @Body() dto: CreateDeviceDto) {
     return this.devicesService.create(req.user.userId, dto);

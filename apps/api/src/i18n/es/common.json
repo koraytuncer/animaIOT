@@ -1,6 +1,7 @@
 {
   "unexpectedError": "Ocurrió un error inesperado",
   "invalidId": "ID de registro no válido",
+  "invalidDateRange": "Rango de fechas no válido",
   "forbidden": "No tiene acceso a este registro",
   "duplicate": "Este registro ya existe",
   "duplicateField": {

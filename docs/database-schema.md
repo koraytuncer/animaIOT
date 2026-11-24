@@ -137,9 +137,11 @@ alınır. Denetim yazımı ana işlemi bloklamaz (hata yutulur, loglanır).
 | Koleksiyon | Index'ler | Not |
 |---|---|---|
 | `users` | `email` **partial unique** (deletedAt:null), `{partnerId,accountType}` | Partner kullanıcı listeleme index'i eklendi |
-| `partners` | `email` **partial unique** | |
+| `partners` | `email` **partial unique**, `apiKey` **partial unique** | apiKey: `/v1/*` isteklerinde hash lookup |
 | `farms` | `userId` | **eklendi** — `FarmsService.findAll` sorgusu |
-| `animals` | `earTag` **partial unique**, `farmId` | |
+| `animals` | `earTag` **partial unique**, `{farmId,status}` | çiftlik listesi + dashboard sayımları |
+| `tickets` | `{partnerId,createdAt:-1}`, `{status,createdAt:-1}` | |
+| `auditlogs` | `{createdAt:-1}`, `{action,createdAt:-1}`, `{adminUserId,createdAt:-1}` | TTL yok (denetim izi korunur) |
 | `devices` | `deviceCode` **partial unique**, `hardwareId` **partial unique**, `farmId`, `{assignedToPartnerId,status}` | status filtreli partner listeleri için compound **eklendi** |
 | `assignments` | `{animalId,endDate}`, `{deviceId,endDate}`, `{deviceId}` partial unique | Değişmedi (sağlam) |
 | `telemetries` | Time Series meta+time native + `{deviceId,timestamp:-1}` | Retention: `expireAfterSeconds` |
@@ -184,3 +186,29 @@ Migration'lar: `20260704130000`…`20260704160000` (`registry.ts`). Hepsi idempo
 2. **`animalType`/`breed` → ObjectId FK** — kod bilinçli string-kod taksonomi kullanıyor (`GET /animals/taxonomy`); değişim büyük migration, getiri tartışmalı.
 3. **`tenantId` her koleksiyona** — tek "tenant" yok (çift sahiplik kökü); mevcut `farmId`/`partnerId` zaten scope sağlıyor, redundant `tenantId` gürültü olur.
 4. **Device ownership → polymorphic** — açık `farmId`/`assignedToPartnerId` alanları okunabilir; refactor orta risk, net kazanç yok.
+
+## 8. Güvenlik sıkılaştırması (2026-11)
+
+- `users.passwordChangedAt` — son parola değişimi; bundan önce üretilmiş access token'lar reddedilir.
+  `users.lastLoginAt` artık her başarılı girişte yazılır.
+- `devices.deviceSecret` / `devices.pairingCode` — `select: false`; yalnızca kimlik doğrulama ve claim
+  sorgularında açıkça seçilir.
+- `smtpsettings.password` — AES-256-GCM (`enc:v1:` önekli); eski düz metin kayıtlar okunmaya devam eder,
+  bir sonraki güncellemede şifrelenir.
+- `migration_locks` — `npm run migrate` eş zamanlı çalıştırma kilidi (tek belge; 30 dk sonra bayatlar).
+- Index'ler `20261124120000-security-hardening-indexes` migration'ı ile kurulur.
+- Demo seed'leri (`seed-partners-admin`, `seed-demo-device-secrets`) `NODE_ENV=production` iken veri yazmaz.
+
+## 9. IoT veri hattı sertleştirmesi (2026-11)
+
+Migration: `20261124130000-iot-pipeline-hardening` (idempotent; index'ler şemalarda da tanımlı).
+
+| Koleksiyon | Değişiklik |
+|------------|------------|
+| `firmwareupdaterecords` | Cihaz ve rollout sorguları için index'ler; cihaz başına tek aktif kayıt (partial unique). Migration önce yinelenen aktif kayıtların eskilerini iptal eder |
+| `firmwarerollouts` | Durum/zamanlama index'leri; yeni alanlar `eligibleDevices`, `failureThresholdPercent`, `haltedAt`, `haltReason` |
+| `alarms` | Cihaz + tip başına tek aktif alarm (partial unique). Migration önce yinelenen aktif alarmların eskilerini çözülmüş sayar |
+| `webhookdeliveries` | Retry işi için `{status, nextAttemptAt}`; `createdAt` üzerinde 30 günlük TTL. Retry bilgisi olmayan eski `pending` kayıtlar `failed` yapılır |
+| `devices` | Offline izleme için `{status, lastSeenAt}` |
+| `telemetries` | Time-series granularity `seconds` → `minutes` (`collMod`). **Geri alınamaz** — granularity yalnızca büyütülebilir |
+

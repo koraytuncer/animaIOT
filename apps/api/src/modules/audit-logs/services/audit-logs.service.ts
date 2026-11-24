@@ -2,6 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { AuditLog, AuditLogDocument } from '../schemas/audit-log.schema';
+import { resolveListWindow } from '../../../common/dto/pagination-query.dto';
+
+/** Sayfalama verilmediginde donen en yeni kayit sayisi — gunluk sinirsiz buyur. */
+const DEFAULT_AUDIT_LOG_LIMIT = 1000;
 import type {
   AuditLogFilters,
   RecordAuditParams,
@@ -68,6 +72,7 @@ export class AuditLogsService {
       query.createdAt = dateFilter;
     }
 
-    return this.auditLogModel.find(query).sort({ createdAt: -1 });
+    const { skip, limit } = resolveListWindow(filters, DEFAULT_AUDIT_LOG_LIMIT);
+    return this.auditLogModel.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit);
   }
 }

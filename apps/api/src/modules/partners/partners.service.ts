@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import * as bcrypt from 'bcrypt';
 import { from, switchMap, type Observable } from 'rxjs';
 import { AccountType, PartnerStatus, UpdatePolicy } from '@repo/types';
 import { Partner, PartnerDocument } from './partner.schema';
@@ -17,6 +16,8 @@ import { Device, DeviceDocument } from '../devices/device.schema';
 import { PartnerLoginDto, UpdatePartnerSettingsDto } from './partners.dto';
 import { MESSAGES } from '../../common/messages';
 import { RefreshTokenService } from '../auth/refresh-token.service';
+import { verifyPassword } from '../auth/password.util';
+import { resolveListWindow } from '../../common/dto/pagination-query.dto';
 import { CitiesService } from '../cities/cities.service';
 import { TelemetryService } from '../telemetry/telemetry.service';
 import { DeviceRuntimeConfigService } from '../devices/services/device-runtime-config.service';
@@ -42,13 +43,13 @@ export class PartnersService {
   /** Partner girişi: company kullanıcı + partner.status===active kontrolü. */
   async login(dto: PartnerLoginDto) {
     const email = dto.email.toLowerCase();
-    const user = await this.userModel.findOne({ email });
-    if (!user || user.accountType !== AccountType.Company || !user.partnerId) {
-      throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
-    }
+    const found = await this.userModel.findOne({ email });
+    const user =
+      found && found.accountType === AccountType.Company && found.partnerId ? found : null;
 
-    const valid = await bcrypt.compare(dto.password, user.passwordHash);
-    if (!valid) {
+    // Kullanıcı yoksa da sabit maliyetli karşılaştırma yapılır (zamanlama sızıntısı engeli)
+    const valid = await verifyPassword(dto.password, user?.passwordHash);
+    if (!user || !valid || user.isActive === false) {
       throw new UnauthorizedException(MESSAGES.auth.error.invalidCredentials);
     }
 
@@ -62,6 +63,7 @@ export class PartnersService {
     }
 
     const tokens = await this.refreshTokenService.issueTokenPair(user);
+    await this.userModel.updateOne({ _id: user._id }, { lastLoginAt: new Date() });
     return { ...tokens, partner: this.toProfile(partner) };
   }
 
@@ -117,7 +119,8 @@ export class PartnersService {
     return withAdminDeviceListPopulates(
       this.deviceModel
         .find({ assignedToPartnerId: new Types.ObjectId(partnerId) })
-        .sort({ createdAt: -1 }),
+        .sort({ createdAt: -1 })
+        .limit(resolveListWindow().limit),
     );
   }
 

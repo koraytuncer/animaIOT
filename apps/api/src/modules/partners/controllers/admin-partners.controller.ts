@@ -1,10 +1,12 @@
-import { Controller, Get, Post, Put, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { AccountType, AuditAction } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { CurrentAuditActor } from '../../../common/decorators/current-audit-actor.decorator';
 import { MESSAGES } from '../../../common/messages';
+import { ParseObjectIdPipe } from '../../../common/pipes/parse-object-id.pipe';
 import { AdminPartnersService } from '../services/admin-partners.service';
 import {
   AuditLogsService,
@@ -27,8 +29,8 @@ export class AdminPartnersController {
   ) {}
 
   @Get()
-  listPartners() {
-    return this.adminPartnersService.listPartners();
+  listPartners(@Query() query: PaginationQueryDto) {
+    return this.adminPartnersService.listPartners(query);
   }
 
   @Post()
@@ -38,14 +40,14 @@ export class AdminPartnersController {
   }
 
   @Get(':id')
-  getPartner(@Param('id') id: string) {
+  getPartner(@Param('id', ParseObjectIdPipe) id: string) {
     return this.adminPartnersService.getPartner(id);
   }
 
   @Post(':id/approve')
   @ResponseMessage(MESSAGES.partners.success.approved)
   async approvePartner(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @CurrentAuditActor() actor: AuditActor,
   ) {
     const partner = await this.adminPartnersService.approvePartner(id);
@@ -61,20 +63,20 @@ export class AdminPartnersController {
 
   @Put(':id/info')
   @ResponseMessage(MESSAGES.partners.success.updated)
-  updatePartnerInfo(@Param('id') id: string, @Body() dto: UpdatePartnerInfoDto) {
+  updatePartnerInfo(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: UpdatePartnerInfoDto) {
     return this.adminPartnersService.updatePartnerInfo(id, dto);
   }
 
   @Put(':id')
   @ResponseMessage(MESSAGES.partners.success.updated)
-  updatePartner(@Param('id') id: string, @Body() dto: UpdatePartnerDto) {
+  updatePartner(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: UpdatePartnerDto) {
     return this.adminPartnersService.updatePartner(id, dto);
   }
 
   @Post(':id/apikey')
   @ResponseMessage(MESSAGES.partners.success.apiKeyRegenerated)
   async regenerateApiKey(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @CurrentAuditActor() actor: AuditActor,
   ) {
     const result = await this.adminPartnersService.regenerateApiKey(id);
@@ -90,7 +92,7 @@ export class AdminPartnersController {
   @Post(':id/assign-devices')
   @ResponseMessage(MESSAGES.partners.success.devicesAssigned)
   async assignDevices(
-    @Param('id') id: string,
+    @Param('id', ParseObjectIdPipe) id: string,
     @Body() dto: AssignDevicesDto,
     @CurrentAuditActor() actor: AuditActor,
   ) {

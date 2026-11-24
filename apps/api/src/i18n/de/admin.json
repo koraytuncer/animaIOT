@@ -11,7 +11,9 @@
       "invalidFileType": "Ungültiger Dateityp. Nur .bin-, .hex- und .fw-Dateien werden akzeptiert",
       "duplicateVersion": "Diese Version existiert bereits für den Hardwaretyp",
       "invalidSchedule": "Ungültiger Rollout-Zeitplan",
-      "rolloutNotFound": "Rollout nicht gefunden"
+      "rolloutNotFound": "Rollout nicht gefunden",
+      "rolloutNotCancellable": "Dieser Rollout kann nicht mehr abgebrochen werden",
+      "checksumMismatch": "Die Prüfsumme der Datei stimmt nicht mit dem erwarteten SHA-256 überein"
     }
   },
   "users": {
@@ -21,7 +23,9 @@
       "deleted": "Benutzer gelöscht"
     },
     "error": {
-      "notFound": "Benutzer nicht gefunden"
+      "notFound": "Benutzer nicht gefunden",
+      "cannotDeleteSelf": "Sie können Ihr eigenes Konto nicht löschen",
+      "lastSuperAdmin": "Der letzte Super-Admin kann nicht gelöscht oder herabgestuft werden"
     }
   },
   "webhooks": {
@@ -32,6 +36,7 @@
       "tested": "Testanfrage gesendet"
     },
     "error": {
+      "unsafeUrl": "Die Webhook-URL ist nicht sicher (https erforderlich, interne Netzwerkadressen sind nicht erlaubt)",
       "notFound": "Webhook nicht gefunden"
     }
   },

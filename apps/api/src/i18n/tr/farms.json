@@ -9,6 +9,7 @@
     "invalidCity": "Geçersiz il seçimi",
     "invalidDistrict": "Seçilen ilçe ile il uyumlu değil",
     "invalidLocation": "Geçersiz konum bilgisi",
-    "invalidCountry": "Geçersiz ülke seçimi"
+    "invalidCountry": "Geçersiz ülke seçimi",
+    "hasChildren": "Çiftlikte hayvan veya cihaz varken silinemez; önce bunları kaldırın"
   }
 }

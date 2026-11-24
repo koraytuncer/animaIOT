@@ -11,7 +11,9 @@
       "invalidFileType": "Geçersiz dosya türü. Yalnızca .bin, .hex ve .fw dosyaları kabul edilir",
       "duplicateVersion": "Bu donanım tipi için aynı versiyon zaten mevcut",
       "invalidSchedule": "Geçersiz rollout zamanlaması",
-      "rolloutNotFound": "Rollout bulunamadı"
+      "rolloutNotFound": "Rollout bulunamadı",
+      "rolloutNotCancellable": "Bu rollout artık iptal edilemez",
+      "checksumMismatch": "Dosya sağlama toplamı beklenen SHA-256 ile eşleşmiyor"
     }
   },
   "users": {
@@ -21,7 +23,9 @@
       "deleted": "Kullanıcı silindi"
     },
     "error": {
-      "notFound": "Kullanıcı bulunamadı"
+      "notFound": "Kullanıcı bulunamadı",
+      "cannotDeleteSelf": "Kendi hesabınızı silemezsiniz",
+      "lastSuperAdmin": "Son süper yönetici silinemez veya rolü düşürülemez"
     }
   },
   "webhooks": {
@@ -32,6 +36,7 @@
       "tested": "Test isteği gönderildi"
     },
     "error": {
+      "unsafeUrl": "Webhook adresi güvenli değil (https zorunlu, iç ağ adreslerine izin verilmez)",
       "notFound": "Webhook bulunamadı"
     }
   },

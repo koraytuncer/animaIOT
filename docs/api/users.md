@@ -20,3 +20,11 @@ Admin paneli kullanıcılarının (accountType=admin) yönetimi. Bireysel kullan
   yalnızca `superadmin`.
 - Silme transaction içinde çalışır (bağlı refresh token'lar da revoke edilir).
 - Mutasyonlar audit log'a yazılır.
+
+## Güvenlik kuralları
+
+- Bir admin **kendi hesabını silemez** (`400 admin.users.error.cannotDeleteSelf`).
+- **Son süper admin** silinemez ve rolü düşürülemez (`400 admin.users.error.lastSuperAdmin`).
+- Admin kullanıcı parolası 8–72 karakterdir. Parola değişimi için `POST /auth/change-password`
+  kullanılır (bkz. [auth](auth.md)); admin panelinden başka bir adminin parolasını değiştiren uç yoktur.
+- `:id` parametreleri `ParseObjectIdPipe` ile doğrulanır.

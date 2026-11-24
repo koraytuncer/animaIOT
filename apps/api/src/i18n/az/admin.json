@@ -11,7 +11,9 @@
       "invalidFileType": "Yanlış fayl növü. Yalnız .bin, .hex və .fw faylları qəbul edilir",
       "duplicateVersion": "Bu avadanlıq tipi üçün eyni versiya artıq mövcuddur",
       "invalidSchedule": "Yanlış rollout cədvəli",
-      "rolloutNotFound": "Rollout tapılmadı"
+      "rolloutNotFound": "Rollout tapılmadı",
+      "rolloutNotCancellable": "Bu rollout artıq ləğv edilə bilməz",
+      "checksumMismatch": "Fayl yoxlama cəmi gözlənilən SHA-256 ilə uyğun gəlmir"
     }
   },
   "users": {
@@ -21,7 +23,9 @@
       "deleted": "İstifadəçi silindi"
     },
     "error": {
-      "notFound": "İstifadəçi tapılmadı"
+      "notFound": "İstifadəçi tapılmadı",
+      "cannotDeleteSelf": "Öz hesabınızı silə bilməzsiniz",
+      "lastSuperAdmin": "Son super admin silinə və ya rolu aşağı salına bilməz"
     }
   },
   "webhooks": {
@@ -32,6 +36,7 @@
       "tested": "Test sorğusu göndərildi"
     },
     "error": {
+      "unsafeUrl": "Webhook ünvanı təhlükəsiz deyil (https məcburidir, daxili şəbəkə ünvanlarına icazə verilmir)",
       "notFound": "Webhook tapılmadı"
     }
   },

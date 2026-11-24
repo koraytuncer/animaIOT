@@ -9,6 +9,7 @@
     "invalidCity": "Ungültige Stadtauswahl",
     "invalidDistrict": "Der ausgewählte Bezirk stimmt nicht mit der Stadt überein",
     "invalidLocation": "Ungültige Standortinformationen",
-    "invalidCountry": "Ungültige Länderauswahl"
+    "invalidCountry": "Ungültige Länderauswahl",
+    "hasChildren": "Ein Betrieb mit Tieren oder Geräten kann nicht gelöscht werden; entfernen Sie diese zuerst"
   }
 }

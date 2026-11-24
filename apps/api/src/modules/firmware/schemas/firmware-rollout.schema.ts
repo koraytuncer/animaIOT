@@ -88,6 +88,34 @@ export class FirmwareRollout {
 
   @Prop({ default: 0 })
   failedCount: number;
+
+  /** Hedeflenen ve OTA'ya uygun cihaz sayisi (yuzdelik kohort secilmeden once). */
+  @Prop({ default: 0 })
+  eligibleDevices: number;
+
+  /**
+   * Otomatik durdurma esigi (%). Tamamlanan guncellemeler icinde hata orani bu degere
+   * ulasirsa rollout durdurulur. Bos ise OTA_ROLLOUT_FAILURE_THRESHOLD_PERCENT kullanilir.
+   */
+  @Prop()
+  failureThresholdPercent?: number;
+
+  /** Hata orani esigi asildigi icin otomatik durduruldugu an. */
+  @Prop()
+  haltedAt?: Date;
+
+  @Prop()
+  haltReason?: string;
+
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const FirmwareRolloutSchema = SchemaFactory.createForClass(FirmwareRollout);
+
+// Zamani gelen planli rollout'larin bulunmasi
+FirmwareRolloutSchema.index({ status: 1, scheduleType: 1, scheduledAt: 1 });
+// Firmware detayindaki rollout listesi
+FirmwareRolloutSchema.index({ firmwareId: 1, createdAt: -1 });
+// Tum rollout'lar listesi (en yeni once)
+FirmwareRolloutSchema.index({ createdAt: -1 });

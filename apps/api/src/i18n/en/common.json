@@ -1,6 +1,7 @@
 {
   "unexpectedError": "An unexpected error occurred",
   "invalidId": "Invalid record ID",
+  "invalidDateRange": "Invalid date range",
   "forbidden": "You do not have access to this record",
   "duplicate": "This record already exists",
   "duplicateField": {

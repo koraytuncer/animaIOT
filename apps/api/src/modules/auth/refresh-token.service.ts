@@ -2,11 +2,12 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Connection, Model } from 'mongoose';
+import { ClientSession, Connection, Model } from 'mongoose';
 import { createHash, randomBytes } from 'crypto';
-import { AccountType } from '@repo/types';
+import { AccountType, PartnerStatus } from '@repo/types';
 import { User, UserDocument } from './user.schema';
 import { RefreshToken, RefreshTokenDocument } from './schemas/refresh-token.schema';
+import { Partner, PartnerDocument } from '../partners/partner.schema';
 import { MESSAGES } from '../../common/messages';
 import { runInTransaction } from '../../common/database/transaction.helper';
 import type { TokenPair } from './types/token.types';
@@ -25,6 +26,7 @@ export class RefreshTokenService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(RefreshToken.name)
     private refreshTokenModel: Model<RefreshTokenDocument>,
+    @InjectModel(Partner.name) private partnerModel: Model<PartnerDocument>,
     @InjectConnection() private connection: Connection,
     private jwtService: JwtService,
     private configService: ConfigService,
@@ -49,15 +51,20 @@ export class RefreshTokenService {
     return days * DAY_MS;
   }
 
-  async issueTokenPair(user: UserDocument): Promise<TokenPair> {
+  async issueTokenPair(user: UserDocument, session?: ClientSession): Promise<TokenPair> {
     const access_token = this.jwtService.sign(this.buildPayload(user));
     const rawRefresh = randomBytes(64).toString('hex');
 
-    await this.refreshTokenModel.create({
-      userId: user._id,
-      tokenHash: this.hash(rawRefresh),
-      expiresAt: new Date(Date.now() + this.refreshTtlMs()),
-    });
+    await this.refreshTokenModel.create(
+      [
+        {
+          userId: user._id,
+          tokenHash: this.hash(rawRefresh),
+          expiresAt: new Date(Date.now() + this.refreshTtlMs()),
+        },
+      ],
+      session ? { session } : undefined,
+    );
 
     return { access_token, refresh_token: rawRefresh };
   }
@@ -77,47 +84,78 @@ export class RefreshTokenService {
     }
 
     const user = await this.userModel.findById(record.userId);
-    if (!user) {
+    if (!user || user.isActive === false) {
       throw new UnauthorizedException(MESSAGES.auth.error.invalidRefreshToken);
     }
+    await this.assertPartnerActive(user);
 
-    return runInTransaction(this.connection, async (session) => {
-      await this.refreshTokenModel.updateOne(
-        { _id: record._id },
+    const pair = await runInTransaction(this.connection, async (session) => {
+      // Atomik sahiplenme: token yalnizca hala iptal edilmemisse bu istek tarafindan
+      // tuketilir. Ayni token'la es zamanli gelen ikinci istek burada null alir
+      // (yaris kaybeden transaction yeniden denendiginde revokedAt artik dolu).
+      const claimed = await this.refreshTokenModel.findOneAndUpdate(
+        { _id: record._id, revokedAt: null },
         { revokedAt: new Date() },
         { session },
       );
+      if (!claimed) return null;
 
-      const access_token = this.jwtService.sign(this.buildPayload(user));
-      const rawRefresh = randomBytes(64).toString('hex');
-
-      await this.refreshTokenModel.create(
-        [
-          {
-            userId: user._id,
-            tokenHash: this.hash(rawRefresh),
-            expiresAt: new Date(Date.now() + this.refreshTtlMs()),
-          },
-        ],
-        { session },
-      );
-
-      return { access_token, refresh_token: rawRefresh };
+      return this.issueTokenPair(user, session);
     });
+
+    if (!pair) {
+      // Okuma ile sahiplenme arasinda baska bir istek ayni token'i kullandi — reuse.
+      await this.revokeAllForUser(record.userId.toString());
+      throw new UnauthorizedException(MESSAGES.auth.error.refreshTokenReused);
+    }
+    return pair;
   }
 
-  async revoke(rawToken: string): Promise<void> {
+  /**
+   * Tek bir refresh token'i iptal eder. `userId` verilirse token yalnizca o
+   * kullaniciya aitse iptal edilir (logout baskasinin oturumunu kapatamaz).
+   */
+  async revoke(rawToken: string, userId?: string): Promise<void> {
     await this.refreshTokenModel.updateOne(
-      { tokenHash: this.hash(rawToken), revokedAt: null },
+      {
+        tokenHash: this.hash(rawToken),
+        revokedAt: null,
+        ...(userId ? { userId } : {}),
+      },
       { revokedAt: new Date() },
     );
   }
 
-  async revokeAllForUser(userId: string, session?: import('mongoose').ClientSession): Promise<void> {
+  async revokeAllForUser(userId: string, session?: ClientSession): Promise<void> {
     await this.refreshTokenModel.updateMany(
       { userId, revokedAt: null },
       { revokedAt: new Date() },
       session ? { session } : undefined,
     );
+  }
+
+  /** Bir partnere bagli tum kullanicilarin oturumlarini kapatir (askiya alma). */
+  async revokeAllForPartner(partnerId: string, session?: ClientSession): Promise<void> {
+    const users = await this.userModel
+      .find({ partnerId, accountType: AccountType.Company })
+      .select('_id')
+      .session(session ?? null);
+    if (users.length === 0) return;
+    await this.refreshTokenModel.updateMany(
+      { userId: { $in: users.map((u) => u._id) }, revokedAt: null },
+      { revokedAt: new Date() },
+      session ? { session } : undefined,
+    );
+  }
+
+  /** Company hesaplarinda partner aktif degilse yenileme reddedilir. */
+  private async assertPartnerActive(user: UserDocument): Promise<void> {
+    if ((user.accountType ?? AccountType.Individual) !== AccountType.Company) return;
+    const partner = user.partnerId
+      ? await this.partnerModel.findById(user.partnerId).select('status')
+      : null;
+    if (!partner || partner.status !== PartnerStatus.Active) {
+      throw new UnauthorizedException(MESSAGES.partners.error.suspended);
+    }
   }
 }
