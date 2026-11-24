@@ -7,6 +7,24 @@ export {
   toApiDate,
 } from './lib/dateFormat';
 export { cn } from './lib/utils';
+export * from './lib/statusVariants';
+
+// uygulama iskeleti (paneller arası ortak)
+export {
+  AppShell,
+  RouteErrorBoundary,
+  RouteFallback,
+  SessionGate,
+  SidebarAppLayout,
+} from './components/app/AppShell';
+export {
+  nameInitials,
+  SidebarUserMenu,
+  type UserMenuLanguage,
+} from './components/app/SidebarUserMenu';
+
+// i18n sözleşmesi
+export type { UiTranslations } from './i18n-contract';
 
 // hooks
 export { useIsMobile } from './hooks/use-mobile';
@@ -26,7 +44,6 @@ export {
   AlertDialogTrigger,
 } from './components/alert-dialog';
 export { Avatar, AvatarFallback, AvatarImage } from './components/avatar';
-export { BackgroundBeams } from './components/background-beams';
 export { Badge, badgeVariants } from './components/badge';
 export { Button, buttonVariants } from './components/button';
 export { Calendar, CalendarDayButton } from './components/calendar';
@@ -114,6 +131,7 @@ export {
   PopoverContent,
   PopoverTrigger,
 } from './components/popover';
+export { Progress } from './components/progress';
 export {
   Select,
   SelectContent,
@@ -198,9 +216,11 @@ export { SoftStatusBadge } from './components/common/SoftStatusBadge';
 export { TicketStatusBadge } from './components/common/TicketStatusBadge';
 export { TicketPriorityBadge } from './components/common/TicketPriorityBadge';
 export { DataTable } from './components/common/DataTable';
+export { ErrorBoundary } from './components/common/ErrorBoundary';
 export { FieldLabel } from './components/common/FieldLabel';
 export { PageHeader } from './components/common/PageHeader';
 export { PasswordInput } from './components/common/PasswordInput';
+export { ChangePasswordCard } from './components/common/ChangePasswordCard';
 export { SearchableSelect } from './components/common/SearchableSelect';
 export type { SearchableSelectOption } from './components/common/SearchableSelect';
 export { TableRowActions } from './components/common/TableRowActions';

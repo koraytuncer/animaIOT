@@ -2,18 +2,36 @@
   "name": "@repo/http",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./web": "./src/web.ts"
   },
   "files": [
     "src"
   ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@repo/types": "*"
+  },
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",
     "axios": "^1.0.0",
     "react": "^19.0.0",
+    "zustand": "^5.0.0",
     "sonner": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "sonner": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@repo/config": "*"
   }
 }

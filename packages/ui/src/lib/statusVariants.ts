@@ -7,7 +7,7 @@ import {
   TicketStatus,
   TicketPriority,
   WebhookDeliveryStatus,
-} from './enums';
+} from '@repo/types';
 
 export type SoftBadgeStyle = { badge: string; dot?: string };
 

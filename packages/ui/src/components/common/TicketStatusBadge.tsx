@@ -1,5 +1,6 @@
 import { Badge } from '../badge';
-import { TICKET_STATUS_BADGE_VARIANT, type TicketStatus } from '@repo/types';
+import type { TicketStatus } from '@repo/types';
+import { TICKET_STATUS_BADGE_VARIANT } from '../../lib/statusVariants';
 
 interface TicketStatusBadgeProps {
   status: TicketStatus;

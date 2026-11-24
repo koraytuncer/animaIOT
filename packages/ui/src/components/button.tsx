@@ -39,30 +39,6 @@ const buttonVariants = cva(
   }
 )
 
-const LOADING_TEXTS: Record<string, string> = {
-  // TR
-  "kaydet": "Kaydediliyor...",
-  "güncelle": "Güncelleniyor...",
-  "giriş yap": "Giriş yapılıyor...",
-  "kayıt ol": "Kaydoluyor...",
-  "yükle": "Yükleniyor...",
-  "gönder": "Gönderiliyor...",
-  "oluştur": "Oluşturuluyor...",
-  "ekle": "Ekleniyor...",
-  "ata": "Atanıyor...",
-  // EN
-  "save": "Saving...",
-  "update": "Updating...",
-  "login": "Logging in...",
-  "register": "Registering...",
-  "upload": "Uploading...",
-  "submit": "Submitting...",
-  "send": "Sending...",
-  "create": "Creating...",
-  "add": "Adding...",
-  "assign": "Assigning...",
-}
-
 function Button({
   className,
   variant = "default",
@@ -91,24 +67,6 @@ function Button({
           <span>{loadingText}</span>
         </>
       );
-    } else if (typeof children === "string") {
-      const cleanText = children.trim().toLowerCase();
-      const mapped = LOADING_TEXTS[cleanText];
-      if (mapped) {
-        renderedContent = (
-          <>
-            <Loader2 className="animate-spin size-4" />
-            <span>{mapped}</span>
-          </>
-        );
-      } else {
-        renderedContent = (
-          <>
-            <Loader2 className="animate-spin size-4" />
-            <span>{children}</span>
-          </>
-        );
-      }
     } else {
       renderedContent = (
         <>

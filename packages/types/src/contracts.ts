@@ -1,4 +1,4 @@
-import type { AnimalStatus, PartnerStatus } from './enums';
+import type { AnimalStatus } from './enums';
 
 /** Backend tüm yanıtları bu zarfla döner — @repo/http ile senkron. */
 export interface ApiResponse<T> {
@@ -26,13 +26,3 @@ export interface Animal extends MongoEntity {
   farmId: string;
 }
 
-/** Partner entegrasyon profili — apiKey maskelenmiş döner. */
-export interface PartnerProfile extends MongoEntity {
-  name: string;
-  email: string;
-  phone: string;
-  status: PartnerStatus;
-  apiKey: string;
-  webhookUrl?: string;
-  webhookSecret?: string;
-}

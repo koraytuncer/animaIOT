@@ -111,14 +111,14 @@ export function DataTable<TData, TValue>({
                 : false
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Tümünü seç"
+          aria-label={t('table.selectAll')}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Satır seç"
+          aria-label={t('table.selectRow')}
         />
       ),
       enableSorting: false,
@@ -126,7 +126,7 @@ export function DataTable<TData, TValue>({
       meta: { headerClassName: 'w-10', cellClassName: 'w-10' },
     };
     return [selectionColumn, ...columns];
-  }, [columns, enableSelection]);
+  }, [columns, enableSelection, t]);
 
   const table = useReactTable({
     data,
@@ -167,7 +167,7 @@ export function DataTable<TData, TValue>({
           <div className="relative w-full max-w-xs">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder={searchPlaceholder ?? t('search.placeholder', { defaultValue: 'Ara...' })}
+              placeholder={searchPlaceholder ?? t('search.placeholder')}
               value={
                 searchKey
                   ? (table.getColumn(searchKey)?.getFilterValue() as string) ?? ''
@@ -189,7 +189,7 @@ export function DataTable<TData, TValue>({
                 <Button variant="outline">
                   <SlidersHorizontal className="h-4 w-4" />
                   <span className="hidden sm:inline">
-                    {t('table.columns', { defaultValue: 'Kolonlar' })}
+                    {t('table.columns')}
                   </span>
                   <ChevronDown className="h-3.5 w-3.5" />
                 </Button>
@@ -221,12 +221,12 @@ export function DataTable<TData, TValue>({
       {enableSelection && selectedRows.length > 0 && (
         <div className="flex items-center gap-3 rounded-md border bg-muted/40 px-3 py-2 text-sm">
           <span className="font-medium">
-            {selectedRows.length} {t('table.selected', { defaultValue: 'seçili' })}
+            {selectedRows.length} {t('table.selected')}
           </span>
           <div className="ml-auto flex items-center gap-2">
             {bulkActions?.(selectedRows, clearSelection)}
             <Button variant="ghost" onClick={clearSelection}>
-              {t('table.clearSelection', { defaultValue: 'Temizle' })}
+              {t('table.clearSelection')}
             </Button>
           </div>
         </div>
@@ -308,10 +308,10 @@ export function DataTable<TData, TValue>({
                         <Inbox className="h-6 w-6 text-muted-foreground/60" />
                       </EmptyMedia>
                       <EmptyTitle>
-                        {emptyMessage ?? t('status.noRecords', { defaultValue: 'Kayıt bulunamadı' })}
+                        {emptyMessage ?? t('status.noRecords')}
                       </EmptyTitle>
                       <EmptyDescription>
-                        {t('status.noRecordsDescription', { defaultValue: 'Gösterilecek herhangi bir veri bulunmuyor.' })}
+                        {t('status.noRecordsDescription')}
                       </EmptyDescription>
                     </EmptyHeader>
                   </Empty>
@@ -326,7 +326,7 @@ export function DataTable<TData, TValue>({
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <div className="flex items-center gap-2">
           <span>
-            {totalRows} {t('table.total', { defaultValue: 'kayıt' })}
+            {totalRows} {t('table.total')}
           </span>
           <Select
             value={String(pagination.pageSize)}

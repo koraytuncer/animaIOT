@@ -1,6 +1,6 @@
 import { Badge } from '../badge';
 import { cn } from '../../lib/utils';
-import type { SoftBadgeStyle } from '@repo/types';
+import type { SoftBadgeStyle } from '../../lib/statusVariants';
 
 interface SoftStatusBadgeProps {
   label: string;

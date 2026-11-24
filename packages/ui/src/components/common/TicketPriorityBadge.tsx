@@ -1,5 +1,6 @@
 import { Badge } from '../badge';
-import { TICKET_PRIORITY_BADGE_VARIANT, type TicketPriority } from '@repo/types';
+import type { TicketPriority } from '@repo/types';
+import { TICKET_PRIORITY_BADGE_VARIANT } from '../../lib/statusVariants';
 
 interface TicketPriorityBadgeProps {
   priority: TicketPriority;

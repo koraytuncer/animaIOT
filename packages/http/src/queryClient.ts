@@ -1,14 +1,19 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, type DefaultOptions } from '@tanstack/react-query';
 
-/** Web ve admin için ortak React Query varsayılanları. */
-export function createAppQueryClient(): QueryClient {
+/** Tüm istemciler (web, admin, mobil) için ortak React Query varsayılanları. */
+export const DEFAULT_QUERY_OPTIONS = {
+  retry: 1,
+  staleTime: 30_000,
+} as const;
+
+/**
+ * Ortak varsayılanlarla QueryClient üretir. Platforma özel farklar `overrides` ile verilir
+ * (web: pencere odağında yeniden çekme kapalı; mobil: AppState ile odak yönetimi).
+ */
+export function createAppQueryClient(overrides?: DefaultOptions['queries']): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      queries: {
-        retry: 1,
-        refetchOnWindowFocus: false,
-        staleTime: 30_000,
-      },
+      queries: { ...DEFAULT_QUERY_OPTIONS, ...overrides },
     },
   });
 }
