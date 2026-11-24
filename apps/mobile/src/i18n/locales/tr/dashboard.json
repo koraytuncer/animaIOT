@@ -39,5 +39,13 @@
     "description": "Toplam {{count}} hayvanın durum dağılımı",
     "empty": "Aktif çiftlikte hayvan yok."
   },
-  "greeting": "Merhaba, {{name}}"
+  "greeting": "Merhaba, {{name}}",
+  "weather": {
+    "humidity": "Nem",
+    "precipitation": "Yağış",
+    "pressure": "Basınç",
+    "wind": "Rüzgar",
+    "sunrise": "Gün doğumu",
+    "sunset": "Gün batımı"
+  }
 }

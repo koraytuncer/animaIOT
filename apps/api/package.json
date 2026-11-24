@@ -16,7 +16,7 @@
     "start:dev": "nest start --watch",
     "prestart:debug": "npm run build:types",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/src/main",
+    "start:prod": "node dist/src/main.js",
     "premigrate": "npm run build:types",
     "migrate": "ts-node src/migrations/run.ts",
     "setup:replica-set": "ts-node src/common/database/ensure-replica-set.cli.ts",

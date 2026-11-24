@@ -1,20 +1,14 @@
-import { Redirect, Tabs } from 'expo-router';
-import { Cpu, LayoutDashboard, PawPrint, UserCog, Warehouse, type LucideIcon } from 'lucide-react-native';
+import { Redirect, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import type { ColorValue } from 'react-native';
-import { AppTabBar } from '@/components/common/AppTabBar';
 import { ErrorState, LoadingScreen } from '@/components/widgets';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 
-// Sekme ikonları — uygulamanın tek ikon seti olan Lucide'dan.
-function tabIcon(IconComponent: LucideIcon) {
-  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <IconComponent size={size} color={color} />;
-  };
-}
-
-/** Bireysel/kurumsal auth durumu + çiftlik/şirket-profil kontrolü — web'deki ProtectedRoute+RequireFarm karşılığı. */
+/**
+ * Authed alan — Stack. Tab'lar `(tabs)` grubunda; detay/form sayfaları Stack seviyesinde
+ * oldukları için üzerine kayarak gelir ve alt bar otomatik gizlenir
+ * (web'deki ProtectedRoute + RequireFarm karşılığı).
+ */
 export default function AppLayout() {
   const { t } = useTranslation();
   const { isAuthenticated, hasHydrated, user } = useAuth();
@@ -58,15 +52,11 @@ export default function AppLayout() {
   }
 
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <AppTabBar {...props} />}>
-      <Tabs.Screen
-        name="index"
-        options={{ title: t('common:nav.home'), tabBarIcon: tabIcon(LayoutDashboard) }}
-      />
-      <Tabs.Screen name="farms/index" options={{ title: t('farms:title'), tabBarIcon: tabIcon(Warehouse) }} />
-      <Tabs.Screen name="animals/index" options={{ title: t('animals:title'), tabBarIcon: tabIcon(PawPrint) }} />
-      <Tabs.Screen name="devices/index" options={{ title: t('devices:title'), tabBarIcon: tabIcon(Cpu) }} />
-      <Tabs.Screen name="settings" options={{ title: t('common:nav.settings'), tabBarIcon: tabIcon(UserCog) }} />
-    </Tabs>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="animals/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="animals/new" options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="animals/edit/[id]" options={{ animation: 'slide_from_bottom' }} />
+    </Stack>
   );
 }

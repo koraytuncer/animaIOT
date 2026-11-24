@@ -39,5 +39,13 @@
     "description": "Status distribution of {{count}} total animals",
     "empty": "No animals in active farm."
   },
-  "greeting": "Hello, {{name}}"
+  "greeting": "Hello, {{name}}",
+  "weather": {
+    "humidity": "Humidity",
+    "precipitation": "Precipitation",
+    "pressure": "Pressure",
+    "wind": "Wind",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset"
+  }
 }

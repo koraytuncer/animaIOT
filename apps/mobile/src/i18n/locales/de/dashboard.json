@@ -39,5 +39,13 @@
     "description": "Statusverteilung von insgesamt {{count}} Tieren",
     "empty": "Keine Tiere im aktiven Betrieb."
   },
-  "greeting": "Hallo, {{name}}"
+  "greeting": "Hallo, {{name}}",
+  "weather": {
+    "humidity": "Luftfeuchtigkeit",
+    "precipitation": "Niederschlag",
+    "pressure": "Luftdruck",
+    "wind": "Wind",
+    "sunrise": "Sonnenaufgang",
+    "sunset": "Sonnenuntergang"
+  }
 }

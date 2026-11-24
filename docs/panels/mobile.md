@@ -26,6 +26,14 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı token setini ve i18n altyapı
 
 `(app)/` grubu kimlik doğrulaması gerektirir (JWT + refresh — web ile aynı sözleşme).
 
+### Navigasyon mimarisi
+- `(app)/_layout.tsx` = **Stack** (auth guard burada). Sekmeler `(app)/(tabs)/` grubunda (Tabs + özel `AppTabBar`).
+- **Detay ve form sayfaları Stack seviyesindedir** (`(app)/animals/[id].tsx`, `animals/new.tsx`, `animals/edit/[id].tsx`) → tab'ların üzerine **kayarak** gelir ve alt bar otomatik gizlenir.
+- **Büyük ekle/düzenle formları tam ekran sayfadır** (bottom sheet değil). Küçük/hızlı seçimler (dil, çiftlik değiştir, cihaz ata) bottom sheet kalır.
+- **Form sayfalarında aksiyon butonları sabit footer'dadır** (`border-t` + safe-area padding) — içerikle kaymaz.
+- **Detay sayfası yerleşimi:** tam genişlik görsel hero + üzerine binen yuvarlak aksiyonlar (geri/düzenle/sil) + hero üstüne kıvrılan içerik yüzeyi (üst köşe 20px — `AppBottomSheet` ile aynı chrome). Örnek: `AnimalDetailContainer`.
+- **Ana sayfa hava kartı** (`WeatherCard`): mock veriyle çalışır, hava API'sı bağlanınca gerçek veriye geçer; kartın başlığı aktif **çiftlik seçicisidir** (`FarmSwitcher variant="inline"`).
+
 ## Dizin yapısı
 
 ```
@@ -57,7 +65,9 @@ Mobilde **kart, gölge ve elevation yoktur**.
   Ham renk yalnızca `src/lib/theme.ts`'te yazılır; RN prop'larına (ikon `color`, `placeholderTextColor`,
   SVG `stroke`) renk `useThemeColors()` ile verilir — `rgb(var(...))` verilmez. Grafik serileri `chart1..5`,
   sheet karartması `overlay` token'ıdır.
-- **Sekme çubuğu:** ekranın altına yaslı, üstte hairline; yüzen kart değildir.
+- **Sekme çubuğu:** `bg-secondary` kapsül, aktif sekme `bg-background` kutu (segmented control); gölge yoktur.
+- **Gezinme:** sekmeler `(app)/(tabs)` grubundadır; hayvan detayı ve hayvan ekle/düzenle (`animals/new`,
+  `animals/edit/[id]`) Stack üzerinde tam ekran açılır, alt bar gizlenir. Hayvan düzenleme/silme detay sayfasındadır.
 
 ## Veri ve oturum davranışı
 
@@ -86,6 +96,8 @@ Mobilde **kart, gölge ve elevation yoktur**.
 
 ## Bilinen eksikler
 
+- Ana sayfadaki hava durumu kartı (`WeatherCard`) şimdilik sabit örnek veri gösterir; hava durumu API'si
+  bağlanınca gerçek veriye geçecek.
 - Çevrimdışı önbellek (kalıcı sorgu önbelleği) ve bağlantı durumu bandı yok — `@react-native-community/netinfo`,
   `@tanstack/react-query-persist-client`, `@tanstack/query-async-storage-persister` kurulunca eklenecek.
 - SSE ile canlı telemetri yok (RN'de `fetch` akışı için ek paket gerekir); şimdilik 10 sn polling.

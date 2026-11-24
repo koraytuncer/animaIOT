@@ -74,5 +74,6 @@
   },
   "emptyDescription": "Animals registered to your active farm will appear here.",
   "noTelemetry": "No telemetry data yet",
-  "noHistory": "No history data for this range"
+  "noHistory": "No history data for this range",
+  "basicInfo": "Basic Information"
 }

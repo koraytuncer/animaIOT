@@ -1,20 +1,12 @@
 ---
 name: i18n-rules
-description: i18n zorunlu kural — her yeni ozellikte ceviri dosyalari guncellenmeden kod tamamlanmaz
+description: i18n zorunlu — her yeni özellikte çeviri dosyaları güncellenir; skill'e bak
 metadata:
   type: feedback
 ---
 
-Her yeni ozellik, modul veya degisiklikte ceviri dosyalari MUTLAKA guncellenir. Kod tamamlanmadan once kontrol listesi uygulanir:
-1. Yeni kullaniciya gorunen string var mi? → i18n key olustur
-2. Tum 5 dil dosyasina eklendi mi? (tr, en, az, es, ru)
-3. Backend mesaji eklendi mi? → messages.ts + 5 dil JSON
-4. tsc --noEmit her iki tarafta gecti mi?
-5. Hardcoded Turkce kalmadi mi?
+Her yeni özellikte çeviri dosyaları güncellenir; hardcoded UI string yok.
 
-Frontend: react-i18next, `apps/web/src/core/i18n/locales/<dil>/<ns>.json`
-Backend: nestjs-i18n, `apps/api/src/i18n/<dil>/<ns>.json`
-Kod dili Ingilizce, yorumlar Turkce, kullaniciya gorunen metinler i18n uzerinden.
+**How to apply:** `.claude/skills/i18n/SKILL.md` kontrol listesini uygula. Kök özet: `CLAUDE.md` Dil ve i18n gotchası.
 
-**Why:** Kullanici her seferinde ceviri eksik kalmamasi icin bunu zorunlu kural olarak belirtti.
-**How to apply:** Her commit/PR oncesi bu kontrol listesini uygula. CLAUDE.md'deki i18n bolumune bak.
+**Why:** Kullanıcı çeviri eksik kalmamasını zorunlu kural olarak belirtti.

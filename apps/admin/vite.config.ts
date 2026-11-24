@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
       __SIMULATOR_ENABLED__: JSON.stringify(simulatorEnabled),
     },
     resolve: {
+      dedupe: ['react', 'react-dom', '@tanstack/react-query'],
       alias: {
         '@': path.resolve(__dirname, './src'),
         // CJS dist yerine kaynak TS — Vite named export'ları doğru çözer.

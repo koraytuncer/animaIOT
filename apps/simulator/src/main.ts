@@ -119,7 +119,8 @@ program
 program
   .command('serve')
   .description('Admin panelinin uzaktan kontrol edecegi simulator kontrol sunucusunu baslatir.')
-  .option('--port <number>', 'Kontrol sunucusu portu', '3005')
+  // PORT: Railway gibi platformlar portu env ile enjekte eder.
+  .option('--port <number>', 'Kontrol sunucusu portu', process.env.PORT || '3005')
   .option('--scale <number>', 'Zaman hizlandirma katsayisi (TIME_SCALE)', '1')
   .action((options: any) => {
     const port = parseInt(options.port, 10);

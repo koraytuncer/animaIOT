@@ -1,13 +1,13 @@
 import { Cpu, Link, PawPrint, Warehouse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
-import { Icon, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { Screen } from '@/components/common/Screen';
 import { ErrorState, ListGroup, LoadingScreen, StatCard } from '@/components/widgets';
 import { useThemeColors } from '@/lib/colors';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FarmSwitcher } from '@/features/farms/components/FarmSwitcher';
 import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
+import { WeatherCard } from '../components/WeatherCard';
 import { useDashboardSummary } from '../hooks/useDashboard';
 
 /** Sağlık dağılımı noktası — durum → semantik token sınıfı. */
@@ -56,34 +56,13 @@ export function DashboardContainer() {
           </View>
         </View>
 
-        <FarmSwitcher />
+        {/* Hava durumu kartı — başlığı aktif çiftlik seçicisidir */}
+        <WeatherCard />
 
         {isError && !summary ? (
           <ErrorState onRetry={() => void refetch()} retrying={isRefetching} />
         ) : (
           <>
-            <View
-              accessible
-              accessibilityLabel={`${t('overview.title')}: ${summary?.animals.active ?? 0} ${t('overview.unit')}`}
-              className="flex-row items-center gap-4 rounded-lg bg-secondary p-4"
-            >
-              <View className="h-12 w-12 items-center justify-center rounded-md bg-info/10">
-                <Icon as={PawPrint} size={24} className="text-info" />
-              </View>
-              <View className="flex-1">
-                <Text className="text-sm font-medium text-foreground">{t('overview.title')}</Text>
-                <Text className="text-xs text-muted-foreground" numberOfLines={2}>
-                  {t('overview.subtitle')}
-                </Text>
-              </View>
-              <View className="flex-row items-baseline gap-1">
-                <Text className="text-4xl font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
-                  {summary?.animals.active ?? 0}
-                </Text>
-                <Text className="text-xs font-medium text-muted-foreground">{t('overview.unit')}</Text>
-              </View>
-            </View>
-
             <View className="flex-row flex-wrap justify-between gap-y-3">
               <StatCard
                 icon={Warehouse}

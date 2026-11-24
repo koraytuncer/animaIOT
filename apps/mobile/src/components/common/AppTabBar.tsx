@@ -1,6 +1,5 @@
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text } from '@/components/ui';
 import { useThemeColors } from '@/lib/colors';
 import { cn } from '@/lib/utils';
 
@@ -17,20 +16,20 @@ interface AppTabBarProps {
 }
 
 /**
- * Düz alt sekme çubuğu — ekranın altına yaslı, üstte hairline ayırıcı (yüzen kart/gölge yok).
- * Aktif sekme `foreground`, pasifler `muted-foreground` tonunda ikon + etiket.
+ * Alt sekme çubuğu — `bg-secondary` kapsül içinde her sekme kendi kutusunda; aktif sekme
+ * `bg-background` kutuyla vurgulanır (segmented control tarzı), etiketsiz.
+ * Düz tasarım: gölge yok, ayrışma yalnızca yüzey tonuyla sağlanır.
  */
 export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="bg-background" style={{ paddingBottom: insets.bottom }}>
-      <View className="h-hairline bg-border" />
-      <View accessibilityRole="tablist" className="flex-row px-2 pb-1 pt-2">
+    <View style={{ paddingBottom: insets.bottom || 12 }} className="items-center bg-background pt-2">
+      <View accessibilityRole="tablist" className="flex-row items-center gap-1 rounded-lg bg-secondary p-1.5">
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
-          // tabBarIcon tanımsız olan rota (ör. gizli animals/[id]) sekme çubuğunda gösterilmez.
+          // tabBarIcon tanımsız rota sekme çubuğunda gösterilmez.
           if (!options.tabBarIcon) return null;
 
           const focused = state.index === index;
@@ -48,15 +47,12 @@ export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options.title}
-              className="flex-1 items-center gap-1 py-1 active:opacity-60"
+              className={cn(
+                'h-12 w-12 items-center justify-center rounded-md',
+                focused ? 'bg-background' : 'active:bg-accent',
+              )}
             >
-              {options.tabBarIcon({ focused, color: iconColor, size: 22 })}
-              <Text
-                numberOfLines={1}
-                className={cn('text-xs', focused ? 'font-semibold text-foreground' : 'text-muted-foreground')}
-              >
-                {options.title}
-              </Text>
+              {options.tabBarIcon({ focused, color: iconColor, size: 24 })}
             </Pressable>
           );
         })}

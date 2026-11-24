@@ -1,6 +1,5 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { Cpu, Pencil, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, RefreshControl, ScrollView, View } from 'react-native';
 import { Icon, Skeleton, Text } from '@/components/ui';
@@ -8,8 +7,6 @@ import { Screen } from '@/components/common/Screen';
 import { HeaderIconButton, ScreenHeader } from '@/components/common/ScreenHeader';
 import { ErrorState } from '@/components/widgets';
 import { useThemeColors } from '@/lib/colors';
-import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
-import { AnimalFormSheet } from '../components/AnimalFormSheet';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';
 import { DeviceInfoCard } from '../components/DeviceInfoCard';
 import { TelemetryGrid } from '../components/TelemetryGrid';
@@ -50,9 +47,7 @@ export function AnimalDetailContainer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isPending, isError, refetch, isRefetching } = useAnimalDetail(id, { polling: isFocused });
   const { data: taxonomy } = useAnimalTaxonomy();
-  const farmId = useActiveFarmId();
   const deleteAnimal = useDeleteAnimal();
-  const [formOpen, setFormOpen] = useState(false);
 
   function confirmDelete() {
     if (!data) return;
@@ -88,7 +83,7 @@ export function AnimalDetailContainer() {
         onBack={() => router.back()}
         right={
           <View className="flex-row gap-2">
-            <HeaderIconButton icon={Pencil} label={t('common:actions.edit')} onPress={() => setFormOpen(true)} />
+            <HeaderIconButton icon={Pencil} label={t('common:actions.edit')} onPress={() => router.push(`/animals/edit/${id}`)} />
             <HeaderIconButton icon={Trash2} label={t('common:actions.delete')} onPress={confirmDelete} destructive />
           </View>
         }
@@ -113,16 +108,6 @@ export function AnimalDetailContainer() {
 
         {id ? <TelemetryHistoryChart animalId={id} /> : null}
       </ScrollView>
-
-      {farmId && taxonomy ? (
-        <AnimalFormSheet
-          open={formOpen}
-          onOpenChange={setFormOpen}
-          taxonomy={taxonomy}
-          farmId={farmId}
-          animal={animal}
-        />
-      ) : null}
     </Screen>
   );
 }

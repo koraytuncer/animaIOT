@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss()],
     resolve: {
+      dedupe: ['react', 'react-dom', '@tanstack/react-query'],
       alias: {
         '@': path.resolve(__dirname, './src'),
         '@repo/types': path.resolve(repoRoot, 'packages/types/src/index.ts'),

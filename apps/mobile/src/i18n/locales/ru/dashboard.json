@@ -39,5 +39,13 @@
     "description": "Распределение статусов {{count}} животных",
     "empty": "На активной ферме нет животных."
   },
-  "greeting": "Привет, {{name}}"
+  "greeting": "Привет, {{name}}",
+  "weather": {
+    "humidity": "Влажность",
+    "precipitation": "Осадки",
+    "pressure": "Давление",
+    "wind": "Ветер",
+    "sunrise": "Восход",
+    "sunset": "Закат"
+  }
 }

@@ -39,5 +39,13 @@
     "description": "Distribución de estado de {{count}} animales en total",
     "empty": "No hay animales en la granja activa."
   },
-  "greeting": "Hola, {{name}}"
+  "greeting": "Hola, {{name}}",
+  "weather": {
+    "humidity": "Humedad",
+    "precipitation": "Precipitación",
+    "pressure": "Presión",
+    "wind": "Viento",
+    "sunrise": "Amanecer",
+    "sunset": "Atardecer"
+  }
 }

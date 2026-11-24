@@ -74,5 +74,6 @@
   },
   "emptyDescription": "Tiere des aktiven Betriebs werden hier angezeigt.",
   "noTelemetry": "Noch keine Telemetriedaten",
-  "noHistory": "Keine Verlaufsdaten für diesen Zeitraum"
+  "noHistory": "Keine Verlaufsdaten für diesen Zeitraum",
+  "basicInfo": "Basisinformationen"
 }

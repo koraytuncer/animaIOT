@@ -10,7 +10,12 @@ import { useFarms } from '@/features/farms/hooks/useFarms';
 import { useFarmStore } from '@/store/farmStore';
 import { FarmFormSheet } from './FarmFormSheet';
 
-export function FarmSwitcher() {
+interface FarmSwitcherProps {
+  /** 'card' = tam genişlik yüzey satırı (varsayılan); 'inline' = kart içine gömülü kompakt tetikleyici. */
+  variant?: 'card' | 'inline';
+}
+
+export function FarmSwitcher({ variant = 'card' }: FarmSwitcherProps) {
   const { t } = useTranslation('farms');
   const { data: farms = [], isLoading } = useFarms();
   const { data: cityTaxonomy } = useCities();
@@ -44,25 +49,45 @@ export function FarmSwitcher() {
 
   return (
     <>
-      <Pressable
-        onPress={() => setOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={`${t('switcher.label')}: ${farmTitle}`}
-        className="flex-row items-center gap-3 rounded-lg bg-secondary px-4 py-3 active:opacity-70"
-      >
-        <View className="h-10 w-10 items-center justify-center rounded-md bg-primary">
-          <Icon as={Warehouse} size={20} className="text-primary-foreground" />
-        </View>
-        <View className="flex-1">
-          <Text className="font-semibold text-foreground" numberOfLines={1}>
+      {variant === 'inline' ? (
+        // Kart içine gömülü kompakt tetikleyici (ör. hava durumu kartının başlığı).
+        <Pressable
+          onPress={() => setOpen(true)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('switcher.label')}: ${farmTitle}`}
+          className="flex-row items-center gap-2 active:opacity-70"
+        >
+          <Icon as={Warehouse} size={16} className="text-muted-foreground" />
+          <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
             {farmTitle}
           </Text>
-          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+          <Text className="flex-1 text-xs text-muted-foreground" numberOfLines={1}>
             {farmSubtitle}
           </Text>
-        </View>
-        <Icon as={ChevronDown} size={18} className="text-muted-foreground" />
-      </Pressable>
+          <Icon as={ChevronDown} size={16} className="text-muted-foreground" />
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={() => setOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('switcher.label')}: ${farmTitle}`}
+          className="flex-row items-center gap-3 rounded-lg bg-secondary px-4 py-3 active:opacity-70"
+        >
+          <View className="h-10 w-10 items-center justify-center rounded-md bg-primary">
+            <Icon as={Warehouse} size={20} className="text-primary-foreground" />
+          </View>
+          <View className="flex-1">
+            <Text className="font-semibold text-foreground" numberOfLines={1}>
+              {farmTitle}
+            </Text>
+            <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+              {farmSubtitle}
+            </Text>
+          </View>
+          <Icon as={ChevronDown} size={18} className="text-muted-foreground" />
+        </Pressable>
+      )}
 
       <AppBottomSheet
         open={open}

@@ -17,7 +17,7 @@
     "mobile": "npm run start --workspace=apps/mobile",
     "sim": "npm run dev --workspace=apps/simulator --",
     "sim:serve": "npm run dev --workspace=apps/simulator -- serve",
-    "postinstall": "npm run build:types",
+    "postinstall": "node -e \"if(require('fs').existsSync('packages/types/src/index.ts'))require('child_process').execSync('npm run build:types',{stdio:'inherit'})\"",
     "build:types": "npm run build --workspace=@repo/types",
     "dev:types": "npm run dev --workspace=@repo/types",
     "typecheck": "npm run build:types && npm run typecheck --workspaces --if-present",

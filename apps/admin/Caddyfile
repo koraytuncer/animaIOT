@@ -1,0 +1,35 @@
+{
+	# TLS Railway edge'inde sonlanır; Caddy düz HTTP konuşur.
+	auto_https off
+	admin off
+}
+
+:{$PORT:8080}
+
+encode gzip
+
+# handle blokları birbirini dışlar ve yazıldıkları sırayla değerlendirilir —
+# /api istekleri SPA fallback'ine takılmadan API servisine gider.
+handle /api/* {
+	reverse_proxy {$API_INTERNAL_URL:http://api.railway.internal:3000} {
+		# SSE endpoint'leri var (telemetri canlı akışı); buffering kapatılmazsa
+		# olaylar tarayıcıya gecikmeli/toplu ulaşır.
+		flush_interval -1
+	}
+}
+
+# Simulator kontrol sunucusu — admin ekrani /sim/* yollarina istek atiyor
+# (features/simulator/services/simulatorControlService.ts). Token burada, sunucu
+# tarafinda eklenir; VITE_SIM_CONTROL_TOKEN kullanilirsa JS bundle'ina gömülürdü.
+handle /sim/* {
+	reverse_proxy {$SIM_INTERNAL_URL:http://simulator.railway.internal:3005} {
+		header_up X-Sim-Token {$SIM_CONTROL_TOKEN}
+	}
+}
+
+handle {
+	root * /srv
+	# React Router — bilinmeyen yollar index.html'e düşer.
+	try_files {path} /index.html
+	file_server
+}

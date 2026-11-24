@@ -73,7 +73,6 @@ export function PartnerFormSheet({
 }: PartnerFormSheetProps) {
   const isEdit = !!partner;
   const [showPassword, setShowPassword] = useState(false);
-
   const form = useForm<PartnerCreateInput | PartnerEditInput>({
     resolver: zodResolver(isEdit ? partnerEditSchema : partnerCreateSchema),
     defaultValues: CREATE_DEFAULTS,
