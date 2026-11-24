@@ -9,10 +9,17 @@ import {
 } from '@repo/types';
 
 export const firmwareUploadSchema = z.object({
-  version: z.string().min(1, 'Versiyon zorunlu'),
-  hardwareType: z.string().min(1, 'Donanim tipi zorunlu'),
+  version: z.string().trim().min(1, 'Versiyon zorunlu'),
+  hardwareType: z.string().trim().min(1, 'Donanim tipi zorunlu'),
   releaseNote: z.string().optional(),
   channel: z.enum(UPDATE_CHANNEL_VALUES),
+  // Opsiyonel bütünlük denetimi: sunucu yüklenen dosyanın SHA-256'sını bununla karşılaştırır.
+  expectedSha256: z
+    .string()
+    .trim()
+    .regex(/^[0-9a-fA-F]{64}$/, 'SHA-256 64 hex karakter olmalı')
+    .optional()
+    .or(z.literal('')),
 });
 
 export type FirmwareUploadInput = z.infer<typeof firmwareUploadSchema>;
@@ -24,15 +31,16 @@ const rolloutTargetValues = ROLLOUT_TARGET_TYPE_VALUES.filter(
 
 export const firmwareRolloutSchema = z
   .object({
-    firmwareId: z.string().min(1, 'Firmware secimi zorunlu'),
+    firmwareId: z.string().trim().min(1, 'Firmware secimi zorunlu'),
     targetType: z.enum(rolloutTargetValues as [RolloutTargetType, ...RolloutTargetType[]]),
     targetPartnerIds: z.array(z.string()).optional(),
     targetDeviceIds: z.array(z.string()).optional(),
     targetHardwareType: z.string().optional(),
     scheduleType: z.enum(ROLLOUT_SCHEDULE_TYPE_VALUES),
     scheduledAt: z.string().optional(),
-    percentage: z.number().min(1).max(100).optional(),
-    rollbackFirmwareId: z.string().optional(),
+    percentage: z.number().int().min(1).max(100).optional(),
+    // Tamamlanan güncellemelerdeki hata oranı bu yüzdeye ulaşırsa rollout otomatik durur.
+    failureThresholdPercent: z.number().int().min(1).max(100).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.scheduleType === RolloutScheduleType.Scheduled && !data.scheduledAt) {

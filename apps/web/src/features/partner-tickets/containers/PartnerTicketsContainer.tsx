@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
@@ -20,12 +20,8 @@ export function PartnerTicketsContainer() {
   const { data: devices = [] } = usePartnerDevices();
   const createTicket = useCreateTicket();
 
-  const [open, setOpen] = useState(false);
-
-  // Cihaz detayından "Destek Talebi Aç" ile gelindiyse dialog'u aç.
-  useEffect(() => {
-    if (presetDeviceId) setOpen(true);
-  }, [presetDeviceId]);
+  // Cihaz detayından "Destek Talebi Aç" ile gelindiyse dialog açık başlar.
+  const [open, setOpen] = useState(Boolean(presetDeviceId));
 
   function handleCreate(input: CreateTicketInput) {
     createTicket.mutate(input, { onSuccess: () => setOpen(false) });

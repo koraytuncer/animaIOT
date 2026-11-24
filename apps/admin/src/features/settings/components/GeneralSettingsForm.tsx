@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { NO_PERMISSION_HINT } from '@/hooks/usePermission';
 import {
   Button,
   Card,
@@ -21,6 +22,8 @@ import type { SystemSettings } from '../types/settingsTypes';
 interface GeneralSettingsFormProps {
   settings?: SystemSettings;
   loading?: boolean;
+  /** true ise form salt okunur: kaydetme pasif (yetkisi olmayan roller). */
+  readOnly?: boolean;
   onSubmit: (values: SystemSettingsInput) => void;
 }
 
@@ -29,7 +32,7 @@ const DEFAULTS: SystemSettingsInput = {
   sessionTimeoutMinutes: 60,
 };
 
-export function GeneralSettingsForm({ settings, loading, onSubmit }: GeneralSettingsFormProps) {
+export function GeneralSettingsForm({ settings, loading, readOnly, onSubmit }: GeneralSettingsFormProps) {
   const form = useForm<SystemSettingsInput>({
     resolver: zodResolver(systemSettingsSchema),
     defaultValues: DEFAULTS,
@@ -87,7 +90,12 @@ export function GeneralSettingsForm({ settings, loading, onSubmit }: GeneralSett
             </div>
 
             <div className="flex justify-end">
-              <Button type="submit" loading={loading}>
+              <Button
+                type="submit"
+                loading={loading}
+                disabled={readOnly}
+                title={readOnly ? NO_PERMISSION_HINT : undefined}
+              >
                 Kaydet
               </Button>
             </div>

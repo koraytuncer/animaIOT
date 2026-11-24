@@ -22,7 +22,7 @@ export function AdminUsersContainer() {
   const updateUser = useUpdateAdminUser();
   const deleteUser = useDeleteAdminUser();
   const { isSuperAdmin } = usePermission();
-  const currentUserId = useAuthStore((s) => s.user?.id);
+  const currentUserId = useAuthStore((s) => s.profile?.id);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editUser, setEditUser] = useState<AdminUser | null>(null);

@@ -3,6 +3,7 @@
  * Enum etiketleri: @/lib/labels.ts
  */
 
+import { SIMULATOR_ENABLED } from '@/core/config/features';
 import { ROUTES } from '@/routes/paths';
 import {
   Bell,
@@ -96,7 +97,7 @@ export interface NavGroupCopy {
   items: NavItemCopy[];
 }
 
-export const NAV_GROUPS: NavGroupCopy[] = [
+const ALL_NAV_GROUPS: NavGroupCopy[] = [
   {
     label: 'Genel',
     items: [{ title: 'Genel Bakış', url: ROUTES.home, icon: LayoutDashboard }],
@@ -133,6 +134,11 @@ export const NAV_GROUPS: NavGroupCopy[] = [
     items: [{ title: 'Cihaz Simülatörü', url: ROUTES.simulator, icon: FlaskConical }],
   },
 ];
+
+/** Simülatör grubu yalnızca özellik açıkken menüde görünür. */
+export const NAV_GROUPS: NavGroupCopy[] = ALL_NAV_GROUPS.filter(
+  (group) => SIMULATOR_ENABLED || group.items.every((item) => item.url !== ROUTES.simulator),
+);
 
 export const ROLLOUT_COPY = {
   dialogTitle: 'Yeni OTA Güncellemesi Başlat',
@@ -200,12 +206,13 @@ export const ROLLOUT_COPY = {
     startTime: 'Başlangıç Zamanı',
     extraOptions: 'Ek Seçenekler',
     percentageLabel: 'Kademeli Dağıtım % (opsiyonel)',
-    percentageHint: 'Hedef cihazların yüzde kaçına bu sürüm gönderilsin?',
+    percentageHint:
+      'Uygun cihazların yüzde kaçına bu sürüm gönderilsin? Aynı sürüm için daha yüksek yüzdeyle açılan dağıtım kalan cihazları kapsar.',
     percentagePlaceholder: '100 (tümü)',
-    rollbackLabel: 'Rollback Sürümü (opsiyonel)',
-    rollbackPlaceholder: 'Rollback seçilmedi',
-    rollbackNone: 'Rollback yok',
-    rollbackHint: 'Hata durumunda hangi sürüme dönülsün?',
+    thresholdLabel: 'Otomatik Durdurma Eşiği % (opsiyonel)',
+    thresholdPlaceholder: 'Sunucu varsayılanı',
+    thresholdHint:
+      'Tamamlanan güncellemelerdeki hata oranı bu yüzdeye ulaşırsa dağıtım otomatik durdurulur.',
   },
   confirmStep: {
     hint: 'Aşağıdaki ayarları onaylayarak dağıtımı başlatın.',
@@ -213,7 +220,7 @@ export const ROLLOUT_COPY = {
     rolloutPlan: 'Dağıtım Planı',
     firmware: 'Firmware',
     hardwareType: 'Donanım Tipi',
-    rollback: 'Rollback',
+    threshold: 'Otomatik Durdurma Eşiği',
     target: 'Hedef',
     timing: 'Zamanlama',
     gradual: 'Kademeli Dağıtım',
@@ -221,8 +228,8 @@ export const ROLLOUT_COPY = {
     partnerCount: (n: number) => `(${n} partner)`,
     deviceCount: (n: number) => `(${n} cihaz)`,
     successTitle: '✓ Rollout oluşturuldu',
-    successDetail: (targeted: number, eligible: number, skipped: number) =>
-      `${targeted} hedef, ${eligible} uyumlu, ${skipped} atlandı`,
+    successDetail: (targeted: number, eligible: number, selected: number, skipped: number) =>
+      `${targeted} hedef, ${eligible} uyumlu, ${selected} seçildi, ${skipped} atlandı`,
   },
   footer: {
     cancel: 'İptal',

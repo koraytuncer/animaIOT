@@ -90,12 +90,14 @@ function TransitionScreen() {
   }, [index]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 dark:bg-background">
+    <div className="flex min-h-screen items-center justify-center bg-muted p-4 dark:bg-background">
       <div className="flex flex-col items-center gap-6">
         <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
         <p
-          className="text-lg font-medium text-foreground transition-opacity duration-300"
-          style={{ opacity: fade ? 1 : 0 }}
+          className={cn(
+            "text-lg font-medium text-foreground transition-opacity duration-300",
+            fade ? "opacity-100" : "opacity-0",
+          )}
         >
           {t(TRANSITION_MESSAGE_KEYS[index])}
         </p>
@@ -410,7 +412,7 @@ export function OnboardingContainer() {
   // Bireysel kullanıcı — tek adım (çiftlik)
   if (!isCorporate || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 dark:bg-background">
+      <div className="flex min-h-screen items-center justify-center bg-muted p-4 dark:bg-background">
         <FarmStep onTransitionStart={() => setInTransition(true)} />
       </div>
     );
@@ -418,7 +420,7 @@ export function OnboardingContainer() {
 
   // Kurumsal kullanıcı — 2 adım
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 dark:bg-background">
+    <div className="flex min-h-screen items-center justify-center bg-muted p-4 dark:bg-background">
       <div className="w-full max-w-lg">
         <StepperBar current={step} total={2} />
         {step === 0 ? (

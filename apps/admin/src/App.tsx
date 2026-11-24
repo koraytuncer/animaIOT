@@ -1,12 +1,11 @@
+import { AppShell } from '@repo/ui';
 import { AppRoutes } from '@/routes/AppRoutes';
-import { Toaster, TooltipProvider } from '@repo/ui';
 
 function App() {
   return (
-    <TooltipProvider>
+    <AppShell>
       <AppRoutes />
-      <Toaster />
-    </TooltipProvider>
+    </AppShell>
   );
 }
 

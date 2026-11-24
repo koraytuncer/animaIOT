@@ -1,4 +1,5 @@
-import { WebhookDeliveryStatus, WEBHOOK_DELIVERY_STATUS_SOFT_BADGE } from '@repo/types';
+import { WebhookDeliveryStatus } from '@repo/types';
+import { WEBHOOK_DELIVERY_STATUS_SOFT_BADGE } from '@repo/ui';
 import { SoftStatusBadge } from '@repo/ui';
 import { WEBHOOK_DELIVERY_STATUS_LABEL } from '@/lib/labels';
 

@@ -1,4 +1,5 @@
 import { DetailPageLayout } from '@/components/common/DetailPageLayout';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { InfoRow } from '@/components/common/InfoRow';
 import { TICKET_PRIORITY_LABEL, TICKET_STATUS_LABEL } from '@/lib/labels';
 import { ROUTES } from '@/routes/paths';
@@ -30,6 +31,8 @@ export function TicketDetailContainer() {
   const { id = '' } = useParams<{ id: string }>();
   const { data: tickets = [], isLoading } = useTickets();
   const respond = useRespondTicket();
+  // Destek taleplerini support + admin + superadmin yönetir; observer salt okur.
+  const { canManageTickets } = usePermission();
 
   const ticket = tickets.find((t) => t._id === id) ?? null;
   const [reply, setReply] = useState('');
@@ -96,7 +99,7 @@ export function TicketDetailContainer() {
               <Select
                 value={ticket.status}
                 onValueChange={(v) => patch({ status: v as TicketStatus })}
-                disabled={respond.isPending}
+                disabled={respond.isPending || !canManageTickets}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -115,7 +118,7 @@ export function TicketDetailContainer() {
               <Select
                 value={ticket.priority}
                 onValueChange={(v) => patch({ priority: v as TicketPriority })}
-                disabled={respond.isPending}
+                disabled={respond.isPending || !canManageTickets}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -186,7 +189,7 @@ export function TicketDetailContainer() {
             id="reply"
             rows={3}
             value={reply}
-            disabled={respond.isPending}
+            disabled={respond.isPending || !canManageTickets}
             onChange={(e) => setReply(e.target.value)}
             placeholder="Yanıtınızı yazın..."
             className={cn(
@@ -199,7 +202,8 @@ export function TicketDetailContainer() {
             <Button
               className="gap-2"
               onClick={sendReply}
-              disabled={respond.isPending || !reply.trim()}
+              disabled={respond.isPending || !reply.trim() || !canManageTickets}
+              title={!canManageTickets ? NO_PERMISSION_HINT : undefined}
             >
               <Send className="h-4 w-4" />
               {respond.isPending ? 'Gönderiliyor…' : hasResponse ? 'Yanıtı güncelle' : 'Gönder'}

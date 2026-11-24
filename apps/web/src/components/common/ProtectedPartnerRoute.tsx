@@ -1,12 +1,19 @@
-import { Navigate } from 'react-router-dom';
+import { SessionGate } from '@repo/ui';
 import { usePartnerAuth } from '@/features/partner-auth/hooks/usePartnerAuth';
-import { usePartnerPersistHydrated } from '@/hooks/usePartnerPersistHydrated';
+import { usePartnerPersistHydrated } from '@/hooks/usePersistHydrated';
+import { PARTNER_ROUTES } from '@/routes/paths';
 
 export function ProtectedPartnerRoute({ children }: { children: React.ReactNode }) {
   const hydrated = usePartnerPersistHydrated();
-  const { token } = usePartnerAuth();
+  const { isAuthenticated } = usePartnerAuth();
 
-  if (!hydrated) return null;
-  if (!token) return <Navigate to="/partner/login" replace />;
-  return <>{children}</>;
+  return (
+    <SessionGate
+      hydrated={hydrated}
+      authenticated={isAuthenticated}
+      loginPath={PARTNER_ROUTES.login}
+    >
+      {children}
+    </SessionGate>
+  );
 }

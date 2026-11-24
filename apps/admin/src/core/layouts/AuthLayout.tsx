@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui';
 
 export function AuthLayout({ title }: { title: string }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-6">
+    <div className="flex min-h-screen items-center justify-center bg-muted p-6">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-3">
           <CardTitle className="text-2xl">{title}</CardTitle>

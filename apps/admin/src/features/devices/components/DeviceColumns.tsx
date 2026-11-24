@@ -4,7 +4,7 @@ import type { AdminDevice } from '../types/deviceTypes';
 import { DeviceStatusBadge } from './DeviceStatusBadge';
 import { COLUMN_LABELS } from '@/lib/adminCopy';
 import { UPDATE_POLICY_LABEL } from '@/lib/labels';
-import { UpdatePolicy, UpdateChannel } from '@repo/types';
+import { UpdatePolicy } from '@repo/types';
 
 interface DeviceColumnsDeps {
   onDetail?: (device: AdminDevice) => void;

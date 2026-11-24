@@ -8,18 +8,23 @@ import i18n from '@/core/i18n';
 export const partnerOnboardingSchema = z.object({
   taxNumber: z
     .string()
+    .trim()
     .min(1, { error: () => i18n.t('partner:onboarding.validation.taxNumberRequired') }),
   taxOffice: z
     .string()
+    .trim()
     .min(1, { error: () => i18n.t('partner:onboarding.validation.taxOfficeRequired') }),
   countryCode: z
     .string()
+    .trim()
     .min(1, { error: () => i18n.t('farms:validation.countryRequired') }),
   cityId: z
     .string()
+    .trim()
     .min(1, { error: () => i18n.t('farms:validation.cityRequired') }),
   districtId: z
     .string()
+    .trim()
     .min(1, { error: () => i18n.t('partner:onboarding.validation.districtRequired') }),
 });
 

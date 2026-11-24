@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { DeviceStatus, DEVICE_STATUS_SOFT_BADGE } from '@repo/types';
+import { DeviceStatus } from '@repo/types';
+import { DEVICE_STATUS_SOFT_BADGE } from '@repo/ui';
 import { SoftStatusBadge } from '@repo/ui';
 
 interface DeviceStatusBadgeProps {

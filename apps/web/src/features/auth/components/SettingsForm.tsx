@@ -34,6 +34,8 @@ interface SettingsFormProps {
   user: AuthUser;
   loading?: boolean;
   onSubmit: (input: SettingsInput) => void;
+  /** Düzenleme alanının altında gösterilecek ek bölüm (ör. parola değiştirme). */
+  children?: React.ReactNode;
 }
 
 function initials(name: string) {
@@ -55,7 +57,7 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
   );
 }
 
-export function SettingsForm({ user, loading, onSubmit }: SettingsFormProps) {
+export function SettingsForm({ user, loading, onSubmit, children }: SettingsFormProps) {
   const { t } = useTranslation('auth');
   const { t: tf } = useTranslation('farms');
   const { data: cityTaxonomy } = useCities(user.companyCountryCode ?? 'TR', false);
@@ -324,6 +326,7 @@ export function SettingsForm({ user, loading, onSubmit }: SettingsFormProps) {
               </Tabs>
             </form>
           </Form>
+          {children}
         </main>
       </div>
     </div>

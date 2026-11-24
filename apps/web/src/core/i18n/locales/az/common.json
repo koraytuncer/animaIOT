@@ -14,7 +14,9 @@
     "unassign": "Çıxar",
     "confirm": "Təsdiqlə",
     "dismiss": "İmtina et",
-    "upload": "Yüklə"
+    "upload": "Yüklə",
+    "retry": "Yenidən cəhd et",
+    "more": "Digər əməliyyatlar"
   },
   "country": "Ölkə",
   "countryPlaceholder": "Ölkə seçin",
@@ -34,14 +36,23 @@
     "loading": "Yüklənir...",
     "noRecords": "Qeyd tapılmadı",
     "noResults": "Nəticə tapılmadı",
-    "unexpectedError": "Gözlənilməz xəta baş verdi"
+    "unexpectedError": "Gözlənilməz xəta baş verdi",
+    "noRecordsDescription": "Göstəriləcək məlumat yoxdur.",
+    "loadFailed": "Məlumatlar yüklənmədi. Bağlantınızı yoxlayıb yenidən cəhd edin.",
+    "networkError": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın."
   },
   "table": {
     "actions": "Əməliyyatlar",
     "rows": "Sətir",
     "page": "Səhifə",
     "previous": "Əvvəlki",
-    "next": "Sonrakı"
+    "next": "Sonrakı",
+    "columns": "Sütunlar",
+    "selected": "seçilib",
+    "clearSelection": "Təmizlə",
+    "total": "qeyd",
+    "selectAll": "Hamısını seç",
+    "selectRow": "Sətri seç"
   },
   "search": {
     "placeholder": "Axtar..."
@@ -66,7 +77,8 @@
   },
   "sidebar": {
     "mobileDescription": "Mobil yan panel",
-    "toggle": "Yan paneli aç/bağla"
+    "toggle": "Yan paneli aç/bağla",
+    "title": "Yan panel"
   },
   "time": {
     "justNow": "İndicə",
@@ -79,5 +91,22 @@
     "light": "İşıqlı",
     "dark": "Qaranlıq",
     "system": "Sistem"
+  },
+  "errorBoundary": {
+    "title": "Nəsə səhv getdi",
+    "description": "Bu səhifə göstərilərkən gözlənilməz xəta baş verdi. Yenidən cəhd edə və ya başqa səhifəyə keçə bilərsiniz."
+  },
+  "changePassword": {
+    "title": "Şifrəni Dəyiş",
+    "description": "Şifrəniz dəyişdikdə digər cihazlardakı bütün sessiyalarınız bağlanır.",
+    "current": "Cari şifrə",
+    "new": "Yeni şifrə",
+    "confirm": "Yeni şifrə (təkrar)",
+    "submit": "Şifrəni Yenilə",
+    "currentRequired": "Cari şifrə mütləqdir",
+    "minLength": "Şifrə ən azı {{count}} simvol olmalıdır",
+    "maxLength": "Şifrə ən çox {{count}} simvol ola bilər",
+    "mismatch": "Şifrələr uyğun gəlmir",
+    "sameAsCurrent": "Yeni şifrə cari şifrə ilə eyni ola bilməz"
   }
 }

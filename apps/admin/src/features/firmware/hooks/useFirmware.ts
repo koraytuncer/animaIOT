@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { firmwareService } from '../services/firmwareService';
 import type { FirmwareUploadInput, FirmwareRolloutInput } from '../schemas/firmwareSchema';
@@ -28,13 +29,21 @@ export function useFirmwareDetail(id: string) {
   });
 }
 
+/** Firmware yükleme mutasyonu + yüzde cinsinden ilerleme (yükleme yokken null). */
 export function useUploadFirmware() {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ input, file }: { input: FirmwareUploadInput; file: File }) =>
-      firmwareService.upload(input, file),
+  const [progress, setProgress] = useState<number | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: ({ input, file }: { input: FirmwareUploadInput; file: File }) => {
+      setProgress(0);
+      return firmwareService.upload(input, file, setProgress);
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: FIRMWARE_KEY }),
+    onSettled: () => setProgress(null),
   });
+
+  return { ...mutation, progress };
 }
 
 export function useDeleteFirmware() {

@@ -14,7 +14,9 @@
     "unassign": "Kaldır",
     "confirm": "Onayla",
     "dismiss": "Vazgeç",
-    "upload": "Yükle"
+    "upload": "Yükle",
+    "retry": "Tekrar dene",
+    "more": "Diğer işlemler"
   },
   "country": "Ülke",
   "countryPlaceholder": "Ülke seçin",
@@ -34,14 +36,23 @@
     "loading": "Yükleniyor...",
     "noRecords": "Kayıt bulunamadı",
     "noResults": "Sonuç bulunamadı",
-    "unexpectedError": "Beklenmeyen bir hata oluştu"
+    "unexpectedError": "Beklenmeyen bir hata oluştu",
+    "noRecordsDescription": "Gösterilecek herhangi bir veri bulunmuyor.",
+    "loadFailed": "Veriler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "networkError": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin."
   },
   "table": {
     "actions": "İşlemler",
     "rows": "Satır",
     "page": "Sayfa",
     "previous": "Önceki",
-    "next": "Sonraki"
+    "next": "Sonraki",
+    "columns": "Kolonlar",
+    "selected": "seçili",
+    "clearSelection": "Temizle",
+    "total": "kayıt",
+    "selectAll": "Tümünü seç",
+    "selectRow": "Satırı seç"
   },
   "search": {
     "placeholder": "Ara..."
@@ -66,7 +77,8 @@
   },
   "sidebar": {
     "mobileDescription": "Mobil kenar çubuğu",
-    "toggle": "Kenar çubuğunu aç/kapat"
+    "toggle": "Kenar çubuğunu aç/kapat",
+    "title": "Kenar çubuğu"
   },
   "time": {
     "justNow": "Az önce",
@@ -79,5 +91,22 @@
     "light": "Açık",
     "dark": "Koyu",
     "system": "Sistem"
+  },
+  "errorBoundary": {
+    "title": "Bir şeyler ters gitti",
+    "description": "Bu sayfa görüntülenirken beklenmeyen bir hata oluştu. Tekrar deneyebilir veya başka bir sayfaya geçebilirsiniz."
+  },
+  "changePassword": {
+    "title": "Şifre Değiştir",
+    "description": "Şifreniz değiştiğinde diğer cihazlardaki tüm oturumlarınız kapatılır.",
+    "current": "Mevcut şifre",
+    "new": "Yeni şifre",
+    "confirm": "Yeni şifre (tekrar)",
+    "submit": "Şifreyi Güncelle",
+    "currentRequired": "Mevcut şifre zorunlu",
+    "minLength": "Şifre en az {{count}} karakter olmalı",
+    "maxLength": "Şifre en fazla {{count}} karakter olabilir",
+    "mismatch": "Şifreler eşleşmiyor",
+    "sameAsCurrent": "Yeni şifre mevcut şifreyle aynı olamaz"
   }
 }

@@ -1,21 +1,9 @@
-import { useSyncExternalStore } from 'react';
-import { useAuthStore } from '@/store/authStore';
+import { createPersistHydratedHook } from '@repo/http';
+import { partnerSession, userSession } from '@/core/api/session';
 import { useFarmStore } from '@/store/farmStore';
 
-function storesHydrated() {
-  return useAuthStore.persist.hasHydrated() && useFarmStore.persist.hasHydrated();
-}
+/** localStorage'dan kullanıcı profili + çiftlik seçimi yüklendikten sonra true olur. */
+export const usePersistHydrated = createPersistHydratedHook(userSession.useAuthStore, useFarmStore);
 
-function subscribe(onStoreChange: () => void) {
-  const unsubAuth = useAuthStore.persist.onFinishHydration(onStoreChange);
-  const unsubFarm = useFarmStore.persist.onFinishHydration(onStoreChange);
-  return () => {
-    unsubAuth();
-    unsubFarm();
-  };
-}
-
-/** localStorage'dan auth + çiftlik store'ları yüklendikten sonra true olur. */
-export function usePersistHydrated() {
-  return useSyncExternalStore(subscribe, storesHydrated, () => false);
-}
+/** localStorage'dan partner profili yüklendikten sonra true olur. */
+export const usePartnerPersistHydrated = partnerSession.usePersistHydrated;

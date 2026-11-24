@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { dashboardService } from '../services/dashboardService';
 
-const DASHBOARD_KEY = ['dashboard', 'summary'] as const;
+export const DASHBOARD_KEY = ['dashboard', 'summary'] as const;
 
 export function useDashboardSummary(farmId?: string, enabled = true) {
   return useQuery({

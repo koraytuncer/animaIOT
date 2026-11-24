@@ -14,7 +14,9 @@
     "unassign": "Entfernen",
     "confirm": "Bestätigen",
     "dismiss": "Verwerfen",
-    "upload": "Hochladen"
+    "upload": "Hochladen",
+    "retry": "Erneut versuchen",
+    "more": "Weitere Aktionen"
   },
   "country": "Land",
   "countryPlaceholder": "Land auswählen",
@@ -34,14 +36,23 @@
     "loading": "Wird geladen...",
     "noRecords": "Keine Datensätze gefunden",
     "noResults": "Keine Ergebnisse gefunden",
-    "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten"
+    "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten",
+    "noRecordsDescription": "Es sind keine Daten zum Anzeigen vorhanden.",
+    "loadFailed": "Daten konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "networkError": "Server nicht erreichbar. Bitte Verbindung prüfen."
   },
   "table": {
     "actions": "Aktionen",
     "rows": "Zeilen",
     "page": "Seite",
     "previous": "Zurück",
-    "next": "Weiter"
+    "next": "Weiter",
+    "columns": "Spalten",
+    "selected": "ausgewählt",
+    "clearSelection": "Auswahl aufheben",
+    "total": "Einträge",
+    "selectAll": "Alle auswählen",
+    "selectRow": "Zeile auswählen"
   },
   "search": {
     "placeholder": "Suchen..."
@@ -66,7 +77,8 @@
   },
   "sidebar": {
     "mobileDescription": "Mobile Seitenleiste",
-    "toggle": "Seitenleiste ein-/ausblenden"
+    "toggle": "Seitenleiste ein-/ausblenden",
+    "title": "Seitenleiste"
   },
   "time": {
     "justNow": "Gerade eben",
@@ -79,5 +91,22 @@
     "light": "Hell",
     "dark": "Dunkel",
     "system": "System"
+  },
+  "errorBoundary": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Beim Anzeigen dieser Seite ist ein unerwarteter Fehler aufgetreten. Sie können es erneut versuchen oder zu einer anderen Seite wechseln."
+  },
+  "changePassword": {
+    "title": "Passwort ändern",
+    "description": "Nach der Änderung werden alle Sitzungen auf anderen Geräten beendet.",
+    "current": "Aktuelles Passwort",
+    "new": "Neues Passwort",
+    "confirm": "Neues Passwort bestätigen",
+    "submit": "Passwort aktualisieren",
+    "currentRequired": "Aktuelles Passwort ist erforderlich",
+    "minLength": "Das Passwort muss mindestens {{count}} Zeichen lang sein",
+    "maxLength": "Das Passwort darf höchstens {{count}} Zeichen lang sein",
+    "mismatch": "Die Passwörter stimmen nicht überein",
+    "sameAsCurrent": "Das neue Passwort darf nicht mit dem aktuellen übereinstimmen"
   }
 }

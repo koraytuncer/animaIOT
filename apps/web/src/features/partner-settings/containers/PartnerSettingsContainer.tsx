@@ -6,6 +6,7 @@ import { Building2, Copy, Info, MapPin, Receipt, Webhook } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Button,
+  ChangePasswordCard,
   Card,
   CardContent,
   CardDescription,
@@ -30,6 +31,7 @@ import { FarmLocationFields } from '@/features/cities/components/FarmLocationFie
 import { useCities } from '@/features/cities/hooks/useCities';
 import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
 import { usePartnerProfile, useUpdatePartnerSettings } from '../hooks/usePartnerSettings';
+import { usePartnerChangePassword } from '@/features/partner-auth/hooks/usePartnerAuthMutations';
 import { partnerSettingsSchema, type PartnerSettingsInput } from '../schemas/partnerSettingsSchema';
 import { isPartnerProfileIncomplete } from '../utils/partnerProfile';
 import type { PartnerProfile } from '@/features/partner-auth/types/partnerTypes';
@@ -108,6 +110,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
           className="shrink-0"
           onClick={copy}
           title={t('settings.copy')}
+          aria-label={t('settings.copy')}
         >
           <Copy className="size-4" />
         </Button>
@@ -139,6 +142,7 @@ export function PartnerSettingsContainer() {
   const { t } = useTranslation('partner');
   const { data: partner, isLoading } = usePartnerProfile();
   const { mutate, isPending } = useUpdatePartnerSettings();
+  const changePassword = usePartnerChangePassword();
   const { data: cityTaxonomy } = useCities(partner?.countryCode ?? 'TR', true);
 
   const form = useForm<PartnerSettingsInput>({
@@ -394,6 +398,11 @@ export function PartnerSettingsContainer() {
               </Tabs>
             </form>
           </Form>
+          <ChangePasswordCard
+            className="mt-6"
+            loading={changePassword.isPending}
+            onSubmit={changePassword.mutateAsync}
+          />
         </main>
       </div>
     </div>

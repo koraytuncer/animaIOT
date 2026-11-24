@@ -1,21 +1,22 @@
-import { AccountType } from '@repo/types';
-import { http } from '@/core/api/http';
+import { AccountType, type AuthResult } from '@repo/types';
+import { adminSession } from '@/core/api/session';
 import { AdminAccessDeniedError } from '../errors';
-import type { AuthResult } from '../types/authTypes';
 import type { LoginInput } from '../schemas/authSchema';
 
-export const authService = {
-  login: async (input: LoginInput): Promise<AuthResult> => {
-    const { data } = await http.post<AuthResult>('/auth/login', input);
+const { authApi } = adminSession;
 
-    if (data.user.accountType !== AccountType.Admin) {
+export const authService = {
+  ...authApi,
+
+  login: async (input: LoginInput): Promise<AuthResult> => {
+    const result = await authApi.login(input);
+
+    if (result.user.accountType !== AccountType.Admin) {
+      // Yönetici olmayan hesap için açılan cookie oturumu hemen kapatılır.
+      await authApi.logout().catch(() => undefined);
       throw new AdminAccessDeniedError();
     }
 
-    return data;
-  },
-
-  logout: async (refreshToken: string): Promise<void> => {
-    await http.post('/auth/logout', { refresh_token: refreshToken });
+    return result;
   },
 };

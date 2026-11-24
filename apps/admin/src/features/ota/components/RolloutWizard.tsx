@@ -1,7 +1,10 @@
 import { useDevices } from '@/features/devices/hooks/useDevices';
 import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
 import { firmwareRolloutSchema } from '@/features/firmware/schemas/firmwareSchema';
-import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
+import type {
+  FirmwareVersion,
+  RolloutResultSummary,
+} from '@/features/firmware/types/firmwareTypes';
 import { usePartners } from '@/features/partners/hooks/usePartners';
 import { usePermission } from '@/hooks/usePermission';
 import { ROLLOUT_COPY } from '@/lib/adminCopy';
@@ -18,7 +21,7 @@ import {
   Form,
 } from '@repo/ui';
 import { ChevronLeft, ChevronRight, Rocket } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { RolloutStepConfirm } from './RolloutStepConfirm';
 import { RolloutStepFirmware } from './RolloutStepFirmware';
@@ -35,7 +38,7 @@ interface RolloutWizardProps {
   defaultFirmwareId?: string;
   loading?: boolean;
   onSubmit: (input: FirmwareRolloutInput) => void;
-  lastResult?: { targeted: number; eligible: number; skipped: number } | null;
+  lastResult?: RolloutResultSummary | null;
 }
 
 export function RolloutWizard({
@@ -63,6 +66,24 @@ export function RolloutWizard({
       targetDeviceIds: [],
     },
   });
+
+  // Sihirbaz açılırken sıfırlanır (kapanışta değil): adım başa döner, form varsayılanlara çekilir.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setStep(1);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    form.reset({
+      firmwareId: defaultFirmwareId ?? '',
+      targetType: RolloutTargetType.All,
+      scheduleType: RolloutScheduleType.Immediate,
+      targetPartnerIds: [],
+      targetDeviceIds: [],
+    });
+  }, [open, defaultFirmwareId, form]);
 
   const watchedFirmwareId = form.watch('firmwareId');
   const watchedTargetType = form.watch('targetType');
@@ -106,8 +127,6 @@ export function RolloutWizard({
   );
 
   function handleClose() {
-    form.reset();
-    setStep(1);
     onOpenChange(false);
   }
 
@@ -212,11 +231,10 @@ export function RolloutWizard({
                   />
                 )}
                 {step === 3 && (
-                  <RolloutStepSchedule firmwares={firmwares} watchedFirmwareId={watchedFirmwareId} />
+                  <RolloutStepSchedule />
                 )}
                 {step === 4 && (
                   <RolloutStepConfirm
-                    firmwares={firmwares}
                     selectedFirmware={selectedFirmware}
                     lastResult={lastResult}
                   />

@@ -11,8 +11,9 @@
 - TanStack React Query (veri) + Zustand (istemci durumu)
 - React Hook Form + Zod v4 (formlar)
 - shadcn/ui (New York) + Tailwind CSS v4 — tasarım kuralları: [CLAUDE.md](../../CLAUDE.md)
-- i18n: `react-i18next`, 5 dil (`tr, en, az, es, ru`) — `src/core/i18n/locales/<dil>/<ns>.json`
-- HTTP: `createHttpClient` — `/api` proxy, `x-lang` header, 401'de sessiz refresh
+- i18n: `react-i18next`, 6 dil (`tr, en, az, es, ru, de`) — `src/core/i18n/locales/<dil>/<ns>.json`
+- HTTP ve oturum: paylaşımlı `@repo/http` (`createWebSession`) — `/api` proxy, `x-lang` header, 401'de sessiz
+  refresh. Kurulum `src/core/api/session.ts`'te ([packages.md](../packages.md))
 
 ## Rotalar
 
@@ -44,11 +45,14 @@ src/
   features/<domain>/     components / containers / hooks / services / schemas / types
     animals, auth, cities, dashboard, devices, farms,
     partner-auth, partner-devices, partner-tickets, partner-alarm-rules, partner-settings
-  components/ui/         shadcn/ui bileşenleri
-  components/common/     DataTable, PageHeader, ConfirmDialog ...
+  components/common/     Uygulamaya özel ortak bileşenler: route guard'ları (ProtectedRoute, RequireFarm ...),
+                         NavUser (iskelet bileşenleri @repo/ui: AppShell, SidebarAppLayout, SessionGate)
+                         (shadcn/ui + DataTable/PageHeader/ConfirmDialog `@repo/ui` paketindedir)
   components/sidebar/    Sidebar bileşenleri
   core/layouts/          MainLayout, AuthLayout
-  core/i18n/             locale JSON'ları + config + dateLocale
+  core/api/              http.ts, partnerHttp.ts, queryClient.ts, session.ts (oturum + cache temizliği)
+  core/i18n/             locale JSON'ları + config + dateLocale + setLanguage (tembel dil yükleme)
+  hooks/                 useEventStream (ortak SSE), usePersistHydrated, useActiveFarmScope
   routes/                AppRoutes.tsx, paths.ts
   store/                 Zustand store'lar
 ```
@@ -57,5 +61,31 @@ src/
 
 - Bireysel ve partner oturumları ayrı akışlardır; partner sayfaları partner JWT'si ister.
 - Dialog/sheet formlarında `form.reset()` dialog **açılırken** çağrılır (`useEffect` + `open`).
-- Canlı veri SSE ile gelir (EventSource) — hayvan detayı ve partner cihaz detayı.
+- Canlı veri SSE ile gelir — hayvan detayı ve partner cihaz detayı aynı `useEventStream` hook'unu
+  kullanır (`fetch-event-source`, `Authorization` header'ı). 401'de `http.refreshSession()` ile token
+  yenilenip bağlantı tekrar denenir; ağ hatasında üstel geri çekilme (1 sn → 30 sn) uygulanır.
 - Tarih formatları `getDateLocale()` ile aktif dile göre.
+- **Oturum modeli (httpOnly cookie):** refresh token tarayıcıda JS'in göremediği httpOnly cookie'dedir
+  (`heyeio_rt_user`, `heyeio_rt_partner`); access token **yalnızca bellektedir**. localStorage'da sadece profil
+  durur (`heyeio-auth`, `heyeio-partner-auth`) — oturum, profilin varlığıyla tanımlanır. Sayfa yenilenince ilk
+  API isteğinden önce cookie ile sessizce yeni access token alınır. Eski sürümün localStorage'daki token'ları
+  ilk açılışta silinir (kullanıcı bir kez yeniden giriş yapar).
+- **Oturum kapatma:** `userSession.logout()` / `partnerSession.logout()` sunucudaki cookie'yi iptal eder, sonra
+  profil + aktif çiftlik + tüm React Query cache'ini temizler; aynı temizlik refresh token geçersiz çıktığında da çalışır.
+- **Sekmeler arası:** bir sekmede çıkış yapılınca diğer sekmelerin bellekteki token'ı ve cache'i de temizlenir
+  (`storage` olayı). Refresh isteği Web Locks ile sekmeler arasında sıraya sokulur (rotation + reuse detection
+  varken eşzamanlı yenileme oturumu düşürmesin diye).
+- **Geçici hatalar:** refresh sırasında ağ hatası / 429 / 5xx oturumu **kapatmaz**; yalnızca sunucu refresh
+  token'ı reddederse (401/403) login'e dönülür.
+- **Şifre değiştirme:** hesap ayarları ve partner ayarları sayfalarında `ChangePasswordCard` (`@repo/ui`) —
+  `POST /auth/change-password`. Diğer cihazlardaki oturumlar kapanır, bu sekme yeni token'la devam eder.
+- **Hata toast'ları:** merkezi interceptor yalnızca mutasyon (POST/PUT/PATCH/DELETE) hatalarında toast
+  gösterir; sorgu hataları sayfanın kendi hata durumunda gösterilir. İstisna için istek ayarında
+  `toastError: true` / `silentError: true` kullanılır.
+- **Kod bölme:** sayfalar `React.lazy` ile route bazında yüklenir (`routes/AppRoutes.tsx`); layout'lar
+  `<Outlet />` çevresinde `RouteErrorBoundary` + `Suspense` içerir (`SidebarAppLayout`, `@repo/ui`). Yedek dil (tr) ana pakettedir, diğer
+  diller seçildiğinde indirilir — dil değiştirmek için `i18n.changeLanguage` yerine `setLanguage` kullanılır.
+- **Çiftlik koruması:** `RequireFarm` çiftlik listesi alınamazsa onboarding'e yönlendirmez; hata ekranı ve
+  "Tekrar dene" gösterir.
+- **`@repo/ui` çeviri sözleşmesi:** paylaşılan bileşenlerin beklediği anahtarlar `UiTranslations` tipindedir;
+  `tr/common.json` bu tipe karşı derleme zamanında doğrulanır.

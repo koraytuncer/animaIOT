@@ -34,7 +34,9 @@ const provisionSchema = z.object({
   partnerId: z.string().optional(),
 });
 
-type ProvisionValues = z.infer<typeof provisionSchema>;
+// `count` z.coerce kullandığı için formun girdi tipi (unknown) ile çıktı tipi (number) farklıdır.
+type ProvisionFormInput = z.input<typeof provisionSchema>;
+type ProvisionValues = z.output<typeof provisionSchema>;
 
 const NONE_PARTNER = '__none__';
 
@@ -48,7 +50,7 @@ interface ProvisionDialogProps {
 export function ProvisionDialog({ open, onOpenChange, loading, onSubmit }: ProvisionDialogProps) {
   const { data: partners = [] } = usePartners();
 
-  const form = useForm<ProvisionValues>({
+  const form = useForm<ProvisionFormInput, unknown, ProvisionValues>({
     resolver: zodResolver(provisionSchema),
     defaultValues: { prefix: 'HYO', batch: 'A26', count: 5, hw: 'ESP32', partnerId: NONE_PARTNER },
   });
@@ -115,7 +117,13 @@ export function ProvisionDialog({ open, onOpenChange, loading, onSubmit }: Provi
                   <FormItem>
                     <FormLabel>Adet</FormLabel>
                     <FormControl>
-                      <Input type="number" min={1} max={500} {...field} />
+                      <Input
+                        type="number"
+                        min={1}
+                        max={500}
+                        {...field}
+                        value={field.value as number | string}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

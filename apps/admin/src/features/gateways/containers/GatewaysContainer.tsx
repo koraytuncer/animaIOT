@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { Plus, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PAGE_HEADERS } from '@/lib/adminCopy';
@@ -16,6 +17,8 @@ import type { GatewayCreateInput } from '../schemas/gatewaySchema';
 import { gatewayDetailPath } from '@/routes/paths';
 
 export function GatewaysContainer() {
+  // Yazma işlemleri yalnızca admin/superadmin rolüne açık (observer ve support salt okur).
+  const { canManage } = usePermission();
   const navigate = useNavigate();
   const { data: gateways = [], isError } = useGateways();
   const createGateway = useCreateGateway();
@@ -59,11 +62,13 @@ export function GatewaysContainer() {
 
   const columns = createGatewayColumns({
     onDetail: (gw) => navigate(gatewayDetailPath(gw._id)),
-    onEdit: (gw) => {
+    onEdit: canManage
+      ? (gw) => {
       setEditGateway(gw);
       setFormOpen(true);
-    },
-    onDelete: setDeleteId,
+    }
+      : undefined,
+    onDelete: canManage ? setDeleteId : undefined,
   });
 
   return (
@@ -82,11 +87,14 @@ export function GatewaysContainer() {
           searchPlaceholder="Gateway ara..."
           enableSelection
           toolbarActions={
-            <Button onClick={() => { setEditGateway(null); setFormOpen(true); }}>
+            <Button
+              onClick={() => { setEditGateway(null); setFormOpen(true); }}
+              disabled={!canManage} title={!canManage ? NO_PERMISSION_HINT : undefined}
+            >
               <Plus className="h-4 w-4" /> Yeni Gateway
             </Button>
           }
-          bulkActions={(rows) => (
+          bulkActions={!canManage ? undefined : (rows) => (
             <Button
               variant="destructive"
               onClick={() => setBulkDeleteIds(rows.map((r) => r._id))}

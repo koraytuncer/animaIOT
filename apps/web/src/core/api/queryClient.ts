@@ -1,3 +1,3 @@
 import { createAppQueryClient } from '@repo/http';
 
-export const queryClient = createAppQueryClient();
+export const queryClient = createAppQueryClient({ refetchOnWindowFocus: false });

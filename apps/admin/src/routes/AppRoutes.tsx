@@ -1,32 +1,39 @@
+import { lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
+import { RequireRole } from '@/components/common/RequireRole';
 import { AuthLayout } from '@/core/layouts/AuthLayout';
 import { MainLayout } from '@/core/layouts/MainLayout';
-import { LoginContainer } from '@/features/auth/containers/LoginContainer';
-import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
-import { PartnersContainer } from '@/features/partners/containers/PartnersContainer';
-import { PartnerDetailContainer } from '@/features/partners/containers/PartnerDetailContainer';
-import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
-import { TicketsContainer } from '@/features/tickets/containers/TicketsContainer';
-import { TicketDetailContainer } from '@/features/tickets/containers/TicketDetailContainer';
-import { AccountContainer } from '@/features/account/containers/AccountContainer';
-import { FirmwareContainer } from '@/features/firmware/containers/FirmwareContainer';
-import { FirmwareDetailContainer } from '@/features/firmware/containers/FirmwareDetailContainer';
-import { AuditLogsContainer } from '@/features/audit-logs/containers/AuditLogsContainer';
-import { AdminUsersContainer } from '@/features/admin-users/containers/AdminUsersContainer';
-import { IntegrationsContainer } from '@/features/integrations/containers/IntegrationsContainer';
-import { IntegrationDetailContainer } from '@/features/integrations/containers/IntegrationDetailContainer';
-import { SettingsContainer } from '@/features/settings/containers/SettingsContainer';
-import { ConfigProfilesContainer } from '@/features/config-profiles/containers/ConfigProfilesContainer';
-import { AlarmRulesContainer } from '@/features/alarm-rules/containers/AlarmRulesContainer';
-import { OtaContainer } from '@/features/ota/containers/OtaContainer';
-import { OtaDetailContainer } from '@/features/ota/containers/OtaDetailContainer';
-import { SimulatorContainer } from '@/features/simulator/containers/SimulatorContainer';
 
-import { GatewaysContainer } from '@/features/gateways/containers/GatewaysContainer';
-import { GatewayDetailContainer } from '@/features/gateways/containers/GatewayDetailContainer';
 import { ROUTE_TITLES } from '@/lib/adminCopy';
 import { ROUTES } from './paths';
+
+// Sayfalar route bazında ayrı paketlere bölünür — ilk yüklemede yalnızca açılan sayfanın kodu iner.
+const LoginContainer = lazy(() => import('@/features/auth/containers/LoginContainer').then((m) => ({ default: m.LoginContainer })));
+const DashboardContainer = lazy(() => import('@/features/dashboard/containers/DashboardContainer').then((m) => ({ default: m.DashboardContainer })));
+const PartnersContainer = lazy(() => import('@/features/partners/containers/PartnersContainer').then((m) => ({ default: m.PartnersContainer })));
+const PartnerDetailContainer = lazy(() => import('@/features/partners/containers/PartnerDetailContainer').then((m) => ({ default: m.PartnerDetailContainer })));
+const DevicesContainer = lazy(() => import('@/features/devices/containers/DevicesContainer').then((m) => ({ default: m.DevicesContainer })));
+const TicketsContainer = lazy(() => import('@/features/tickets/containers/TicketsContainer').then((m) => ({ default: m.TicketsContainer })));
+const TicketDetailContainer = lazy(() => import('@/features/tickets/containers/TicketDetailContainer').then((m) => ({ default: m.TicketDetailContainer })));
+const AccountContainer = lazy(() => import('@/features/account/containers/AccountContainer').then((m) => ({ default: m.AccountContainer })));
+const FirmwareContainer = lazy(() => import('@/features/firmware/containers/FirmwareContainer').then((m) => ({ default: m.FirmwareContainer })));
+const FirmwareDetailContainer = lazy(() => import('@/features/firmware/containers/FirmwareDetailContainer').then((m) => ({ default: m.FirmwareDetailContainer })));
+const AuditLogsContainer = lazy(() => import('@/features/audit-logs/containers/AuditLogsContainer').then((m) => ({ default: m.AuditLogsContainer })));
+const AdminUsersContainer = lazy(() => import('@/features/admin-users/containers/AdminUsersContainer').then((m) => ({ default: m.AdminUsersContainer })));
+const IntegrationsContainer = lazy(() => import('@/features/integrations/containers/IntegrationsContainer').then((m) => ({ default: m.IntegrationsContainer })));
+const IntegrationDetailContainer = lazy(() => import('@/features/integrations/containers/IntegrationDetailContainer').then((m) => ({ default: m.IntegrationDetailContainer })));
+const SettingsContainer = lazy(() => import('@/features/settings/containers/SettingsContainer').then((m) => ({ default: m.SettingsContainer })));
+const ConfigProfilesContainer = lazy(() => import('@/features/config-profiles/containers/ConfigProfilesContainer').then((m) => ({ default: m.ConfigProfilesContainer })));
+const AlarmRulesContainer = lazy(() => import('@/features/alarm-rules/containers/AlarmRulesContainer').then((m) => ({ default: m.AlarmRulesContainer })));
+const OtaContainer = lazy(() => import('@/features/ota/containers/OtaContainer').then((m) => ({ default: m.OtaContainer })));
+const OtaDetailContainer = lazy(() => import('@/features/ota/containers/OtaDetailContainer').then((m) => ({ default: m.OtaDetailContainer })));
+// Özellik kapalıyken import derleme zamanında elenir — simülatör kodu production paketine girmez.
+const SimulatorContainer = __SIMULATOR_ENABLED__
+  ? lazy(() => import('@/features/simulator/containers/SimulatorContainer').then((m) => ({ default: m.SimulatorContainer })))
+  : null;
+const GatewaysContainer = lazy(() => import('@/features/gateways/containers/GatewaysContainer').then((m) => ({ default: m.GatewaysContainer })));
+const GatewayDetailContainer = lazy(() => import('@/features/gateways/containers/GatewayDetailContainer').then((m) => ({ default: m.GatewayDetailContainer })));
 
 export function AppRoutes() {
   return (
@@ -60,7 +67,17 @@ export function AppRoutes() {
         <Route path={ROUTES.ota} element={<OtaContainer />} />
         <Route path={ROUTES.otaDetail} element={<OtaDetailContainer />} />
         <Route path={ROUTES.alarmRules} element={<AlarmRulesContainer />} />
-        <Route path={ROUTES.simulator} element={<SimulatorContainer />} />
+        {/* Simülatör: yalnızca özellik açıkken ve yönetim rolüne */}
+        {SimulatorContainer && (
+          <Route
+            path={ROUTES.simulator}
+            element={
+              <RequireRole level="manage">
+                <SimulatorContainer />
+              </RequireRole>
+            }
+          />
+        )}
         <Route path={ROUTES.gateways} element={<GatewaysContainer />} />
         <Route path={ROUTES.gatewayDetail} element={<GatewayDetailContainer />} />
       </Route>

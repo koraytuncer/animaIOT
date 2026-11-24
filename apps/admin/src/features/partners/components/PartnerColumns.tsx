@@ -6,7 +6,7 @@ import { PartnerStatusBadge } from './PartnerStatusBadge';
 
 interface PartnerColumnsDeps {
   onDetail: (id: string) => void;
-  onEdit: (partner: PartnerListItem) => void;
+  onEdit?: (partner: PartnerListItem) => void;
 }
 
 export function createPartnerColumns({ onDetail, onEdit }: PartnerColumnsDeps): ColumnDef<PartnerListItem>[] {
@@ -37,7 +37,7 @@ export function createPartnerColumns({ onDetail, onEdit }: PartnerColumnsDeps): 
       cell: ({ row }) => (
         <TableRowActions
           onDetail={() => onDetail(row.original._id)}
-          onEdit={() => onEdit(row.original)}
+          onEdit={onEdit ? () => onEdit(row.original) : undefined}
         />
       ),
     },

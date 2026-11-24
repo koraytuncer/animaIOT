@@ -33,7 +33,12 @@ export function PartnerTicketDetailContainer() {
     <div className="p-4 lg:p-6">
       {/* Başlık */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(PARTNER_ROUTES.tickets)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('common:actions.back')}
+          onClick={() => navigate(PARTNER_ROUTES.tickets)}
+        >
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-xl font-semibold">{ticket.subject}</h1>

@@ -1,12 +1,15 @@
-import { Navigate } from 'react-router-dom';
+import { SessionGate } from '@repo/ui';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePersistHydrated } from '@/hooks/usePersistHydrated';
+import { ROUTES } from '@/routes/paths';
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const hydrated = usePersistHydrated();
-  const { token } = useAuth();
+  const { isAuthenticated } = useAuth();
 
-  if (!hydrated) return null;
-  if (!token) return <Navigate to="/login" replace />;
-  return <>{children}</>;
+  return (
+    <SessionGate hydrated={hydrated} authenticated={isAuthenticated} loginPath={ROUTES.login}>
+      {children}
+    </SessionGate>
+  );
 }

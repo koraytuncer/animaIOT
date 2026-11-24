@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { DetailPageLayout } from '@/components/common/DetailPageLayout';
 import { InfoRow } from '@/components/common/InfoRow';
 import { ROUTES } from '@/routes/paths';
@@ -13,6 +14,7 @@ export function IntegrationDetailContainer() {
   const { data: webhook, isLoading } = useWebhookDetail(id);
   const { data: deliveries = [] } = useWebhookDeliveries(id);
   const testWebhook = useTestWebhook();
+  const { canManage } = usePermission();
 
   if (isLoading) {
     return (
@@ -35,7 +37,8 @@ export function IntegrationDetailContainer() {
         <Button
           variant="outline"
           onClick={() => testWebhook.mutate(id)}
-          disabled={testWebhook.isPending}
+          disabled={testWebhook.isPending || !canManage}
+          title={!canManage ? NO_PERMISSION_HINT : undefined}
         >
           <Send className="h-4 w-4" />
           {testWebhook.isPending ? 'Gönderiliyor…' : 'Test Gönder'}

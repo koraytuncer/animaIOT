@@ -1,3 +1,4 @@
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import {
   DEVICE_PROTOCOL_LABEL,
   DEVICE_TARGET_TYPE_LABEL,
@@ -17,6 +18,8 @@ import {
 import type { ConfigProfile, ConfigProfileCreateInput } from '../types/configProfileTypes';
 
 export function ConfigProfilesContainer() {
+  // Yazma işlemleri yalnızca admin/superadmin rolüne açık (observer ve support salt okur).
+  const { canManage } = usePermission();
   const { data: profiles = [], isError } = useConfigProfiles();
   const createProfile = useCreateConfigProfile();
   const updateProfile = useUpdateConfigProfile();
@@ -101,11 +104,15 @@ export function ConfigProfilesContainer() {
       meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => (
         <TableRowActions
-          onEdit={() => {
+          onEdit={
+            canManage
+              ? () => {
             setEditingProfile(row.original);
             setFormOpen(true);
-          }}
-          onDelete={() => setDeleteId(row.original._id)}
+          }
+              : undefined
+          }
+          onDelete={canManage ? () => setDeleteId(row.original._id) : undefined}
         />
       ),
     },
@@ -126,7 +133,10 @@ export function ConfigProfilesContainer() {
           emptyMessage="Henüz konfigürasyon profili tanımlanmamış."
           searchPlaceholder="Profil ara..."
           toolbarActions={
-            <Button onClick={() => { setEditingProfile(null); setFormOpen(true); }}>
+            <Button
+              onClick={() => { setEditingProfile(null); setFormOpen(true); }}
+              disabled={!canManage} title={!canManage ? NO_PERMISSION_HINT : undefined}
+            >
               <Plus className="h-4 w-4" /> Yeni Profil
             </Button>
           }

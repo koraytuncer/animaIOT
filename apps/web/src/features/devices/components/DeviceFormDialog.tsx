@@ -53,7 +53,7 @@ export function DeviceFormDialog({
       ...values,
       pairingCode: values.pairingCode.trim().toUpperCase(),
     });
-    form.reset();
+    // Form burada sıfırlanmaz: istek başarısız olursa girilen değerler korunur; reset dialog açılırken yapılır.
   }
 
   return (

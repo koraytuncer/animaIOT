@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { NO_PERMISSION_HINT } from '@/hooks/usePermission';
 import {
     Button,
     Card,
@@ -23,6 +24,8 @@ import type { SystemAlarmRule } from '../types/alarmRulesTypes';
 interface SystemAlarmRulesFormProps {
   rule?: SystemAlarmRule;
   loading?: boolean;
+  /** true ise form salt okunur: kaydetme pasif (yetkisi olmayan roller). */
+  readOnly?: boolean;
   onSubmit: (values: SystemAlarmRuleInput) => void;
 }
 
@@ -38,7 +41,7 @@ const DEFAULTS: SystemAlarmRuleInput = {
   enabled: true,
 };
 
-export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRulesFormProps) {
+export function SystemAlarmRulesForm({ rule, loading, readOnly, onSubmit }: SystemAlarmRulesFormProps) {
   const form = useForm<SystemAlarmRuleInput>({
     resolver: zodResolver(systemAlarmRuleSchema),
     defaultValues: DEFAULTS,
@@ -178,7 +181,12 @@ export function SystemAlarmRulesForm({ rule, loading, onSubmit }: SystemAlarmRul
             </div>
 
             <div className="flex justify-end">
-              <Button type="submit" loading={loading}>
+              <Button
+                type="submit"
+                loading={loading}
+                disabled={readOnly}
+                title={readOnly ? NO_PERMISSION_HINT : undefined}
+              >
                 Kaydet
               </Button>
             </div>

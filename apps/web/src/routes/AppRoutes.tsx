@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
@@ -7,24 +8,26 @@ import { RequirePartnerProfile } from '@/components/common/RequirePartnerProfile
 import { AuthLayout } from '@/core/layouts/AuthLayout';
 import { MainLayout } from '@/core/layouts/MainLayout';
 import { PartnerLayout } from '@/core/layouts/PartnerLayout';
-import { LoginContainer } from '@/features/auth/containers/LoginContainer';
-import { RegisterContainer } from '@/features/auth/containers/RegisterContainer';
-import { SettingsContainer } from '@/features/auth/containers/SettingsContainer';
-import { OnboardingContainer } from '@/features/farms/containers/OnboardingContainer';
-import { FarmsContainer } from '@/features/farms/containers/FarmsContainer';
-import { AnimalsContainer } from '@/features/animals/containers/AnimalsContainer';
-import { AnimalDetailContainer } from '@/features/animals/containers/AnimalDetailContainer';
-import { DevicesContainer } from '@/features/devices/containers/DevicesContainer';
-import { DashboardContainer } from '@/features/dashboard/containers/DashboardContainer';
-import { PartnerLoginContainer } from '@/features/partner-auth/containers/PartnerLoginContainer';
-import { PartnerOnboardingContainer } from '@/features/partner-auth/containers/PartnerOnboardingContainer';
-import { PartnerDevicesContainer } from '@/features/partner-devices/containers/PartnerDevicesContainer';
-import { PartnerDeviceDetailContainer } from '@/features/partner-devices/containers/PartnerDeviceDetailContainer';
-import { PartnerSettingsContainer } from '@/features/partner-settings/containers/PartnerSettingsContainer';
-import { PartnerAlarmRulesContainer } from '@/features/partner-alarm-rules/containers/PartnerAlarmRulesContainer';
-import { PartnerTicketsContainer } from '@/features/partner-tickets/containers/PartnerTicketsContainer';
-import { PartnerTicketDetailContainer } from '@/features/partner-tickets/containers/PartnerTicketDetailContainer';
 import { ROUTES, PARTNER_ROUTES } from './paths';
+
+// Sayfalar route bazında ayrı paketlere bölünür — ilk yüklemede yalnızca açılan sayfanın kodu iner.
+const LoginContainer = lazy(() => import('@/features/auth/containers/LoginContainer').then((m) => ({ default: m.LoginContainer })));
+const RegisterContainer = lazy(() => import('@/features/auth/containers/RegisterContainer').then((m) => ({ default: m.RegisterContainer })));
+const SettingsContainer = lazy(() => import('@/features/auth/containers/SettingsContainer').then((m) => ({ default: m.SettingsContainer })));
+const OnboardingContainer = lazy(() => import('@/features/farms/containers/OnboardingContainer').then((m) => ({ default: m.OnboardingContainer })));
+const FarmsContainer = lazy(() => import('@/features/farms/containers/FarmsContainer').then((m) => ({ default: m.FarmsContainer })));
+const AnimalsContainer = lazy(() => import('@/features/animals/containers/AnimalsContainer').then((m) => ({ default: m.AnimalsContainer })));
+const AnimalDetailContainer = lazy(() => import('@/features/animals/containers/AnimalDetailContainer').then((m) => ({ default: m.AnimalDetailContainer })));
+const DevicesContainer = lazy(() => import('@/features/devices/containers/DevicesContainer').then((m) => ({ default: m.DevicesContainer })));
+const DashboardContainer = lazy(() => import('@/features/dashboard/containers/DashboardContainer').then((m) => ({ default: m.DashboardContainer })));
+const PartnerLoginContainer = lazy(() => import('@/features/partner-auth/containers/PartnerLoginContainer').then((m) => ({ default: m.PartnerLoginContainer })));
+const PartnerOnboardingContainer = lazy(() => import('@/features/partner-auth/containers/PartnerOnboardingContainer').then((m) => ({ default: m.PartnerOnboardingContainer })));
+const PartnerDevicesContainer = lazy(() => import('@/features/partner-devices/containers/PartnerDevicesContainer').then((m) => ({ default: m.PartnerDevicesContainer })));
+const PartnerDeviceDetailContainer = lazy(() => import('@/features/partner-devices/containers/PartnerDeviceDetailContainer').then((m) => ({ default: m.PartnerDeviceDetailContainer })));
+const PartnerSettingsContainer = lazy(() => import('@/features/partner-settings/containers/PartnerSettingsContainer').then((m) => ({ default: m.PartnerSettingsContainer })));
+const PartnerAlarmRulesContainer = lazy(() => import('@/features/partner-alarm-rules/containers/PartnerAlarmRulesContainer').then((m) => ({ default: m.PartnerAlarmRulesContainer })));
+const PartnerTicketsContainer = lazy(() => import('@/features/partner-tickets/containers/PartnerTicketsContainer').then((m) => ({ default: m.PartnerTicketsContainer })));
+const PartnerTicketDetailContainer = lazy(() => import('@/features/partner-tickets/containers/PartnerTicketDetailContainer').then((m) => ({ default: m.PartnerTicketDetailContainer })));
 
 export function AppRoutes() {
   const { t } = useTranslation('auth');

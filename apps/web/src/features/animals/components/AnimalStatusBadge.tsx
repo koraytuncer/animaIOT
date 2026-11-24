@@ -1,4 +1,5 @@
-import { ANIMAL_STATUS_SOFT_BADGE, type AnimalStatus } from '@repo/types';
+import type { AnimalStatus } from '@repo/types';
+import { ANIMAL_STATUS_SOFT_BADGE } from '@repo/ui';
 import { SoftStatusBadge } from '@repo/ui';
 import { getStatusLabel } from '../utils/labels';
 

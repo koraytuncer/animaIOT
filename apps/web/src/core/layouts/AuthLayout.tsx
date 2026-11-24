@@ -1,11 +1,16 @@
+import { lazy, Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Beef } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui';
-import { AuthLottie } from '@/components/common/AuthLottie';
+
+// Lottie oynatıcı büyük bir bağımlılık; yalnızca giriş ekranında ve ayrı paket olarak yüklenir.
+const AuthLottie = lazy(() =>
+  import('@/components/common/AuthLottie').then((m) => ({ default: m.AuthLottie })),
+);
 
 export function AuthLayout({ title }: { title: string }) {
   return (
-    <div className="flex min-h-screen bg-neutral-50">
+    <div className="flex min-h-screen bg-muted">
       {/* Sol — Form */}
       <div className="flex w-full items-center justify-center p-6 lg:w-1/2">
         <Card className="w-full max-w-md">
@@ -23,9 +28,11 @@ export function AuthLayout({ title }: { title: string }) {
       </div>
 
       {/* Sağ — Lottie (mobilde gizli) */}
-      <div className="hidden items-center justify-center bg-neutral-50 lg:flex lg:w-1/2">
+      <div className="hidden items-center justify-center bg-muted lg:flex lg:w-1/2">
         <div className="w-full max-w-4xl px-8">
-          <AuthLottie />
+          <Suspense fallback={null}>
+            <AuthLottie />
+          </Suspense>
         </div>
       </div>
     </div>

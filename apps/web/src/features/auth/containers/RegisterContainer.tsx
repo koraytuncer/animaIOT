@@ -20,7 +20,7 @@ export function RegisterContainer() {
   return (
     <>
       <RegisterForm loading={isPending} onSubmit={handleSubmit} />
-      <p className="mt-4 text-center text-sm text-neutral-600">
+      <p className="mt-4 text-center text-sm text-muted-foreground">
         {t('register.hasAccount')}{' '}
         <Link to={ROUTES.login} className="font-medium underline">
           {t('register.login')}

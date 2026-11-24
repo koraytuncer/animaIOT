@@ -16,6 +16,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  cn,
 } from '@repo/ui';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
 import { useUpdatePartnerSettings } from '@/features/partner-settings/hooks/usePartnerSettings';
@@ -49,12 +50,14 @@ function TransitionScreen() {
   }, [index]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 dark:bg-background">
+    <div className="flex min-h-screen items-center justify-center bg-muted p-4 dark:bg-background">
       <div className="flex flex-col items-center gap-6">
         <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
         <p
-          className="text-lg font-medium text-foreground transition-opacity duration-300"
-          style={{ opacity: fade ? 1 : 0 }}
+          className={cn(
+            "text-lg font-medium text-foreground transition-opacity duration-300",
+            fade ? "opacity-100" : "opacity-0",
+          )}
         >
           {t(TRANSITION_MESSAGES[index])}
         </p>
@@ -100,7 +103,7 @@ export function PartnerOnboardingContainer() {
   if (showTransition) return <TransitionScreen />;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 dark:bg-background">
+    <div className="flex min-h-screen items-center justify-center bg-muted p-4 dark:bg-background">
       <Card className="w-full max-w-lg">
         <CardHeader className="space-y-4 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">

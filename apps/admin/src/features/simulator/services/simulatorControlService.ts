@@ -40,7 +40,7 @@ async function request<T>(
   if (TOKEN) headers['X-Sim-Token'] = TOKEN;
   // Provision icin admin'in mevcut oturum token'ini ilet (simulator ayri login yapmasin)
   if (forwardAdminToken) {
-    const adminToken = useAuthStore.getState().token;
+    const adminToken = useAuthStore.getState().accessToken;
     if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
   }
 

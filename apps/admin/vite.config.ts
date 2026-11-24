@@ -7,15 +7,20 @@ const repoRoot = path.resolve(__dirname, '../..');
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname, '');
+  // Simülatör ekranı yalnızca dev sunucusunda ya da açıkça istenirse derlemeye girer.
+  const simulatorEnabled = mode !== 'production' || env.VITE_ENABLE_SIMULATOR === 'true';
 
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      // Derleme zamanı sabiti: false olduğunda simülatör kodu paketten tamamen elenir.
+      __SIMULATOR_ENABLED__: JSON.stringify(simulatorEnabled),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
         // CJS dist yerine kaynak TS — Vite named export'ları doğru çözer.
         '@repo/types': path.resolve(repoRoot, 'packages/types/src/index.ts'),
-        '@repo/http': path.resolve(repoRoot, 'packages/http/src/index.ts'),
       },
     },
     server: {

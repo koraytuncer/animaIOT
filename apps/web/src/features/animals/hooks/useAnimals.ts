@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
+import { DASHBOARD_KEY } from '@/features/dashboard/hooks/useDashboard';
 import { animalsService } from '../services/animalsService';
 import type { Animal } from '../types/animalTypes';
 import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSchema';
@@ -71,6 +72,8 @@ export function useCreateAnimal() {
         prev ? [...prev, created] : [created],
       );
       void qc.invalidateQueries({ queryKey: animalsQueryKey(variables.farmId) });
+      // Dashboard hayvan sayıları 30 sn beklemeden güncellensin.
+      void qc.invalidateQueries({ queryKey: DASHBOARD_KEY });
     },
   });
 }
@@ -88,6 +91,8 @@ export function useUpdateAnimal() {
         prev?.map((animal) => (animal._id === updated._id ? updated : animal)),
       );
       void qc.invalidateQueries({ queryKey: ANIMALS_KEY });
+      // Dashboard hayvan sayıları 30 sn beklemeden güncellensin.
+      void qc.invalidateQueries({ queryKey: DASHBOARD_KEY });
     },
   });
 }
@@ -102,6 +107,8 @@ export function useDeleteAnimal() {
         prev ? prev.filter((animal) => animal._id !== id) : [],
       );
       void qc.invalidateQueries({ queryKey: listKey });
+      // Dashboard hayvan sayıları 30 sn beklemeden güncellensin.
+      void qc.invalidateQueries({ queryKey: DASHBOARD_KEY });
     },
   });
 }

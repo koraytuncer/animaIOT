@@ -1,15 +1,8 @@
-import { http } from '@/core/api/http';
-import type { AuthUser } from '@/features/auth/types/authTypes';
+import type { AuthUserProfile } from '@repo/types';
+import { authService } from '@/features/auth/services/authService';
 import type { AccountInput } from '../schemas/accountSchema';
 
 export const accountService = {
-  getProfile: async (): Promise<AuthUser & { phone?: string }> => {
-    const { data } = await http.get<AuthUser & { phone?: string }>('/auth/me');
-    return data;
-  },
-
-  updateProfile: async (input: AccountInput): Promise<AuthUser & { phone?: string }> => {
-    const { data } = await http.patch<AuthUser & { phone?: string }>('/auth/me', input);
-    return data;
-  },
+  getProfile: (): Promise<AuthUserProfile> => authService.getProfile(),
+  updateProfile: (input: AccountInput): Promise<AuthUserProfile> => authService.updateProfile(input),
 };

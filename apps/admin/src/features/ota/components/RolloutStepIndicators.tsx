@@ -49,7 +49,7 @@ export function RolloutSidebarStepIndicator({ currentStep }: { currentStep: numb
                 {isDone ? <CheckCircle2 className="size-4" /> : <Icon className="size-4" />}
               </div>
               {idx < ROLLOUT_STEPS.length - 1 && (
-                <div className={cn('mt-1 w-0.5 flex-1 rounded-full', isDone ? 'bg-primary/40' : 'bg-border')} style={{ minHeight: 28 }} />
+                <div className={cn('mt-1 min-h-7 w-0.5 flex-1 rounded-full', isDone ? 'bg-primary/40' : 'bg-border')} />
               )}
             </div>
             <div className="pb-7">

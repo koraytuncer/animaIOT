@@ -1,4 +1,5 @@
-import { DeviceStatus, DEVICE_STATUS_SOFT_BADGE } from '@repo/types';
+import { DeviceStatus } from '@repo/types';
+import { DEVICE_STATUS_SOFT_BADGE } from '@repo/ui';
 import { SoftStatusBadge } from '@repo/ui';
 import { DEVICE_STATUS_LABEL } from '@/lib/labels';
 

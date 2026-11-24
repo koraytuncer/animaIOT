@@ -1,18 +1,4 @@
-import { createHttpClient } from '@repo/http';
-import { useAuthStore } from '@/store/authStore';
+import { adminSession } from '@/core/api/session';
 
-/**
- * Admin paneli HTTP istemcisi. Token zustand auth store'dan okunur, 401'de sessiz
- * refresh denenir; başarısız olursa oturum temizlenip /login'e yönlendirilir.
- * Ortak davranış paylaşımlı `@repo/http` createHttpClient'tadır (web ile tek kaynak).
- * Admin paneli sabit Türkçe çalışır.
- */
-export const http = createHttpClient({
-  getToken: () => useAuthStore.getState().token,
-  getRefreshToken: () => useAuthStore.getState().refreshToken,
-  setTokens: (accessToken, refreshToken) => useAuthStore.getState().setTokens(accessToken, refreshToken),
-  clearSession: () => useAuthStore.getState().clear(),
-  loginPath: '/login',
-  getLang: () => 'tr',
-  getFallbackErrorMessage: () => 'Beklenmeyen bir hata oluştu.',
-});
+/** Admin paneli HTTP istemcisi — 401'de cookie ile sessiz refresh, olmazsa /login. */
+export const http = adminSession.http;

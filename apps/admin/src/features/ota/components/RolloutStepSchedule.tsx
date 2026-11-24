@@ -1,5 +1,4 @@
 import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
-import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
 import { RolloutScheduleType } from '@repo/types';
 import {
   cn,
@@ -10,23 +9,13 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   toApiDate,
 } from '@repo/ui';
 import { tr } from 'date-fns/locale/tr';
 import { useFormContext } from 'react-hook-form';
 import { ROLLOUT_COPY } from '@/lib/adminCopy';
 
-interface RolloutStepScheduleProps {
-  firmwares: FirmwareVersion[];
-  watchedFirmwareId: string;
-}
-
-export function RolloutStepSchedule({ firmwares, watchedFirmwareId }: RolloutStepScheduleProps) {
+export function RolloutStepSchedule() {
   const form = useFormContext<FirmwareRolloutInput>();
   const watchedScheduleType = form.watch('scheduleType');
   const scheduleOptions = [
@@ -153,29 +142,26 @@ export function RolloutStepSchedule({ firmwares, watchedFirmwareId }: RolloutSte
 
           <FormField
             control={form.control}
-            name="rollbackFirmwareId"
+            name="failureThresholdPercent"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{ROLLOUT_COPY.scheduleStep.rollbackLabel}</FormLabel>
-                <Select value={field.value ?? ''} onValueChange={(v) => field.onChange(v || undefined)}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder={ROLLOUT_COPY.scheduleStep.rollbackPlaceholder} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="">{ROLLOUT_COPY.scheduleStep.rollbackNone}</SelectItem>
-                    {firmwares
-                      .filter((f) => f._id !== watchedFirmwareId)
-                      .map((f) => (
-                        <SelectItem key={f._id} value={f._id}>
-                          v{f.version} ({f.hardwareType})
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
+                <FormLabel>{ROLLOUT_COPY.scheduleStep.thresholdLabel}</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={100}
+                    placeholder={ROLLOUT_COPY.scheduleStep.thresholdPlaceholder}
+                    {...field}
+                    value={field.value ?? ''}
+                    onChange={(e) =>
+                      field.onChange(e.target.value ? Number(e.target.value) : undefined)
+                    }
+                  />
+                </FormControl>
+                <FormMessage />
                 <p className="text-[11px] text-muted-foreground">
-                  {ROLLOUT_COPY.scheduleStep.rollbackHint}
+                  {ROLLOUT_COPY.scheduleStep.thresholdHint}
                 </p>
               </FormItem>
             )}

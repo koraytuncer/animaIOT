@@ -7,11 +7,11 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  firstName: z.string().min(1, { error: () => i18n.t('auth:validation.firstNameRequired') }),
-  lastName: z.string().min(1, { error: () => i18n.t('auth:validation.lastNameRequired') }),
+  firstName: z.string().trim().min(1, { error: () => i18n.t('auth:validation.firstNameRequired') }),
+  lastName: z.string().trim().min(1, { error: () => i18n.t('auth:validation.lastNameRequired') }),
   email: z.email({ error: () => i18n.t('auth:validation.validEmail') }),
   phone: z.string().optional(),
-  password: z.string().min(6, { error: () => i18n.t('auth:validation.minPassword') }),
+  password: z.string().min(8, { error: () => i18n.t('auth:validation.minPassword') }),
   country: z.string().optional(),
   language: z.string().optional(),
   accountType: z.enum(['individual', 'corporate']),
@@ -21,8 +21,8 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const settingsSchema = z.object({
-  firstName: z.string().min(1, { error: () => i18n.t('auth:validation.firstNameRequired') }),
-  lastName: z.string().min(1, { error: () => i18n.t('auth:validation.lastNameRequired') }),
+  firstName: z.string().trim().min(1, { error: () => i18n.t('auth:validation.firstNameRequired') }),
+  lastName: z.string().trim().min(1, { error: () => i18n.t('auth:validation.lastNameRequired') }),
   phone: z.string().optional(),
   accountType: z.string().optional(),
   companyName: z.string().optional(),
@@ -35,35 +35,35 @@ export const settingsSchema = z.object({
   if (val.accountType === 'corporate') {
     if (!val.companyName?.trim()) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['companyName'],
         message: i18n.t('farms:validation.companyNameRequired'),
       });
     }
     if (!val.taxNumber?.trim()) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['taxNumber'],
         message: i18n.t('farms:validation.taxNumberRequired'),
       });
     }
     if (!val.taxOffice?.trim()) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['taxOffice'],
         message: i18n.t('farms:validation.taxOfficeRequired'),
       });
     }
     if (!val.companyCountryCode?.trim()) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['companyCountryCode'],
         message: i18n.t('farms:validation.countryRequired'),
       });
     }
     if (!val.companyCityId?.trim()) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['companyCityId'],
         message: i18n.t('farms:validation.cityRequired'),
       });

@@ -14,7 +14,9 @@
     "unassign": "Desasignar",
     "confirm": "Conpartnerr",
     "dismiss": "Descartar",
-    "upload": "Subir"
+    "upload": "Subir",
+    "retry": "Reintentar",
+    "more": "Más acciones"
   },
   "country": "País",
   "countryPlaceholder": "Seleccionar país",
@@ -34,14 +36,23 @@
     "loading": "Cargando...",
     "noRecords": "No se encontraron registros",
     "noResults": "No se encontraron resultados",
-    "unexpectedError": "Ocurrió un error inesperado"
+    "unexpectedError": "Ocurrió un error inesperado",
+    "noRecordsDescription": "No hay datos para mostrar.",
+    "loadFailed": "No se pudieron cargar los datos. Comprueba tu conexión e inténtalo de nuevo.",
+    "networkError": "No se pudo conectar con el servidor. Comprueba tu conexión."
   },
   "table": {
     "actions": "Acciones",
     "rows": "Filas",
     "page": "Página",
     "previous": "Anterior",
-    "next": "Siguiente"
+    "next": "Siguiente",
+    "columns": "Columnas",
+    "selected": "seleccionados",
+    "clearSelection": "Limpiar",
+    "total": "registros",
+    "selectAll": "Seleccionar todo",
+    "selectRow": "Seleccionar fila"
   },
   "search": {
     "placeholder": "Buscar..."
@@ -66,7 +77,8 @@
   },
   "sidebar": {
     "mobileDescription": "Barra lateral móvil",
-    "toggle": "Abrir/cerrar barra lateral"
+    "toggle": "Abrir/cerrar barra lateral",
+    "title": "Barra lateral"
   },
   "time": {
     "justNow": "Justo ahora",
@@ -79,5 +91,22 @@
     "light": "Claro",
     "dark": "Oscuro",
     "system": "Sistema"
+  },
+  "errorBoundary": {
+    "title": "Algo salió mal",
+    "description": "Se produjo un error inesperado al mostrar esta página. Puedes intentarlo de nuevo o ir a otra página."
+  },
+  "changePassword": {
+    "title": "Cambiar contraseña",
+    "description": "Al cambiar la contraseña se cierran todas tus sesiones en otros dispositivos.",
+    "current": "Contraseña actual",
+    "new": "Nueva contraseña",
+    "confirm": "Confirmar nueva contraseña",
+    "submit": "Actualizar contraseña",
+    "currentRequired": "La contraseña actual es obligatoria",
+    "minLength": "La contraseña debe tener al menos {{count}} caracteres",
+    "maxLength": "La contraseña puede tener como máximo {{count}} caracteres",
+    "mismatch": "Las contraseñas no coinciden",
+    "sameAsCurrent": "La nueva contraseña no puede ser igual a la actual"
   }
 }

@@ -17,9 +17,9 @@ export function useUpdateAccount() {
   return useMutation({
     mutationFn: (input: AccountInput) => accountService.updateProfile(input),
     onSuccess: (user) => {
-      const token = useAuthStore.getState().token;
-      if (token) useAuthStore.getState().setSession({ access_token: token, user });
-      qc.invalidateQueries({ queryKey: ACCOUNT_KEY });
+      // Yalnızca profil güncellenir; token durumu değişmez.
+      useAuthStore.getState().setProfile(user);
+      void qc.invalidateQueries({ queryKey: ACCOUNT_KEY });
     },
   });
 }

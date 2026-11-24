@@ -1,4 +1,5 @@
-import { GatewayStatus, GATEWAY_STATUS_SOFT_BADGE } from '@repo/types';
+import { GatewayStatus } from '@repo/types';
+import { GATEWAY_STATUS_SOFT_BADGE } from '@repo/ui';
 import { SoftStatusBadge } from '@repo/ui';
 import { GATEWAY_STATUS_LABEL } from '@/lib/labels';
 

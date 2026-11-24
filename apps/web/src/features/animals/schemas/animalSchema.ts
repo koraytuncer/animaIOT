@@ -3,13 +3,13 @@ import i18n from '@/core/i18n';
 import { ANIMAL_STATUS_VALUES } from '@repo/types';
 
 const taxonomyFields = {
-  gender: z.string().min(1, { error: () => i18n.t('animals:validation.genderRequired') }),
-  animalType: z.string().min(1, { error: () => i18n.t('animals:validation.typeRequired') }),
-  breed: z.string().min(1, { error: () => i18n.t('animals:validation.breedRequired') }),
+  gender: z.string().trim().min(1, { error: () => i18n.t('animals:validation.genderRequired') }),
+  animalType: z.string().trim().min(1, { error: () => i18n.t('animals:validation.typeRequired') }),
+  breed: z.string().trim().min(1, { error: () => i18n.t('animals:validation.breedRequired') }),
 };
 
 export const animalCreateSchema = z.object({
-  earTag: z.string().min(1, { error: () => i18n.t('animals:validation.earTagRequired') }),
+  earTag: z.string().trim().min(1, { error: () => i18n.t('animals:validation.earTagRequired') }),
   name: z.string().optional(),
   ...taxonomyFields,
   birthDate: z.string().optional(),
@@ -17,7 +17,7 @@ export const animalCreateSchema = z.object({
 });
 
 export const animalUpdateSchema = z.object({
-  earTag: z.string().min(1, { error: () => i18n.t('animals:validation.earTagRequired') }),
+  earTag: z.string().trim().min(1, { error: () => i18n.t('animals:validation.earTagRequired') }),
   name: z.string().optional(),
   ...taxonomyFields,
   birthDate: z.string().optional(),

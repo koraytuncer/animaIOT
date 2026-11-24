@@ -1,4 +1,5 @@
 import { DeviceConfigDialog } from '@/features/firmware/components/DeviceConfigDialog';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { Button, ConfirmDialog, DataTable, PageHeader } from '@repo/ui';
 import { Plus, Settings2, Trash2 } from 'lucide-react';
@@ -20,6 +21,8 @@ import type { DeviceBulkCreateInput, DeviceCreateInput } from '../schemas/device
 import type { AdminDevice } from '../types/deviceTypes';
 
 export function DevicesContainer() {
+  // Yazma işlemleri yalnızca admin/superadmin rolüne açık (observer ve support salt okur).
+  const { canManage } = usePermission();
   const { data: devices = [], isError } = useDevices();
   const createDevice = useCreateDevice();
   const bulkCreateDevice = useBulkCreateDevice();
@@ -106,11 +109,13 @@ export function DevicesContainer() {
 
   const columns = createDeviceColumns({
     onDetail: setDetailDevice,
-    onEdit: (device) => {
+    onEdit: canManage
+      ? (device) => {
       setEditDevice(device);
       setFormOpen(true);
-    },
-    onDelete: setDeleteId,
+    }
+      : undefined,
+    onDelete: canManage ? setDeleteId : undefined,
   });
 
   return (
@@ -136,15 +141,20 @@ export function DevicesContainer() {
                   setInitialSelectedDeviceIds([]);
                   setConfigOpen(true);
                 }}
+                disabled={!canManage}
+                title={!canManage ? NO_PERMISSION_HINT : undefined}
               >
                 <Settings2 className="h-4 w-4" /> Cihaz Konfigürasyonu
               </Button>
-              <Button onClick={() => { setEditDevice(null); setFormOpen(true); }}>
+              <Button
+              onClick={() => { setEditDevice(null); setFormOpen(true); }}
+              disabled={!canManage} title={!canManage ? NO_PERMISSION_HINT : undefined}
+            >
                 <Plus className="h-4 w-4" /> Yeni Cihaz
               </Button>
             </div>
           }
-          bulkActions={(rows) => (
+          bulkActions={!canManage ? undefined : (rows) => (
             <div className="flex gap-2">
               <Button
                 variant="outline"

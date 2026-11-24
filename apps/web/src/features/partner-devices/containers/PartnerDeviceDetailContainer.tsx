@@ -1,7 +1,7 @@
 import { PARTNER_ROUTES } from '@/routes/paths';
 import { Button, Card, Skeleton } from '@repo/ui';
 import { ArrowLeft, LifeBuoy, SatelliteDish } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PartnerDeviceInfoCard } from '../components/PartnerDeviceInfoCard';
@@ -51,21 +51,26 @@ export function PartnerDeviceDetailContainer() {
   const { t } = useTranslation('partner');
   const { data, isLoading, isError } = usePartnerDeviceDetail(id);
   const { telemetry: live } = usePartnerTelemetryStream(id, data?.telemetry ?? null);
-  const [history, setHistory] = useState<DeviceTelemetryPoint[]>([]);
+  const [history, setHistory] = useState<DeviceTelemetryPoint[]>(data?.history ?? []);
 
-  useEffect(() => {
-    if (data?.history) setHistory(data.history);
-  }, [data?.history]);
+  // Sunucudan gelen geçmiş yenilendiğinde tabanı değiştir (effect yerine render sırasında türet).
+  const [prevBaseHistory, setPrevBaseHistory] = useState(data?.history);
+  if (data?.history && prevBaseHistory !== data.history) {
+    setPrevBaseHistory(data.history);
+    setHistory(data.history);
+  }
 
-  useEffect(() => {
-    if (!live) return;
+  // Canlı akıştan gelen her yeni ölçümü grafiğin sonuna ekle (en fazla 500 nokta).
+  const [prevLive, setPrevLive] = useState(live);
+  if (live && prevLive !== live) {
+    setPrevLive(live);
     const point = toHistoryPoint(live);
     setHistory((prev) => {
       const last = prev[prev.length - 1];
       if (last?.date === point.date) return prev;
       return [...prev.slice(-499), point];
     });
-  }, [live]);
+  }
 
   if (isLoading) return <DetailSkeleton />;
   if (isError || !data) {
@@ -82,7 +87,12 @@ export function PartnerDeviceDetailContainer() {
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('common:actions.back')}
+          onClick={() => navigate(-1)}
+        >
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-xl font-semibold">{device.deviceCode}</h1>

@@ -46,9 +46,9 @@ export function FirmwareDetailContainer() {
             <InfoRow label="Checksum" value={firmware.checksum} />
             <InfoRow label="Yuklenme" value={formatDateTime(firmware.createdAt)} />
           </div>
-          {firmware.description && (
+          {firmware.releaseNote && (
             <div className="border-t border-border/60 px-5 py-3">
-              <p className="text-sm text-muted-foreground">{firmware.description}</p>
+              <p className="text-sm text-muted-foreground">{firmware.releaseNote}</p>
             </div>
           )}
         </Card>

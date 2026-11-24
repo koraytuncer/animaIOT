@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { useParams } from 'react-router-dom';
 import { CheckCircle, Link2, Unlink } from 'lucide-react';
 import {
@@ -31,6 +32,7 @@ export function PartnerDetailContainer() {
   const { data, isLoading } = usePartnerDetail(id);
   const { data: unassignedDevices = [] } = useUnassignedDevices();
   const approvePartner = useApprovePartner();
+  const { canManage } = usePermission();
   const assignDevices = useAssignDevicesToPartner();
   const unassignDevice = useUnassignDeviceFromPartner();
   const [assignOpen, setAssignOpen] = useState(false);
@@ -57,7 +59,7 @@ export function PartnerDetailContainer() {
 
   const deviceColumns = createDeviceColumns({
     onDetail: setDetailDevice,
-    onUnassign: (device) => setUnassignTarget(device),
+    onUnassign: canManage ? (device) => setUnassignTarget(device) : undefined,
     showPartnerColumn: false,
   });
 
@@ -71,7 +73,8 @@ export function PartnerDetailContainer() {
           {partner.status === PartnerStatus.Pending && (
             <Button
               className="w-full gap-2"
-              disabled={approvePartner.isPending}
+              disabled={approvePartner.isPending || !canManage}
+              title={!canManage ? NO_PERMISSION_HINT : undefined}
               onClick={() => approvePartner.mutate(id)}
             >
               <CheckCircle className="h-4 w-4" />
@@ -96,13 +99,18 @@ export function PartnerDetailContainer() {
             searchPlaceholder="Cihaz ara..."
             toolbarActions={
               partner.status === PartnerStatus.Active ? (
-                <Button className="gap-2" onClick={() => setAssignOpen(true)}>
+                <Button
+                  className="gap-2"
+                  onClick={() => setAssignOpen(true)}
+                  disabled={!canManage}
+                  title={!canManage ? NO_PERMISSION_HINT : undefined}
+                >
                   <Link2 className="h-4 w-4" />
                   Cihaz Ata
                 </Button>
               ) : undefined
             }
-            bulkActions={(rows, clearSelection) => (
+            bulkActions={!canManage ? undefined : (rows, clearSelection) => (
               <Button
                 variant="destructive"
                 onClick={() =>

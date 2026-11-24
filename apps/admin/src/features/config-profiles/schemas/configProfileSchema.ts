@@ -11,7 +11,7 @@ import {
 } from '@repo/types';
 
 export const profileFormSchema = z.object({
-  profileName: z.string().min(1, 'Profil adı zorunlu'),
+  profileName: z.string().trim().min(1, 'Profil adı zorunlu'),
   description: z.string().optional(),
   protocol: z.enum(DEVICE_PROTOCOL_VALUES as [DeviceProtocol, ...DeviceProtocol[]]),
   targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [DeviceTargetType, ...DeviceTargetType[]]),

@@ -23,8 +23,8 @@ import type { DeviceTelemetryPoint } from '../types/partnerDeviceTypes';
 type MetricKey = 'batteryLevel' | 'signalStrength';
 
 const METRIC_COLORS: Record<MetricKey, string> = {
-  batteryLevel: '#16a34a',
-  signalStrength: '#2563eb',
+  batteryLevel: 'var(--success)',
+  signalStrength: 'var(--info)',
 };
 
 const METRIC_LABEL_KEYS: Record<MetricKey, string> = {

@@ -1,4 +1,5 @@
 import { createFirmwareColumns } from '@/features/firmware/components/FirmwareColumns';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStatusBadge';
 import { FirmwareUploadSheet } from '@/features/firmware/components/FirmwareUploadSheet';
 import {
@@ -9,7 +10,7 @@ import {
   useUploadFirmware,
 } from '@/features/firmware/hooks/useFirmware';
 import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
-import type { FirmwareRollout, FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
+import type { FirmwareRollout, FirmwareVersion, RolloutResultSummary } from '@/features/firmware/types/firmwareTypes';
 import { formatDateTime } from '@/lib/date';
 import { firmwareDetailPath } from '@/routes/paths';
 import { PAGE_HEADERS } from '@/lib/adminCopy';
@@ -20,6 +21,7 @@ import {
   Card,
   DataTable,
   PageHeader,
+  Progress,
   Tabs,
   TabsContent,
   TabsList,
@@ -69,12 +71,7 @@ function createRolloutColumns({
           : Math.round((r.successCount / r.totalDevices) * 100);
         return (
           <div className="flex items-center gap-2 min-w-32">
-            <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-1.5 rounded-full bg-primary transition-all"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
+            <Progress value={pct} className="flex-1" />
             <span className="text-xs text-muted-foreground whitespace-nowrap">
               {r.successCount}/{r.totalDevices}
             </span>
@@ -110,11 +107,12 @@ function createRolloutColumns({
 }
 
 export function OtaContainer() {
+  const { canManage } = usePermission();
   const navigate = useNavigate();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [prefillFirmwareId, setPrefillFirmwareId] = useState<string | undefined>();
-  const [lastResult, setLastResult] = useState<{ targeted: number; eligible: number; skipped: number } | null>(null);
+  const [lastResult, setLastResult] = useState<RolloutResultSummary | null>(null);
   const closeWizardTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
@@ -172,11 +170,20 @@ export function OtaContainer() {
 
   const toolbarActions = (
     <div className="flex items-center gap-2">
-      <Button variant="outline" onClick={() => setUploadOpen(true)}>
+      <Button
+        variant="outline"
+        onClick={() => setUploadOpen(true)}
+        disabled={!canManage}
+        title={!canManage ? NO_PERMISSION_HINT : undefined}
+      >
         <Upload className="size-4" />
         Firmware Yükle
       </Button>
-      <Button onClick={() => { setPrefillFirmwareId(undefined); setWizardOpen(true); }}>
+      <Button
+        onClick={() => { setPrefillFirmwareId(undefined); setWizardOpen(true); }}
+        disabled={!canManage}
+        title={!canManage ? NO_PERMISSION_HINT : undefined}
+      >
         <Rocket className="size-4" />
         Yeni OTA Başlat
       </Button>

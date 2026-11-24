@@ -82,8 +82,8 @@ export function FarmFormDialog({
     if (isEdit) {
       onUpdate(payload);
     } else {
+      // Form burada sıfırlanmaz: istek başarısız olursa girilen değerler korunur; reset dialog açılırken yapılır.
       onCreate(payload);
-      form.reset(EMPTY_VALUES);
     }
   }
 

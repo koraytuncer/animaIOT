@@ -14,11 +14,11 @@ export type PartnerSettingsInput = z.infer<typeof partnerSettingsSchema>;
 
 // Admin partner oluşturma — partner adı + yetkili kişi + geçici giriş bilgileri
 export const partnerCreateSchema = z.object({
-  name: z.string().min(1, 'Partner adı zorunlu'),
-  contactFirstName: z.string().min(1, 'Yetkili adı zorunlu'),
-  contactLastName: z.string().min(1, 'Yetkili soyadı zorunlu'),
-  email: z.string().email('Geçerli bir e-posta girin'),
-  phone: z.string().min(1, 'Telefon zorunlu'),
+  name: z.string().trim().min(1, 'Partner adı zorunlu'),
+  contactFirstName: z.string().trim().min(1, 'Yetkili adı zorunlu'),
+  contactLastName: z.string().trim().min(1, 'Yetkili soyadı zorunlu'),
+  email: z.email('Geçerli bir e-posta girin'),
+  phone: z.string().trim().min(1, 'Telefon zorunlu'),
   password: z.string().min(8, 'Şifre en az 8 karakter olmalı'),
 });
 
@@ -30,10 +30,10 @@ export const partnerEditSchema = partnerCreateSchema.omit({ password: true });
 export type PartnerEditInput = z.infer<typeof partnerEditSchema>;
 
 export const partnerConfigSchema = z.object({
-  protocol: z.enum(DEVICE_PROTOCOL_VALUES as [string, ...string[]]).optional(),
-  targetType: z.enum(DEVICE_TARGET_TYPE_VALUES as [string, ...string[]]).optional(),
+  protocol: z.enum(DEVICE_PROTOCOL_VALUES).optional(),
+  targetType: z.enum(DEVICE_TARGET_TYPE_VALUES).optional(),
   targetEndpoint: z.string().optional(),
-  firmwareMode: z.enum(FIRMWARE_MODE_VALUES as [string, ...string[]]).optional(),
+  firmwareMode: z.enum(FIRMWARE_MODE_VALUES).optional(),
   intervalSec: z.number().min(60, 'En az 60 saniye olmalı').optional(),
   lora: z
     .object({

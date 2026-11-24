@@ -1,3 +1,4 @@
+import { WEBHOOK_DELIVERIES_DEFAULT_LIMIT, WEBHOOK_DELIVERIES_MAX_LIMIT } from '@repo/types';
 import { http } from '@/core/api/http';
 import type { Webhook, WebhookDelivery } from '../types/integrationTypes';
 import type { WebhookCreateInput, WebhookUpdateInput } from '../schemas/integrationSchema';
@@ -27,10 +28,15 @@ export const integrationsService = {
     await http.delete(`/admin/webhooks/${id}`);
   },
 
-  getDeliveries: async (webhookId: string, signal?: AbortSignal): Promise<WebhookDelivery[]> => {
+  /** En yeni teslimatlar — `limit` sunucuda en fazla WEBHOOK_DELIVERIES_MAX_LIMIT ile sınırlanır. */
+  getDeliveries: async (
+    webhookId: string,
+    limit: number = WEBHOOK_DELIVERIES_DEFAULT_LIMIT,
+    signal?: AbortSignal,
+  ): Promise<WebhookDelivery[]> => {
     const { data } = await http.get<WebhookDelivery[]>(
       `/admin/webhooks/${webhookId}/deliveries`,
-      { signal },
+      { signal, params: { limit: Math.min(limit, WEBHOOK_DELIVERIES_MAX_LIMIT) } },
     );
     return data;
   },

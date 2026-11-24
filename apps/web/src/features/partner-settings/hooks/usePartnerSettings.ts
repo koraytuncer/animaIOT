@@ -14,7 +14,7 @@ export function usePartnerProfile() {
 
 export function useUpdatePartnerSettings(options?: { silentSuccess?: boolean }) {
   const qc = useQueryClient();
-  const setPartner = usePartnerAuthStore((s) => s.setPartner);
+  const setPartner = usePartnerAuthStore((s) => s.setProfile);
   return useMutation({
     mutationFn: (input: PartnerSettingsInput) =>
       partnerSettingsService.update(input, options?.silentSuccess),

@@ -1,4 +1,5 @@
 import { PAGE_HEADERS } from '@/lib/adminCopy';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { partnerDetailPath } from '@/routes/paths';
 import { Button, DataTable, PageHeader } from '@repo/ui';
 import { Plus } from 'lucide-react';
@@ -11,6 +12,8 @@ import type { PartnerCreateInput, PartnerEditInput } from '../schemas/partnerSch
 import type { PartnerListItem } from '../types/partnerTypes';
 
 export function PartnersContainer() {
+  // Yazma işlemleri yalnızca admin/superadmin rolüne açık (observer ve support salt okur).
+  const { canManage } = usePermission();
   const navigate = useNavigate();
   const { data: partners = [], isError } = usePartners();
   const createPartner = useCreatePartner();
@@ -20,10 +23,12 @@ export function PartnersContainer() {
 
   const columns = createPartnerColumns({
     onDetail: (id) => navigate(partnerDetailPath(id)),
-    onEdit: (partner) => {
+    onEdit: canManage
+      ? (partner) => {
       setEditPartner(partner);
       setFormOpen(true);
-    },
+    }
+      : undefined,
   });
 
   function handleFormOpenChange(open: boolean) {
@@ -63,6 +68,8 @@ export function PartnersContainer() {
                 setEditPartner(null);
                 setFormOpen(true);
               }}
+              disabled={!canManage}
+              title={!canManage ? NO_PERMISSION_HINT : undefined}
             >
               <Plus className="h-4 w-4" /> Yeni Partner
             </Button>

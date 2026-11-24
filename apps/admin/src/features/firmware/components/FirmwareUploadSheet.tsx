@@ -6,9 +6,9 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
   Input,
+  Progress,
   Sheet,
   SheetBody,
   SheetContent,
@@ -32,6 +32,8 @@ interface FirmwareUploadSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   loading?: boolean;
+  /** Yükleme ilerlemesi (0-100); yükleme yokken null. */
+  progress?: number | null;
   onUpload: (values: FirmwareUploadInput, file: File) => void;
 }
 
@@ -40,12 +42,14 @@ const DEFAULTS: FirmwareUploadInput = {
   hardwareType: '',
   releaseNote: '',
   channel: 'stable',
+  expectedSha256: '',
 };
 
 export function FirmwareUploadSheet({
   open,
   onOpenChange,
   loading,
+  progress,
   onUpload,
 }: FirmwareUploadSheetProps) {
   const form = useForm<FirmwareUploadInput>({
@@ -57,15 +61,16 @@ export function FirmwareUploadSheet({
 
   const [prevOpen, setPrevOpen] = useState(open);
 
+  // Seçili dosya ve form, sheet açılırken sıfırlanır (kapanışta değil).
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (!open) {
+    if (open) {
       setFile(null);
     }
   }
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       form.reset(DEFAULTS);
     }
   }, [open, form]);
@@ -134,6 +139,28 @@ export function FirmwareUploadSheet({
               </div>
               <FormField
                 control={form.control}
+                name="expectedSha256"
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel hint="Derleme çıktısının SHA-256 özeti. Girilirse sunucu yüklenen dosyayı bununla karşılaştırır; uyuşmazsa yükleme reddedilir. Boş bırakılabilir.">
+                      Beklenen SHA-256 (opsiyonel)
+                    </FieldLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="64 karakterlik hex özet"
+                        className="font-mono text-xs"
+                        autoComplete="off"
+                        spellCheck={false}
+                        {...field}
+                        value={field.value ?? ''}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
                 name="releaseNote"
                 render={({ field }) => (
                   <FormItem>
@@ -171,6 +198,12 @@ export function FirmwareUploadSheet({
                   <p className="text-xs text-muted-foreground">
                     {file.name} ({(file.size / 1024).toFixed(1)} KB)
                   </p>
+                )}
+                {loading && typeof progress === 'number' && (
+                  <div className="flex items-center gap-2">
+                    <Progress value={progress} className="flex-1" aria-label="Yükleme ilerlemesi" />
+                    <span className="text-xs tabular-nums text-muted-foreground">%{progress}</span>
+                  </div>
                 )}
               </div>
             </SheetBody>

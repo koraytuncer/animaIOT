@@ -10,7 +10,7 @@ React 19 + Vite + TypeScript yönetim paneli. Tüm API istekleri `/api` proxy ü
 | State | Zustand (auth), TanStack React Query (server state) |
 | Form | React Hook Form + Zod |
 | UI | `@repo/ui` (shadcn tabanlı paylaşımlı paket) |
-| HTTP | `src/core/api/http.ts` — JWT interceptor, 401 refresh, toast |
+| HTTP | `src/core/api/session.ts` — paylaşımlı `@repo/http` oturumu (httpOnly cookie refresh, 401 refresh, toast) |
 | Auth | JWT access + refresh token; logout'ta `POST /auth/logout` |
 
 ## Feature Haritası

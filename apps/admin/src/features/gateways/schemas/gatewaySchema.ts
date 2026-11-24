@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 export const gatewayCreateSchema = z.object({
-  gatewayCode: z.string().min(1, 'Gateway kodu zorunlu'),
-  name: z.string().min(1, 'Gateway adı zorunlu'),
+  gatewayCode: z.string().trim().min(1, 'Gateway kodu zorunlu'),
+  name: z.string().trim().min(1, 'Gateway adı zorunlu'),
   frequency: z.number().min(1, 'Frekans zorunlu'),
   location: z
     .object({

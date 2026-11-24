@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { NO_PERMISSION_HINT } from '@/hooks/usePermission';
 import {
   Button,
   Card,
@@ -24,6 +25,8 @@ interface SmtpSettingsFormProps {
   settings?: SmtpSettings;
   loading?: boolean;
   testLoading?: boolean;
+  /** true ise form salt okunur: kaydetme pasif (yetkisi olmayan roller). */
+  readOnly?: boolean;
   onSubmit: (values: SmtpSettingsInput) => void;
   onTest: () => void;
 }
@@ -42,6 +45,7 @@ export function SmtpSettingsForm({
   settings,
   loading,
   testLoading,
+  readOnly,
   onSubmit,
   onTest,
 }: SmtpSettingsFormProps) {
@@ -165,11 +169,16 @@ export function SmtpSettingsForm({
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={onTest} loading={testLoading} loadingText="Gönderiliyor...">
+              <Button type="button" variant="outline" onClick={onTest} loading={testLoading} disabled={readOnly} loadingText="Gönderiliyor...">
                 <Send className="h-4 w-4" />
                 Test E-posta Gönder
               </Button>
-              <Button type="submit" loading={loading}>
+              <Button
+                type="submit"
+                loading={loading}
+                disabled={readOnly}
+                title={readOnly ? NO_PERMISSION_HINT : undefined}
+              >
                 Kaydet
               </Button>
             </div>

@@ -22,7 +22,7 @@ export function DetailPageLayout({
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(backTo)}>
+        <Button variant="ghost" size="icon" aria-label="Geri" onClick={() => navigate(backTo)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-xl font-semibold">{title}</h1>

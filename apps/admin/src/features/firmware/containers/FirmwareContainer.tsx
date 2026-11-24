@@ -65,6 +65,7 @@ export function FirmwareContainer() {
         open={uploadOpen}
         onOpenChange={setUploadOpen}
         loading={uploadFirmware.isPending}
+        progress={uploadFirmware.progress}
         onUpload={handleUpload}
       />
 

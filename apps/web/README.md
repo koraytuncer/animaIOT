@@ -10,7 +10,7 @@ Bireysel çiftçi ve **partner (kurumsal)** kullanıcıları için React 19 + Vi
 | State | Zustand (`farmStore`, `partnerAuthStore`), TanStack React Query |
 | Form | React Hook Form + Zod v4 |
 | UI | `@repo/ui` (shadcn tabanlı) |
-| HTTP | `http` (bireysel JWT), `partnerHttp` (partner JWT) — ortak `createHttpClient` factory |
+| HTTP | `http` (bireysel JWT), `partnerHttp` (partner JWT) — ortak `@repo/http` (`createWebSession`), kurulum `src/core/api/session.ts` |
 | Auth | JWT access + refresh token; 401'de sessiz refresh |
 | i18n | `react-i18next` — tüm kullanıcı metinleri `t('key')` |
 
@@ -58,7 +58,7 @@ Bireysel (individual)          Partner (company)
 
 ## HTTP ve oturum
 
-- `apps/web/src/core/api/createHttpClient.ts` — zarf açma, toast, 401 refresh, login yönlendirme
+- `packages/http/src/client.ts` — zarf açma, bildirim, 401 refresh; `packages/http/src/web.ts` — tarayıcı oturumu (httpOnly cookie)
 - `http` → `useAuthStore` (bireysel), `partnerHttp` → `usePartnerAuthStore` (partner)
 - Store: `access_token` + `refresh_token` persist (`heyeio-auth`, `heyeio-partner-auth`)
 

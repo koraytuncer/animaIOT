@@ -1,26 +1,11 @@
-import { useAuthStore } from '@/store/authStore';
-import { authService } from '../services/authService';
+import { adminSession } from '@/core/api/session';
 
 /**
- * Auth durumuna okuma erişimi (token, user) ve logout.
- * Giriş mutasyonu için useLogin kullanın.
+ * Auth durumuna okuma erişimi ve logout.
+ * Oturum, kalıcı profilin varlığıyla tanımlanır; access token bellekte tutulur ve
+ * gerektiğinde httpOnly cookie ile sessizce yenilenir.
  */
 export function useAuth() {
-  const user = useAuthStore((s) => s.user);
-  const token = useAuthStore((s) => s.token);
-  const clear = useAuthStore((s) => s.clear);
-
-  async function logout() {
-    const refreshToken = useAuthStore.getState().refreshToken;
-    if (refreshToken) {
-      try {
-        await authService.logout(refreshToken);
-      } catch {
-        // best-effort: token zaten yerelde temizlenecek
-      }
-    }
-    clear();
-  }
-
-  return { user, token, logout, isAuthenticated: !!token };
+  const user = adminSession.useAuthStore((s) => s.profile);
+  return { user, logout: adminSession.logout, isAuthenticated: user !== null };
 }

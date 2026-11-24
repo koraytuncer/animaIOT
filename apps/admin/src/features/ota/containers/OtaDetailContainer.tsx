@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Button, Badge, Skeleton, cn } from '@repo/ui';
 import {
@@ -15,6 +16,7 @@ import {
   Ban,
   BarChart3,
   ChevronDown,
+  OctagonAlert,
 } from 'lucide-react';
 import { useRolloutDetail, useCancelRollout } from '@/features/firmware/hooks/useFirmware';
 import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStatusBadge';
@@ -56,38 +58,40 @@ function SegmentedProgressBar({ success, failed, inProgress, pending, total }: S
   const pct = (n: number) => (total === 0 ? 0 : (n / total) * 100);
   const completed = success + failed;
 
+  // Dilimler soldan sağa birikimli konumlanır.
+  const segments = [
+    { label: 'başarılı', count: success, className: 'fill-success' },
+    { label: 'hata', count: failed, className: 'fill-destructive' },
+    { label: 'devam ediyor', count: inProgress, className: 'fill-info' },
+    { label: 'bekliyor', count: pending, className: 'fill-warning/50' },
+  ]
+    .filter((segment) => segment.count > 0)
+    .map((segment, index, list) => ({
+      ...segment,
+      width: pct(segment.count),
+      offset: list.slice(0, index).reduce((sum, previous) => sum + pct(previous.count), 0),
+    }));
+
   return (
     <div className="space-y-2">
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
-        {success > 0 && (
-          <div
-            className="h-full bg-success transition-all duration-500"
-            style={{ width: `${pct(success)}%` }}
-            title={`${success} başarılı`}
-          />
-        )}
-        {failed > 0 && (
-          <div
-            className="h-full bg-destructive transition-all duration-500"
-            style={{ width: `${pct(failed)}%` }}
-            title={`${failed} hata`}
-          />
-        )}
-        {inProgress > 0 && (
-          <div
-            className="h-full bg-info transition-all duration-500"
-            style={{ width: `${pct(inProgress)}%` }}
-            title={`${inProgress} devam ediyor`}
-          />
-        )}
-        {pending > 0 && (
-          <div
-            className="h-full bg-warning/50 transition-all duration-500"
-            style={{ width: `${pct(pending)}%` }}
-            title={`${pending} bekliyor`}
-          />
-        )}
-      </div>
+      {/* Dilim genişlikleri SVG öznitelikleriyle verilir (inline style kullanılmaz). */}
+      <svg
+        className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
+        role="img"
+        aria-label={`${completed}/${total} tamamlandı`}
+      >
+        {segments.map((segment) => (
+          <rect
+            key={segment.label}
+            x={`${segment.offset}%`}
+            width={`${segment.width}%`}
+            height="100%"
+            className={segment.className}
+          >
+            <title>{`${segment.count} ${segment.label}`}</title>
+          </rect>
+        ))}
+      </svg>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-success" /> Başarılı
@@ -114,6 +118,7 @@ export function OtaDetailContainer() {
   const navigate = useNavigate();
   const { data, isLoading } = useRolloutDetail(id);
   const cancelRollout = useCancelRollout();
+  const { canManage } = usePermission();
 
   function handleCancel() {
     cancelRollout.mutate(id);
@@ -149,7 +154,7 @@ export function OtaDetailContainer() {
     <div className="space-y-6 p-4 lg:p-6">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" aria-label="Geri" onClick={() => navigate(-1)}>
             <ArrowLeft className="size-4" />
           </Button>
           <div>
@@ -169,6 +174,8 @@ export function OtaDetailContainer() {
             size="sm"
             onClick={handleCancel}
             loading={cancelRollout.isPending}
+            disabled={!canManage}
+            title={!canManage ? NO_PERMISSION_HINT : undefined}
             className="text-destructive hover:text-destructive"
           >
             <Ban className="size-3.5 mr-1.5" />
@@ -176,6 +183,21 @@ export function OtaDetailContainer() {
           </Button>
         )}
       </div>
+
+      {rollout.haltedAt && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3">
+          <OctagonAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
+          <div className="text-sm">
+            <p className="font-medium text-destructive">
+              Dağıtım otomatik durduruldu — {formatDateTime(rollout.haltedAt)}
+            </p>
+            <p className="mt-0.5 text-muted-foreground">
+              {rollout.haltReason ?? 'Hata oranı belirlenen eşiği aştı.'} Bekleyen cihazlara güncelleme
+              gönderilmedi.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-4">
         <Card className="p-4">
@@ -211,6 +233,14 @@ export function OtaDetailContainer() {
             <span className="text-xs font-medium uppercase tracking-wide">Toplam Cihaz</span>
           </div>
           <p className="font-semibold text-lg">{total}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {rollout.eligibleDevices !== undefined && rollout.eligibleDevices !== total
+              ? `${rollout.eligibleDevices} uygun cihazdan${rollout.percentage ? ` (%${rollout.percentage})` : ''}`
+              : 'Uygun cihazların tamamı'}
+            {rollout.failureThresholdPercent
+              ? ` · durdurma eşiği %${rollout.failureThresholdPercent}`
+              : ''}
+          </p>
         </Card>
       </div>
 

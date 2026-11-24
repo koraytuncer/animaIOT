@@ -28,5 +28,10 @@
     "closed": "Geschlossen"
   },
   "subjectRequired": "Betreff erforderlich",
-  "messageRequired": "Nachricht erforderlich"
+  "messageRequired": "Nachricht erforderlich",
+  "deviceRequired": "Bitte wählen Sie ein Gerät aus",
+  "typeDevice": "Geräteproblem",
+  "typeOther": "Anderes Thema",
+  "deviceTicketSubject": "{{deviceCode}} — Supportanfrage",
+  "priorityLabel": "Priorität"
 }

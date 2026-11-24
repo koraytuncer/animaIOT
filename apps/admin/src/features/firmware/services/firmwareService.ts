@@ -1,5 +1,11 @@
 import { http } from '@/core/api/http';
-import type { FirmwareVersion, FirmwareDetail, FirmwareRollout, RolloutDetail } from '../types/firmwareTypes';
+import type {
+  CreateRolloutResult,
+  FirmwareDetail,
+  FirmwareRollout,
+  FirmwareVersion,
+  RolloutDetail,
+} from '../types/firmwareTypes';
 import type { FirmwareUploadInput, FirmwareRolloutInput } from '../schemas/firmwareSchema';
 
 export const firmwareService = {
@@ -13,15 +19,26 @@ export const firmwareService = {
     return data;
   },
 
-  upload: async (input: FirmwareUploadInput, file: File): Promise<FirmwareVersion> => {
+  upload: async (
+    input: FirmwareUploadInput,
+    file: File,
+    onProgress?: (percent: number) => void,
+  ): Promise<FirmwareVersion> => {
     const formData = new FormData();
     formData.append('version', input.version);
     formData.append('hardwareType', input.hardwareType);
     formData.append('channel', input.channel ?? 'stable');
     if (input.releaseNote) formData.append('releaseNote', input.releaseNote);
+    if (input.expectedSha256) formData.append('expectedSha256', input.expectedSha256.toLowerCase());
     formData.append('file', file);
     const { data } = await http.post<FirmwareVersion>('/admin/firmware', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      // Büyük binary yavaş bağlantıda genel 15 sn sınırını aşar — yüklemede zaman aşımı uygulanmaz.
+      timeout: 0,
+      onUploadProgress: (event) => {
+        if (!onProgress || !event.total) return;
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      },
     });
     return data;
   },
@@ -37,9 +54,16 @@ export const firmwareService = {
     return data;
   },
 
-  createRollout: async (input: FirmwareRolloutInput): Promise<{ rollout: FirmwareRollout; targeted: number; eligible: number; skipped: number }> => {
-    const { data } = await http.post(`/admin/firmware/${input.firmwareId}/rollout`, input);
-    return data as { rollout: FirmwareRollout; targeted: number; eligible: number; skipped: number };
+  createRollout: async (input: FirmwareRolloutInput): Promise<CreateRolloutResult> => {
+    const { data } = await http.post<CreateRolloutResult>(
+      `/admin/firmware/${input.firmwareId}/rollout`,
+      {
+        ...input,
+        // Form yerel saat (YYYY-MM-DDTHH:mm) tutar; API ISO 8601 (UTC) bekler.
+        scheduledAt: input.scheduledAt ? new Date(input.scheduledAt).toISOString() : undefined,
+      },
+    );
+    return data;
   },
 
   getRollouts: async (signal?: AbortSignal): Promise<FirmwareRollout[]> => {

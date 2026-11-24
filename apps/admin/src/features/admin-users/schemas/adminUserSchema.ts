@@ -2,11 +2,11 @@ import { z } from 'zod';
 import { ADMIN_ROLE_VALUES } from '@repo/types';
 
 export const adminUserCreateSchema = z.object({
-  firstName: z.string().min(1, 'Ad zorunlu'),
-  lastName: z.string().min(1, 'Soyad zorunlu'),
-  email: z.string().email('Gecerli bir e-posta girin'),
+  firstName: z.string().trim().min(1, 'Ad zorunlu'),
+  lastName: z.string().trim().min(1, 'Soyad zorunlu'),
+  email: z.email('Gecerli bir e-posta girin'),
   phone: z.string().optional(),
-  role: z.enum(ADMIN_ROLE_VALUES as [string, ...string[]]),
+  role: z.enum(ADMIN_ROLE_VALUES),
   password: z.string().min(8, 'Sifre en az 8 karakter olmali'),
 });
 

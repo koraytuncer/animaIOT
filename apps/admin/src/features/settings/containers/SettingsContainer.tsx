@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePermission } from '@/hooks/usePermission';
 import { PAGE_HEADERS } from '@/lib/adminCopy';
 import { PageHeader, Button } from '@repo/ui';
 import { GeneralSettingsForm } from '../components/GeneralSettingsForm';
@@ -21,6 +22,7 @@ export function SettingsContainer() {
   const { data: smtpSettings } = useSmtpSettings();
   const updateSmtp = useUpdateSmtp();
   const testSmtp = useTestSmtp();
+  const { canManage } = usePermission();
 
   return (
     <div className="p-4 lg:p-6">
@@ -50,6 +52,7 @@ export function SettingsContainer() {
         <GeneralSettingsForm
           settings={settings}
           loading={updateSettings.isPending}
+          readOnly={!canManage}
           onSubmit={(values) => updateSettings.mutate(values)}
         />
       )}
@@ -57,6 +60,7 @@ export function SettingsContainer() {
         <SmtpSettingsForm
           settings={smtpSettings}
           loading={updateSmtp.isPending}
+          readOnly={!canManage}
           testLoading={testSmtp.isPending}
           onSubmit={(values) => updateSmtp.mutate(values)}
           onTest={() => testSmtp.mutate()}

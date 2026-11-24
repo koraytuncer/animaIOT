@@ -8,7 +8,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
   Input,
   Sheet,
@@ -80,10 +79,16 @@ export function PartnerFormSheet({
     defaultValues: CREATE_DEFAULTS,
   });
 
+  // Sheet her açıldığında şifre tekrar gizlenir (effect yerine render sırasında türetilir).
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setShowPassword(false);
+  }
+
   // Form'u dialog açılırken sıfırla (kapanışta değil)
   useEffect(() => {
     if (!open) return;
-    setShowPassword(false);
     if (partner) {
       const { contactFirstName, contactLastName } = splitContactName(partner.contactName);
       form.reset({

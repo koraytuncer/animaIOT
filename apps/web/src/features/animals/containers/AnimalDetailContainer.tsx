@@ -72,7 +72,12 @@ export function AnimalDetailContainer() {
     <div className="p-6 lg:p-8">
       {/* Üst bar */}
       <div className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('common:actions.back')}
+          onClick={() => navigate(-1)}
+        >
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-xl font-semibold">{t('detailTitle')}</h1>

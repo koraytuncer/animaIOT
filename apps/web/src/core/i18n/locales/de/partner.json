@@ -39,7 +39,8 @@
     },
     "pendingTitle": "Registrierung erhalten",
     "pendingMessage": "Ihr Partnerenkonto wartet auf die Freigabe durch den Administrator. Nach der Freigabe können Sie sich anmelden.",
-    "backToLogin": "Zurück zum Login"
+    "backToLogin": "Zurück zum Login",
+    "userLoginLink": "Anmeldung für Privatnutzer"
   },
   "devices": {
     "title": "Geräte",
@@ -53,7 +54,20 @@
     "detailTitle": "Gerätedetails",
     "back": "Zurück",
     "openTicket": "Support-Ticket öffnen",
-    "configProfile": "Konfigurationsprofil"
+    "configProfile": "Konfigurationsprofil",
+    "targetType": "Zieltyp",
+    "interval": "Sendeintervall",
+    "seconds": "{{value}} s",
+    "updatePolicy": "Update-Richtlinie",
+    "updateChannel": "Update-Kanal",
+    "ota": "OTA",
+    "otaActive": "Aktiv",
+    "otaPassive": "Inaktiv",
+    "updatePolicyValues": {
+      "disabled": "Deaktiviert",
+      "manual": "Manuell (USB)",
+      "ota": "OTA"
+    }
   },
   "deviceStatus": {
     "online": "Online",
@@ -103,7 +117,9 @@
     "validation": {
       "invalidUrl": "Geben Sie eine gültige URL ein (muss mit https:// beginnen)",
       "invalidPhone": "Geben Sie eine gültige Telefonnummer ein"
-    }
+    },
+    "taxSection": "Steuerangaben",
+    "locationSection": "Standort"
   },
   "alarmRules": {
     "title": "Alarmregeln",

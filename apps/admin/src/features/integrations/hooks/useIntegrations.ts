@@ -58,7 +58,7 @@ export function useDeleteWebhook() {
 export function useWebhookDeliveries(webhookId: string) {
   return useQuery({
     queryKey: webhookDeliveriesKey(webhookId),
-    queryFn: ({ signal }) => integrationsService.getDeliveries(webhookId, signal),
+    queryFn: ({ signal }) => integrationsService.getDeliveries(webhookId, undefined, signal),
     enabled: !!webhookId,
   });
 }

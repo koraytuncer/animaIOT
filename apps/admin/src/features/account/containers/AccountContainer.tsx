@@ -6,6 +6,7 @@ import { Building2, Mail, User } from 'lucide-react';
 import {
   Button,
   Card,
+  ChangePasswordCard,
   Form,
   FormControl,
   FormField,
@@ -19,10 +20,12 @@ import {
 import { InfoRow } from '@/components/common/InfoRow';
 import { accountSchema, type AccountInput } from '../schemas/accountSchema';
 import { useAccountProfile, useUpdateAccount } from '../hooks/useAccount';
+import { useChangePassword } from '@/features/auth/hooks/useAuthMutations';
 
 export function AccountContainer() {
   const { data: profile, isLoading } = useAccountProfile();
   const updateAccount = useUpdateAccount();
+  const changePassword = useChangePassword();
 
   const form = useForm<AccountInput>({
     resolver: zodResolver(accountSchema),
@@ -139,6 +142,12 @@ export function AccountContainer() {
             </form>
           </Form>
         </Card>
+
+        <ChangePasswordCard
+          className="lg:col-span-2 lg:col-start-2"
+          loading={changePassword.isPending}
+          onSubmit={changePassword.mutateAsync}
+        />
       </div>
     </div>
   );

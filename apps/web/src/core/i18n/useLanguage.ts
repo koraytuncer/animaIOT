@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type LanguageCode } from './config';
+import { setLanguage } from './index';
 
 /** Aktif dil + dil değiştirme — UI'da dil seçici buradan beslenir. */
 export function useLanguage() {
@@ -9,6 +10,6 @@ export function useLanguage() {
   return {
     current,
     languages: LANGUAGES,
-    changeLanguage: (code: LanguageCode) => i18n.changeLanguage(code),
+    changeLanguage: (code: LanguageCode) => setLanguage(code),
   };
 }

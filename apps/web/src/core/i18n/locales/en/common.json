@@ -14,7 +14,9 @@
     "unassign": "Remove",
     "confirm": "Confirm",
     "dismiss": "Cancel",
-    "upload": "Upload"
+    "upload": "Upload",
+    "retry": "Try again",
+    "more": "More actions"
   },
   "country": "Country",
   "countryPlaceholder": "Select country",
@@ -34,14 +36,23 @@
     "loading": "Loading...",
     "noRecords": "No records found",
     "noResults": "No results found",
-    "unexpectedError": "An unexpected error occurred"
+    "unexpectedError": "An unexpected error occurred",
+    "noRecordsDescription": "There is no data to display.",
+    "loadFailed": "Could not load data. Check your connection and try again.",
+    "networkError": "Could not reach the server. Check your connection."
   },
   "table": {
     "actions": "Actions",
     "rows": "Rows",
     "page": "Page",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "columns": "Columns",
+    "selected": "selected",
+    "clearSelection": "Clear",
+    "total": "records",
+    "selectAll": "Select all",
+    "selectRow": "Select row"
   },
   "search": {
     "placeholder": "Search..."
@@ -66,7 +77,8 @@
   },
   "sidebar": {
     "mobileDescription": "Mobile sidebar",
-    "toggle": "Toggle sidebar"
+    "toggle": "Toggle sidebar",
+    "title": "Sidebar"
   },
   "time": {
     "justNow": "Just now",
@@ -79,5 +91,22 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred while displaying this page. You can try again or go to another page."
+  },
+  "changePassword": {
+    "title": "Change Password",
+    "description": "Changing your password signs you out of all sessions on other devices.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "submit": "Update Password",
+    "currentRequired": "Current password is required",
+    "minLength": "Password must be at least {{count}} characters",
+    "maxLength": "Password can be at most {{count}} characters",
+    "mismatch": "Passwords do not match",
+    "sameAsCurrent": "The new password cannot be the same as the current one"
   }
 }

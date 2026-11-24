@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PAGE_HEADERS } from '@/lib/adminCopy';
@@ -16,6 +17,8 @@ import type { WebhookCreateInput } from '../schemas/integrationSchema';
 import { integrationDetailPath } from '@/routes/paths';
 
 export function IntegrationsContainer() {
+  // Yazma işlemleri yalnızca admin/superadmin rolüne açık (observer ve support salt okur).
+  const { canManage } = usePermission();
   const navigate = useNavigate();
   const { data: webhooks = [], isError } = useWebhooks();
   const createWebhook = useCreateWebhook();
@@ -52,11 +55,13 @@ export function IntegrationsContainer() {
 
   const columns = createWebhookColumns({
     onDetail: (wh) => navigate(integrationDetailPath(wh._id)),
-    onEdit: (wh) => {
+    onEdit: canManage
+      ? (wh) => {
       setEditWebhook(wh);
       setFormOpen(true);
-    },
-    onDelete: setDeleteId,
+    }
+      : undefined,
+    onDelete: canManage ? setDeleteId : undefined,
   });
 
   return (
@@ -74,7 +79,10 @@ export function IntegrationsContainer() {
           emptyMessage="Henüz webhook kaydı yok."
           searchPlaceholder="Webhook ara..."
           toolbarActions={
-            <Button onClick={() => { setEditWebhook(null); setFormOpen(true); }}>
+            <Button
+              onClick={() => { setEditWebhook(null); setFormOpen(true); }}
+              disabled={!canManage} title={!canManage ? NO_PERMISSION_HINT : undefined}
+            >
               <Plus className="h-4 w-4" /> Yeni Webhook
             </Button>
           }

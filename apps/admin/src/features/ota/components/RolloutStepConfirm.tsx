@@ -1,20 +1,22 @@
 import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
-import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
+import type {
+  FirmwareVersion,
+  RolloutResultSummary,
+} from '@/features/firmware/types/firmwareTypes';
 import { RolloutScheduleType, RolloutTargetType } from '@repo/types';
 import { Badge } from '@repo/ui';
 import { useFormContext } from 'react-hook-form';
 import { ROLLOUT_COPY } from '@/lib/adminCopy';
+import { formatDateTime } from '@/lib/date';
 import { TARGET_TYPE_OPTIONS } from './rollout-wizard.constants';
 import { RolloutSummaryRow } from './RolloutSummaryRow';
 
 interface RolloutStepConfirmProps {
-  firmwares: FirmwareVersion[];
   selectedFirmware?: FirmwareVersion;
-  lastResult?: { targeted: number; eligible: number; skipped: number } | null;
+  lastResult?: RolloutResultSummary | null;
 }
 
 export function RolloutStepConfirm({
-  firmwares,
   selectedFirmware,
   lastResult,
 }: RolloutStepConfirmProps) {
@@ -46,11 +48,6 @@ export function RolloutStepConfirm({
           <RolloutSummaryRow label={ROLLOUT_COPY.confirmStep.hardwareType}>
             {selectedFirmware?.hardwareType ?? '—'}
           </RolloutSummaryRow>
-          {values.rollbackFirmwareId && (
-            <RolloutSummaryRow label={ROLLOUT_COPY.confirmStep.rollback}>
-              {firmwares.find((f) => f._id === values.rollbackFirmwareId)?.version ?? '—'}
-            </RolloutSummaryRow>
-          )}
         </div>
 
         <div className="divide-y divide-border/60 overflow-hidden rounded-xl border bg-muted/30">
@@ -75,11 +72,18 @@ export function RolloutStepConfirm({
           <RolloutSummaryRow label={ROLLOUT_COPY.confirmStep.timing}>
             {values.scheduleType === RolloutScheduleType.Immediate
               ? ROLLOUT_COPY.confirmStep.immediate
-              : (values.scheduledAt ?? '—')}
+              : values.scheduledAt
+                ? formatDateTime(values.scheduledAt)
+                : '—'}
           </RolloutSummaryRow>
           {values.percentage && (
             <RolloutSummaryRow label={ROLLOUT_COPY.confirmStep.gradual}>
               %{values.percentage}
+            </RolloutSummaryRow>
+          )}
+          {values.failureThresholdPercent && (
+            <RolloutSummaryRow label={ROLLOUT_COPY.confirmStep.threshold}>
+              %{values.failureThresholdPercent}
             </RolloutSummaryRow>
           )}
         </div>
@@ -92,6 +96,7 @@ export function RolloutStepConfirm({
             {ROLLOUT_COPY.confirmStep.successDetail(
               lastResult.targeted,
               lastResult.eligible,
+              lastResult.selected,
               lastResult.skipped,
             )}
           </p>

@@ -1,4 +1,5 @@
-import { PartnerStatus, PARTNER_STATUS_SOFT_BADGE } from '@repo/types';
+import { PartnerStatus } from '@repo/types';
+import { PARTNER_STATUS_SOFT_BADGE } from '@repo/ui';
 import { SoftStatusBadge } from '@repo/ui';
 import { PARTNER_STATUS_LABEL } from '@/lib/labels';
 
