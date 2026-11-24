@@ -6,12 +6,23 @@
     "apps/*",
     "packages/*"
   ],
+  "overrides": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
   "scripts": {
     "api": "npm run start:dev --workspace=apps/api",
     "web": "npm run dev --workspace=apps/web",
     "admin": "npm run dev --workspace=apps/admin",
     "mobile": "npm run start --workspace=apps/mobile",
     "sim": "npm run dev --workspace=apps/simulator --",
-    "sim:serve": "npm run dev --workspace=apps/simulator -- serve"
+    "sim:serve": "npm run dev --workspace=apps/simulator -- serve",
+    "postinstall": "npm run build:types",
+    "build:types": "npm run build --workspace=@repo/types",
+    "dev:types": "npm run dev --workspace=@repo/types",
+    "typecheck": "npm run build:types && npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspace=apps/web --workspace=apps/admin --workspace=@repo/ui --workspace=@repo/http",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build:types && npm run build --workspace=apps/api --workspace=apps/web --workspace=apps/admin"
   }
 }

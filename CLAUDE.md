@@ -2,7 +2,8 @@
 
 ## Proje Yapisi
 - Monorepo: `apps/api` (NestJS), `apps/web` (ciftci/partner UI), `apps/admin` (yonetim paneli)
-- Paylasimli paketler: `@repo/types`, `@repo/ui`
+- Paylasimli paketler: `@repo/types` (API sozlesmesi), `@repo/http` (HTTP + oturum + auth API), `@repo/ui` (bilesenler + uygulama iskeleti), `@repo/config` (tsconfig + ESLint) — detay: `docs/packages.md`
+- **Ortak olan her sey pakette yasar:** web/admin/mobilin birlikte kullandigi kod (HTTP istemcisi, auth store, sozlesme tipleri, API yol/baslik sabitleri, layout iskeleti) uygulama icinde kopyalanmaz; once pakete eklenir
 - Frontend: React 19 + Vite + TypeScript
 - State: Zustand, React Query (TanStack Query)
 - Routing: React Router DOM v7
@@ -34,7 +35,7 @@
 - Dark/Light mod destegi `.dark` class ile saglanir
 
 ### Renk Paleti
-Renkler `apps/web/src/index.css` ve `apps/admin/src/index.css` icinde CSS custom property olarak tanimli (ayni token seti).
+Renkler `packages/ui/src/styles/index.css` icinde CSS custom property olarak tanimli; web ve admin `src/index.css` icinden ayni dosyayi import eder (uygulamaya ozel token'lar kendi `src/index.css` dosyasinda kalir).
 - Tum renkler **oklch** formatinda
 - Primary/secondary/accent/muted hepsi **notr gri tonlari** (chroma = 0)
 - Renkli accent token'lar: `--destructive` (turuncu-kirmizi, hue ~27), `--success` (yesil, hue ~145), `--info` (mavi, hue ~250), `--warning` (amber, hue ~75) — durum gostergeleri (badge, ikon, istatistik karti) icin bunlar kullanilir, hardcoded `text-green-500` vb. yasak
@@ -50,8 +51,8 @@ Renkler `apps/web/src/index.css` ve `apps/admin/src/index.css` icinde CSS custom
 - sm den 4xl e kadar kademeli olcekleme
 
 ### Bilesenler
-- shadcn/ui bilesenleri `src/components/ui/` altinda
-- Ortak bilesenler `src/components/common/` altinda (DataTable, PageHeader, ConfirmDialog vb.)
+- shadcn/ui bilesenleri `packages/ui/src/components/` altinda; `@repo/ui` uzerinden import edilir (uygulamalarda yerel `components/ui` yok)
+- Paylasilan ortak bilesenler `packages/ui/src/components/common/` altinda (DataTable, PageHeader, ConfirmDialog, ErrorBoundary vb.); uygulamaya ozel ortak bilesenler `src/components/common/` altinda
 - Sidebar bilesenleri `src/components/sidebar/` altinda
 - Layout'lar `src/core/layouts/` altinda (MainLayout, AuthLayout)
 
@@ -59,7 +60,7 @@ Renkler `apps/web/src/index.css` ve `apps/admin/src/index.css` icinde CSS custom
 - **Lucide React** kullanilir, baska icon kutuphanesi kullanilmaz
 
 ### Utility
-- `cn()` fonksiyonu (`clsx` + `tailwind-merge`) ile class birlestirme: `src/lib/utils.ts`
+- `cn()` fonksiyonu (`clsx` + `tailwind-merge`) ile class birlestirme: `packages/ui/src/lib/utils.ts` (`import { cn } from '@repo/ui'`)
 - Bilesenler `class-variance-authority` (CVA) ile variant yonetimi yapar
 
 ### Responsive
@@ -71,7 +72,7 @@ Renkler `apps/web/src/index.css` ve `apps/admin/src/index.css` icinde CSS custom
 ### Styling
 - Asla inline style kullanma, her zaman Tailwind utility class kullan
 - Renk icin asla hardcoded deger kullanma, her zaman semantic token kullan (bg-primary, text-muted-foreground vb.)
-- Yeni renk ekleme - index.css deki CSS variable sistemine ekle
+- Yeni renk ekleme - `packages/ui/src/styles/index.css` deki CSS variable sistemine ekle
 - Asla hex/rgb kullanma, oklch formatini kullan
 
 ### Bilesenler
@@ -87,9 +88,12 @@ Renkler `apps/web/src/index.css` ve `apps/admin/src/index.css` icinde CSS custom
 - **Dialog/sheet formlari:** `form.reset()` dialog **acilirken** (`useEffect` + `open`); kapanista degil. Ornek: `AnimalFormDialog`, `DeviceFormDialog`
 
 ### Auth (JWT + refresh token)
-- Login/register: `{ access_token, refresh_token, user }` — tek `token` alani yok
-- Backend: `RefreshTokenService` (rotation, reuse detection, revoke)
-- Frontend: `createHttpClient` (`apps/web`) veya admin `http.ts` — 401'de sessiz refresh, basarisizsa logout
+- Backend: `RefreshTokenService` (rotation, reuse detection, revoke) + `AuthCookieService` (tarayici cookie modu)
+- **Web/admin (cookie modu):** istekler `x-auth-session: user | partner | admin` basligi tasir; refresh token httpOnly cookie'de (`heyeio_rt_<oturum>`), access token yalnizca bellekte, localStorage'da sadece profil. Token'i localStorage/sessionStorage'a YAZMA
+- **Mobil (govde modu):** baslik gonderilmez; `{ access_token, refresh_token, user }` govdede gelir, SecureStore'da saklanir
+- Istemci kurulumu: `@repo/http` — web/admin `createWebSession` (`src/core/api/session.ts`), mobil `createHttpClient` + `createAuthStore` (`src/api/http.ts`, `src/store/authStore.ts`). Auth store alanlari her yerde ayni: `accessToken`, `refreshToken`, `profile`
+- Yol/baslik/parola sabitleri `@repo/types`'tan gelir (`AUTH_ROUTES`, `AUTH_SESSION_HEADER`, `PASSWORD_MIN_LENGTH`) — string olarak tekrar yazma
+- 401'de sessiz refresh; yalnizca sunucu refresh token'i reddederse logout (ag hatasi/429/5xx oturumu kapatmaz)
 - MongoDB transaction gerektiren islemler: refresh rotation, assignment, rollout, cihaz silme, admin user silme
 - Replica set zorunlu: bkz. `apps/api/README.md`
 
@@ -128,7 +132,7 @@ Kod tamamlanmadan once asagidaki kontrol listesi uygulanir:
 
 ### Kontrol Listesi (her PR/commit oncesi)
 1. Yeni kullaniciya gorunen string var mi? → i18n key'i olustur
-2. Tum 5 dil dosyasina eklendi mi? (en bos birakilamaz, en azindan Ingilizce olmali)
+2. Tum 6 dil dosyasina eklendi mi? (en bos birakilamaz, en azindan Ingilizce olmali)
 3. Backend'e yeni hata/basari mesaji eklendi mi? → `messages.ts`'e key ekle + 5 dil JSON'a yaz
 4. `npx tsc --noEmit` her iki tarafta da gecti mi?
 5. Hardcoded Turkce string kalmadi mi? (grep ile kontrol et)

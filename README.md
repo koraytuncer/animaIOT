@@ -11,8 +11,10 @@ apps/
   admin/  → Yönetim paneli (cihaz envanteri, OTA, partnerlar, destek)
   mobile/ → ESKİ mobil uygulama (NativeWind) — yerini ayrı repo aldı, bkz. aşağısı
 packages/
-  types/  → Paylaşılan tipler (@repo/types)
-  ui/     → Paylaşımlı shadcn bileşenleri (@repo/ui)
+  types/  → API sözleşmesi: enum, sabit, istek/yanıt tipleri (@repo/types)
+  http/   → HTTP istemcisi + oturum + auth API — web, admin ve mobil ortak (@repo/http)
+  ui/     → Paylaşımlı shadcn bileşenleri + uygulama iskeleti (@repo/ui)
+  config/ → Ortak tsconfig + ESLint (@repo/config)
 ```
 
 ### 📱 Mobil uygulama ayrı repoda
@@ -97,7 +99,7 @@ Login/register yanıtı artık **token çifti** döner:
 | `POST /api/auth/refresh` | Refresh token rotation (`{ refresh_token }`) |
 | `POST /api/auth/logout` | Refresh token iptal (JWT gerekli) |
 
-Frontend'ler (`web`, `admin`) 401 aldığında sessiz refresh dener; başarısız olursa oturumu temizleyip login'e yönlendirir. Detay: [apps/api/src/modules/auth/README.md](apps/api/src/modules/auth/README.md)
+Tarayıcı panelleri (`web`, `admin`) refresh token'ı **httpOnly cookie**'de taşır (`x-auth-session` başlığı), access token'ı yalnızca bellekte tutar; yukarıdaki gövde biçimi mobil ve API istemcileri içindir. Tüm istemciler 401'de sessiz refresh dener; refresh token geçersizse oturumu temizleyip login'e yönlendirir. Ortak davranış `@repo/http`'tedir — bkz. [docs/packages.md](docs/packages.md), [docs/api/auth.md](docs/api/auth.md). Detay: [apps/api/src/modules/auth/README.md](apps/api/src/modules/auth/README.md)
 
 ## API yanıt zarfı
 
@@ -109,7 +111,7 @@ Dil: `x-lang: tr | en | az | es | ru | de` header'ı
 ```
 apps/web/src/   (ve apps/admin/src/ benzer yapı)
   routes/            → paths + AppRoutes
-  core/api/          → http.ts, createHttpClient.ts (401 refresh)
+  core/api/          → session.ts (@repo/http ile oturum kurulumu), http.ts, queryClient.ts
   features/<feature>/
     containers/      → orkestra
     components/      → sunum
@@ -134,4 +136,16 @@ Dialog/sheet formlarında `form.reset()` **dialog açılırken** çalıştırıl
 
 ## ESLint
 
-Her app kendi flat config'ine sahiptir: `apps/api/eslint.config.mjs`, `apps/web/eslint.config.mjs`, `apps/admin/eslint.config.mjs`.
+`apps/api` kendi flat config'ine sahiptir. `apps/web`, `apps/admin`, `packages/ui` ve `packages/http` ortak kural setini kullanır (`packages/config/eslint/react.mjs`).
+
+## Kök komutlar
+
+```bash
+npm run typecheck   # tüm workspace'lerde tip kontrolü
+npm run lint        # web, admin, @repo/ui, @repo/http
+npm run test        # API jest
+npm run build       # tipler + API + web + admin
+npm run dev:types   # @repo/types watch (tipleri sık değiştirirken)
+```
+
+`npm install` sonrası `@repo/types` otomatik derlenir (`postinstall`).

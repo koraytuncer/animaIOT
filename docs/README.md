@@ -9,6 +9,7 @@
 |---------|--------|
 | [architecture.md](architecture.md) | Sistemin uçtan uca işleyişi: sahiplik hiyerarşileri, veri akışı, auth, i18n, OTA, webhook |
 | [database-schema.md](database-schema.md) | MongoDB koleksiyon şemaları, index'ler, soft delete, Time Series |
+| [packages.md](packages.md) | Paylaşımlı paketler: API sözleşmesi, HTTP/oturum çekirdeği, UI iskeleti, araç yapılandırması |
 | [api/](api/README.md) | REST API referansı — genel kurallar + modül modül endpoint dokümanları |
 | [panels/web.md](panels/web.md) | Web paneli (bireysel çiftçi + partner alanı) |
 | [panels/admin.md](panels/admin.md) | Admin paneli (sistem yönetimi) |
@@ -25,8 +26,10 @@ apps/
   mobile/     Expo / React Native — çiftçi mobil uygulaması
   simulator/  Sanal cihaz filosu — gerçek cihaz sözleşmesini (device-gateway + ota + MQTT) konuşur
 packages/
-  types/      @repo/types — paylaşılan TypeScript tipleri
-  ui/         @repo/ui — paylaşılan UI bileşenleri
+  types/      @repo/types — API sözleşmesi (enum, sabit, istek/yanıt tipleri)
+  http/       @repo/http — HTTP istemcisi, oturum store'u, auth API'si (web + admin + mobil)
+  ui/         @repo/ui — UI bileşenleri, uygulama iskeleti, tema token'ları
+  config/     @repo/config — ortak tsconfig + ESLint
 ```
 
 ## Doküman güncelleme kuralı
