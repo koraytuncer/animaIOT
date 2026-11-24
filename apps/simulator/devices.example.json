@@ -1,0 +1,9 @@
+[
+  {
+    "deviceCode": "HYO-A26-0001",
+    "deviceSecret": "ds_REPLACE_WITH_SECRET_ISSUED_BY_PROVISION",
+    "hardwareType": "ESP32",
+    "firmwareVersion": "1.0.0",
+    "scenario": "normal"
+  }
+]

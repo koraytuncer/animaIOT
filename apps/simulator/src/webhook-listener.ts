@@ -1,6 +1,16 @@
 import * as http from 'http';
-import { createHmac } from 'crypto';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { Logger } from './logger.js';
+
+/** Kabul edilen en buyuk webhook govdesi. */
+const MAX_BODY_BYTES = 1024 * 1024;
+
+/** Imza karsilastirmasi sabit zamanli — erken cikisli `!==` zamanlama sizintisi verir. */
+function signaturesMatch(expected: string, received: string): boolean {
+  const a = Buffer.from(expected);
+  const b = Buffer.from(received);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export function startWebhookListener(port: number, secret: string): http.Server {
   const logger = new Logger('WebhookListener');
@@ -12,22 +22,37 @@ export function startWebhookListener(port: number, secret: string): http.Server 
       return;
     }
 
-    const signatureHeader = req.headers['x-heyeio-signature'] as string;
-    const eventHeader = req.headers['x-heyeio-event'] as string;
+    const signatureHeader = req.headers['x-heyeio-signature'];
+    const signature = Array.isArray(signatureHeader) ? signatureHeader[0] : signatureHeader;
+    const eventHeader = req.headers['x-heyeio-event'];
 
     logger.log(`Istek geldi: POST ${req.url}`);
-    logger.log(`x-heyeio-event: ${eventHeader}`);
-    logger.log(`x-heyeio-signature: ${signatureHeader}`);
+    logger.log(`x-heyeio-event: ${String(eventHeader)}`);
 
-    let body = '';
-    req.on('data', (chunk) => {
-      body += chunk;
+    const chunks: Buffer[] = [];
+    let received = 0;
+    let tooLarge = false;
+
+    req.on('data', (chunk: Buffer) => {
+      received += chunk.length;
+      if (received > MAX_BODY_BYTES) {
+        tooLarge = true;
+        return;
+      }
+      chunks.push(chunk);
     });
 
     req.on('end', () => {
+      if (tooLarge) {
+        res.writeHead(413, { 'Content-Type': 'text/plain' });
+        res.end('Payload too large');
+        return;
+      }
+
+      const body = Buffer.concat(chunks).toString('utf8');
       logger.log(`Gelen Raw Body: ${body}`);
 
-      if (!signatureHeader) {
+      if (!signature) {
         logger.warn(`Dogrulama basarisiz: x-heyeio-signature header bulunamadi`);
         res.writeHead(400, { 'Content-Type': 'text/plain' });
         res.end('Missing signature header');
@@ -35,20 +60,17 @@ export function startWebhookListener(port: number, secret: string): http.Server 
       }
 
       // HMAC signature doğrula
-      const hmac = createHmac('sha256', secret);
-      hmac.update(body);
-      const computedSig = `sha256=${hmac.digest('hex')}`;
+      const computedSig = `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`;
 
-      if (computedSig !== signatureHeader) {
+      if (!signaturesMatch(computedSig, signature)) {
+        // Beklenen imza loga yazilmaz — imza, sir bilinmeden uretilemeyen degerdir
         logger.error(`Imza dogrulamasi basarisiz!`);
-        logger.error(`Beklenen: ${computedSig}`);
-        logger.error(`Gelen: ${signatureHeader}`);
         res.writeHead(401, { 'Content-Type': 'text/plain' });
         res.end('Signature mismatch');
         return;
       }
 
-      logger.log(`Imza basariyla DOGRULANDI! Event: ${eventHeader}`);
+      logger.log(`Imza basariyla DOGRULANDI! Event: ${String(eventHeader)}`);
       res.writeHead(200, { 'Content-Type': 'text/plain' });
       res.end('OK');
     });
@@ -56,7 +78,8 @@ export function startWebhookListener(port: number, secret: string): http.Server 
 
   server.listen(port, () => {
     logger.log(`Webhook dinleyici sunucusu http://localhost:${port} adresinde calisiyor.`);
-    logger.log(`Dogrulama icin kullanilan Webhook Secret: ${secret}`);
+    // Sir asla loglanmaz
+    logger.log(`HMAC dogrulamasi etkin (webhook secret yuklendi).`);
   });
 
   return server;

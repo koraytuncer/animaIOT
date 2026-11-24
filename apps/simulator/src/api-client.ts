@@ -24,6 +24,8 @@ export interface OtaCheckResponse {
   /** Indirme yolu — or. /ota/firmware/<id>/download */
   url?: string;
   sha256?: string;
+  /** Dosya boyutu (bayt). */
+  size?: number;
   forced?: boolean;
   attempt?: number;
   configHash: string;
@@ -127,7 +129,7 @@ export class ApiClient {
     deviceCode: string,
     deviceSecret: string,
     telemetry: any,
-  ): Promise<{ ok: boolean; configHash: string }> {
+  ): Promise<{ ok: boolean; configHash: string; duplicate?: boolean }> {
     const res = await fetch(`${this.apiUrl}/device-gateway/telemetry`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -169,23 +171,30 @@ export class ApiClient {
     return json.data || json;
   }
 
+  /**
+   * Firmware indirir. Cihaz kimligi basliklarla gonderilir — sir URL'de tasinmaz
+   * (URL'ler sunucu/proxy erisim loglarina yazilir).
+   */
   async downloadFirmware(
     fileUrl: string,
     deviceCode: string,
     deviceSecret: string,
-  ): Promise<string> {
+  ): Promise<Buffer> {
     // Goreli URL apiUrl (/api) tabanina eklenir — global prefix'i silme (404 olur)
-    const base = fileUrl.startsWith('http')
+    const url = fileUrl.startsWith('http')
       ? fileUrl
       : `${this.apiUrl.replace(/\/$/, '')}${fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`}`;
-    const sep = base.includes('?') ? '&' : '?';
-    const url = `${base}${sep}deviceCode=${encodeURIComponent(deviceCode)}&deviceSecret=${encodeURIComponent(deviceSecret)}`;
 
-    const res = await fetch(url);
+    const res = await fetch(url, {
+      headers: {
+        'x-device-code': deviceCode,
+        'x-device-secret': deviceSecret,
+      },
+    });
     if (!res.ok) {
       throw new Error(`Firmware download failed: ${res.status}`);
     }
-    return res.text();
+    return Buffer.from(await res.arrayBuffer());
   }
 
   async ackOta(

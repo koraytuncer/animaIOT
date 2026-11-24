@@ -38,8 +38,14 @@ export async function provisionDevices(
   const client = new ApiClient();
   let token = authToken;
   if (!token) {
-    const email = process.env.ADMIN_EMAIL || 'admin@heyeio.com';
-    const password = process.env.ADMIN_PASSWORD || 'admin123';
+    // Kimlik bilgileri yalnizca ortamdan (.env) gelir — kodda varsayilan parola tutulmaz
+    const email = process.env.ADMIN_EMAIL;
+    const password = process.env.ADMIN_PASSWORD;
+    if (!email || !password) {
+      throw new Error(
+        'ADMIN_EMAIL ve ADMIN_PASSWORD tanimli degil. apps/simulator/.env dosyasini olusturun (bkz. .env.example).',
+      );
+    }
     logger.log(`Admin girisi yapiliyor (${email})...`);
     token = await client.adminLogin(email, password);
   }

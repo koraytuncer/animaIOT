@@ -114,6 +114,16 @@ async function route(
   return { status: 404, body: { error: 'Bilinmeyen uç nokta' } };
 }
 
+/** Origin localhost / 127.0.0.1 / [::1] mi (port serbest). */
+function isLocalOrigin(origin: string): boolean {
+  try {
+    const { hostname } = new URL(origin);
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Simülatör kontrol HTTP sunucusu — admin paneli buraya istek atarak
  * cihaz üretir, filoyu baslatir/durdurur ve senaryo degistirir.
@@ -123,9 +133,18 @@ export function startControlServer(port: number, fleet: FleetManager): http.Serv
   const token = process.env.SIM_CONTROL_TOKEN;
 
   const server = http.createServer(async (req, res) => {
-    // CORS — admin dev origin'i icin (istek origin'ini yansit)
-    const origin = req.headers.origin || '*';
-    res.setHeader('Access-Control-Allow-Origin', origin);
+    // CORS — yalnizca yerel gelistirme origin'leri (localhost / 127.0.0.1). Rastgele bir
+    // web sitesi kullanicinin tarayicisi uzerinden kontrol sunucusuna istek atamasin.
+    const origin = req.headers.origin;
+    if (origin) {
+      if (!isLocalOrigin(origin)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Origin izinli degil' }));
+        return;
+      }
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Sim-Token, Authorization');
 

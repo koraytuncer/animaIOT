@@ -1,7 +1,12 @@
+import { createHash } from 'crypto';
 import { ApiClient, BootstrapResponse, OtaCheckResponse } from './api-client.js';
 import { Logger } from './logger.js';
 import { createInitialState, generateTelemetryData, DeviceTelemetryState } from './telemetry-model.js';
 import { MqttTransport } from './transports/mqtt.js';
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export class VirtualDevice {
   private readonly logger: Logger;
@@ -16,8 +21,17 @@ export class VirtualDevice {
   private telemetryTimer?: ReturnType<typeof setInterval>;
   private otaTimer?: ReturnType<typeof setInterval>;
   private otaInitialTimer?: ReturnType<typeof setTimeout>;
+  /** Bootstrap yeniden deneme zamanlayicisi — stop() bunu da iptal etmeli. */
+  private bootRetryTimer?: ReturnType<typeof setTimeout>;
 
   private running = false;
+  /**
+   * Her start() yeni bir "nesil" baslatir. Bekleyen asenkron adimlar (bootstrap yaniti,
+   * OTA akisi) kendi nesillerini kontrol eder; stop() veya yeniden start() sonrasi eski
+   * nesle ait adimlar zamanlayici kurmaz — cihaz kendi kendine yeniden baslamaz.
+   */
+  private generation = 0;
+  private otaInProgress = false;
   private lastTelemetryAt: string | null = null;
 
   constructor(
@@ -61,45 +75,67 @@ export class VirtualDevice {
   }
 
   async start(): Promise<void> {
+    if (this.running) return;
     this.logger.log(`Sanal cihaz başlatılıyor (Firmware: ${this.firmwareVersion}, Hardware: ${this.hardwareType})`);
     this.running = true;
-    await this.boot();
+    this.generation++;
+    await this.boot(this.generation);
   }
 
   stop(): void {
-    if (this.telemetryTimer) clearInterval(this.telemetryTimer);
-    if (this.otaTimer) clearInterval(this.otaTimer);
-    if (this.otaInitialTimer) clearTimeout(this.otaInitialTimer);
     this.running = false;
+    this.generation++;
+    this.clearTimers();
     this.logger.log(`Sanal cihaz durduruldu.`);
   }
 
-  private async boot(): Promise<void> {
-    try {
-      this.logger.log(`Bootstrap isteği gönderiliyor...`);
-      const config = await this.apiClient.bootstrap(this.deviceCode, this.deviceSecret);
-      this.config = config;
-      this.logger.log(`Bootstrap başarılı. ConfigHash: ${config.configHash}, Protocol: ${config.protocol}, Interval: ${config.intervalSec}s`);
-
-      this.scheduleLoops();
-    } catch (err: any) {
-      this.logger.error(`Bootstrap hatası (30sn sonra tekrar denenecek): ${err.message}`);
-      setTimeout(() => this.boot(), 30000 / this.timeScale);
-    }
-  }
-
-  private scheduleLoops(): void {
+  private clearTimers(): void {
     if (this.telemetryTimer) clearInterval(this.telemetryTimer);
     if (this.otaTimer) clearInterval(this.otaTimer);
     if (this.otaInitialTimer) clearTimeout(this.otaInitialTimer);
+    if (this.bootRetryTimer) clearTimeout(this.bootRetryTimer);
+    this.telemetryTimer = undefined;
+    this.otaTimer = undefined;
+    this.otaInitialTimer = undefined;
+    this.bootRetryTimer = undefined;
+  }
 
-    if (!this.config) return;
+  /** Bu adim hala gecerli mi (cihaz durdurulmadi / yeniden baslatilmadi). */
+  private isCurrent(generation: number): boolean {
+    return this.running && this.generation === generation;
+  }
+
+  private async boot(generation: number): Promise<void> {
+    if (!this.isCurrent(generation)) return;
+    try {
+      this.logger.log(`Bootstrap isteği gönderiliyor...`);
+      const config = await this.apiClient.bootstrap(this.deviceCode, this.deviceSecret);
+      // Yanit beklenirken cihaz durdurulmus olabilir
+      if (!this.isCurrent(generation)) return;
+      this.config = config;
+      this.logger.log(`Bootstrap başarılı. ConfigHash: ${config.configHash}, Protocol: ${config.protocol}, Interval: ${config.intervalSec}s`);
+
+      this.scheduleLoops(generation);
+    } catch (err) {
+      if (!this.isCurrent(generation)) return;
+      this.logger.error(`Bootstrap hatası (30sn sonra tekrar denenecek): ${errorMessage(err)}`);
+      if (this.bootRetryTimer) clearTimeout(this.bootRetryTimer);
+      this.bootRetryTimer = setTimeout(() => {
+        this.bootRetryTimer = undefined;
+        void this.boot(generation);
+      }, 30000 / this.timeScale);
+    }
+  }
+
+  private scheduleLoops(generation: number): void {
+    this.clearTimers();
+    if (!this.config || !this.isCurrent(generation)) return;
 
     // Telemetri döngüsü — ilk paketi hemen gönder (dev/demo'da 3600s beklemeden veri görünsün)
     const intervalMs = (this.config.intervalSec / this.timeScale) * 1000;
     this.logger.log(`Telemetri döngüsü zamanlandı: ${this.config.intervalSec / this.timeScale}s (${intervalMs}ms)`);
     void this.sendTelemetryStep();
-    this.telemetryTimer = setInterval(() => this.sendTelemetryStep(), intervalMs);
+    this.telemetryTimer = setInterval(() => void this.sendTelemetryStep(), intervalMs);
 
     // OTA kontrol döngüsü (Hızlandırmadan bağımsız, statik 30 saniyede bir).
     // İlk kontrol rastgele bir gecikmeyle (jitter) başlar — aksi halde aynı anda
@@ -109,13 +145,16 @@ export class VirtualDevice {
     const otaIntervalMs = 30000;
     const initialJitterMs = Math.random() * otaIntervalMs;
     this.otaInitialTimer = setTimeout(() => {
+      this.otaInitialTimer = undefined;
+      if (!this.isCurrent(generation)) return;
       void this.checkOtaStep();
-      this.otaTimer = setInterval(() => this.checkOtaStep(), otaIntervalMs);
+      this.otaTimer = setInterval(() => void this.checkOtaStep(), otaIntervalMs);
     }, initialJitterMs);
   }
 
   private async sendTelemetryStep(): Promise<void> {
-    if (!this.config) return;
+    if (!this.config || !this.running) return;
+    const generation = this.generation;
 
     // Offline senaryosunda telemetri gönderme
     if (this.state.scenario === 'offline') {
@@ -135,7 +174,12 @@ export class VirtualDevice {
     try {
       if (targetType === 'mqtt' && this.config.mqtt) {
         this.logger.log(`Telemetri gönderiliyor (MQTT)...`);
-        await this.mqttTransport.publish(this.config.mqtt, payload);
+        // MQTT payload'u cihaz kimligini tasir — API MQTT_REQUIRE_DEVICE_AUTH ile dogrular
+        await this.mqttTransport.publish(this.config.mqtt, {
+          ...payload,
+          deviceCode: this.deviceCode,
+          deviceSecret: this.deviceSecret,
+        });
         this.lastTelemetryAt = new Date().toISOString();
         this.logger.log(`Telemetri yayını başarılı.`);
       } else {
@@ -143,15 +187,16 @@ export class VirtualDevice {
         const res = await this.apiClient.sendTelemetry(this.deviceCode, this.deviceSecret, payload);
         this.lastTelemetryAt = new Date().toISOString();
         this.logger.log(`Telemetri gönderimi başarılı. Sunucu ConfigHash: ${res.configHash}`);
-        await this.checkHash(res.configHash);
+        await this.checkHash(res.configHash, generation);
       }
-    } catch (err: any) {
-      this.logger.error(`Telemetri gönderim hatası: ${err.message}`);
+    } catch (err) {
+      this.logger.error(`Telemetri gönderim hatası: ${errorMessage(err)}`);
     }
   }
 
   private async checkOtaStep(): Promise<void> {
-    if (!this.config) return;
+    if (!this.config || !this.running || this.otaInProgress) return;
+    const generation = this.generation;
 
     try {
       this.logger.log(`OTA güncelleme kontrolü yapılıyor...`);
@@ -161,36 +206,47 @@ export class VirtualDevice {
         this.firmwareVersion,
         this.hardwareType,
       );
+      if (!this.isCurrent(generation)) return;
 
-      await this.checkHash(res.configHash);
+      await this.checkHash(res.configHash, generation);
+      if (!this.isCurrent(generation)) return;
 
       if (res.update && res.version && res.url) {
         this.logger.log(`Yeni güncelleme bulundu: ${res.version}. Indiriliyor...`);
-        await this.runOtaFlow(res);
+        await this.runOtaFlow(res, generation);
       } else {
         this.logger.log(`Cihaz güncel.`);
       }
-    } catch (err: any) {
-      this.logger.error(`OTA kontrol hatası: ${err.message}`);
+    } catch (err) {
+      this.logger.error(`OTA kontrol hatası: ${errorMessage(err)}`);
     }
   }
 
-  private async runOtaFlow(update: OtaCheckResponse): Promise<void> {
+  private async runOtaFlow(update: OtaCheckResponse, generation: number): Promise<void> {
     const version = update.version!;
-    // Döngüleri durdur
-    if (this.telemetryTimer) clearInterval(this.telemetryTimer);
-    if (this.otaTimer) clearInterval(this.otaTimer);
+    this.otaInProgress = true;
+    // Döngüleri durdur (flash sirasinda telemetri/poll yok)
+    this.clearTimers();
 
     try {
-      // 1. İndir (indirme ucu deviceCode/deviceSecret ile auth ister)
+      // 1. İndir (kimlik x-device-code / x-device-secret basliklariyla — sir URL'de tasinmaz)
       const content = await this.apiClient.downloadFirmware(update.url!, this.deviceCode, this.deviceSecret);
-      this.logger.log(`Firmware dosyası indirildi (Boyut: ${content.length} karakter).`);
+      this.logger.log(`Firmware dosyası indirildi (Boyut: ${content.length} bayt).`);
 
-      // 2. Flash simülasyonu (5 saniye)
+      // 2. Butunluk: gercek cihaz gibi SHA-256'yi dogrula; uyusmazsa flash'lama
+      if (update.sha256) {
+        const actual = createHash('sha256').update(content).digest('hex');
+        if (actual !== update.sha256.toLowerCase()) {
+          throw new Error(`SHA-256 uyuşmazlığı (beklenen ${update.sha256}, hesaplanan ${actual})`);
+        }
+        this.logger.log(`Firmware SHA-256 doğrulandı.`);
+      }
+
+      // 3. Flash simülasyonu (5 saniye)
       this.logger.log(`Firmware flash belleğe yazılıyor, cihaz yeniden başlatılacak (5s)...`);
       await new Promise((resolve) => setTimeout(resolve, 5000));
 
-      // 3. Senaryoya göre başarılı veya hatalı ack ver
+      // 4. Senaryoya göre başarılı veya hatalı ack ver
       if (this.state.scenario === 'ota-fail') {
         this.logger.error(`OTA senaryosu 'ota-fail' etkin. Ack FAILED veriliyor.`);
         await this.apiClient.ackOta(this.deviceCode, this.deviceSecret, version, false, 'ota-fail senaryosu');
@@ -200,23 +256,25 @@ export class VirtualDevice {
         this.logger.log(`OTA Ack başarı bildirildi.`);
         this.firmwareVersion = version;
       }
-    } catch (err: any) {
-      this.logger.error(`OTA yükleme akışı başarısız oldu: ${err.message}`);
+    } catch (err) {
+      this.logger.error(`OTA yükleme akışı başarısız oldu: ${errorMessage(err)}`);
       try {
-        await this.apiClient.ackOta(this.deviceCode, this.deviceSecret, version, false, err.message);
-      } catch (ackErr: any) {
-        this.logger.error(`OTA ack gönderilemedi: ${ackErr.message}`);
+        await this.apiClient.ackOta(this.deviceCode, this.deviceSecret, version, false, errorMessage(err));
+      } catch (ackErr) {
+        this.logger.error(`OTA ack gönderilemedi: ${errorMessage(ackErr)}`);
       }
     } finally {
-      // Yeniden bootstrap yap (reboot)
-      await this.boot();
+      this.otaInProgress = false;
+      // Yeniden bootstrap yap (reboot) — cihaz bu arada durdurulduysa boot() hicbir sey yapmaz
+      await this.boot(generation);
     }
   }
 
-  private async checkHash(serverHash: string): Promise<void> {
+  private async checkHash(serverHash: string, generation: number): Promise<void> {
+    if (!this.isCurrent(generation)) return;
     if (this.config && this.config.configHash !== serverHash) {
       this.logger.log(`ConfigHash değişimi tespit edildi (Cihaz: ${this.config.configHash}, Sunucu: ${serverHash}). Yeniden bootstrap yapılıyor...`);
-      await this.boot();
+      await this.boot(generation);
     }
   }
 }
