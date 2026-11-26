@@ -1,23 +1,32 @@
-import { Check, LoaderCircle, X } from 'lucide-react-native';
+import { CheckIcon, Input, Spinner, XIcon } from 'panelui-native';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { FormMessage, Icon, Input } from '@/components/ui';
-import { cn } from '@/lib/utils';
+import { useCSSVariable } from 'uniwind';
 import { animalsService } from '../services/animalsService';
 
 type Status = 'idle' | 'checking' | 'available' | 'taken';
 
 interface EarTagInputProps {
+  label: string;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
+  /** Form doğrulama hatası (zod); "küpe kayıtlı" uyarısı bunun yerine geçer. */
+  errorMessage?: string;
   excludeId?: string;
   disabled?: boolean;
 }
 
-export function EarTagInput({ value, onChange, onBlur, excludeId, disabled }: EarTagInputProps) {
+/**
+ * Küpe no alanı — odaktan çıkınca benzersizlik sunucuda kontrol edilir. PanelUI `Input`:
+ * durum alanın içinde (`endContent`: Spinner / onay / çarpı), çakışma `errorMessage` ile.
+ */
+export function EarTagInput({ label, value, onChange, onBlur, errorMessage, excludeId, disabled }: EarTagInputProps) {
   const { t } = useTranslation('animals');
+  const [success, destructive] = useCSSVariable(['--color-success', '--color-destructive']) as (
+    | string
+    | undefined
+  )[];
   const [status, setStatus] = useState<Status>('idle');
   const lastChecked = useRef('');
 
@@ -44,35 +53,33 @@ export function EarTagInput({ value, onChange, onBlur, excludeId, disabled }: Ea
     [excludeId, onBlur],
   );
 
-  function handleChange(val: string) {
-    onChange(val);
+  function handleChange(next: string) {
+    onChange(next);
     if (status !== 'idle' && status !== 'checking') setStatus('idle');
   }
 
+  const endContent =
+    status === 'checking' ? (
+      <Spinner size="sm" />
+    ) : status === 'available' ? (
+      <CheckIcon size={16} color={success} />
+    ) : status === 'taken' ? (
+      <XIcon size={16} color={destructive} />
+    ) : undefined;
+
   return (
-    <View className="gap-1">
-      <View className="relative">
-        <Input
-          value={value}
-          onChangeText={handleChange}
-          onBlur={() => checkEarTag(value)}
-          editable={!disabled}
-          placeholder={t('earTagPlaceholder')}
-          className={cn(
-            'pr-10',
-            status === 'taken' && 'border-destructive',
-            status === 'available' && 'border-success',
-          )}
-        />
-        <View className="absolute bottom-0 right-3 top-0 justify-center">
-          {status === 'checking' && (
-            <Icon as={LoaderCircle} size={16} className="animate-spin text-muted-foreground" />
-          )}
-          {status === 'available' && <Icon as={Check} size={16} className="text-success" />}
-          {status === 'taken' && <Icon as={X} size={16} className="text-destructive" />}
-        </View>
-      </View>
-      {status === 'taken' ? <FormMessage>{t('earTagExists')}</FormMessage> : null}
-    </View>
+    <Input
+      label={label}
+      value={value}
+      onChangeText={handleChange}
+      onBlur={() => void checkEarTag(value)}
+      editable={!disabled}
+      disabled={disabled}
+      placeholder={t('earTagPlaceholder')}
+      errorMessage={status === 'taken' ? t('earTagExists') : errorMessage}
+      endContent={endContent}
+      interactiveContent={false}
+      avoidKeyboard
+    />
   );
 }

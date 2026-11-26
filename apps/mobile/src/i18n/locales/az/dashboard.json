@@ -41,6 +41,7 @@
   },
   "greeting": "Salam, {{name}}",
   "weather": {
+    "title": "Hava şəraiti",
     "humidity": "Rütubət",
     "precipitation": "Yağıntı",
     "pressure": "Təzyiq",

@@ -11,13 +11,6 @@ export function timeAgo(isoDate: string): string {
   return i18n.t('common:time.daysAgo', { count: Math.floor(hours / 24) });
 }
 
-/** Batarya seviyesine göre semantik renk sınıfları. */
-export function batteryStyle(battery: number): { bar: string; text: string } {
-  if (battery <= 20) return { bar: 'bg-destructive', text: 'text-destructive' };
-  if (battery <= 50) return { bar: 'bg-warning', text: 'text-warning' };
-  return { bar: 'bg-success', text: 'text-success' };
-}
-
 /** Date → 'YYYY-MM-DD' (yerel saat; toISOString UTC'ye çevirip gece yarısına yakın bir gün kaydırır). */
 export function toLocalISODate(date: Date): string {
   const y = date.getFullYear();

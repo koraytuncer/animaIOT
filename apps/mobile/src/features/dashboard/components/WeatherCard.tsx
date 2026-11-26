@@ -1,8 +1,6 @@
-import { CloudSun, Sunrise, Sunset } from 'lucide-react-native';
+import { Frame, Text } from 'panelui-native';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { Card, Icon, Separator, Text } from '@/components/ui';
-import { FarmSwitcher } from '@/features/farms/components/FarmSwitcher';
+import { SunriseGlyph, SunsetGlyph, WeatherIcon } from '@/lib/icons';
 
 // Mock hava verisi — hava durumu API'sı bağlanınca gerçek veriyle değiştirilecek.
 // Birimler SI/evrensel kısaltma olduğu için i18n gerektirmez; etiketler i18n'den gelir.
@@ -17,8 +15,8 @@ const MOCK_WEATHER = {
 };
 
 /**
- * Ana sayfa hava durumu kartı — başlığı aktif çiftlik seçicisidir (dokununca sheet açılır).
- * Referans yerleşim: üstte çiftlik, ortada büyük sıcaklık, altta 4 mini metrik + gündoğumu/batımı.
+ * Ana sayfa hava durumu kartı (MOCK) — PanelUI `Frame`: başlıkta kart adı, panelde sıcaklık satırı,
+ * ölçüm satırları ve gün doğumu/batımı. Aktif çiftlik seçici kartın üstünde ayrı durur (FarmSwitcher).
  */
 export function WeatherCard() {
   const { t } = useTranslation('dashboard');
@@ -31,43 +29,60 @@ export function WeatherCard() {
   ];
 
   return (
-    <Card className="gap-3 p-4">
-      <FarmSwitcher variant="inline" />
-      <Separator />
-
-      <View className="flex-row items-center justify-between px-1">
-        <Text className="text-5xl font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
-          +{MOCK_WEATHER.temp}°
-        </Text>
-        <Icon as={CloudSun} size={44} className="text-warning" />
-      </View>
-
-      <View className="flex-row justify-between px-1">
-        {stats.map((item) => (
-          <View key={item.label} className="items-center gap-0.5">
-            <Text className="text-sm font-semibold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
-              {item.value}
+    <Frame>
+      <Frame.Header>
+        <Frame.Title>{t('weather.title')}</Frame.Title>
+      </Frame.Header>
+      <Frame.Panel>
+        <Frame.Row>
+          <Frame.Content>
+            <Text size="3xl" weight="bold" style={{ fontVariant: ['tabular-nums'] }}>
+              +{MOCK_WEATHER.temp}°
             </Text>
-            <Text className="text-xs text-muted-foreground">{item.label}</Text>
-          </View>
+          </Frame.Content>
+          <Frame.Actions>
+            <WeatherIcon size={36} tone="warning" />
+          </Frame.Actions>
+        </Frame.Row>
+        {stats.map((item) => (
+          <Frame.Row key={item.label}>
+            <Frame.Content>
+              <Frame.Title>{item.label}</Frame.Title>
+            </Frame.Content>
+            <Frame.Actions>
+              <Text size="sm" weight="medium" style={{ fontVariant: ['tabular-nums'] }}>
+                {item.value}
+              </Text>
+            </Frame.Actions>
+          </Frame.Row>
         ))}
-      </View>
-
-      <View className="flex-row items-center gap-3 px-1">
-        <View className="flex-row items-center gap-1.5">
-          <Icon as={Sunrise} size={16} className="text-warning" />
-          <Text className="text-xs text-muted-foreground">
-            {t('weather.sunrise')} {MOCK_WEATHER.sunrise}
-          </Text>
-        </View>
-        <View className="h-px flex-1 bg-border" />
-        <View className="flex-row items-center gap-1.5">
-          <Icon as={Sunset} size={16} className="text-info" />
-          <Text className="text-xs text-muted-foreground">
-            {t('weather.sunset')} {MOCK_WEATHER.sunset}
-          </Text>
-        </View>
-      </View>
-    </Card>
+        <Frame.Row>
+          <Frame.Media>
+            <SunriseGlyph size={16} tone="warning" />
+          </Frame.Media>
+          <Frame.Content>
+            <Frame.Title>{t('weather.sunrise')}</Frame.Title>
+          </Frame.Content>
+          <Frame.Actions>
+            <Text size="sm" weight="medium">
+              {MOCK_WEATHER.sunrise}
+            </Text>
+          </Frame.Actions>
+        </Frame.Row>
+        <Frame.Row>
+          <Frame.Media>
+            <SunsetGlyph size={16} tone="info" />
+          </Frame.Media>
+          <Frame.Content>
+            <Frame.Title>{t('weather.sunset')}</Frame.Title>
+          </Frame.Content>
+          <Frame.Actions>
+            <Text size="sm" weight="medium">
+              {MOCK_WEATHER.sunset}
+            </Text>
+          </Frame.Actions>
+        </Frame.Row>
+      </Frame.Panel>
+    </Frame>
   );
 }

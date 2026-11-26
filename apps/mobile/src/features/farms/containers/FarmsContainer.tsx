@@ -1,166 +1,159 @@
-import { CircleCheck, Pencil, Plus, Trash2, Warehouse } from 'lucide-react-native';
+import {
+  Badge,
+  Button,
+  CheckCircleIcon,
+  Item,
+  Menu,
+  PencilIcon,
+  PlusIcon,
+  TrashIcon,
+} from 'panelui-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, RefreshControl } from 'react-native';
-import { Button, Icon } from '@/components/ui';
-import { Screen } from '@/components/common/Screen';
-import { ScreenHeader } from '@/components/common/ScreenHeader';
-import {
-  ActionSheet,
-  EmptyState,
-  ErrorState,
-  ListRow,
-  ListSeparator,
-  ListSkeleton,
-  RowMoreButton,
-  StatusBadge,
-  rowPosition,
-  type ActionSheetItem,
-} from '@/components/widgets';
-import { useThemeColors } from '@/lib/colors';
+import { FlatList, RefreshControl } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { Page } from '@/components/Page';
+import { EmptyView, ErrorView, ListSkeleton } from '@/components/StateViews';
 import { useCities } from '@/features/cities/hooks/useCities';
 import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
+import { FarmIcon } from '@/lib/icons';
+import { useFarmStore } from '@/store/farmStore';
 import { FarmFormSheet } from '../components/FarmFormSheet';
 import { useActiveFarmId } from '../hooks/useActiveFarmId';
 import { useDeleteFarm, useFarms } from '../hooks/useFarms';
 import type { Farm } from '../types/farmTypes';
-import { useFarmStore } from '@/store/farmStore';
 
 export function FarmsContainer() {
   const { t } = useTranslation('farms');
-  const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const [foreground, muted, destructive] = useCSSVariable([
+    '--color-popover-foreground',
+    '--color-muted-foreground',
+    '--color-destructive',
+  ]) as (string | undefined)[];
   const { data: farms, isPending, isError, refetch, isRefetching } = useFarms();
   const { data: cityTaxonomy } = useCities();
   const deleteFarm = useDeleteFarm();
   const activeFarmId = useActiveFarmId();
   const setActiveFarm = useFarmStore((s) => s.setActiveFarm);
+  const { confirm, dialog } = useConfirm();
   const [formOpen, setFormOpen] = useState(false);
   const [editFarm, setEditFarm] = useState<Farm | null>(null);
-  const [menuFarm, setMenuFarm] = useState<Farm | null>(null);
-
-  function confirmDelete(farm: Farm) {
-    Alert.alert(t('deleteTitle'), t('deleteDescription'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      {
-        text: t('common:actions.delete'),
-        style: 'destructive',
-        onPress: () => deleteFarm.mutate(farm._id),
-      },
-    ]);
-  }
 
   function openCreate() {
     setEditFarm(null);
     setFormOpen(true);
   }
 
-  if (isPending) return <ListSkeleton />;
+  function openEdit(farm: Farm) {
+    setEditFarm(farm);
+    setFormOpen(true);
+  }
 
-  const list = farms ?? [];
+  function confirmDelete(farm: Farm) {
+    confirm({
+      title: t('deleteTitle'),
+      description: t('deleteDescription'),
+      confirmLabel: t('common:actions.delete'),
+      destructive: true,
+      onConfirm: () => deleteFarm.mutate(farm._id),
+    });
+  }
 
-  // Aksiyonlar seçili çiftliği closure ile taşır — sheet kapanıp state sıfırlansa da doğru kayda uygulanır.
-  const menuActions: ActionSheetItem[] = menuFarm
-    ? [
-        ...(menuFarm._id !== activeFarmId
-          ? [
-              {
-                key: 'activate',
-                label: t('setActive'),
-                icon: CircleCheck,
-                onPress: () => setActiveFarm(menuFarm._id),
-              },
-            ]
-          : []),
-        {
-          key: 'edit',
-          label: t('common:actions.edit'),
-          icon: Pencil,
-          onPress: () => {
-            setEditFarm(menuFarm);
-            setFormOpen(true);
-          },
-        },
-        {
-          key: 'delete',
-          label: t('common:actions.delete'),
-          icon: Trash2,
-          destructive: true,
-          onPress: () => confirmDelete(menuFarm),
-        },
-      ]
-    : [];
+  const showError = isError && !farms;
 
   return (
-    <Screen>
-      <ScreenHeader
+    <>
+      <Page
         title={t('title')}
-        subtitle={t('description')}
-        right={
-          <Button size="sm" onPress={openCreate}>
-            <Icon as={Plus} size={16} className="text-primary-foreground" />
-            {t('new')}
+        description={farms?.length ? t('description') : undefined}
+        actions={
+          <Button size="icon" variant="ghost" onPress={openCreate} accessibilityLabel={t('new')}>
+            <PlusIcon size={22} />
           </Button>
         }
-      />
-
-      {isError && !farms ? (
-        <ErrorState onRetry={() => void refetch()} retrying={isRefetching} />
-      ) : (
+      >
         <FlatList
-          data={list}
+          data={showError || isPending ? [] : (farms ?? [])}
           keyExtractor={(item) => item._id}
-          contentContainerClassName="flex-grow px-4 pb-6"
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ flexGrow: 1, gap: 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
           refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => void refetch()}
-              tintColor={colors.mutedForeground}
-            />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={muted} />
           }
-          ItemSeparatorComponent={ListSeparator}
           ListEmptyComponent={
-            <EmptyState
-              icon={Warehouse}
-              title={t('empty')}
-              description={t('emptyDescription')}
-              actionLabel={t('new')}
-              onAction={openCreate}
-            />
+            isPending ? (
+              <ListSkeleton />
+            ) : showError ? (
+              <ErrorView onRetry={() => void refetch()} retrying={isRefetching} />
+            ) : (
+              <EmptyView
+                icon={<FarmIcon tone="muted-foreground" />}
+                title={t('empty')}
+                description={t('emptyDescription')}
+                actionLabel={t('new')}
+                onAction={openCreate}
+              />
+            )
           }
-          renderItem={({ item, index }) => {
+          renderItem={({ item }) => {
             const isActive = item._id === activeFarmId;
             return (
-              <ListRow
-                position={rowPosition(index, list.length)}
-                title={item.name}
-                subtitle={formatFarmLocation(cityTaxonomy, item.cityId, item.districtId)}
-                icon={Warehouse}
-                onPress={() => setActiveFarm(item._id)}
-                accessibilityState={{ selected: isActive }}
-                trailing={
-                  <>
-                    {isActive ? <StatusBadge label={t('activeFarm')} tone="success" /> : null}
-                    <RowMoreButton
-                      label={`${item.name}: ${t('common:actions.more')}`}
-                      onPress={() => setMenuFarm(item)}
-                    />
-                  </>
-                }
-              />
+              // Satır dokunuşu aksiyon menüsünü açar (aktif yap / düzenle / sil).
+              <Menu>
+                <Menu.Trigger>
+                  <Item
+                    variant="outline"
+                    accessibilityState={{ selected: isActive }}
+                    accessibilityHint={t('common:actions.more')}
+                  >
+                    <Item.Media variant="icon">
+                      <FarmIcon />
+                    </Item.Media>
+                    <Item.Content>
+                      <Item.Title numberOfLines={1}>{item.name}</Item.Title>
+                      <Item.Description numberOfLines={1}>
+                        {formatFarmLocation(cityTaxonomy, item.cityId, item.districtId)}
+                      </Item.Description>
+                    </Item.Content>
+                    {isActive ? (
+                      <Item.Actions>
+                        <Badge variant="success">{t('activeFarm')}</Badge>
+                      </Item.Actions>
+                    ) : null}
+                  </Item>
+                </Menu.Trigger>
+                <Menu.Content align="end" width={240}>
+                  {!isActive ? (
+                    <Menu.Item
+                      icon={<CheckCircleIcon size={16} color={foreground} />}
+                      onSelect={() => setActiveFarm(item._id)}
+                    >
+                      {t('setActive')}
+                    </Menu.Item>
+                  ) : null}
+                  <Menu.Item icon={<PencilIcon size={16} color={foreground} />} onSelect={() => openEdit(item)}>
+                    {t('common:actions.edit')}
+                  </Menu.Item>
+                  <Menu.Separator />
+                  <Menu.Item
+                    variant="destructive"
+                    icon={<TrashIcon size={16} color={destructive} />}
+                    onSelect={() => confirmDelete(item)}
+                  >
+                    {t('common:actions.delete')}
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu>
             );
           }}
         />
-      )}
-
-      <ActionSheet
-        open={menuFarm !== null}
-        onOpenChange={(open) => !open && setMenuFarm(null)}
-        title={menuFarm?.name}
-        actions={menuActions}
-      />
+      </Page>
 
       <FarmFormSheet open={formOpen} onOpenChange={setFormOpen} farm={editFarm} />
-    </Screen>
+      {dialog}
+    </>
   );
 }

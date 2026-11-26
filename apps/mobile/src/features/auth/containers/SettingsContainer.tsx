@@ -1,114 +1,134 @@
-import {
-  Building2,
-  Globe,
-  KeyRound,
-  Landmark,
-  LogOut,
-  Mail,
-  Phone,
-  Receipt,
-  User,
-} from 'lucide-react-native';
+import { Avatar, Frame, Item, Text } from 'panelui-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, View } from 'react-native';
-import { Button, Icon, Text } from '@/components/ui';
-import { Screen } from '@/components/common/Screen';
-import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { LanguagePickerSheet, ListGroup } from '@/components/widgets';
+import { ScrollView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { InfoRow } from '@/components/InfoRow';
+import { Page } from '@/components/Page';
 import { useLanguage } from '@/i18n/useLanguage';
+import { LogoutIcon } from '@/lib/icons';
 import { ChangePasswordSheet } from '../components/ChangePasswordSheet';
-import { ProfileRow } from '../components/ProfileRow';
+import { LanguagePickerSheet } from '../components/LanguagePickerSheet';
 import { useAuth } from '../hooks/useAuth';
 
 export function SettingsContainer() {
   const { t } = useTranslation(['auth', 'common']);
+  const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const { currentLabel } = useLanguage();
+  const { confirm, dialog } = useConfirm();
   const [languageOpen, setLanguageOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const isCorporate = user?.accountType === 'corporate';
-  const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();
+  const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toLocaleUpperCase();
 
   function handleLogout() {
-    Alert.alert(t('auth:logout.confirmTitle'), t('auth:logout.confirmMessage'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      {
-        text: t('common:actions.logout'),
-        style: 'destructive',
-        onPress: () => {
-          setLoggingOut(true);
-          // Oturum temizlenince (app) layout'u login'e yönlendirir.
-          void logout();
-        },
+    confirm({
+      title: t('auth:logout.confirmTitle'),
+      description: t('auth:logout.confirmMessage'),
+      confirmLabel: t('common:actions.logout'),
+      destructive: true,
+      onConfirm: () => {
+        setLoggingOut(true);
+        // Oturum temizlenince (app) layout'u login'e yönlendirir.
+        void logout();
       },
-    ]);
+    });
   }
 
   return (
-    <Screen>
-      <ScreenHeader title={t('auth:settings.title')} subtitle={t('auth:settings.subtitle')} />
+    <>
+      <Page title={t('auth:settings.title')}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 16 }}
+        >
+          {/* Profil özeti */}
+          <Item>
+            <Item.Media>
+              <Avatar size="lg" fallback={initials || '?'} />
+            </Item.Media>
+            <Item.Content>
+              <Item.Title numberOfLines={1}>
+                {user?.firstName} {user?.lastName}
+              </Item.Title>
+              <Item.Description numberOfLines={1}>{user?.email}</Item.Description>
+            </Item.Content>
+          </Item>
 
-      <ScrollView
-        contentContainerClassName="gap-6 px-4 pb-6"
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="flex-row items-center gap-3">
-          <View className="h-14 w-14 items-center justify-center rounded-full bg-primary">
-            <Text className="text-lg font-bold text-primary-foreground">{initials || '?'}</Text>
-          </View>
-          <View className="min-w-0 flex-1 gap-0.5">
-            <Text className="text-lg font-semibold text-foreground" numberOfLines={1}>
-              {user?.firstName} {user?.lastName}
-            </Text>
-            <Text className="text-sm text-muted-foreground" numberOfLines={1}>
-              {user?.email}
-            </Text>
-          </View>
-        </View>
+          <Frame>
+            <Frame.Header>
+              <Frame.Title>{t('auth:settings.profileSection')}</Frame.Title>
+            </Frame.Header>
+            <Frame.Panel>
+              <InfoRow label={t('auth:register.firstName')} value={user?.firstName} />
+              <InfoRow label={t('auth:register.lastName')} value={user?.lastName} />
+              <InfoRow label={t('auth:login.email')} value={user?.email} />
+              <InfoRow label={t('auth:register.phone')} value={user?.phone} />
+            </Frame.Panel>
+          </Frame>
 
-        <ListGroup title={t('auth:settings.profileSection')}>
-          <ProfileRow icon={User} label={t('auth:register.firstName')} value={user?.firstName} />
-          <ProfileRow icon={User} label={t('auth:register.lastName')} value={user?.lastName} />
-          <ProfileRow icon={Mail} label={t('auth:login.email')} value={user?.email} />
-          <ProfileRow icon={Phone} label={t('auth:register.phone')} value={user?.phone} />
-        </ListGroup>
+          {isCorporate ? (
+            <Frame>
+              <Frame.Header>
+                <Frame.Title>{t('auth:settings.companySection')}</Frame.Title>
+              </Frame.Header>
+              <Frame.Panel>
+                <InfoRow label={t('farms:onboarding.companyName')} value={user?.companyName} />
+                <InfoRow label={t('farms:onboarding.taxNumber')} value={user?.taxNumber} />
+                <InfoRow label={t('farms:onboarding.taxOffice')} value={user?.taxOffice} />
+              </Frame.Panel>
+            </Frame>
+          ) : null}
 
-        <ListGroup title={t('auth:settings.languageSection')}>
-          <ProfileRow
-            icon={Globe}
-            label={t('common:language.label')}
-            value={currentLabel}
-            onPress={() => setLanguageOpen(true)}
-          />
-        </ListGroup>
+          <Frame>
+            <Frame.Header>
+              <Frame.Title>{t('auth:settings.languageSection')}</Frame.Title>
+            </Frame.Header>
+            <Frame.Panel>
+              <Frame.Row chevron onPress={() => setLanguageOpen(true)}>
+                <Frame.Content>
+                  <Frame.Title>{t('common:language.label')}</Frame.Title>
+                </Frame.Content>
+                <Frame.Actions>
+                  <Text size="sm" muted>
+                    {currentLabel}
+                  </Text>
+                </Frame.Actions>
+              </Frame.Row>
+            </Frame.Panel>
+          </Frame>
 
-        <ListGroup title={t('auth:settings.securitySection')}>
-          <ProfileRow
-            icon={KeyRound}
-            label={t('auth:changePassword.title')}
-            value={t('auth:settings.passwordHint')}
-            onPress={() => setPasswordOpen(true)}
-          />
-        </ListGroup>
-
-        {isCorporate ? (
-          <ListGroup title={t('auth:settings.companySection')}>
-            <ProfileRow icon={Building2} label={t('farms:onboarding.companyName')} value={user?.companyName} />
-            <ProfileRow icon={Receipt} label={t('farms:onboarding.taxNumber')} value={user?.taxNumber} />
-            <ProfileRow icon={Landmark} label={t('farms:onboarding.taxOffice')} value={user?.taxOffice} />
-          </ListGroup>
-        ) : null}
-
-        <Button variant="secondary" onPress={handleLogout} loading={loggingOut}>
-          <Icon as={LogOut} size={18} className="text-destructive" />
-          <Text className="text-sm font-medium text-destructive">{t('common:actions.logout')}</Text>
-        </Button>
-      </ScrollView>
+          <Frame>
+            <Frame.Header>
+              <Frame.Title>{t('auth:settings.securitySection')}</Frame.Title>
+            </Frame.Header>
+            <Frame.Panel>
+              <Frame.Row chevron onPress={() => setPasswordOpen(true)}>
+                <Frame.Content>
+                  <Frame.Title>{t('auth:changePassword.title')}</Frame.Title>
+                  <Frame.Description>{t('auth:settings.passwordHint')}</Frame.Description>
+                </Frame.Content>
+              </Frame.Row>
+              {/* Çıkış sürerken satır pasif — çift dokunuşta iki istek gitmesin. */}
+              <Frame.Row onPress={handleLogout} disabled={loggingOut}>
+                <Frame.Media>
+                  <LogoutIcon tone="destructive" />
+                </Frame.Media>
+                <Frame.Content>
+                  <Frame.Title className="text-destructive">{t('common:actions.logout')}</Frame.Title>
+                </Frame.Content>
+              </Frame.Row>
+            </Frame.Panel>
+          </Frame>
+        </ScrollView>
+      </Page>
 
       <LanguagePickerSheet open={languageOpen} onOpenChange={setLanguageOpen} />
       <ChangePasswordSheet open={passwordOpen} onOpenChange={setPasswordOpen} />
-    </Screen>
+      {dialog}
+    </>
   );
 }

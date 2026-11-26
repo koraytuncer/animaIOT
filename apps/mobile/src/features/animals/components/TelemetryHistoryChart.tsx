@@ -1,28 +1,24 @@
+import { Chip, EmptyState, Frame, LineChart, Skeleton, Tabs, type LineChartDatum } from 'panelui-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
-import { Skeleton, Text } from '@/components/ui';
-import { ErrorState } from '@/components/widgets';
-import { useThemeColors, type ThemeColors } from '@/lib/colors';
-import { cn } from '@/lib/utils';
+import { ErrorView } from '@/components/StateViews';
+import i18n from '@/i18n';
 import { useAnimalHistory } from '../hooks/useAnimals';
 import type { AnimalHistoryPoint } from '../types/animalDetailTypes';
 import { toLocalISODate } from '../utils/format';
 
 type MetricKey = keyof Omit<AnimalHistoryPoint, 'date'>;
-type MetricSelection = MetricKey | 'all';
 
-/** Seri → tema grafik token'ı (ham renk yok; bkz. lib/colors.ts). */
-const METRIC_COLOR_TOKEN: Record<MetricKey, keyof Pick<ThemeColors, 'chart1' | 'chart2' | 'chart3' | 'chart4' | 'chart5'>> = {
-  animalActivity: 'chart1',
-  bodyTemperature: 'chart2',
-  heartRate: 'chart3',
-  bloodOxygen: 'chart4',
-  rumination: 'chart5',
+/** Seri → tema grafik token sırası (`--color-chart-N`); ham renk yok. */
+const METRIC_COLOR_INDEX: Record<MetricKey, 1 | 2 | 3 | 4 | 5> = {
+  animalActivity: 1,
+  bodyTemperature: 2,
+  heartRate: 3,
+  bloodOxygen: 4,
+  rumination: 5,
 };
 
-const METRIC_KEYS = Object.keys(METRIC_COLOR_TOKEN) as MetricKey[];
+const METRIC_KEYS = Object.keys(METRIC_COLOR_INDEX) as MetricKey[];
 
 const PRESETS = [
   { value: '7', key: 'telemetry.7d' },
@@ -31,10 +27,6 @@ const PRESETS = [
   { value: '365', key: 'telemetry.365d' },
 ] as const;
 
-const CHART_W = 320;
-const CHART_H = 160;
-const CHART_PADDING = 8;
-
 function presetRange(days: number): { from: string; to: string } {
   const to = new Date();
   const from = new Date();
@@ -42,151 +34,92 @@ function presetRange(days: number): { from: string; to: string } {
   return { from: toLocalISODate(from), to: toLocalISODate(to) };
 }
 
-/** Çizgi ve alan path'lerini tek geçişte üretir (min/max için spread yok — uzun seride güvenli). */
-function buildPaths(points: AnimalHistoryPoint[], key: MetricKey): { line: string; area: string } {
-  if (points.length === 0) return { line: '', area: '' };
-
-  let min = Infinity;
-  let max = -Infinity;
-  for (const point of points) {
-    const value = point[key];
-    if (value < min) min = value;
-    if (value > max) max = value;
-  }
-  const range = max - min || 1;
-
-  const innerW = CHART_W - CHART_PADDING * 2;
-  const innerH = CHART_H - CHART_PADDING * 2;
-  const lastIndex = Math.max(points.length - 1, 1);
-
-  const line = points
-    .map((point, i) => {
-      const x = CHART_PADDING + (i / lastIndex) * innerW;
-      const y = CHART_PADDING + innerH - ((point[key] - min) / range) * innerH;
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  const bottom = CHART_H - CHART_PADDING;
-  const area = `${line} L${CHART_PADDING + innerW},${bottom} L${CHART_PADDING},${bottom} Z`;
-  return { line, area };
-}
-
-/** Seçilebilir filtre çipi — rozetlerle aynı `rounded-md` ölçeği. */
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      className={cn('rounded-md px-3 py-1.5 active:opacity-70', selected ? 'bg-primary' : 'bg-background')}
-    >
-      <Text
-        numberOfLines={1}
-        className={cn('text-xs font-medium', selected ? 'text-primary-foreground' : 'text-muted-foreground')}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
+/** Eksen/okuma etiketi — kısa yerel tarih ('YYYY-MM-DD' yerel gün olarak yorumlanır). */
+function shortDate(iso: unknown): string {
+  if (typeof iso !== 'string') return '';
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
 }
 
 interface TelemetryHistoryChartProps {
   animalId: string;
 }
 
+/**
+ * Telemetri geçmişi — PanelUI `Frame` içinde aralık `Tabs`'ı, metrik `Chip`'leri ve `LineChart`.
+ * Metrikler farklı birimlerde (°C, bpm, %) olduğu için tek eksende aynı anda çizilmez; bir metrik seçilir.
+ */
 export function TelemetryHistoryChart({ animalId }: TelemetryHistoryChartProps) {
   const { t } = useTranslation('animals');
-  const colors = useThemeColors();
-  const [metric, setMetric] = useState<MetricSelection>('all');
+  const [metric, setMetric] = useState<MetricKey>('bodyTemperature');
   const [preset, setPreset] = useState('30');
 
   const { from, to } = useMemo(() => presetRange(Number(preset)), [preset]);
   const { data: history, isPending, isError, refetch, isRefetching } = useAnimalHistory(animalId, from, to);
 
-  const shownMetrics = useMemo<MetricKey[]>(() => (metric === 'all' ? METRIC_KEYS : [metric]), [metric]);
-
-  // Path üretimi yalnızca veri/seçim değişince çalışır (her render'da değil).
-  const series = useMemo(
-    () => shownMetrics.map((key) => ({ key, ...buildPaths(history ?? [], key) })),
-    [history, shownMetrics],
+  const metricLabel = t(`telemetry.${metric}`);
+  // Grafik satırları: x etiketi (tarih) + seçili metriğin değeri.
+  const chartData = useMemo<LineChartDatum[]>(
+    () => (history ?? []).map((point) => ({ date: point.date, [metric]: point[metric] })),
+    [history, metric],
   );
 
   return (
-    <View className="gap-2">
-      <Text className="px-4 text-xs font-medium uppercase text-muted-foreground">{t('telemetry.chartTitle')}</Text>
-
-      <View className="gap-4 rounded-lg bg-secondary p-4">
-        <View className="flex-row flex-wrap gap-2">
-          {PRESETS.map((p) => (
-            <Chip key={p.value} label={t(p.key)} selected={preset === p.value} onPress={() => setPreset(p.value)} />
-          ))}
-        </View>
-
-        <View className="flex-row flex-wrap gap-2">
-          <Chip label={t('telemetry.all')} selected={metric === 'all'} onPress={() => setMetric('all')} />
-          {METRIC_KEYS.map((key) => (
-            <Chip
-              key={key}
-              label={t(`telemetry.${key}`)}
-              selected={metric === key}
-              onPress={() => setMetric(key)}
-            />
-          ))}
-        </View>
-
-        {isPending ? (
-          <Skeleton className="h-40 w-full rounded-lg bg-border" />
-        ) : isError && !history ? (
-          <ErrorState className="py-6" onRetry={() => void refetch()} retrying={isRefetching} />
-        ) : !history || history.length === 0 ? (
-          <View className="h-40 items-center justify-center">
-            <Text className="text-sm text-muted-foreground">{t('noHistory')}</Text>
-          </View>
-        ) : (
-          <>
-            <View accessible accessibilityRole="image" accessibilityLabel={t('telemetry.chartTitle')}>
-              <Svg width="100%" height={CHART_H} viewBox={`0 0 ${CHART_W} ${CHART_H}`}>
-                <Defs>
-                  {series.map(({ key }) => (
-                    <LinearGradient key={key} id={`grad-${key}`} x1="0" y1="0" x2="0" y2="1">
-                      <Stop offset="0%" stopColor={colors[METRIC_COLOR_TOKEN[key]]} stopOpacity={0.3} />
-                      <Stop offset="100%" stopColor={colors[METRIC_COLOR_TOKEN[key]]} stopOpacity={0.02} />
-                    </LinearGradient>
-                  ))}
-                </Defs>
-                {/* Alan dolgusu yalnız tek seri seçiliyken — çok seride çizgiler birbirini örtmesin. */}
-                {metric !== 'all'
-                  ? series.map(({ key, area }) => <Path key={`area-${key}`} d={area} fill={`url(#grad-${key})`} />)
-                  : null}
-                {series.map(({ key, line }) => (
-                  <Path
-                    key={`line-${key}`}
-                    d={line}
-                    stroke={colors[METRIC_COLOR_TOKEN[key]]}
-                    strokeWidth={metric === 'all' ? 1.5 : 2}
-                    fill="none"
-                  />
-                ))}
-              </Svg>
-            </View>
-
-            {/* Lejant — renk tek başına anlam taşımasın diye her serinin adı yanında yazılır. */}
-            <View className="flex-row flex-wrap gap-x-4 gap-y-1.5">
-              {shownMetrics.map((key) => (
-                <View key={key} className="flex-row items-center gap-1.5">
-                  <View
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: colors[METRIC_COLOR_TOKEN[key]] }}
-                  />
-                  <Text className="text-xs text-muted-foreground">{t(`telemetry.${key}`)}</Text>
-                </View>
+    <Frame>
+      <Frame.Header>
+        <Frame.Title>{t('telemetry.chartTitle')}</Frame.Title>
+      </Frame.Header>
+      <Frame.Panel>
+        <Frame.Row>
+          <Tabs value={preset} defaultValue="30" onValueChange={setPreset} size="sm" className="flex-1">
+            <Tabs.List accessibilityLabel={t('telemetry.dateRange')}>
+              {PRESETS.map((p) => (
+                <Tabs.Trigger key={p.value} value={p.value}>
+                  {t(p.key)}
+                </Tabs.Trigger>
               ))}
-            </View>
-          </>
-        )}
-      </View>
-    </View>
+            </Tabs.List>
+          </Tabs>
+        </Frame.Row>
+
+        <Frame.Row wrap>
+          {METRIC_KEYS.map((key) => (
+            <Chip key={key} size="sm" selected={metric === key} onPress={() => setMetric(key)}>
+              {t(`telemetry.${key}`)}
+            </Chip>
+          ))}
+        </Frame.Row>
+
+        <Frame.Row>
+          <Frame.Content>
+            {isPending ? (
+              <Skeleton className="h-44 w-full rounded-lg" label={t('common:status.loading')} />
+            ) : isError && !history ? (
+              <ErrorView onRetry={() => void refetch()} retrying={isRefetching} />
+            ) : !history || history.length === 0 ? (
+              <EmptyState size="sm">
+                <EmptyState.Header>
+                  <EmptyState.Description>{t('noHistory')}</EmptyState.Description>
+                </EmptyState.Header>
+              </EmptyState>
+            ) : (
+              <LineChart
+                data={chartData}
+                xDataKey="date"
+                aspectRatio={1.6}
+                accessibilityLabel={`${t('telemetry.chartTitle')}: ${metricLabel}`}
+              >
+                <LineChart.Grid />
+                <LineChart.Area dataKey={metric} colorIndex={METRIC_COLOR_INDEX[metric]} />
+                <LineChart.Line dataKey={metric} colorIndex={METRIC_COLOR_INDEX[metric]} />
+                <LineChart.XAxis ticks={4} format={(datum) => shortDate(datum.date)} />
+                <LineChart.YAxis />
+                <LineChart.Tooltip formatX={(datum) => shortDate(datum.date)} />
+              </LineChart>
+            )}
+          </Frame.Content>
+        </Frame.Row>
+      </Frame.Panel>
+    </Frame>
   );
 }

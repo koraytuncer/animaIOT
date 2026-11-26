@@ -1,39 +1,45 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
-import { Cpu, Pencil, Trash2 } from 'lucide-react-native';
+import { Badge, Button, Frame, PencilIcon, Skeleton, TrashIcon } from 'panelui-native';
 import { useTranslation } from 'react-i18next';
-import { Alert, RefreshControl, ScrollView, View } from 'react-native';
-import { Icon, Skeleton, Text } from '@/components/ui';
-import { Screen } from '@/components/common/Screen';
-import { HeaderIconButton, ScreenHeader } from '@/components/common/ScreenHeader';
-import { ErrorState } from '@/components/widgets';
-import { useThemeColors } from '@/lib/colors';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { Page } from '@/components/Page';
+import { ErrorView } from '@/components/StateViews';
 import { AnimalInfoCard } from '../components/AnimalInfoCard';
 import { DeviceInfoCard } from '../components/DeviceInfoCard';
 import { TelemetryGrid } from '../components/TelemetryGrid';
 import { TelemetryHistoryChart } from '../components/TelemetryHistoryChart';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
 import { useAnimalDetail, useDeleteAnimal } from '../hooks/useAnimals';
+import { findBreedLabel } from '../types/animalTaxonomyTypes';
+import { ANIMAL_STATUS_BADGE } from '../utils/status';
 
-function DetailSkeleton() {
+/** İçerik olmayan bölüm — başlıklı `Frame` + tek satır sönük açıklama. */
+function EmptySection({ title, message }: { title: string; message: string }) {
   return (
-    <View className="gap-4 px-4">
-      <Skeleton className="h-14 w-2/3 rounded-lg bg-secondary" />
-      <Skeleton className="h-44 w-full rounded-lg bg-secondary" />
-      <View className="flex-row flex-wrap gap-3">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 min-w-[46%] flex-1 rounded-lg bg-secondary" />
-        ))}
-      </View>
-    </View>
+    <Frame>
+      <Frame.Header>
+        <Frame.Title>{title}</Frame.Title>
+      </Frame.Header>
+      <Frame.Panel>
+        <Frame.Row>
+          <Frame.Content>
+            <Frame.Description>{message}</Frame.Description>
+          </Frame.Content>
+        </Frame.Row>
+      </Frame.Panel>
+    </Frame>
   );
 }
 
-/** İçerik yokken gösterilen düz bilgi yüzeyi (cihaz atanmamış / telemetri yok). */
-function EmptySurface({ icon, message }: { icon?: React.ComponentProps<typeof Icon>['as']; message: string }) {
+function DetailSkeleton() {
+  const { t } = useTranslation('common');
   return (
-    <View className="items-center gap-2 rounded-lg bg-secondary px-4 py-8">
-      {icon ? <Icon as={icon} size={28} className="text-muted-foreground" /> : null}
-      <Text className="text-center text-sm text-muted-foreground">{message}</Text>
+    <View className="gap-4">
+      <Skeleton className="h-40 w-full rounded-xl" label={t('status.loading')} />
+      <Skeleton className="h-48 w-full rounded-xl" />
     </View>
   );
 }
@@ -41,73 +47,103 @@ function EmptySurface({ icon, message }: { icon?: React.ComponentProps<typeof Ic
 export function AnimalDetailContainer() {
   const { t } = useTranslation('animals');
   const router = useRouter();
-  const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const muted = useCSSVariable('--color-muted-foreground') as string | undefined;
   // Sekmeler monte kaldığı için polling yalnızca bu ekran görünürken çalıştırılır.
   const isFocused = useIsFocused();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isPending, isError, refetch, isRefetching } = useAnimalDetail(id, { polling: isFocused });
   const { data: taxonomy } = useAnimalTaxonomy();
   const deleteAnimal = useDeleteAnimal();
+  const { confirm, dialog } = useConfirm();
+
+  const animal = data?.animal;
 
   function confirmDelete() {
-    if (!data) return;
-    Alert.alert(t('deleteTitle'), t('deleteDescription'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      {
-        text: t('common:actions.delete'),
-        style: 'destructive',
-        onPress: () =>
-          deleteAnimal.mutate(data.animal._id, {
-            onSuccess: () => router.back(),
-          }),
-      },
-    ]);
+    if (!animal) return;
+    confirm({
+      title: t('deleteTitle'),
+      description: t('deleteDescription'),
+      confirmLabel: t('common:actions.delete'),
+      destructive: true,
+      onConfirm: () => deleteAnimal.mutate(animal._id, { onSuccess: () => router.back() }),
+    });
   }
 
-  if (!data) {
-    return (
-      <Screen>
-        <ScreenHeader title={t('detailTitle')} onBack={() => router.back()} />
-        {isPending ? <DetailSkeleton /> : null}
-        {isError ? <ErrorState onRetry={() => void refetch()} retrying={isRefetching} /> : null}
-      </Screen>
-    );
-  }
-
-  const { animal, telemetry, device } = data;
+  const breed = animal ? findBreedLabel(taxonomy, animal.animalType, animal.breed) : '';
 
   return (
-    <Screen>
-      <ScreenHeader
-        title={t('detailTitle')}
-        onBack={() => router.back()}
-        right={
-          <View className="flex-row gap-2">
-            <HeaderIconButton icon={Pencil} label={t('common:actions.edit')} onPress={() => router.push(`/animals/edit/${id}`)} />
-            <HeaderIconButton icon={Trash2} label={t('common:actions.delete')} onPress={confirmDelete} destructive />
-          </View>
+    <>
+      <Page
+        back
+        title={animal ? animal.name || animal.earTag : t('detailTitle')}
+        description={animal ? [animal.name ? animal.earTag : null, breed].filter(Boolean).join(' · ') : undefined}
+        meta={
+          animal ? (
+            <Badge className="self-start" variant={ANIMAL_STATUS_BADGE[animal.status] ?? 'secondary'}>
+              {t(`status.${animal.status}`)}
+            </Badge>
+          ) : null
         }
-      />
-
-      <ScrollView
-        contentContainerClassName="gap-6 px-4 pb-6"
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => void refetch()}
-            tintColor={colors.mutedForeground}
-          />
+        actions={
+          animal ? (
+            <Button
+              size="icon"
+              variant="ghost"
+              onPress={() => router.push(`/animals/edit/${id}`)}
+              accessibilityLabel={t('common:actions.edit')}
+            >
+              <PencilIcon size={20} />
+            </Button>
+          ) : undefined
         }
       >
-        <AnimalInfoCard animal={animal} taxonomy={taxonomy} />
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 16 }}
+          refreshControl={
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={muted} />
+          }
+        >
+          {!data ? (
+            isPending ? (
+              <DetailSkeleton />
+            ) : isError ? (
+              <ErrorView onRetry={() => void refetch()} retrying={isRefetching} />
+            ) : null
+          ) : (
+            <>
+              {data.telemetry ? (
+                <TelemetryGrid data={data.telemetry} />
+              ) : (
+                <EmptySection title={t('telemetry.title')} message={t('noTelemetry')} />
+              )}
 
-        {device ? <DeviceInfoCard device={device} /> : <EmptySurface icon={Cpu} message={t('devices:unassigned')} />}
+              <AnimalInfoCard animal={data.animal} taxonomy={taxonomy} />
 
-        {telemetry ? <TelemetryGrid data={telemetry} /> : <EmptySurface message={t('noTelemetry')} />}
+              {data.device ? (
+                <DeviceInfoCard device={data.device} />
+              ) : (
+                <EmptySection title={t('devices:deviceInfo')} message={t('devices:unassigned')} />
+              )}
 
-        {id ? <TelemetryHistoryChart animalId={id} /> : null}
-      </ScrollView>
-    </Screen>
+              {id ? <TelemetryHistoryChart animalId={id} /> : null}
+
+              {/* Geri alınamaz eylem başlıkta değil, sayfanın sonunda. */}
+              <Button
+                variant="destructive"
+                fullWidth
+                onPress={confirmDelete}
+                loading={deleteAnimal.isPending}
+                startContent={<TrashIcon size={16} />}
+              >
+                {t('deleteTitle')}
+              </Button>
+            </>
+          )}
+        </ScrollView>
+      </Page>
+      {dialog}
+    </>
   );
 }

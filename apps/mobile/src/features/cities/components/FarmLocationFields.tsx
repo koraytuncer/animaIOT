@@ -1,9 +1,9 @@
+import { Field, Select } from 'panelui-native';
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import type { Control, FieldPath, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { FormMessage, Label, Select } from '@/components/ui';
 import { COUNTRIES } from '@/features/auth/constants/countries';
 import { useCities } from '../hooks/useCities';
 import { getDistrictsFromTaxonomy } from '../types/cityTaxonomyTypes';
@@ -25,6 +25,7 @@ interface FarmLocationFieldsProps<T extends FarmLocationFormValues> {
   errors?: Record<string, { message?: string } | undefined>;
 }
 
+/** Ülke → il → ilçe seçimi — PanelUI `Select` (il/ilçe listesi uzun olduğu için aranabilir). */
 export function FarmLocationFields<T extends FarmLocationFormValues>({
   control,
   watch,
@@ -48,60 +49,72 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
     }
   }, [cityId, districtId, districts, setValue, districtFieldName]);
 
-  // Ülke listesi web ile aynı sabitten gelir; etiketler i18n'den (common:countries).
-  const countryOptions = COUNTRIES.map((c) => ({ code: c.code, label: t(`common:countries.${c.code}`) }));
-  const cityOptions = cityTaxonomy ? cityTaxonomy.cities.map((c) => ({ code: c._id, label: c.label })) : [];
-  const districtOptions = districts.map((d) => ({ code: d._id, label: d.label }));
+  const countryError = errors?.[countryFieldName]?.message;
+  const cityError = errors?.[cityFieldName]?.message;
 
   return (
-    <View className="gap-4">
-      <View>
-        <Label>{t('country')}</Label>
+    <>
+      <Field invalid={!!countryError}>
+        <Field.Label>{t('country')}</Field.Label>
         <Controller
           control={control}
           name={countryFieldName as FieldPath<T>}
           render={({ field: { onChange, value } }) => (
             <Select
-              value={value as string}
+              value={(value as string) || undefined}
               onValueChange={(v) => {
                 onChange(v);
                 setValue(cityFieldName as FieldPath<T>, '' as never);
                 setValue(districtFieldName as FieldPath<T>, '' as never);
               }}
-              options={countryOptions}
               placeholder={t('countryPlaceholder')}
-            />
+              title={t('country')}
+              accessibilityLabel={t('country')}
+            >
+              {/* Ülke listesi web ile aynı sabitten gelir; etiketler i18n'den (common:countries). */}
+              {COUNTRIES.map((c) => (
+                <Select.Item key={c.code} value={c.code} label={t(`common:countries.${c.code}`)} />
+              ))}
+            </Select>
           )}
         />
-        <FormMessage>{errors?.[countryFieldName]?.message}</FormMessage>
-      </View>
+        {countryError ? <Field.Error>{countryError}</Field.Error> : null}
+      </Field>
 
-      {countryCode && (
+      {countryCode ? (
         <View className="flex-row gap-3">
-          <View className="flex-1">
-            <Label>{t('city')}</Label>
+          <Field className="flex-1" invalid={!!cityError}>
+            <Field.Label>{t('city')}</Field.Label>
             <Controller
               control={control}
               name={cityFieldName as FieldPath<T>}
               render={({ field: { onChange, value } }) => (
                 <Select
-                  value={value as string}
+                  value={(value as string) || undefined}
                   onValueChange={(v) => {
                     onChange(v);
                     setValue(districtFieldName as FieldPath<T>, '' as never);
                   }}
-                  options={cityOptions}
-                  placeholder={t('cityPlaceholder')}
+                  placeholder={citiesLoading ? t('cityLoading') : t('cityPlaceholder')}
+                  title={t('city')}
+                  accessibilityLabel={t('city')}
+                  searchable
                   searchPlaceholder={t('citySearch')}
                   emptyMessage={t('cityEmpty')}
                   disabled={citiesLoading || !cityTaxonomy}
-                />
+                  sheetProps={{ size: 'full' }}
+                >
+                  {(cityTaxonomy?.cities ?? []).map((c) => (
+                    <Select.Item key={c._id} value={c._id} label={c.label} />
+                  ))}
+                </Select>
               )}
             />
-            <FormMessage>{errors?.[cityFieldName]?.message}</FormMessage>
-          </View>
-          <View className="flex-1">
-            <Label>{t('district')}</Label>
+            {cityError ? <Field.Error>{cityError}</Field.Error> : null}
+          </Field>
+
+          <Field className="flex-1">
+            <Field.Label>{t('district')}</Field.Label>
             <Controller
               control={control}
               name={districtFieldName as FieldPath<T>}
@@ -109,17 +122,24 @@ export function FarmLocationFields<T extends FarmLocationFormValues>({
                 <Select
                   value={(value as string) || undefined}
                   onValueChange={onChange}
-                  options={districtOptions}
                   placeholder={t('districtPlaceholder')}
+                  title={t('district')}
+                  accessibilityLabel={t('district')}
+                  searchable
                   searchPlaceholder={t('districtSearch')}
                   emptyMessage={t('districtEmpty')}
-                  disabled={districtOptions.length === 0}
-                />
+                  disabled={districts.length === 0}
+                  sheetProps={{ size: 'full' }}
+                >
+                  {districts.map((d) => (
+                    <Select.Item key={d._id} value={d._id} label={d.label} />
+                  ))}
+                </Select>
               )}
             />
-          </View>
+          </Field>
         </View>
-      )}
-    </View>
+      ) : null}
+    </>
   );
 }

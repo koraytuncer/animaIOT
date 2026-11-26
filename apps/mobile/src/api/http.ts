@@ -1,11 +1,31 @@
 import { createAuthApi, createHttpClient } from '@repo/http';
 import { router } from 'expo-router';
-import { notify } from '@/components/ui/toast';
+import { toast } from 'panelui-native';
 import i18n from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
 import { resetSession } from '@/store/session';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+
+/** Aynı anahtarla (aynı hata mesajı) gelen bildirimden yalnız sonuncusu ekranda kalır. */
+const toastIdByKey = new Map<string, string>();
+
+/**
+ * React ağacı dışından bildirim — PanelUI'ın modül seviyesindeki `toast` API'si (hook gerekmez).
+ * Toast'lar PanelUIProvider'ın portal'ına çizilir; açık bir BottomSheet'in de üstünde görünür.
+ */
+function notify(type: 'success' | 'error', message: string, key?: string) {
+  if (key) {
+    const previous = toastIdByKey.get(key);
+    if (previous) toast.hide(previous);
+  }
+  const id = toast.show({
+    variant: type === 'success' ? 'success' : 'destructive',
+    label: message,
+    placement: 'top',
+  });
+  if (key) toastIdByKey.set(key, id);
+}
 if (!API_BASE_URL) {
   throw new Error('EXPO_PUBLIC_API_URL is not defined (check the .env file)');
 }
@@ -29,7 +49,7 @@ export const http = createHttpClient({
   clearSession: resetSession,
   onUnauthorized: () => router.replace('/login'),
   getLang: () => i18n.resolvedLanguage ?? i18n.language,
-  notify: (type, message) => notify(type, message),
+  notify,
   getFallbackErrorMessage: () => i18n.t('common:status.unexpectedError'),
   getNetworkErrorMessage: () => i18n.t('common:status.networkError'),
 });

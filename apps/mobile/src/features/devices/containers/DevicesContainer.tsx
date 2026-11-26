@@ -1,60 +1,46 @@
-import { Cpu, Link2, Plus, Trash2, Unlink } from 'lucide-react-native';
+import { Badge, Button, Item, Menu, PlusIcon, TrashIcon } from 'panelui-native';
+import type { ComponentProps } from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, RefreshControl } from 'react-native';
-import { Button, Icon } from '@/components/ui';
-import { Screen } from '@/components/common/Screen';
-import { ScreenHeader } from '@/components/common/ScreenHeader';
-import {
-  ActionSheet,
-  EmptyState,
-  ErrorState,
-  ListRow,
-  ListSeparator,
-  ListSkeleton,
-  RowMoreButton,
-  StatusBadge,
-  rowPosition,
-  type ActionSheetItem,
-} from '@/components/widgets';
-import { useThemeColors } from '@/lib/colors';
+import { FlatList, RefreshControl } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { Page } from '@/components/Page';
+import { EmptyView, ErrorView, ListSkeleton } from '@/components/StateViews';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
 import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
+import { AssignmentIcon, DeviceIcon, UnassignIcon } from '@/lib/icons';
 import { AssignDeviceSheet } from '../components/AssignDeviceSheet';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
-import {
-  useActiveAssignments,
-  useDeleteDevice,
-  useDevices,
-  useEndAssignment,
-} from '../hooks/useDevices';
+import { useActiveAssignments, useDeleteDevice, useDevices, useEndAssignment } from '../hooks/useDevices';
 import type { Device } from '../types/deviceTypes';
 
-const STATUS_TONE = {
+type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>;
+
+const STATUS_BADGE: Record<string, BadgeVariant> = {
   online: 'success',
   offline: 'destructive',
-  unknown: 'muted',
-} as const;
+  unknown: 'secondary',
+};
 
 export function DevicesContainer() {
   const { t } = useTranslation('devices');
-  const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const [muted, destructive] = useCSSVariable(['--color-muted-foreground', '--color-destructive']) as (
+    | string
+    | undefined
+  )[];
   const farmId = useActiveFarmId();
-  const {
-    data: devices,
-    isPending,
-    isError,
-    refetch,
-    isRefetching,
-  } = useDevices(farmId, { enabled: !!farmId });
+  const { data: devices, isPending, isError, refetch, isRefetching } = useDevices(farmId, { enabled: !!farmId });
   const { data: animals = [] } = useAnimals(farmId, { enabled: !!farmId });
   const assignmentsQuery = useActiveAssignments();
   const activeAssignments = assignmentsQuery.data;
   const deleteDevice = useDeleteDevice();
   const endAssignment = useEndAssignment();
+  const { confirm, dialog } = useConfirm();
   const [formOpen, setFormOpen] = useState(false);
   const [assignDeviceId, setAssignDeviceId] = useState<string | null>(null);
-  const [menuDevice, setMenuDevice] = useState<Device | null>(null);
 
   const assignmentMap = useMemo(() => {
     const animalById = new Map(animals.map((animal) => [animal._id, animal]));
@@ -68,25 +54,23 @@ export function DevicesContainer() {
   }, [activeAssignments, animals]);
 
   function confirmDelete(device: Device) {
-    Alert.alert(t('deleteTitle'), t('deleteDescription'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      {
-        text: t('common:actions.delete'),
-        style: 'destructive',
-        onPress: () => deleteDevice.mutate(device._id),
-      },
-    ]);
+    confirm({
+      title: t('deleteTitle'),
+      description: t('deleteDescription'),
+      confirmLabel: t('common:actions.delete'),
+      destructive: true,
+      onConfirm: () => deleteDevice.mutate(device._id),
+    });
   }
 
   function confirmUnassign(assignmentId: string) {
-    Alert.alert(t('unassignTitle'), t('unassignDescription'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      {
-        text: t('common:actions.unassign'),
-        style: 'destructive',
-        onPress: () => endAssignment.mutate(assignmentId),
-      },
-    ]);
+    confirm({
+      title: t('unassignTitle'),
+      description: t('unassignDescription'),
+      confirmLabel: t('common:actions.unassign'),
+      destructive: true,
+      onConfirm: () => endAssignment.mutate(assignmentId),
+    });
   }
 
   function refreshAll() {
@@ -94,80 +78,46 @@ export function DevicesContainer() {
     void assignmentsQuery.refetch();
   }
 
-  if (isPending && !!farmId) return <ListSkeleton />;
-
-  const list = devices ?? [];
-  const menuAssignment = menuDevice ? assignmentMap.get(menuDevice._id) : undefined;
-
-  // Atanmış cihaz silinemez — önce atama kaldırılır; bu yüzden aksiyonlar atama durumuna göre değişir.
-  const menuActions: ActionSheetItem[] = menuDevice
-    ? menuAssignment
-      ? [
-          {
-            key: 'unassign',
-            label: t('unassignTitle'),
-            icon: Unlink,
-            destructive: true,
-            onPress: () => confirmUnassign(menuAssignment.assignmentId),
-          },
-        ]
-      : [
-          {
-            key: 'assign',
-            label: t('assignTitle'),
-            icon: Link2,
-            // Atama listesi alınamadıysa cihazın boşta olduğu bilinemez; atama kapalı tutulur.
-            disabled: !activeAssignments,
-            onPress: () => setAssignDeviceId(menuDevice._id),
-          },
-          {
-            key: 'delete',
-            label: t('common:actions.delete'),
-            icon: Trash2,
-            destructive: true,
-            disabled: !activeAssignments,
-            onPress: () => confirmDelete(menuDevice),
-          },
-        ]
-    : [];
+  const loading = isPending && !!farmId;
+  const showError = isError && !devices;
+  // Atama listesi alınamadıysa cihazın boşta olduğu bilinemez; ata/sil kapalı tutulur.
+  const assignmentsUnknown = !activeAssignments;
 
   return (
-    <Screen>
-      <ScreenHeader
+    <>
+      <Page
         title={t('title')}
-        subtitle={t('description')}
-        right={
+        description={devices?.length ? t('description') : undefined}
+        actions={
           farmId ? (
-            <Button size="sm" onPress={() => setFormOpen(true)}>
-              <Icon as={Plus} size={16} className="text-primary-foreground" />
-              {t('new')}
+            <Button size="icon" variant="ghost" onPress={() => setFormOpen(true)} accessibilityLabel={t('new')}>
+              <PlusIcon size={22} />
             </Button>
           ) : undefined
         }
-      />
-
-      {isError && !devices ? (
-        <ErrorState onRetry={refreshAll} retrying={isRefetching} />
-      ) : (
+      >
         <FlatList
-          data={list}
+          data={loading || showError ? [] : (devices ?? [])}
           keyExtractor={(item) => item._id}
-          contentContainerClassName="flex-grow px-4 pb-6"
           showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={refreshAll} tintColor={colors.mutedForeground} />
-          }
-          ItemSeparatorComponent={ListSeparator}
+          contentContainerStyle={{ flexGrow: 1, gap: 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refreshAll} tintColor={muted} />}
           ListEmptyComponent={
-            <EmptyState
-              icon={Cpu}
-              title={t('empty')}
-              description={t('emptyDescription')}
-              actionLabel={farmId ? t('new') : undefined}
-              onAction={farmId ? () => setFormOpen(true) : undefined}
-            />
+            loading ? (
+              <ListSkeleton />
+            ) : showError ? (
+              <ErrorView onRetry={refreshAll} retrying={isRefetching} />
+            ) : (
+              <EmptyView
+                icon={<DeviceIcon tone="muted-foreground" />}
+                title={t('empty')}
+                description={t('emptyDescription')}
+                actionLabel={farmId ? t('new') : undefined}
+                onAction={farmId ? () => setFormOpen(true) : undefined}
+              />
+            )
           }
-          renderItem={({ item, index }) => {
+          renderItem={({ item }) => {
             const assignment = assignmentMap.get(item._id);
             const subtitle = assignment
               ? `${t('assignedAnimal')}: ${assignment.animalLabel}`
@@ -176,35 +126,58 @@ export function DevicesContainer() {
                 : t('unassigned');
 
             return (
-              <ListRow
-                position={rowPosition(index, list.length)}
-                title={item.deviceCode}
-                subtitle={subtitle}
-                icon={Cpu}
-                trailing={
-                  <>
-                    <StatusBadge
-                      label={t(`status.${item.status}`)}
-                      tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE] ?? 'muted'}
-                    />
-                    <RowMoreButton
-                      label={`${item.deviceCode}: ${t('common:actions.more')}`}
-                      onPress={() => setMenuDevice(item)}
-                    />
-                  </>
-                }
-              />
+              // Satır dokunuşu aksiyon menüsünü açar (ata / atamayı kaldır / sil).
+              <Menu>
+                <Menu.Trigger>
+                  <Item variant="outline" accessibilityHint={t('common:actions.more')}>
+                    <Item.Media variant="icon">
+                      <DeviceIcon />
+                    </Item.Media>
+                    <Item.Content>
+                      <Item.Title numberOfLines={1}>{item.deviceCode}</Item.Title>
+                      <Item.Description numberOfLines={1}>{subtitle}</Item.Description>
+                    </Item.Content>
+                    <Item.Actions>
+                      <Badge variant={STATUS_BADGE[item.status] ?? 'secondary'}>{t(`status.${item.status}`)}</Badge>
+                    </Item.Actions>
+                  </Item>
+                </Menu.Trigger>
+                <Menu.Content align="end" width={260}>
+                  {/* Atanmış cihaz silinemez — önce atama kaldırılır; aksiyonlar atama durumuna göre değişir. */}
+                  {assignment ? (
+                    <Menu.Item
+                      variant="destructive"
+                      icon={<UnassignIcon size={16} tone="destructive" />}
+                      onSelect={() => confirmUnassign(assignment.assignmentId)}
+                    >
+                      {t('unassignTitle')}
+                    </Menu.Item>
+                  ) : (
+                    <>
+                      <Menu.Item
+                        icon={<AssignmentIcon size={16} />}
+                        disabled={assignmentsUnknown}
+                        onSelect={() => setAssignDeviceId(item._id)}
+                      >
+                        {t('assignTitle')}
+                      </Menu.Item>
+                      <Menu.Separator />
+                      <Menu.Item
+                        variant="destructive"
+                        icon={<TrashIcon size={16} color={destructive} />}
+                        disabled={assignmentsUnknown}
+                        onSelect={() => confirmDelete(item)}
+                      >
+                        {t('common:actions.delete')}
+                      </Menu.Item>
+                    </>
+                  )}
+                </Menu.Content>
+              </Menu>
             );
           }}
         />
-      )}
-
-      <ActionSheet
-        open={menuDevice !== null}
-        onOpenChange={(open) => !open && setMenuDevice(null)}
-        title={menuDevice?.deviceCode}
-        actions={menuActions}
-      />
+      </Page>
 
       {farmId ? <DeviceFormSheet open={formOpen} onOpenChange={setFormOpen} farmId={farmId} /> : null}
 
@@ -214,6 +187,7 @@ export function DevicesContainer() {
         deviceId={assignDeviceId}
         animals={animals}
       />
-    </Screen>
+      {dialog}
+    </>
   );
 }

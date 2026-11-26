@@ -1,10 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { BottomSheet, Button } from 'panelui-native';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { Button, FormMessage, Label, PasswordInput, Text } from '@/components/ui';
-import { AppBottomSheet } from '@/components/widgets';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useChangePassword } from '../hooks/useAuthMutations';
 import { changePasswordSchema, type ChangePasswordValues } from '../schemas/authSchema';
 
@@ -30,12 +29,7 @@ export function ChangePasswordSheet({ open, onOpenChange }: ChangePasswordSheetP
   const { t } = useTranslation(['auth', 'common']);
   const changePassword = useChangePassword();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<ChangePasswordValues>({
+  const { control, handleSubmit, reset } = useForm<ChangePasswordValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: EMPTY_VALUES,
   });
@@ -46,55 +40,45 @@ export function ChangePasswordSheet({ open, onOpenChange }: ChangePasswordSheetP
   }, [open, reset]);
 
   function onSubmit({ currentPassword, newPassword }: ChangePasswordValues) {
-    changePassword.mutate(
-      { currentPassword, newPassword },
-      { onSuccess: () => onOpenChange(false) },
-    );
+    changePassword.mutate({ currentPassword, newPassword }, { onSuccess: () => onOpenChange(false) });
   }
 
   return (
-    <AppBottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t('auth:changePassword.title')}
-      snapPoints={['85%']}
-    >
-      <View className="gap-4">
-        <Text className="text-sm text-muted-foreground">{t('auth:changePassword.description')}</Text>
-
-        {FIELDS.map(({ name, labelKey, autoComplete }) => (
-          <View key={name}>
-            <Label>{t(`auth:${labelKey}`)}</Label>
+    <BottomSheet open={open} onOpenChange={onOpenChange}>
+      <BottomSheet.Content>
+        <BottomSheet.Header
+          title={t('auth:changePassword.title')}
+          description={t('auth:changePassword.description')}
+        />
+        <BottomSheet.Body contentContainerStyle={{ gap: 16 }} keyboardShouldPersistTaps="handled">
+          {FIELDS.map(({ name, labelKey, autoComplete }) => (
             <Controller
+              key={name}
               control={control}
               name={name}
-              render={({ field: { onChange, onBlur, value } }) => (
+              render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
                 <PasswordInput
+                  label={t(`auth:${labelKey}`)}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
+                  errorMessage={error?.message}
                   autoComplete={autoComplete}
-                  autoCorrect={false}
+                  avoidKeyboard
                 />
               )}
             />
-            <FormMessage>{errors[name]?.message}</FormMessage>
-          </View>
-        ))}
-
-        <View className="flex-row gap-3 pt-2">
+          ))}
+        </BottomSheet.Body>
+        <BottomSheet.Footer className="flex-row gap-3">
           <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
             {t('common:actions.cancel')}
           </Button>
-          <Button
-            onPress={handleSubmit(onSubmit)}
-            loading={changePassword.isPending}
-            className="flex-1"
-          >
+          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={changePassword.isPending}>
             {t('auth:changePassword.submit')}
           </Button>
-        </View>
-      </View>
-    </AppBottomSheet>
+        </BottomSheet.Footer>
+      </BottomSheet.Content>
+    </BottomSheet>
   );
 }

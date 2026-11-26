@@ -1,10 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { BottomSheet, Button, Input } from 'panelui-native';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { Button, FormMessage, Input, Label, Text } from '@/components/ui';
-import { AppBottomSheet } from '@/components/widgets';
 import { useClaimDevice } from '../hooks/useDevices';
 import { deviceClaimSchema, type DeviceClaimValues } from '../schemas/deviceSchema';
 
@@ -17,19 +15,14 @@ interface DeviceFormSheetProps {
 }
 
 /**
- * Cihaz ekleme — çiftçi, envanterdeki cihazı kodu ve kutudaki aktivasyon koduyla
- * çiftliğine bağlar (web'deki DeviceFormDialog ile aynı akış).
+ * Cihaz ekleme — çiftçi, envanterdeki cihazı kodu ve kutudaki aktivasyon koduyla çiftliğine bağlar
+ * (web'deki DeviceFormDialog ile aynı akış). PanelUI `BottomSheet` + `Input`.
  */
 export function DeviceFormSheet({ open, onOpenChange, farmId }: DeviceFormSheetProps) {
   const { t } = useTranslation('devices');
   const claimDevice = useClaimDevice();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<DeviceClaimValues>({
+  const { control, handleSubmit, reset } = useForm<DeviceClaimValues>({
     resolver: zodResolver(deviceClaimSchema),
     defaultValues: EMPTY_VALUES,
   });
@@ -47,60 +40,56 @@ export function DeviceFormSheet({ open, onOpenChange, farmId }: DeviceFormSheetP
   }
 
   return (
-    <AppBottomSheet open={open} onOpenChange={onOpenChange} title={t('newTitle')} snapPoints={['80%']}>
-      <View className="gap-4">
-        <View>
-          <Label>{t('deviceCode')}</Label>
+    <BottomSheet open={open} onOpenChange={onOpenChange}>
+      <BottomSheet.Content>
+        <BottomSheet.Header title={t('newTitle')} />
+        <BottomSheet.Body contentContainerStyle={{ gap: 16 }} keyboardShouldPersistTaps="handled">
           <Controller
             control={control}
             name="deviceCode"
-            render={({ field: { onChange, onBlur, value } }) => (
+            render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
               <Input
+                label={t('deviceCode')}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
+                errorMessage={error?.message}
                 placeholder={t('deviceCodePlaceholder')}
                 autoCapitalize="characters"
                 autoCorrect={false}
+                avoidKeyboard
               />
             )}
           />
-          <FormMessage>{errors.deviceCode?.message}</FormMessage>
-        </View>
-
-        <View>
-          <Label>{t('pairingCode')}</Label>
           <Controller
             control={control}
             name="pairingCode"
-            render={({ field: { onChange, onBlur, value } }) => (
+            render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
               <Input
+                label={t('pairingCode')}
+                description={t('pairingCodeHint')}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
+                errorMessage={error?.message}
                 placeholder={t('pairingCodePlaceholder')}
                 autoCapitalize="characters"
                 autoCorrect={false}
                 maxLength={8}
+                avoidKeyboard
               />
             )}
           />
-          {errors.pairingCode ? (
-            <FormMessage>{errors.pairingCode.message}</FormMessage>
-          ) : (
-            <Text className="mt-1 text-xs text-muted-foreground">{t('pairingCodeHint')}</Text>
-          )}
-        </View>
-
-        <View className="flex-row gap-3 pt-2">
+        </BottomSheet.Body>
+        <BottomSheet.Footer className="flex-row gap-3">
           <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
             {t('common:actions.cancel')}
           </Button>
-          <Button onPress={handleSubmit(onSubmit)} loading={claimDevice.isPending} className="flex-1">
+          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={claimDevice.isPending}>
             {t('claimAction')}
           </Button>
-        </View>
-      </View>
-    </AppBottomSheet>
+        </BottomSheet.Footer>
+      </BottomSheet.Content>
+    </BottomSheet>
   );
 }

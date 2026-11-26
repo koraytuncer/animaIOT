@@ -41,6 +41,7 @@
   },
   "greeting": "Merhaba, {{name}}",
   "weather": {
+    "title": "Hava Durumu",
     "humidity": "Nem",
     "precipitation": "Yağış",
     "pressure": "Basınç",

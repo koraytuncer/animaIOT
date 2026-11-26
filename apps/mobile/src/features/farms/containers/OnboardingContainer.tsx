@@ -1,14 +1,11 @@
 import { useRouter } from 'expo-router';
+import { Steps } from 'panelui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeInDown, SlideInRight } from 'react-native-reanimated';
-import { Text } from '@/components/ui';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { CorporateInfoStep } from '../components/CorporateInfoStep';
 import { FarmOnboardingStep } from '../components/FarmOnboardingStep';
-import { OnboardingStepperBar } from '../components/OnboardingStepperBar';
 import {
   MESSAGE_INTERVAL,
   OnboardingTransitionScreen,
@@ -16,7 +13,7 @@ import {
 } from '../components/OnboardingTransitionScreen';
 
 export function OnboardingContainer() {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('farms');
   const router = useRouter();
   const { user } = useAuth();
   const isCorporate = user?.accountType === 'corporate';
@@ -41,37 +38,38 @@ export function OnboardingContainer() {
 
   if (inTransition) return <OnboardingTransitionScreen />;
 
-  const content = !isCorporate || !user ? (
-    <Animated.View key="farm-only" entering={FadeIn.duration(400)}>
-      <FarmOnboardingStep onTransitionStart={() => setInTransition(true)} />
-    </Animated.View>
-  ) : (
-    <Animated.View key={`step-${step}`} entering={SlideInRight.duration(320)}>
-      {step === 0 ? (
-        <CorporateInfoStep user={user} onComplete={() => setStep(1)} />
-      ) : (
-        <FarmOnboardingStep onBack={() => setStep(0)} onTransitionStart={() => setInTransition(true)} />
-      )}
-    </Animated.View>
+  const startTransition = () => setInTransition(true);
+
+  // Bireysel hesapta tek adım var — gösterge yok.
+  if (!isCorporate || !user) {
+    return (
+      <Animated.View key="farm-only" entering={FadeIn.duration(300)} style={{ flex: 1 }}>
+        <FarmOnboardingStep onTransitionStart={startTransition} />
+      </Animated.View>
+    );
+  }
+
+  // Salt okunur gösterge: adımlar formla ilerler, göstergeye dokunarak atlanmaz.
+  const stepper = (
+    <Steps value={step}>
+      <Steps.Item step={0} className="flex-1">
+        <Steps.Indicator />
+        <Steps.Title>{t('onboarding.stepCompany')}</Steps.Title>
+      </Steps.Item>
+      <Steps.Item step={1}>
+        <Steps.Indicator />
+        <Steps.Title>{t('onboarding.stepFarm')}</Steps.Title>
+      </Steps.Item>
+    </Steps>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          contentContainerClassName="flex-grow justify-center px-6 py-10"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <Animated.View entering={FadeInDown.duration(500)} className="mb-8 items-center gap-2">
-            <Text className="text-2xl font-bold text-foreground">{t('appName')}</Text>
-            <Text className="text-sm text-muted-foreground">{t('tagline')}</Text>
-          </Animated.View>
-
-          {isCorporate && user ? <OnboardingStepperBar current={step} total={2} /> : null}
-          {content}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+    <Animated.View key={`step-${step}`} entering={FadeIn.duration(300)} style={{ flex: 1 }}>
+      {step === 0 ? (
+        <CorporateInfoStep user={user} onComplete={() => setStep(1)} stepper={stepper} />
+      ) : (
+        <FarmOnboardingStep onBack={() => setStep(0)} onTransitionStart={startTransition} stepper={stepper} />
+      )}
+    </Animated.View>
   );
 }

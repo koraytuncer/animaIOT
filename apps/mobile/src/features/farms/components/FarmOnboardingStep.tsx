@@ -1,22 +1,24 @@
-import { ChevronLeft, Plus, Warehouse } from 'lucide-react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Button, ChevronLeftIcon, Input, PlusIcon } from 'panelui-native';
+import type { ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { Button, FormMessage, Icon, Input, Label } from '@/components/ui';
+import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
 import { useCreateFarm } from '../hooks/useFarms';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
-import { OnboardingCard } from './OnboardingCard';
 
 const EMPTY_FARM: FarmFormValues = { name: '', countryCode: 'TR', cityId: '', districtId: '' };
 
 interface FarmOnboardingStepProps {
   onBack?: () => void;
   onTransitionStart?: () => void;
+  /** Kartın üstündeki adım göstergesi (yalnız kurumsal akışta). */
+  stepper?: ReactNode;
 }
 
-export function FarmOnboardingStep({ onBack, onTransitionStart }: FarmOnboardingStepProps) {
+/** İlk çiftliği oluşturma adımı — PanelUI `Card` + `Input` + konum `Select`'leri. */
+export function FarmOnboardingStep({ onBack, onTransitionStart, stepper }: FarmOnboardingStepProps) {
   const { t } = useTranslation('farms');
   const createFarm = useCreateFarm({ silentSuccess: true });
 
@@ -37,34 +39,38 @@ export function FarmOnboardingStep({ onBack, onTransitionStart }: FarmOnboarding
   }
 
   return (
-    <View className="relative">
+    <AuthLayout title={t('onboarding.title')} subtitle={t('onboarding.description')} header={stepper}>
+      <Controller
+        control={control}
+        name="name"
+        render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
+          <Input
+            label={t('name')}
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            errorMessage={error?.message}
+            placeholder={t('namePlaceholder')}
+            avoidKeyboard
+          />
+        )}
+      />
+
+      <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
+
+      <Button
+        onPress={handleSubmit(onSubmit)}
+        loading={createFarm.isPending}
+        startContent={<PlusIcon size={16} />}
+        fullWidth
+      >
+        {t('onboarding.submit')}
+      </Button>
       {onBack ? (
-        <Button variant="ghost" size="sm" onPress={onBack} className="absolute -top-2 left-0 z-10 self-start px-2">
-          <Icon as={ChevronLeft} size={16} className="text-foreground" />
+        <Button variant="ghost" onPress={onBack} startContent={<ChevronLeftIcon size={16} />} fullWidth>
           {t('onboarding.backStep')}
         </Button>
       ) : null}
-
-      <OnboardingCard icon={Warehouse} title={t('onboarding.title')} description={t('onboarding.description')}>
-        <View>
-          <Label>{t('name')}</Label>
-          <Controller
-            control={control}
-            name="name"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('namePlaceholder')} />
-            )}
-          />
-          <FormMessage>{errors.name?.message}</FormMessage>
-        </View>
-
-        <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
-
-        <Button onPress={handleSubmit(onSubmit)} loading={createFarm.isPending} className="mt-2">
-          <Icon as={Plus} size={16} className="text-primary-foreground" />
-          {t('onboarding.submit')}
-        </Button>
-      </OnboardingCard>
-    </View>
+    </AuthLayout>
   );
 }

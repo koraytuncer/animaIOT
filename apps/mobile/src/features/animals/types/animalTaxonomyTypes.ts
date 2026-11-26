@@ -24,3 +24,9 @@ export function getBreedsFromTaxonomy(taxonomy: AnimalTaxonomy, animalType?: str
 export function findLabel(options: TaxonomyOption[], code: string) {
   return options.find((o) => o.code === code)?.label ?? code;
 }
+
+/** Irk kodunu etikete çevirir (taksonomi yüklenmemişse / bulunamazsa kodun kendisi). */
+export function findBreedLabel(taxonomy: AnimalTaxonomy | undefined, animalType: string, breed: string) {
+  if (!taxonomy) return breed;
+  return findLabel(getBreedsFromTaxonomy(taxonomy, animalType), breed);
+}

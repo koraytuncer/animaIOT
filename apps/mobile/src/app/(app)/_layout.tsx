@@ -1,6 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ErrorState, LoadingScreen } from '@/components/widgets';
+import { ErrorView, LoadingView } from '@/components/StateViews';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 
@@ -21,7 +21,7 @@ export default function AppLayout() {
     isRefetching: farmsRefetching,
   } = useFarms({ enabled: hasHydrated && isAuthenticated });
 
-  if (!hasHydrated) return <LoadingScreen />;
+  if (!hasHydrated) return <LoadingView />;
   if (!isAuthenticated) return <Redirect href="/login" />;
 
   const isCorporate = user?.accountType === 'corporate';
@@ -35,8 +35,7 @@ export default function AppLayout() {
   // akışına ATILMAZ — hata söylenir, tekrar deneme sunulur.
   if (farmsError && !farms) {
     return (
-      <ErrorState
-        fullScreen
+      <ErrorView
         title={t('common:status.offlineTitle')}
         description={t('common:status.offlineDescription')}
         onRetry={() => void refetchFarms()}
@@ -45,7 +44,7 @@ export default function AppLayout() {
     );
   }
 
-  if (farmsPending) return <LoadingScreen />;
+  if (farmsPending) return <LoadingView />;
 
   if (!farms || farms.length === 0) {
     return <Redirect href="/onboarding" />;

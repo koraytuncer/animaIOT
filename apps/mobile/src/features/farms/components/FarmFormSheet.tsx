@@ -1,10 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { BottomSheet, Button, Input } from 'panelui-native';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { Button, FormMessage, Input, Label, Text } from '@/components/ui';
-import { AppBottomSheet } from '@/components/widgets';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
 import { useCreateFarm, useUpdateFarm } from '../hooks/useFarms';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
@@ -18,6 +16,7 @@ interface FarmFormSheetProps {
   farm?: Farm | null;
 }
 
+/** Çiftlik ekle/düzenle — PanelUI `BottomSheet` (başlık sabit, alanlar kayar, aksiyonlar altta). */
 export function FarmFormSheet({ open, onOpenChange, farm }: FarmFormSheetProps) {
   const { t } = useTranslation('farms');
   const isEdit = Boolean(farm);
@@ -37,6 +36,7 @@ export function FarmFormSheet({ open, onOpenChange, farm }: FarmFormSheetProps) 
     defaultValues: EMPTY_VALUES,
   });
 
+  // Form sheet açılırken sıfırlanır (kapanışta değil — kapanma animasyonunda alanlar boşalmasın).
   useEffect(() => {
     if (!open) return;
     if (farm) {
@@ -61,36 +61,36 @@ export function FarmFormSheet({ open, onOpenChange, farm }: FarmFormSheetProps) 
   }
 
   return (
-    <AppBottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={isEdit ? t('editTitle') : t('newTitle')}
-      snapPoints={['92%']}
-    >
-      <View className="gap-4">
-        <View>
-          <Label>{t('name')}</Label>
+    <BottomSheet open={open} onOpenChange={onOpenChange}>
+      <BottomSheet.Content>
+        <BottomSheet.Header title={isEdit ? t('editTitle') : t('newTitle')} />
+        <BottomSheet.Body contentContainerStyle={{ gap: 16 }} keyboardShouldPersistTaps="handled">
           <Controller
             control={control}
             name="name"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('namePlaceholder')} />
+            render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
+              <Input
+                label={t('name')}
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                errorMessage={error?.message}
+                placeholder={t('namePlaceholder')}
+                avoidKeyboard
+              />
             )}
           />
-          <FormMessage>{errors.name?.message}</FormMessage>
-        </View>
-
-        <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
-
-        <View className="flex-row gap-3 pt-2">
+          <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
+        </BottomSheet.Body>
+        <BottomSheet.Footer className="flex-row gap-3">
           <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
             {t('common:actions.cancel')}
           </Button>
-          <Button onPress={handleSubmit(onSubmit)} loading={isSaving} className="flex-1">
+          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={isSaving}>
             {isEdit ? t('common:actions.update') : t('common:actions.save')}
           </Button>
-        </View>
-      </View>
-    </AppBottomSheet>
+        </BottomSheet.Footer>
+      </BottomSheet.Content>
+    </BottomSheet>
   );
 }

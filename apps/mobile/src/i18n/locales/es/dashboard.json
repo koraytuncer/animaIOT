@@ -41,6 +41,7 @@
   },
   "greeting": "Hola, {{name}}",
   "weather": {
+    "title": "El tiempo",
     "humidity": "Humedad",
     "precipitation": "Precipitación",
     "pressure": "Presión",

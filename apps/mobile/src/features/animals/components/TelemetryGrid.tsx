@@ -1,76 +1,97 @@
-import { Activity, Droplets, Heart, Repeat, Thermometer } from 'lucide-react-native';
+import { Alert, AlertTriangleIcon, Frame, Kpi } from 'panelui-native';
+import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Text } from '@/components/ui';
+import { useCSSVariable } from 'uniwind';
+import {
+  ActivityIcon,
+  HeartRateIcon,
+  OxygenIcon,
+  RuminationIcon,
+  TemperatureIcon,
+  type AppIconProps,
+} from '@/lib/icons';
 import type { AnimalTelemetry } from '../types/animalDetailTypes';
 import { timeAgo } from '../utils/format';
-import { getTelemetryAlert } from '../utils/telemetryThresholds';
-import { TelemetryMetricCard } from './TelemetryMetricCard';
+import { getTelemetryAlert, type TelemetryAlert } from '../utils/telemetryThresholds';
 
 interface TelemetryGridProps {
   /** Sunucudan gelen son ölçüm — istemcide değiştirilmez/oynatılmaz. */
   data: AnimalTelemetry;
 }
 
+interface Metric {
+  key: 'animalActivity' | 'bodyTemperature' | 'heartRate' | 'bloodOxygen' | 'rumination';
+  label: string;
+  value: string;
+  Icon: ComponentType<AppIconProps>;
+  alert?: TelemetryAlert;
+}
+
+/** İkişerli satırlar — her satır bir `Kpi.Group` (aralarında dikey çizgi). */
+function chunk<T>(items: T[], size: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size));
+  return rows;
+}
+
 /**
- * Son telemetri ölçümleri. Değerler ve eşik uyarıları yalnızca sunucunun döndürdüğü gerçek
- * veriye dayanır; ölçümün zamanı ayrıca gösterilir (cihaz saatte bir ölçüm gönderebilir).
+ * Son telemetri ölçümleri — PanelUI `Frame` içinde `Kpi` karoları. Değerler ve eşik uyarıları
+ * yalnızca sunucunun döndürdüğü gerçek veriye dayanır; ölçümün zamanı başlıkta gösterilir.
+ * Eşik aşımında karonun ikonu `bad` tonuna geçer ve açıklama panelin altında `Alert` olarak yazılır.
  */
 export function TelemetryGrid({ data }: TelemetryGridProps) {
   const { t } = useTranslation('animals');
+  const destructive = useCSSVariable('--color-destructive') as string | undefined;
 
-  const cards = [
-    {
-      key: 'animalActivity' as const,
-      label: t('telemetry.animalActivity'),
-      value: `${data.animalActivity}`,
-      icon: Activity,
-    },
-    {
-      key: 'bodyTemperature' as const,
-      label: t('telemetry.bodyTemperature'),
-      value: `${data.bodyTemperature}°`,
-      icon: Thermometer,
-    },
-    {
-      key: 'heartRate' as const,
-      label: t('telemetry.heartRate'),
-      value: `${data.heartRate}`,
-      icon: Heart,
-    },
-    {
-      key: 'bloodOxygen' as const,
-      label: t('telemetry.bloodOxygen'),
-      value: `%${data.bloodOxygen}`,
-      icon: Droplets,
-    },
-    {
-      key: 'rumination' as const,
-      label: t('telemetry.rumination'),
-      value: `%${data.rumination}`,
-      icon: Repeat,
-    },
+  const base: Omit<Metric, 'alert'>[] = [
+    { key: 'animalActivity', label: t('telemetry.animalActivity'), value: `${data.animalActivity}`, Icon: ActivityIcon },
+    { key: 'bodyTemperature', label: t('telemetry.bodyTemperature'), value: `${data.bodyTemperature}°`, Icon: TemperatureIcon },
+    { key: 'heartRate', label: t('telemetry.heartRate'), value: `${data.heartRate}`, Icon: HeartRateIcon },
+    { key: 'bloodOxygen', label: t('telemetry.bloodOxygen'), value: `%${data.bloodOxygen}`, Icon: OxygenIcon },
+    { key: 'rumination', label: t('telemetry.rumination'), value: `%${data.rumination}`, Icon: RuminationIcon },
   ];
+  const metrics: Metric[] = base.map((metric) => ({ ...metric, alert: getTelemetryAlert(metric.key, data[metric.key]) }));
+
+  const alerts = metrics.filter((metric) => metric.alert);
 
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between px-4">
-        <Text className="text-xs font-medium uppercase text-muted-foreground">{t('telemetry.title')}</Text>
-        <Text className="text-xs text-muted-foreground">
-          {t('telemetry.updatedAt', { time: timeAgo(data.updatedAt) })}
-        </Text>
-      </View>
-      <View className="flex-row flex-wrap gap-3">
-        {cards.map((card) => (
-          <TelemetryMetricCard
-            key={card.key}
-            label={card.label}
-            value={card.value}
-            icon={card.icon}
-            alert={getTelemetryAlert(card.key, data[card.key])}
-          />
-        ))}
-      </View>
+    <View className="gap-3">
+      <Frame>
+        <Frame.Header>
+          <Frame.Title>{t('telemetry.title')}</Frame.Title>
+          <Frame.Action>{t('telemetry.updatedAt', { time: timeAgo(data.updatedAt) })}</Frame.Action>
+        </Frame.Header>
+        <Frame.Panel>
+          {chunk(metrics, 2).map((row) => (
+            <Frame.Row key={row.map((metric) => metric.key).join('-')}>
+              <Kpi.Group orientation="horizontal" className="flex-1">
+                {row.map(({ key, label, value, Icon, alert }) => (
+                  <Kpi key={key} surface={false} goodDirection="none" accessibilityLabel={`${label}: ${value}`}>
+                    <Kpi.Header>
+                      <Kpi.Icon tone={alert ? 'bad' : 'neutral'}>
+                        {alert ? <AlertTriangleIcon size={16} color={destructive} /> : <Icon size={16} />}
+                      </Kpi.Icon>
+                      <Kpi.Title>{label}</Kpi.Title>
+                    </Kpi.Header>
+                    <Kpi.Value>{value}</Kpi.Value>
+                  </Kpi>
+                ))}
+              </Kpi.Group>
+            </Frame.Row>
+          ))}
+        </Frame.Panel>
+      </Frame>
+
+      {alerts.map(({ key, label, alert }) => (
+        <Alert key={key} variant="destructive">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>{label}</Alert.Title>
+            <Alert.Description>{alert?.message}</Alert.Description>
+          </Alert.Content>
+        </Alert>
+      ))}
     </View>
   );
 }

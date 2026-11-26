@@ -41,6 +41,7 @@
   },
   "greeting": "Привет, {{name}}",
   "weather": {
+    "title": "Погода",
     "humidity": "Влажность",
     "precipitation": "Осадки",
     "pressure": "Давление",

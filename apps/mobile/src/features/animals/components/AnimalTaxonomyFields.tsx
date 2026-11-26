@@ -1,10 +1,9 @@
-import type { Control, FieldPath, UseFormSetValue, UseFormWatch } from 'react-hook-form';
+import { Field, Select } from 'panelui-native';
 import { useEffect } from 'react';
+import type { Control, FieldPath, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { FormMessage, Label } from '@/components/ui';
-import { Select } from '@/components/ui/select';
 import type { AnimalTaxonomy } from '../types/animalTaxonomyTypes';
 import { getBreedsFromTaxonomy } from '../types/animalTaxonomyTypes';
 
@@ -21,6 +20,7 @@ interface AnimalTaxonomyFieldsProps<T extends AnimalTaxonomyFormValues> {
   setValue: UseFormSetValue<T>;
 }
 
+/** Tür / cinsiyet / ırk — PanelUI `Field` + `Select` (ırk listesi aranabilir; türe göre süzülür). */
 export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
   taxonomy,
   control,
@@ -38,83 +38,83 @@ export function AnimalTaxonomyFields<T extends AnimalTaxonomyFormValues>({
     }
   }, [animalType, breed, breeds, setValue]);
 
-  const typeOptions = taxonomy.types.map((type) => ({
-    code: type.code,
-    label: t(`type.${type.code}`, type.label),
-  }));
-
-  const genderOptions = taxonomy.genders.map((g) => ({
-    code: g.code,
-    label: t(`genderLabel.${g.code}`, g.label),
-  }));
-
-  const breedOptions = breeds.map((b) => ({ code: b.code, label: b.label }));
-
   return (
     <>
       <View className="flex-row gap-3">
-        <View className="flex-1">
-          <Label>{t('animalType')}</Label>
-          <Controller
-            control={control}
-            name={'animalType' as FieldPath<T>}
-            render={({ field: { onChange, value }, fieldState: { error } }) => (
-              <>
-                <Select
-                  value={value as string}
-                  onValueChange={(v) => {
-                    onChange(v);
-                    setValue('breed' as FieldPath<T>, '' as never);
-                  }}
-                  options={typeOptions}
-                  placeholder={t('animalTypePlaceholder')}
-                />
-                <FormMessage>{error?.message}</FormMessage>
-              </>
-            )}
-          />
-        </View>
-        <View className="flex-1">
-          <Label>{t('gender')}</Label>
-          <Controller
-            control={control}
-            name={'gender' as FieldPath<T>}
-            render={({ field: { onChange, value }, fieldState: { error } }) => (
-              <>
-                <Select
-                  value={value as string}
-                  onValueChange={onChange}
-                  options={genderOptions}
-                  placeholder={t('genderPlaceholder')}
-                />
-                <FormMessage>{error?.message}</FormMessage>
-              </>
-            )}
-          />
-        </View>
-      </View>
-
-      <View>
-        <Label>{t('breed')}</Label>
         <Controller
           control={control}
-          name={'breed' as FieldPath<T>}
+          name={'animalType' as FieldPath<T>}
           render={({ field: { onChange, value }, fieldState: { error } }) => (
-            <>
+            <Field className="flex-1" invalid={!!error}>
+              <Field.Label>{t('animalType')}</Field.Label>
               <Select
-                value={value as string}
+                value={(value as string) || undefined}
+                onValueChange={(v) => {
+                  onChange(v);
+                  setValue('breed' as FieldPath<T>, '' as never);
+                }}
+                placeholder={t('animalTypePlaceholder')}
+                title={t('animalType')}
+                accessibilityLabel={t('animalType')}
+              >
+                {/* Tür etiketi istemci çevirisinden; yoksa taksonomi etiketi. */}
+                {taxonomy.types.map((type) => (
+                  <Select.Item key={type.code} value={type.code} label={t(`type.${type.code}`, type.label)} />
+                ))}
+              </Select>
+              {error?.message ? <Field.Error>{error.message}</Field.Error> : null}
+            </Field>
+          )}
+        />
+        <Controller
+          control={control}
+          name={'gender' as FieldPath<T>}
+          render={({ field: { onChange, value }, fieldState: { error } }) => (
+            <Field className="flex-1" invalid={!!error}>
+              <Field.Label>{t('gender')}</Field.Label>
+              <Select
+                value={(value as string) || undefined}
                 onValueChange={onChange}
-                options={breedOptions}
-                placeholder={t('breedPlaceholder')}
-                searchPlaceholder={t('breedSearch')}
-                emptyMessage={t('breedEmpty')}
-                disabled={breeds.length === 0}
-              />
-              <FormMessage>{error?.message}</FormMessage>
-            </>
+                placeholder={t('genderPlaceholder')}
+                title={t('gender')}
+                accessibilityLabel={t('gender')}
+              >
+                {taxonomy.genders.map((g) => (
+                  <Select.Item key={g.code} value={g.code} label={t(`genderLabel.${g.code}`, g.label)} />
+                ))}
+              </Select>
+              {error?.message ? <Field.Error>{error.message}</Field.Error> : null}
+            </Field>
           )}
         />
       </View>
+
+      <Controller
+        control={control}
+        name={'breed' as FieldPath<T>}
+        render={({ field: { onChange, value }, fieldState: { error } }) => (
+          <Field invalid={!!error}>
+            <Field.Label>{t('breed')}</Field.Label>
+            <Select
+              value={(value as string) || undefined}
+              onValueChange={onChange}
+              placeholder={t('breedPlaceholder')}
+              title={t('breed')}
+              accessibilityLabel={t('breed')}
+              searchable
+              searchPlaceholder={t('breedSearch')}
+              emptyMessage={t('breedEmpty')}
+              disabled={breeds.length === 0}
+              sheetProps={{ size: 'full' }}
+            >
+              {breeds.map((b) => (
+                <Select.Item key={b.code} value={b.code} label={b.label} />
+              ))}
+            </Select>
+            {error?.message ? <Field.Error>{error.message}</Field.Error> : null}
+          </Field>
+        )}
+      />
     </>
   );
 }

@@ -1,15 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ANIMAL_STATUS_VALUES } from '@repo/types';
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { Button, DatePicker, Field, Input, Select } from 'panelui-native';
+import { useEffect, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, DatePicker, FormMessage, Input, Label } from '@/components/ui';
-import { Select } from '@/components/ui/select';
-import { Screen } from '@/components/common/Screen';
-import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { ANIMAL_STATUS_VALUES } from '@repo/types';
+import { Page } from '@/components/Page';
+import { useFarms } from '@/features/farms/hooks/useFarms';
+import i18n from '@/i18n';
+import { useFarmStore } from '@/store/farmStore';
+import { AnimalTaxonomyFields } from '../components/AnimalTaxonomyFields';
+import { EarTagInput } from '../components/EarTagInput';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
 import { useAnimalDetail, useCreateAnimal, useUpdateAnimal } from '../hooks/useAnimals';
 import {
@@ -18,10 +21,7 @@ import {
   type AnimalCreateValues,
   type AnimalUpdateValues,
 } from '../schemas/animalSchema';
-import { AnimalTaxonomyFields } from '../components/AnimalTaxonomyFields';
-import { EarTagInput } from '../components/EarTagInput';
-import { useFarms } from '@/features/farms/hooks/useFarms';
-import { useFarmStore } from '@/store/farmStore';
+import { toLocalISODate } from '../utils/format';
 
 const EMPTY_VALUES: AnimalCreateValues = {
   earTag: '',
@@ -33,9 +33,17 @@ const EMPTY_VALUES: AnimalCreateValues = {
   status: 'active',
 };
 
+/** 'YYYY-MM-DD' → yerel gün başlangıcı (new Date('YYYY-MM-DD') UTC sayar, bir gün kayabilir). */
+function parseISODate(value?: string): Date | undefined {
+  if (!value) return undefined;
+  const [y, m, d] = value.slice(0, 10).split('-').map(Number);
+  const local = new Date(y, (m ?? 1) - 1, d ?? 1);
+  return Number.isNaN(local.getTime()) ? undefined : local;
+}
+
 /**
- * Hayvan ekle/düzenle — tam ekran form sayfası (eski AnimalFormSheet'in sayfa hali).
- * `animalId` verilirse düzenleme, verilmezse yeni kayıt.
+ * Hayvan ekle/düzenle — tam ekran form sayfası. `animalId` verilirse düzenleme, verilmezse yeni kayıt.
+ * PanelUI `Input` / `Select` / `DatePicker`, react-hook-form `Controller` ile bağlı.
  */
 export function AnimalFormContainer({ animalId }: { animalId?: string }) {
   const { t } = useTranslation('animals');
@@ -56,14 +64,7 @@ export function AnimalFormContainer({ animalId }: { animalId?: string }) {
 
   const schema = isEdit ? animalUpdateSchema : animalCreateSchema;
 
-  const {
-    control,
-    handleSubmit,
-    watch,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm<AnimalCreateValues>({
+  const { control, handleSubmit, watch, setValue, reset } = useForm<AnimalCreateValues>({
     resolver: zodResolver(schema),
     defaultValues: EMPTY_VALUES,
   });
@@ -86,102 +87,110 @@ export function AnimalFormContainer({ animalId }: { animalId?: string }) {
     // Boş tarih '' göndermek backend ISO 8601 doğrulamasını patlatır — undefined'a çevir.
     const cleaned = { ...values, birthDate: values.birthDate || undefined };
     if (isEdit && animal) {
-      updateAnimal.mutate(
-        { id: animal._id, input: cleaned as AnimalUpdateValues },
-        { onSuccess: () => router.back() },
-      );
+      updateAnimal.mutate({ id: animal._id, input: cleaned as AnimalUpdateValues }, { onSuccess: () => router.back() });
     } else if (farmId) {
       createAnimal.mutate({ ...cleaned, farmId }, { onSuccess: () => router.back() });
     }
   }
 
-  const statusOptions = ANIMAL_STATUS_VALUES.map((s) => ({ code: s, label: t(`status.${s}`) }));
+  // Doğum tarihi geleceğe seçilemez; yıl açılır listesi son 30 yılı sunar.
+  const today = useMemo(() => new Date(), []);
+  const earliest = useMemo(() => new Date(today.getFullYear() - 30, 0, 1), [today]);
 
   return (
-    <Screen>
-      <ScreenHeader
-        title={isEdit ? t('editTitle') : t('newTitle')}
-        onBack={() => router.back()}
-      />
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <Page back title={isEdit ? t('editTitle') : t('newTitle')}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 16 }}
       >
-        <ScrollView
-          contentContainerClassName="gap-4 px-4 pb-8"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View>
-            <Label>{t('earTag')}</Label>
-            <Controller
-              control={control}
-              name="earTag"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <EarTagInput value={value} onChange={onChange} onBlur={onBlur} excludeId={animal?._id} />
-              )}
+        <Controller
+          control={control}
+          name="earTag"
+          render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
+            <EarTagInput
+              label={t('earTag')}
+              value={value}
+              onChange={onChange}
+              onBlur={onBlur}
+              errorMessage={error?.message}
+              excludeId={animal?._id}
             />
-            <FormMessage>{errors.earTag?.message}</FormMessage>
-          </View>
+          )}
+        />
 
-          <View>
-            <Label>{t('name')}</Label>
-            <Controller
-              control={control}
-              name="name"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('namePlaceholder')} />
-              )}
+        <Controller
+          control={control}
+          name="name"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <Input
+              label={t('name')}
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              placeholder={t('namePlaceholder')}
+              avoidKeyboard
             />
-          </View>
+          )}
+        />
 
-          {taxonomy ? (
-            <AnimalTaxonomyFields taxonomy={taxonomy} control={control} watch={watch} setValue={setValue} />
-          ) : null}
+        {taxonomy ? (
+          <AnimalTaxonomyFields taxonomy={taxonomy} control={control} watch={watch} setValue={setValue} />
+        ) : null}
 
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <Label>{t('birthDate')}</Label>
-              <Controller
-                control={control}
-                name="birthDate"
-                render={({ field: { onChange, value } }) => (
-                  <DatePicker value={value} onChange={onChange} placeholder={t('birthDatePlaceholder')} />
-                )}
-              />
-            </View>
-            <View className="flex-1">
-              <Label>{t('statusLabel')}</Label>
-              <Controller
-                control={control}
-                name="status"
-                render={({ field: { onChange, value } }) => (
-                  <Select
-                    value={value}
-                    onValueChange={onChange}
-                    options={statusOptions}
-                    placeholder={t('statusPlaceholder')}
-                  />
-                )}
-              />
-            </View>
-          </View>
+        <View className="flex-row gap-3">
+          <Controller
+            control={control}
+            name="birthDate"
+            render={({ field: { onChange, value } }) => (
+              <Field className="flex-1">
+                <Field.Label>{t('birthDate')}</Field.Label>
+                <DatePicker
+                  selected={parseISODate(value)}
+                  onSelect={(date) => onChange(date ? toLocalISODate(date) : '')}
+                  placeholder={t('birthDatePlaceholder')}
+                  presentation="bottom-sheet"
+                  captionLayout="dropdown"
+                  maxDate={today}
+                  startMonth={earliest}
+                  endMonth={today}
+                  weekStartsOn={1}
+                  locale={i18n.language}
+                />
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name="status"
+            render={({ field: { onChange, value } }) => (
+              <Field className="flex-1">
+                <Field.Label>{t('statusLabel')}</Field.Label>
+                <Select
+                  value={value || undefined}
+                  onValueChange={onChange}
+                  placeholder={t('statusPlaceholder')}
+                  title={t('statusLabel')}
+                  accessibilityLabel={t('statusLabel')}
+                >
+                  {ANIMAL_STATUS_VALUES.map((s) => (
+                    <Select.Item key={s} value={s} label={t(`status.${s}`)} />
+                  ))}
+                </Select>
+              </Field>
+            )}
+          />
+        </View>
 
-        </ScrollView>
-
-        {/* Sabit alt aksiyon çubuğu — butonlar içerikle kaymaz, her zaman ekranın altında. */}
-        <View
-          className="flex-row gap-3 border-t border-border bg-background px-4 pt-3"
-          style={{ paddingBottom: insets.bottom + 12 }}
-        >
+        <View className="flex-row gap-3 pt-2">
           <Button variant="outline" className="flex-1" onPress={() => router.back()}>
             {t('common:actions.cancel')}
           </Button>
-          <Button onPress={handleSubmit(onSubmit)} loading={isSaving} className="flex-1">
+          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={isSaving}>
             {isEdit ? t('common:actions.update') : t('common:actions.save')}
           </Button>
         </View>
-      </KeyboardAvoidingView>
-    </Screen>
+      </ScrollView>
+    </Page>
   );
 }

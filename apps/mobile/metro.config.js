@@ -1,5 +1,5 @@
 const { getDefaultConfig } = require('expo/metro-config');
-const { withNativeWind } = require('nativewind/metro');
+const { withUniwindConfig } = require('uniwind/metro');
 const path = require('path');
 
 const projectRoot = __dirname;
@@ -21,4 +21,9 @@ config.transformer.babelTransformerPath = require.resolve('react-native-svg-tran
 config.resolver.assetExts = config.resolver.assetExts.filter((ext) => ext !== 'svg');
 config.resolver.sourceExts = [...config.resolver.sourceExts, 'svg'];
 
-module.exports = withNativeWind(config, { input: './src/global.css', inlineRem: 16 });
+// PanelUI stil hattı (Uniwind = Tailwind v4). Yollar bu dosyaya göredir; yanlış yol hata vermez,
+// yalnızca hiçbir sınıf çözülmez (bkz. .claude/skills/panelui/setup.md).
+module.exports = withUniwindConfig(config, {
+  cssEntryFile: './src/global.css',
+  dtsFile: './uniwind-types.d.ts',
+});

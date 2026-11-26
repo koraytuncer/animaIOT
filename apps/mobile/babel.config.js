@@ -1,9 +1,5 @@
 module.exports = function (api) {
   api.cache(true);
-  return {
-    presets: [
-      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
-      'nativewind/babel',
-    ],
-  };
+  // babel-preset-expo worklets eklentisini de kapsar (Reanimated 4 / PanelUI) — ek preset gerekmez.
+  return { presets: ['babel-preset-expo'] };
 };

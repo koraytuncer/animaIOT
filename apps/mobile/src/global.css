@@ -1,58 +1,7 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'uniwind';
+@import 'panelui-native/theme.css';
 
-/* Web'deki apps/web/src/index.css (OKLCH) ile aynı grayscale+accent token seti —
-   NativeWind/RN style engine OKLCH'i desteklemediği için sRGB karşılıkları kullanılır.
-   Değer değişirse src/lib/theme.ts de güncellenir (RN prop renkleri oradan okunur).
-   Koyu temada web'in yarı saydam beyaz border/input değerleri arka plan üzerine düzleştirilmiştir. */
-@layer base {
-  :root {
-    --background: 255 255 255;
-    --foreground: 37 37 37;
-    --card: 255 255 255;
-    --card-foreground: 37 37 37;
-    --popover: 255 255 255;
-    --popover-foreground: 37 37 37;
-    --primary: 52 52 52;
-    --primary-foreground: 251 251 251;
-    --secondary: 247 247 247;
-    --secondary-foreground: 52 52 52;
-    --muted: 247 247 247;
-    --muted-foreground: 115 115 115;
-    --accent: 247 247 247;
-    --accent-foreground: 52 52 52;
-    --destructive: 201 68 45;
-    --success: 74 144 78;
-    --info: 59 116 217;
-    --warning: 191 138 39;
-    --border: 235 235 235;
-    --input: 235 235 235;
-    --ring: 180 180 180;
-    --radius: 10px;
-  }
-
-  .dark:root {
-    --background: 37 37 37;
-    --foreground: 251 251 251;
-    --card: 52 52 52;
-    --card-foreground: 251 251 251;
-    --popover: 52 52 52;
-    --popover-foreground: 251 251 251;
-    --primary: 235 235 235;
-    --primary-foreground: 52 52 52;
-    --secondary: 68 68 68;
-    --secondary-foreground: 251 251 251;
-    --muted: 68 68 68;
-    --muted-foreground: 161 161 161;
-    --accent: 68 68 68;
-    --accent-foreground: 251 251 251;
-    --destructive: 224 100 79;
-    --success: 118 189 122;
-    --info: 118 165 235;
-    --warning: 219 175 96;
-    --border: 59 59 59;
-    --input: 70 70 70;
-    --ring: 141 141 141;
-  }
-}
+/* PanelUI bileşenleri paketin içinde; Tailwind'in onların sınıflarını üretmesi için taranır.
+   Yol bu CSS dosyasına göredir — paket monorepo kökünde (hoisted) durur. */
+@source '../../../node_modules/panelui-native/src';

@@ -41,6 +41,7 @@
   },
   "greeting": "Hallo, {{name}}",
   "weather": {
+    "title": "Wetter",
     "humidity": "Luftfeuchtigkeit",
     "precipitation": "Niederschlag",
     "pressure": "Luftdruck",
