@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, ChevronLeftIcon, Input, PlusIcon } from 'panelui-native';
+import { Button, Input } from 'panelui-native';
 import type { ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -61,13 +61,12 @@ export function FarmOnboardingStep({ onBack, onTransitionStart, stepper }: FarmO
       <Button
         onPress={handleSubmit(onSubmit)}
         loading={createFarm.isPending}
-        startContent={<PlusIcon size={16} />}
         fullWidth
       >
         {t('onboarding.submit')}
       </Button>
       {onBack ? (
-        <Button variant="ghost" onPress={onBack} startContent={<ChevronLeftIcon size={16} />} fullWidth>
+        <Button variant="ghost" onPress={onBack} fullWidth>
           {t('onboarding.backStep')}
         </Button>
       ) : null}

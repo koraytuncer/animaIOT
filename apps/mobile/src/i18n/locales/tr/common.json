@@ -17,7 +17,8 @@
     "upload": "Yükle",
     "retry": "Tekrar Dene",
     "more": "Diğer işlemler",
-    "close": "Kapat"
+    "close": "Kapat",
+    "add": "Ekle"
   },
   "country": "Ülke",
   "countryPlaceholder": "Ülke seçin",

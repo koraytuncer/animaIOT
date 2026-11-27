@@ -6,10 +6,11 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı token setini ve i18n altyapı
 ## Teknoloji
 
 - **Expo + React Native**, `expo-router` ile dosya tabanlı yönlendirme (`src/app/`)
-- **PanelUI** (`panelui-native`) — arayüzün tamamı; stil hattı **Uniwind** (Tailwind v4), token'lar `panelui-native/theme.css`
+- **Kendi tasarım sistemi** (`src/ui/` + `src/global.css` token'ları, yalnız açık tema); stil hattı **Uniwind**
+  (Tailwind v4). Form kontrolleri / sheet / grafik için `panelui-native`
 - React Query + Zustand, RHF + Zod
 - i18n: 6 dil `tr, en, de, az, es, ru` (`src/i18n/locales/`); ilk açılışta cihaz dili (`expo-localization`), desteklenmiyorsa `en`
-- İkon: PanelUI ikon seti + PanelUI `icon()` fabrikasıyla Hugeicons alan ikonları (`src/lib/icons.tsx`)
+- İkon: yalnız platformun sekme çubuğu ikonları (bkz. Tasarım dili)
 
 ## Rotalar (`src/app/`)
 
@@ -25,11 +26,18 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı token setini ve i18n altyapı
 `(app)/` grubu kimlik doğrulaması gerektirir (JWT + refresh — web ile aynı sözleşme).
 
 ### Navigasyon mimarisi
-- `(app)/_layout.tsx` = **Stack** (auth guard burada). Sekmeler `(app)/(tabs)/` grubunda (`NativeTabs` — platformun kendi sekme çubuğu).
-- **Detay ve form sayfaları Stack seviyesindedir** (`(app)/animals/[id].tsx`, `animals/new.tsx`, `animals/edit/[id].tsx`) → tab'ların üzerine gelir, sekme çubuğu görünmez.
-- **Büyük ekle/düzenle formları tam ekran sayfadır** (hayvan). Küçük/hızlı formlar ve seçimler (çiftlik, cihaz ekle/ata, şifre, dil, çiftlik değiştir) `BottomSheet`'tir.
-- **Detay sayfası yerleşimi:** `Page back` (geri + düzenle; büyük başlıkta ad, küpe no · ırk, durum `Badge`) → bölümler (son ölçümler, temel bilgiler, cihaz, grafik) → en altta sil butonu. Örnek: `AnimalDetailContainer`.
-- **Ana sayfa hava kartı** (`WeatherCard`): **mock veriyle çalışır (bilinen eksik — kullanıcıya gerçek gibi görünür)**, hava API'sı bağlanınca gerçek veriye geçer. Aktif çiftlik seçici (`FarmSwitcher`) kartın üstünde ayrı bir `Item`'dır.
+- `(app)/_layout.tsx` = **native Stack** (auth guard burada). Sekmeler `(app)/(tabs)/` grubunda (`NativeTabs`);
+  her sekme kendi klasöründe (`(home)`, `farms`, `animals`, `devices`, `settings`) ve kendi native Stack'ini
+  taşır (`TabStack`) — sekme kökü başlığını oradan alır (iOS'ta büyük başlık).
+- **Detay ve form sayfaları `(app)` Stack seviyesindedir** (`animals/[id]`, `animals/new`, `animals/edit/[id]`)
+  → sekmelerin üzerine gelir, sekme çubuğu görünmez. Formlar `presentation: 'modal'` (alttan açılır, başlıkta
+  "İptal", kaydet butonu formun sonunda).
+- **Büyük ekle/düzenle formları sayfadır** (hayvan). Küçük formlar ve seçimler (çiftlik, cihaz ekle/ata, şifre,
+  dil, çiftlik değiştir) `BottomSheet`'tir.
+- **Detay sayfası yerleşimi:** kimlik bloğu (ad, küpe no · ırk, durum) → son ölçümler → grafik → temel bilgiler
+  → cihaz → işlem grubu (Düzenle, Sil). Örnek: `AnimalDetailContainer`.
+- **Düzenleme formu** kayıt yüklenmeden gösterilmez; yüklenemezse hata + tekrar dene (boş form "yeni kayıt"
+  olarak gönderilmez).
 
 ## Dizin yapısı
 
@@ -37,68 +45,76 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı token setini ve i18n altyapı
 src/
   app/                    expo-router rotaları ((app)/, login, register, onboarding)
   api/                    http + authApi (paylaşımlı @repo/http çekirdeği), queryClient (focusManager)
-  components/             PanelUI kompozisyonları: Page (ScrollHeader), StateViews (LoadingView, ErrorView,
-                          EmptyView, ListSkeleton), ConfirmDialog (useConfirm), InfoRow, PasswordInput
+  components/             StateViews (LoadingView, ErrorView, EmptyView, ListSkeleton), ConfirmDialog (useConfirm),
+                          PasswordInput
+  ui/                     tasarım sistemi: Screen, Section/Row, Stat, StatusText, ActionSheet, colors
   features/<domain>/      animals, farms, devices, auth, dashboard, cities
   i18n/                   locales + config
-  lib/                    icons (PanelUI icon() + Hugeicons alan ikonları)
+  lib/                    icons (yalnız parola "gizle" glifi)
   store/                  authStore (+ authStorage), farmStore, session (resetSession)
 ```
 
-## Tasarım dili (native)
+## Tasarım dili
 
-Mobil arayüz **tamamen PanelUI** (`panelui-native`) üzerine kuruludur: başlık, sekme çubuğu, liste, form
-kontrolü, sheet, toast, grafik ve boş/yükleme/hata durumları PanelUI bileşenleri ve PanelUI starter şablonunun
-desenleridir. Uygulamaya ait renk, radius, tipografi sistemi ya da elle stillenmiş bileşen taklidi yoktur.
-Kaynak: PanelUI agent skill'i `.claude/skills/panelui/` (`SKILL.md`, `rules/`, `recipes.md`,
-`components/<slug>.md` — prop'lar buradan okunur, ezberden değil).
+Mobilin **kendi tasarım sistemi** vardır: token'lar `src/global.css`, yapı taşları `src/ui/`. İlkeler:
 
-- **Kök:** `src/app/_layout.tsx` — tek `PanelUIProvider` (gesture kökü, temalı arka plan, overlay portal'ı,
-  toast görünümü). React Navigation teması `useCSSVariable` ile canlı token'lardan kurulur, pencere rengi
-  `expo-system-ui` ile, `StatusBar` `useThemeMode().mode` ile. Tema: PanelUI varsayılanı (Panel ailesi; sistemin
-  açık/koyu tercihini izler), font: PanelUI varsayılanı.
-- **Sekme çubuğu:** `NativeTabs` (`expo-router/unstable-native-tabs`) — iOS `UITabBar` / Android Material alt
-  çubuk; ikonlar SF Symbols + Material adıyla, renkler `useCSSVariable` ile değer olarak. Etiketler `common:nav.*`.
-  Web önizlemede expo-router çubuğu üstte, yalnız etiketli bir hap olarak çizer (ikon yok).
-- **Ekran iskeleti:** `Page` = `ScrollHeader` — büyük başlık (+ açıklama, ör. durum rozeti) kaydırınca kompakt
-  çubuğa devreder; sağdaki aksiyonlar (ör. `+`, düzenle) ve detaydaki geri butonu her zaman erişilebilir.
-- **Bileşen eşlemesi:**
+1. **Yalnızca açık tema.** `app.json` `userInterfaceStyle: "light"`, kökte `PanelUITheme.setTheme('light')`;
+   `global.css`'te `dark` varyantı bilerek açık değerleri taşır — sistem koyu modda olsa da arayüz açık kalır.
+2. **Gezinme platformundur.** Başlığı native Stack çizer (iOS büyük başlık + geri kaydırma, Android toolbar);
+   sekme çubuğu `NativeTabs`. Elle çizilmiş başlık / geri butonu yoktur.
+3. **İkon yok.** İkon yalnız platformun sekme çubuğundadır. İçerikte yalnız işlevsel işaretler bulunur: yön oku,
+   seçim işareti, parola göster/gizle. Satır başına süs ikonu, başlıkta ikon buton, ikonlu rozet eklenmez.
+4. **Gruplu liste.** Her şey `Section` + `Row`: başlık dışarıda, satırlar tek yuvarlak beyaz yüzeyde, arada ince
+   çizgi. Kart içinde kart, gölge, çerçeve yok.
+5. **İşlemler içerikte.** Başlıkta en fazla tek **metin** aksiyonu olur ("Ekle", formda "İptal"). Düzenle/sil
+   detay sayfasının sonundaki işlem grubundadır; liste satırına dokununca işlemler alttan açılır (`ActionSheet`).
+   Geri alınamaz işlem kırmızı ve en altta; onayı işletim sisteminin kendi uyarısıdır (`Alert`).
 
-  | İhtiyaç | PanelUI |
-  |---------|---------|
-  | Liste satırı | `Item variant="outline"` (`Item.Media variant="icon"`, başlık/açıklama, sağda `Badge`) |
-  | Satır aksiyonları (çiftlik, cihaz) | Satırı saran `Menu` (`Menu.Trigger` → `Menu.Item`, silme `variant="destructive"`) |
-  | Bilgi/ayar grubu | `Frame` + `Frame.Header` + `Frame.Panel` + `Frame.Row` (`InfoRow`; ayar satırı `chevron`) |
-  | Sayı karoları | `Kpi` (dashboard `Kpi.Group`, telemetri `Frame` içinde `surface={false}`) |
-  | Durum | `Badge` (listede yalnız istisnalar; sağlık dağılımında `shape="dot"`), batarya `Meter` |
-  | Eşik uyarısı | `Kpi.Icon tone="bad"` + panelin altında `Alert variant="destructive"` |
-  | Boş / hata | `EmptyState` (`EmptyView`, `ErrorView` + tekrar dene `Button`) |
-  | Yükleme | `Skeleton` (liste/detay/grafik), `Spinner` (tam ekran) |
-  | Sheet | `BottomSheet` (`Header` sabit, `Body` kayar, `Footer`'da aksiyonlar) |
-  | Onay | `Dialog` (`useConfirm`) — web önizlemede de çalışır |
-  | Seçim | `Select` (uzun listede `searchable`); telefon kodu `Select` + `Input` yan yana |
-  | Tarih | `DatePicker` (`presentation="bottom-sheet"`, yıl açılır listesi) |
-  | Metin | `Input` (`label`, `errorMessage`, `avoidKeyboard`); parola `PasswordInput` (göz butonu `endContent`'te) |
-  | Etiketli alan | `Field` + `Field.Label` + kontrol + `Field.Error` |
-  | Grafik | `LineChart` (Grid/Area/Line/XAxis/YAxis/Tooltip); aralık `Tabs`, metrik `Chip` |
-  | Adım göstergesi | `Steps` (kurumsal onboarding) |
-  | Hesap tipi | `RadioGroup variant="card"` |
-  | Bildirim | `toast.show()` |
+### Token'lar (`src/global.css`)
 
-- **Stil kuralları:** yalnız semantik token; `dark:` yok; `gap-*` (`space-*` değil); `className` yalnız yerleşim
-  için; koşullu sınıf `cn()`; JS'te renk (`RefreshControl`, ikon `color`, gezinme teması) `useCSSVariable`.
-  Metne CSS `uppercase` uygulanmaz (dil kuralı bilmez: TR "Bilgiler" → "BILGILER"). Animasyon yalnız Reanimated.
-- **İkonlar:** PanelUI'ın kendi ikonları (`PlusIcon`, `PencilIcon`, `TrashIcon` …); PanelUI'da olmayan alan
-  glifleri (pati, çiftlik, cihaz, telemetri) `src/lib/icons.tsx`'te PanelUI'ın `icon()` fabrikası + Hugeicons
-  (PanelUI'ın kullandığı set) ile üretilir; renk önce prop, sonra PanelUI yüzeyi (`Button`), en son tema token'ı.
-- **Overlay'ler** `open`/`onOpenChange` ile; koşullu unmount edilmez. Sheet içindeki `Select` kendi sheet'ini açar.
-- **Toast:** `src/api/http.ts` PanelUI'ın modül seviyesindeki `toast.show()`'unu çağırır (hook gerekmez);
-  toast'lar üstte (`placement: 'top'`) ve portal'da yeni katman olarak çizildiği için açık bir `BottomSheet`'in
-  üstünde görünür (sheet formlarındaki sunucu hataları — yanlış aktivasyon kodu, yanlış mevcut şifre — dahil).
+Zemin `background` (açık gri), yüzey `card` (beyaz), metin `foreground` / `muted-foreground`, marka
+`primary` (yeşil), durum `success` / `warning` / `destructive`, sheet içi grup `surface`. Köşe ölçeği
+`--radius-*` (grup/karo `rounded-2xl`). Değerler statik hex/rgba olmalıdır. Kodda ham renk yazılmaz;
+JS'te renk gerekiyorsa `useColors()` (`src/ui/colors.ts`).
+
+### Yapı taşları (`src/ui/`)
+
+| Bileşen | Ne için |
+|---------|---------|
+| `ScreenHeader` | Ekranın native başlığını bildirir (`title`, sekme kökünde `large`, `right`/`left` = `HeaderButton`) |
+| `HeaderButton` | Başlıktaki düz metin aksiyonu |
+| `useScreenScroll()` | Ekranın tek `ScrollView`/`FlatList`'i için ortak prop'lar (başlık altına oturma, boşluklar) |
+| `useStackScreenOptions()` / `TabStack` | Native Stack başlık ayarları; her sekmenin kendi Stack'i |
+| `Section` | Gruplu liste (`title`, `note`, `footer`; sheet içinde `tone="sunken"`) |
+| `Row` | Satır: başlık, alt satır, sağda `value` / `trailing` / `chevron`; `tone` = `primary` / `destructive` |
+| `GroupedItem` | `FlatList` öğesini gruplu görünüme sokar (ilk/son köşe, ara çizgi) |
+| `Stat` / `StatGrid` | Sayı karoları (ana sayfa) |
+| `StatusText` | Durum: renkli nokta + metin (dolgulu rozet yerine) |
+| `ActionSheet` | Bir kaydın işlemleri — alttan açılan satırlar |
+
+`src/components/`: `StateViews` (`LoadingView` = native gösterge, `ErrorView`, `EmptyView`, `ListSkeleton`),
+`ConfirmDialog` (`useConfirm` → native `Alert`; yalnız web önizlemede diyalog), `PasswordInput`.
+
+### PanelUI'ın rolü
+
+`panelui-native` yalnız **kontrol kütüphanesi** olarak kalır ve bu token'larla boyanır: `Input`, `Select`,
+`DatePicker`, `Button`, `BottomSheet`, `Tabs`, `Chip`, `LineChart`, `Progress`, `Steps`, `Skeleton`, toast.
+Sayfa iskeleti, liste, kart, rozet, başlık için PanelUI bileşeni (`ScrollHeader`, `Item`, `Frame`, `Kpi`,
+`Badge`, `Card`, `Menu`, `EmptyState`) **kullanılmaz** — karşılığı `src/ui/`'dadır. Prop'lar
+`.claude/skills/panelui/components/<slug>.md`'den okunur.
+
+### Kurallar
+
+- Yalnız semantik token sınıfları (`bg-card`, `text-muted-foreground`); `dark:` yok; `gap-*` (`space-*` değil).
+- Metne CSS `uppercase` uygulanmaz (dil kuralı bilmez: TR "Bilgiler" → "BILGILER").
+- Overlay'ler `open`/`onOpenChange` ile; koşullu unmount edilmez. Sheet içindeki `Select` kendi sheet'ini açar.
+- **Toast:** `src/api/http.ts` PanelUI'ın modül seviyesindeki `toast.show()`'unu çağırır; üstte ve açık bir
+  `BottomSheet`'in de üstünde görünür. Yalnız mutasyonlar toast gösterir.
+- **Web önizleme:** tarayıcıda platform sekme çubuğu olmadığı için `(tabs)/_layout.web.tsx` altta bir sekme
+  çubuğu çizer (yalnız web); başlık da JS ile çizilir. Gerçek görünüm cihazdadır.
 - **Uniwind gotcha'ları:** yeni arbitrary değer ya da `metro.config.js` / `global.css` değişikliğinden sonra dev
   sunucusu `npx expo start --clear` ile yeniden başlatılır. `global.css`'teki `@source` CSS dosyasına göredir ve
-  hoisted pakete işaret eder (`../../../node_modules/panelui-native/src`); yanlışsa PanelUI bileşenleri stilsiz
-  görünür.
+  hoisted pakete işaret eder (`../../../node_modules/panelui-native/src`).
 
 ## Veri ve oturum davranışı
 
@@ -119,16 +135,16 @@ Kaynak: PanelUI agent skill'i `.claude/skills/panelui/` (`SKILL.md`, `rules/`, `
 - **Hata durumları:** liste/detay/dashboard sorgusu başarısız olursa `ErrorView` (tekrar dene) gösterilir;
   çiftlik listesi alınamazsa kullanıcı onboarding'e atılmaz, çevrimdışı ekranı gösterilir.
 - **Bildirim (toast):** yalnızca mutasyonlar toast gösterir; arka plan GET/polling hataları toast üretmez.
-  Toast PanelUI'ın toast görünümüdür (`PanelUIProvider` portal'ı; dokunuşları engellemez).
 - **Yenileme:** listelerde ve detayda pull-to-refresh; uygulama ön plana dönünce bayat sorgular yenilenir
   (`focusManager` ↔ `AppState`). Hayvan detayındaki 10 sn'lik telemetri yenilemesi yalnız ekran odaktayken çalışır.
+- **Telemetri geçmişi:** aralık yerel gün sınırlarıyla tam ISO zaman damgası olarak gönderilir (salt tarih
+  sunucuda UTC gece yarısı sayılır ve bugünün verisi dışarıda kalır).
 - **Telemetri:** ekranda yalnızca sunucudan gelen son ölçüm ve onun zamanı gösterilir; istemcide değer üretilmez.
   Gerçek zamanlı akış (SSE) mobilde yoktur — bkz. "Bilinen eksikler".
 
 ## Bilinen eksikler
 
-- Ana sayfadaki hava durumu kartı (`WeatherCard`) şimdilik sabit örnek veri gösterir; hava durumu API'si
-  bağlanınca gerçek veriye geçecek.
+- Hava durumu yok: sahte veri gösteren kart kaldırıldı; gerçek hava API'si bağlanınca eklenecek.
 - Çevrimdışı önbellek (kalıcı sorgu önbelleği) ve bağlantı durumu bandı yok — `@react-native-community/netinfo`,
   `@tanstack/react-query-persist-client`, `@tanstack/query-async-storage-persister` kurulunca eklenecek.
 - SSE ile canlı telemetri yok (RN'de `fetch` akışı için ek paket gerekir); şimdilik 10 sn polling.

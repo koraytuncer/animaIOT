@@ -1,16 +1,47 @@
-import { Button, EmptyState, Item, Skeleton, Spinner } from 'panelui-native';
-import type { ReactNode } from 'react';
+import { Button, Skeleton } from 'panelui-native';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { OfflineIcon } from '@/lib/icons';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { GroupedItem, useColors } from '@/ui';
 
-/** Tam ekran yükleme — PanelUI `Spinner`. */
+/** Tam ekran yükleme — platformun kendi göstergesi. */
 export function LoadingView() {
   const { t } = useTranslation('common');
+  const colors = useColors();
 
   return (
-    <View className="flex-1 items-center justify-center">
-      <Spinner size="lg" label={t('status.loading')} />
+    <View className="flex-1 items-center justify-center bg-background" accessibilityLabel={t('status.loading')}>
+      <ActivityIndicator size="large" color={colors.muted} />
+    </View>
+  );
+}
+
+interface MessageProps {
+  title: string;
+  description?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  actionLoading?: boolean;
+  alert?: boolean;
+}
+
+/** Ortalanmış mesaj bloğu — başlık, açıklama, tek aksiyon. Süs ikonu yok. */
+function Message({ title, description, actionLabel, onAction, actionLoading, alert }: MessageProps) {
+  return (
+    <View
+      className="flex-1 items-center justify-center gap-2 px-6 py-16"
+      accessibilityRole={alert ? 'alert' : undefined}
+    >
+      <Text className="text-center text-lg font-semibold text-foreground">{title}</Text>
+      {description ? (
+        <Text className="text-center text-sm leading-5 text-muted-foreground">{description}</Text>
+      ) : null}
+      {actionLabel && onAction ? (
+        <View className="pt-3">
+          <Button onPress={onAction} loading={actionLoading}>
+            {actionLabel}
+          </Button>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -25,77 +56,49 @@ interface ErrorViewProps {
 
 /**
  * Veri yüklenemediğinde — "kayıt yok" ya da sonsuz iskelet yerine hatayı açıkça söyler ve
- * tekrar deneme sunar (kırsalda zayıf bağlantı için kritik). PanelUI `EmptyState` + `Button`.
+ * tekrar deneme sunar (kırsalda zayıf bağlantı için kritik).
  */
 export function ErrorView({ title, description, onRetry, retrying }: ErrorViewProps) {
   const { t } = useTranslation('common');
 
   return (
-    <EmptyState accessibilityRole="alert">
-      <EmptyState.Header>
-        <EmptyState.Media variant="icon">
-          <OfflineIcon tone="muted-foreground" />
-        </EmptyState.Media>
-        <EmptyState.Title>{title ?? t('status.loadErrorTitle')}</EmptyState.Title>
-        <EmptyState.Description>{description ?? t('status.loadErrorDescription')}</EmptyState.Description>
-      </EmptyState.Header>
-      {onRetry ? (
-        <EmptyState.Content>
-          <Button onPress={onRetry} loading={retrying}>
-            {t('actions.retry')}
-          </Button>
-        </EmptyState.Content>
-      ) : null}
-    </EmptyState>
+    <Message
+      alert
+      title={title ?? t('status.loadErrorTitle')}
+      description={description ?? t('status.loadErrorDescription')}
+      actionLabel={onRetry ? t('actions.retry') : undefined}
+      onAction={onRetry}
+      actionLoading={retrying}
+    />
   );
 }
 
 interface EmptyViewProps {
-  icon: ReactNode;
   title: string;
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
 }
 
-/** Boş liste — PanelUI `EmptyState`; isteğe bağlı birincil aksiyonla. */
-export function EmptyView({ icon, title, description, actionLabel, onAction }: EmptyViewProps) {
-  return (
-    <EmptyState>
-      <EmptyState.Header>
-        <EmptyState.Media variant="icon">{icon}</EmptyState.Media>
-        <EmptyState.Title>{title}</EmptyState.Title>
-        {description ? <EmptyState.Description>{description}</EmptyState.Description> : null}
-      </EmptyState.Header>
-      {actionLabel && onAction ? (
-        <EmptyState.Content>
-          <Button onPress={onAction}>{actionLabel}</Button>
-        </EmptyState.Content>
-      ) : null}
-    </EmptyState>
-  );
+/** Boş liste — isteğe bağlı birincil aksiyonla. */
+export function EmptyView(props: EmptyViewProps) {
+  return <Message {...props} />;
 }
 
-/** Liste iskeleti — gerçek `Item` satırlarıyla aynı biçimde (veri gelince sayfa zıplamasın). */
+/** Liste iskeleti — gerçek satırlarla aynı gruplu biçimde (veri gelince sayfa zıplamasın). */
 export function ListSkeleton({ count = 5 }: { count?: number }) {
   const { t } = useTranslation('common');
 
   return (
-    <Item.Group className="gap-2">
+    <View>
       {Array.from({ length: count }, (_, index) => (
-        <Item key={index} variant="outline">
-          <Item.Media>
-            <Skeleton
-              className="h-10 w-10 rounded-lg"
-              label={index === 0 ? t('status.loading') : undefined}
-            />
-          </Item.Media>
-          <Item.Content className="gap-2">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3 w-1/2" />
-          </Item.Content>
-        </Item>
+        <GroupedItem key={index} index={index} count={count}>
+          <View className="min-h-12 justify-center gap-2 px-4 py-3">
+            <Skeleton className="h-4 w-1/2" label={index === 0 ? t('status.loading') : undefined} />
+            <Skeleton className="h-3 w-1/3" />
+          </View>
+        </GroupedItem>
       ))}
-    </Item.Group>
+    </View>
   );
 }

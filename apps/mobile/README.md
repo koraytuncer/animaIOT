@@ -1,17 +1,19 @@
 # AnimaIOT Mobile
 
-Bireysel ve kurumsal **çiftçi** kullanıcıları için Expo (React Native) mobil uygulaması. Web (`apps/web`) ile aynı REST API'yi (`/api`) ve çoklu dil altyapısını paylaşır. Arayüz tamamen **PanelUI** (`panelui-native`) bileşenleriyle kurulur.
+Bireysel ve kurumsal **çiftçi** kullanıcıları için Expo (React Native) mobil uygulaması. Web (`apps/web`) ile aynı REST API'yi (`/api`) ve çoklu dil altyapısını paylaşır. Arayüz uygulamanın **kendi tasarım sistemiyle** (`src/ui/`, yalnız açık tema, native başlık ve sekme çubuğu) kurulur.
 
 ## Teknoloji
 
 - **Expo + React Native** — `expo-router` ile dosya tabanlı yönlendirme (`src/app/`)
-- **PanelUI** (`panelui-native`) — tüm görsel öğeler (başlık, liste, form, sheet, toast, grafik, boş/yükleme/hata durumları)
-- **Uniwind** (Tailwind CSS v4) — `className` stil hattı; tema token'ları PanelUI'ın `panelui-native/theme.css`'inden (`src/global.css`)
+- **Tasarım sistemi** — `src/ui/` (`Section`/`Row`, `Stat`, `StatusText`, `ActionSheet`, `ScreenHeader`) + `src/global.css` token'ları; yalnız açık tema
+- **Uniwind** (Tailwind CSS v4) — `className` stil hattı
+- **PanelUI** (`panelui-native`) — yalnız kontroller: `Input`, `Select`, `DatePicker`, `Button`, `BottomSheet`, `Tabs`, `Chip`, `LineChart`, toast
+- **Başlık:** native Stack (iOS büyük başlık, Android toolbar)
 - **Sekme çubuğu:** `NativeTabs` (`expo-router/unstable-native-tabs`) — platformun kendi çubuğu
 - **React Query** (veri çekme) + **Zustand** (istemci durumu)
 - **React Hook Form + Zod** (formlar; PanelUI kontrolleri `Controller` ile bağlanır)
 - **i18n** (`react-i18next`) — 6 dil: `tr, en, de, az, es, ru` (`src/i18n/locales/`)
-- İkon: PanelUI'ın ikon seti; olmayan alan ikonları PanelUI'ın `icon()` fabrikası + Hugeicons ile `src/lib/icons.tsx`'te
+- İkon: yalnız platformun sekme çubuğu ikonları; içerikte süs ikonu yok
 
 ## Çalıştırma
 
@@ -42,21 +44,23 @@ src/
   app/              expo-router rotaları
     (app)/          kimlik doğrulaması gerektiren sekmeler (dashboard, farms, animals, devices, settings)
     login, register, onboarding
-  components/       PanelUI kompozisyonları: Page (ScrollHeader iskeleti), StateViews (Loading/Error/Empty/ListSkeleton),
-                    ConfirmDialog (useConfirm), InfoRow (Frame.Row), PasswordInput
+  components/       StateViews (Loading/Error/Empty/ListSkeleton), ConfirmDialog (useConfirm), PasswordInput
+  ui/               tasarım sistemi: Screen (ScreenHeader, HeaderButton, useScreenScroll), Section/Row, Stat,
+                    StatusText, ActionSheet, colors (useColors)
   features/<domain>/ hooks / services / schemas / types / components (animals, farms, devices, auth, dashboard, cities)
   i18n/             locales/<dil>/<namespace>.json + config
-  lib/              icons (PanelUI icon() ile alan ikonları)
+  lib/              icons (yalnız parola "gizle" glifi)
   store/            zustand store'ları (auth + SecureStore adaptörü, farm) ve resetSession
 ```
 
 ## Konvansiyonlar (kısa)
 
-- **Her şey PanelUI:** Özel tasarım katmanı yok — elle stillenmiş `View` ile bileşen taklidi, kendi renk/radius/tipografi sistemi yazılmaz. Yeni bir öğe gerekiyorsa önce PanelUI'da karşılığı aranır (`.claude/skills/panelui/components.md`), prop'lar `components/<slug>.md`'den okunur. PanelUI agent skill'i: `.claude/skills/panelui/` (`SKILL.md`, `rules/`, `recipes.md`).
-- **Hangi iş için hangi bileşen:** ekran başlığı `Page` (= `ScrollHeader`); liste satırı `Item` (`variant="outline"`); bilgi/ayar grubu `Frame` + `Frame.Panel` + `Frame.Row` (`InfoRow`); sayı karosu `Kpi`; durum `Badge`; boş/hata `EmptyState` (`EmptyView` / `ErrorView` + tekrar dene `Button`); yükleme `Skeleton` / `Spinner`; sheet `BottomSheet` (`Header` / `Body` / `Footer`); satır aksiyonları `Menu` (satır `Menu.Trigger`); onay `Dialog` (`useConfirm`); seçim `Select` (uzun listede `searchable`); tarih `DatePicker`; metin `Input` (`label` / `errorMessage` / `avoidKeyboard`), parola `PasswordInput`; grafik `LineChart`; aralık seçimi `Tabs`; filtre `Chip`; adım göstergesi `Steps`; bildirim `toast`.
-- **Kök:** `src/app/_layout.tsx`'te **tek** `PanelUIProvider` (gesture kökü, temalı arka plan, overlay portal'ı, toast görünümü). Navigasyon teması `useCSSVariable` ile canlı token'lardan kurulur; `StatusBar` `useThemeMode().mode`'dan. Varsayılan tema PanelUI "Panel" ailesi (sistemin açık/koyu tercihini izler), varsayılan font PanelUI'ınki.
-- **Sekmeler:** `NativeTabs` — renkler `useCSSVariable` ile değer olarak verilir (native çubuğa className ulaşmaz); ikonlar iOS'ta SF Symbols, Android'de Material adıyla.
-- **Stil kuralları:** yalnız semantik token (`bg-card`, `text-muted-foreground`); `dark:` yok; `space-*` yerine `gap-*`; `className` yalnız yerleşim için (renk/radius/tipografi bileşenin varyantından); koşullu sınıf `cn()` (PanelUI'dan). JS'te renk gerekiyorsa (ikon `color`, `RefreshControl`, SVG) `useCSSVariable` (`uniwind`). Metne CSS `uppercase` uygulanmaz (TR "i" → "I").
+- **Tasarım sistemi:** kurallar ve bileşen tablosu [docs/panels/mobile.md](../../docs/panels/mobile.md) → "Tasarım dili". Özet: yalnız açık tema; başlık ve sekme çubuğu native; içerikte ikon yok; her şey gruplu liste (`Section` + `Row`); başlıkta en fazla tek metin aksiyonu, düzenle/sil sayfa içinde, satır işlemleri `ActionSheet`, onay native `Alert`.
+- **Yeni ekran:** `ScreenHeader` + tek `ScrollView`/`FlatList` (`useScreenScroll()`); içerik `Section`/`Row`, sayı `Stat`, durum `StatusText`. Sayfa iskeleti/liste/kart/rozet için PanelUI bileşeni (`ScrollHeader`, `Item`, `Frame`, `Kpi`, `Badge`, `Card`, `Menu`) kullanılmaz.
+- **PanelUI yalnız kontrol:** `Input`, `Select`, `DatePicker`, `Button`, `BottomSheet`, `Tabs`, `Chip`, `LineChart`; prop'lar `.claude/skills/panelui/components/<slug>.md`'den okunur.
+- **Kök:** `src/app/_layout.tsx`'te **tek** `PanelUIProvider` (gesture kökü, overlay portal'ı, toast) ve `PanelUITheme.setTheme('light')`.
+- **Stil kuralları:** yalnız semantik token (`bg-card`, `text-muted-foreground`); `dark:` yok; `space-*` yerine `gap-*`. JS'te renk gerekiyorsa `useColors()` (`@/ui`). Metne CSS `uppercase` uygulanmaz (TR "i" → "I").
+- **Web önizleme:** `(tabs)/_layout.web.tsx` altta bir sekme çubuğu çizer (tarayıcıda platform çubuğu yok); gerçek görünüm cihazdadır.
 - **Overlay'ler** `open` / `onOpenChange` ile kontrol edilir; kapatmak için koşullu unmount edilmez (çıkış animasyonu). Form sheet'lerinde `reset()` açılırken yapılır.
 - **Animasyon:** yalnız Reanimated; RN çekirdek `Animated` kullanılmaz.
 - **Toast:** `src/api/http.ts` React ağacı dışından PanelUI'ın modül seviyesindeki `toast.show()`'unu çağırır (üstte, açık sheet'in de üstünde görünür). Toast yalnız mutasyonlar içindir; sorgu hataları ekranda `ErrorView`.

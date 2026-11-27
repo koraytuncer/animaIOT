@@ -17,7 +17,8 @@
     "upload": "Subir",
     "retry": "Reintentar",
     "more": "Más acciones",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "add": "Añadir"
   },
   "country": "País",
   "countryPlaceholder": "Seleccionar país",

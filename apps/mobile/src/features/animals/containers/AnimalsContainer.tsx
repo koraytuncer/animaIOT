@@ -1,27 +1,23 @@
 import { useRouter } from 'expo-router';
-import { Badge, Button, ChevronRightIcon, Item, PlusIcon } from 'panelui-native';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
-import { Page } from '@/components/Page';
 import { EmptyView, ErrorView, ListSkeleton } from '@/components/StateViews';
 import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
-import { AnimalIcon } from '@/lib/icons';
+import { GroupedItem, HeaderButton, Row, ScreenHeader, StatusText, useColors, useScreenScroll } from '@/ui';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
 import { useAnimals } from '../hooks/useAnimals';
 import { findBreedLabel } from '../types/animalTaxonomyTypes';
-import { ANIMAL_STATUS_BADGE } from '../utils/status';
+import { ANIMAL_STATUS_TONE } from '../utils/status';
 
 /**
  * Hayvan listesi — satıra dokununca detay açılır; düzenleme/silme detay sayfasındadır,
- * ekleme/düzenleme tam ekran form sayfasıdır (`/animals/new`, `/animals/edit/[id]`).
+ * ekleme/düzenleme alttan açılan form sayfasıdır (`/animals/new`, `/animals/edit/[id]`).
  */
 export function AnimalsContainer() {
   const { t } = useTranslation('animals');
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const muted = useCSSVariable('--color-muted-foreground') as string | undefined;
+  const colors = useColors();
+  const scroll = useScreenScroll(0);
   const farmId = useActiveFarmId();
   const { data: animals, isPending, isError, refetch, isRefetching } = useAnimals(farmId, { enabled: !!farmId });
   const { data: taxonomy } = useAnimalTaxonomy();
@@ -30,26 +26,21 @@ export function AnimalsContainer() {
   const loading = isPending && !!farmId;
   const showError = isError && !animals;
   const openCreate = () => router.push('/animals/new');
+  const rows = loading || showError ? [] : (animals ?? []);
 
   return (
-    <Page
-      title={t('title')}
-      description={animals?.length ? t('description') : undefined}
-      actions={
-        canCreate ? (
-          <Button size="icon" variant="ghost" onPress={openCreate} accessibilityLabel={t('new')}>
-            <PlusIcon size={22} />
-          </Button>
-        ) : undefined
-      }
-    >
+    <>
+      <ScreenHeader
+        large
+        title={t('title')}
+        right={canCreate ? <HeaderButton label={t('common:actions.add')} onPress={openCreate} /> : undefined}
+      />
       <FlatList
-        data={loading || showError ? [] : (animals ?? [])}
+        {...scroll}
+        data={rows}
         keyExtractor={(item) => item._id}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ flexGrow: 1, gap: 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={muted} />
+          <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.muted} />
         }
         ListEmptyComponent={
           loading ? (
@@ -58,7 +49,6 @@ export function AnimalsContainer() {
             <ErrorView onRetry={() => void refetch()} retrying={isRefetching} />
           ) : (
             <EmptyView
-              icon={<AnimalIcon tone="muted-foreground" />}
               title={t('empty')}
               description={t('emptyDescription')}
               actionLabel={canCreate ? t('new') : undefined}
@@ -66,30 +56,26 @@ export function AnimalsContainer() {
             />
           )
         }
-        renderItem={({ item }) => (
-          <Item variant="outline" onPress={() => router.push(`/animals/${item._id}`)}>
-            <Item.Media variant="icon">
-              <AnimalIcon />
-            </Item.Media>
-            <Item.Content>
-              {/* İsimsiz hayvanda küpe no başlığa çıkar; alt satırda tekrar edilmez. */}
-              <Item.Title numberOfLines={1}>{item.name || item.earTag}</Item.Title>
-              <Item.Description numberOfLines={1}>
-                {[item.name ? item.earTag : null, findBreedLabel(taxonomy, item.animalType, item.breed)]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Item.Description>
-            </Item.Content>
-            <Item.Actions>
-              {/* Olağan durum (aktif) gürültü yapmasın diye yalnız istisnalar gösterilir. */}
-              {item.status !== 'active' ? (
-                <Badge variant={ANIMAL_STATUS_BADGE[item.status] ?? 'secondary'}>{t(`status.${item.status}`)}</Badge>
-              ) : null}
-              <ChevronRightIcon size={18} color={muted} />
-            </Item.Actions>
-          </Item>
+        renderItem={({ item, index }) => (
+          <GroupedItem index={index} count={rows.length}>
+            <Row
+              // İsimsiz hayvanda küpe no başlığa çıkar; alt satırda tekrar edilmez.
+              title={item.name || item.earTag}
+              subtitle={[item.name ? item.earTag : null, findBreedLabel(taxonomy, item.animalType, item.breed)]
+                .filter(Boolean)
+                .join(' · ')}
+              // Olağan durum (aktif) gürültü yapmasın diye yalnız istisnalar gösterilir.
+              trailing={
+                item.status !== 'active' ? (
+                  <StatusText tone={ANIMAL_STATUS_TONE[item.status] ?? 'muted'}>{t(`status.${item.status}`)}</StatusText>
+                ) : undefined
+              }
+              chevron
+              onPress={() => router.push(`/animals/${item._id}`)}
+            />
+          </GroupedItem>
         )}
       />
-    </Page>
+    </>
   );
 }

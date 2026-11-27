@@ -5,3 +5,130 @@
 /* PanelUI bileşenleri paketin içinde; Tailwind'in onların sınıflarını üretmesi için taranır.
    Yol bu CSS dosyasına göredir — paket monorepo kökünde (hoisted) durur. */
 @source '../../../node_modules/panelui-native/src';
+
+/*
+ * HeyeIO mobil tasarım sistemi — token'lar (bkz. docs/panels/mobile.md, src/ui/).
+ * Uygulama YALNIZCA açık temadır. `dark` varyantı bilerek aynı değerleri taşır: sistem koyu
+ * modda olsa da (ya da bir bileşen koyu temaya düşse de) arayüz açık kalır.
+ * Değerler statik hex/rgba olmalı (native color-mix çözemez).
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #f3f4f1;
+      --color-foreground: #16191d;
+      --color-card: #ffffff;
+      --color-card-foreground: #16191d;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #16191d;
+      --color-overlay: #ffffff;
+      --color-overlay-foreground: #16191d;
+      --color-inset: rgba(0, 0, 0, 0.035);
+      --color-primary: #1c7c4f;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: rgba(22, 25, 29, 0.06);
+      --color-secondary-foreground: #16191d;
+      --color-muted: rgba(22, 25, 29, 0.06);
+      --color-muted-foreground: #6b7178;
+      --color-accent: rgba(22, 25, 29, 0.06);
+      --color-accent-foreground: #16191d;
+      --color-destructive: #d92d20;
+      --color-destructive-foreground: #b42318;
+      --color-destructive-solid-foreground: #ffffff;
+      --color-info: #2563eb;
+      --color-info-foreground: #1d4ed8;
+      --color-info-solid-foreground: #ffffff;
+      --color-success: #1c9a5b;
+      --color-success-foreground: #147045;
+      --color-success-solid-foreground: #ffffff;
+      --color-warning: #d97706;
+      --color-warning-foreground: #b45309;
+      --color-warning-solid-foreground: #ffffff;
+      --color-border: rgba(22, 25, 29, 0.1);
+      --color-input: rgba(22, 25, 29, 0.14);
+      --color-ring: #1c7c4f;
+      --color-surface: #f3f4f1;
+      --color-surface-secondary: #ecede9;
+      --color-surface-tertiary: #e4e6e1;
+      --color-skeleton: rgba(22, 25, 29, 0.08);
+      --color-info-soft: rgba(37, 99, 235, 0.1);
+      --color-info-subtle: rgba(37, 99, 235, 0.08);
+      --color-success-soft: rgba(28, 154, 91, 0.12);
+      --color-success-subtle: rgba(28, 154, 91, 0.08);
+      --color-warning-soft: rgba(217, 119, 6, 0.12);
+      --color-warning-subtle: rgba(217, 119, 6, 0.08);
+      --color-destructive-soft: rgba(217, 45, 32, 0.1);
+      --color-destructive-subtle: rgba(217, 45, 32, 0.08);
+      --color-chart-1: #1c7c4f;
+      --color-chart-2: #d97706;
+      --color-chart-3: #d92d20;
+      --color-chart-4: #2563eb;
+      --color-chart-5: #7c3aed;
+      --radius-xs: 6px;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-xl: 14px;
+      --radius-2xl: 18px;
+      --radius-3xl: 26px;
+    }
+    @variant dark {
+      --color-background: #f3f4f1;
+      --color-foreground: #16191d;
+      --color-card: #ffffff;
+      --color-card-foreground: #16191d;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #16191d;
+      --color-overlay: #ffffff;
+      --color-overlay-foreground: #16191d;
+      --color-inset: rgba(0, 0, 0, 0.035);
+      --color-primary: #1c7c4f;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: rgba(22, 25, 29, 0.06);
+      --color-secondary-foreground: #16191d;
+      --color-muted: rgba(22, 25, 29, 0.06);
+      --color-muted-foreground: #6b7178;
+      --color-accent: rgba(22, 25, 29, 0.06);
+      --color-accent-foreground: #16191d;
+      --color-destructive: #d92d20;
+      --color-destructive-foreground: #b42318;
+      --color-destructive-solid-foreground: #ffffff;
+      --color-info: #2563eb;
+      --color-info-foreground: #1d4ed8;
+      --color-info-solid-foreground: #ffffff;
+      --color-success: #1c9a5b;
+      --color-success-foreground: #147045;
+      --color-success-solid-foreground: #ffffff;
+      --color-warning: #d97706;
+      --color-warning-foreground: #b45309;
+      --color-warning-solid-foreground: #ffffff;
+      --color-border: rgba(22, 25, 29, 0.1);
+      --color-input: rgba(22, 25, 29, 0.14);
+      --color-ring: #1c7c4f;
+      --color-surface: #f3f4f1;
+      --color-surface-secondary: #ecede9;
+      --color-surface-tertiary: #e4e6e1;
+      --color-skeleton: rgba(22, 25, 29, 0.08);
+      --color-info-soft: rgba(37, 99, 235, 0.1);
+      --color-info-subtle: rgba(37, 99, 235, 0.08);
+      --color-success-soft: rgba(28, 154, 91, 0.12);
+      --color-success-subtle: rgba(28, 154, 91, 0.08);
+      --color-warning-soft: rgba(217, 119, 6, 0.12);
+      --color-warning-subtle: rgba(217, 119, 6, 0.08);
+      --color-destructive-soft: rgba(217, 45, 32, 0.1);
+      --color-destructive-subtle: rgba(217, 45, 32, 0.08);
+      --color-chart-1: #1c7c4f;
+      --color-chart-2: #d97706;
+      --color-chart-3: #d92d20;
+      --color-chart-4: #2563eb;
+      --color-chart-5: #7c3aed;
+      --radius-xs: 6px;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-xl: 14px;
+      --radius-2xl: 18px;
+      --radius-3xl: 26px;
+    }
+  }
+}

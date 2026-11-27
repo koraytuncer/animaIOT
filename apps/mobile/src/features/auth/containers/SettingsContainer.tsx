@@ -1,20 +1,17 @@
-import { Avatar, Frame, Item, Text } from 'panelui-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, Text, View } from 'react-native';
 import { useConfirm } from '@/components/ConfirmDialog';
-import { InfoRow } from '@/components/InfoRow';
-import { Page } from '@/components/Page';
 import { useLanguage } from '@/i18n/useLanguage';
-import { LogoutIcon } from '@/lib/icons';
+import { Row, ScreenHeader, Section, useScreenScroll } from '@/ui';
 import { ChangePasswordSheet } from '../components/ChangePasswordSheet';
 import { LanguagePickerSheet } from '../components/LanguagePickerSheet';
 import { useAuth } from '../hooks/useAuth';
 
+/** Ayarlar — profil bilgileri, dil, güvenlik ve çıkış; hepsi gruplu satırlarla. */
 export function SettingsContainer() {
   const { t } = useTranslation(['auth', 'common']);
-  const insets = useSafeAreaInsets();
+  const scroll = useScreenScroll();
   const { user, logout } = useAuth();
   const { currentLabel } = useLanguage();
   const { confirm, dialog } = useConfirm();
@@ -22,7 +19,6 @@ export function SettingsContainer() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const isCorporate = user?.accountType === 'corporate';
-  const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toLocaleUpperCase();
 
   function handleLogout() {
     confirm({
@@ -40,91 +36,51 @@ export function SettingsContainer() {
 
   return (
     <>
-      <Page title={t('auth:settings.title')}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 16 }}
-        >
-          {/* Profil özeti */}
-          <Item>
-            <Item.Media>
-              <Avatar size="lg" fallback={initials || '?'} />
-            </Item.Media>
-            <Item.Content>
-              <Item.Title numberOfLines={1}>
-                {user?.firstName} {user?.lastName}
-              </Item.Title>
-              <Item.Description numberOfLines={1}>{user?.email}</Item.Description>
-            </Item.Content>
-          </Item>
+      <ScreenHeader large title={t('auth:settings.title')} />
+      <ScrollView {...scroll}>
+        {/* Profil özeti */}
+        <View className="gap-1 px-4">
+          <Text numberOfLines={1} className="text-xl font-semibold text-foreground">
+            {user?.firstName} {user?.lastName}
+          </Text>
+          <Text numberOfLines={1} className="text-base text-muted-foreground">
+            {user?.email}
+          </Text>
+        </View>
 
-          <Frame>
-            <Frame.Header>
-              <Frame.Title>{t('auth:settings.profileSection')}</Frame.Title>
-            </Frame.Header>
-            <Frame.Panel>
-              <InfoRow label={t('auth:register.firstName')} value={user?.firstName} />
-              <InfoRow label={t('auth:register.lastName')} value={user?.lastName} />
-              <InfoRow label={t('auth:login.email')} value={user?.email} />
-              <InfoRow label={t('auth:register.phone')} value={user?.phone} />
-            </Frame.Panel>
-          </Frame>
+        <Section title={t('auth:settings.profileSection')}>
+          <Row title={t('auth:register.firstName')} value={user?.firstName || '—'} />
+          <Row title={t('auth:register.lastName')} value={user?.lastName || '—'} />
+          <Row title={t('auth:login.email')} value={user?.email || '—'} />
+          <Row title={t('auth:register.phone')} value={user?.phone || '—'} />
+        </Section>
 
-          {isCorporate ? (
-            <Frame>
-              <Frame.Header>
-                <Frame.Title>{t('auth:settings.companySection')}</Frame.Title>
-              </Frame.Header>
-              <Frame.Panel>
-                <InfoRow label={t('farms:onboarding.companyName')} value={user?.companyName} />
-                <InfoRow label={t('farms:onboarding.taxNumber')} value={user?.taxNumber} />
-                <InfoRow label={t('farms:onboarding.taxOffice')} value={user?.taxOffice} />
-              </Frame.Panel>
-            </Frame>
-          ) : null}
+        {isCorporate ? (
+          <Section title={t('auth:settings.companySection')}>
+            <Row title={t('farms:onboarding.companyName')} value={user?.companyName || '—'} />
+            <Row title={t('farms:onboarding.taxNumber')} value={user?.taxNumber || '—'} />
+            <Row title={t('farms:onboarding.taxOffice')} value={user?.taxOffice || '—'} />
+          </Section>
+        ) : null}
 
-          <Frame>
-            <Frame.Header>
-              <Frame.Title>{t('auth:settings.languageSection')}</Frame.Title>
-            </Frame.Header>
-            <Frame.Panel>
-              <Frame.Row chevron onPress={() => setLanguageOpen(true)}>
-                <Frame.Content>
-                  <Frame.Title>{t('common:language.label')}</Frame.Title>
-                </Frame.Content>
-                <Frame.Actions>
-                  <Text size="sm" muted>
-                    {currentLabel}
-                  </Text>
-                </Frame.Actions>
-              </Frame.Row>
-            </Frame.Panel>
-          </Frame>
+        <Section title={t('auth:settings.languageSection')}>
+          <Row
+            title={t('common:language.label')}
+            value={currentLabel}
+            chevron
+            onPress={() => setLanguageOpen(true)}
+          />
+        </Section>
 
-          <Frame>
-            <Frame.Header>
-              <Frame.Title>{t('auth:settings.securitySection')}</Frame.Title>
-            </Frame.Header>
-            <Frame.Panel>
-              <Frame.Row chevron onPress={() => setPasswordOpen(true)}>
-                <Frame.Content>
-                  <Frame.Title>{t('auth:changePassword.title')}</Frame.Title>
-                  <Frame.Description>{t('auth:settings.passwordHint')}</Frame.Description>
-                </Frame.Content>
-              </Frame.Row>
-              {/* Çıkış sürerken satır pasif — çift dokunuşta iki istek gitmesin. */}
-              <Frame.Row onPress={handleLogout} disabled={loggingOut}>
-                <Frame.Media>
-                  <LogoutIcon tone="destructive" />
-                </Frame.Media>
-                <Frame.Content>
-                  <Frame.Title className="text-destructive">{t('common:actions.logout')}</Frame.Title>
-                </Frame.Content>
-              </Frame.Row>
-            </Frame.Panel>
-          </Frame>
-        </ScrollView>
-      </Page>
+        <Section title={t('auth:settings.securitySection')} footer={t('auth:settings.passwordHint')}>
+          <Row title={t('auth:changePassword.title')} chevron onPress={() => setPasswordOpen(true)} />
+        </Section>
+
+        <Section>
+          {/* Çıkış sürerken satır pasif — çift dokunuşta iki istek gitmesin. */}
+          <Row title={t('common:actions.logout')} tone="destructive" onPress={handleLogout} disabled={loggingOut} />
+        </Section>
+      </ScrollView>
 
       <LanguagePickerSheet open={languageOpen} onOpenChange={setLanguageOpen} />
       <ChangePasswordSheet open={passwordOpen} onOpenChange={setPasswordOpen} />

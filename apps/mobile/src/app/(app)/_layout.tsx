@@ -3,14 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { ErrorView, LoadingView } from '@/components/StateViews';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useFarms } from '@/features/farms/hooks/useFarms';
+import { useColors, useStackScreenOptions } from '@/ui';
 
 /**
- * Authed alan — Stack. Tab'lar `(tabs)` grubunda; detay/form sayfaları Stack seviyesinde
- * oldukları için üzerine kayarak gelir ve alt bar otomatik gizlenir
+ * Authed alan — native Stack. Tab'lar `(tabs)` grubunda (her sekmenin kendi Stack'i var);
+ * detay/form sayfaları bu seviyede oldukları için üzerine gelir ve alt bar otomatik gizlenir
  * (web'deki ProtectedRoute + RequireFarm karşılığı).
  */
 export default function AppLayout() {
   const { t } = useTranslation();
+  const stackOptions = useStackScreenOptions();
+  const colors = useColors();
   const { isAuthenticated, hasHydrated, user } = useAuth();
   // Hydration bitmeden ve token yokken istek atılmaz (boşuna 401 + refresh rotasyonu olmasın).
   const {
@@ -50,12 +53,20 @@ export default function AppLayout() {
     return <Redirect href="/onboarding" />;
   }
 
+  // Form sayfaları beyaz yüzeydedir: alanlar (gri dolgulu) zeminden ayrışsın.
+  const formOptions = {
+    presentation: 'modal' as const,
+    headerStyle: { backgroundColor: colors.card },
+    contentStyle: { backgroundColor: colors.card },
+  };
+
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="animals/[id]" options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="animals/new" options={{ animation: 'slide_from_bottom' }} />
-      <Stack.Screen name="animals/edit/[id]" options={{ animation: 'slide_from_bottom' }} />
+    <Stack screenOptions={stackOptions}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="animals/[id]" />
+      {/* Formlar alttan açılan native sayfadır (iOS'ta kart, aşağı çekince kapanır). */}
+      <Stack.Screen name="animals/new" options={formOptions} />
+      <Stack.Screen name="animals/edit/[id]" options={formOptions} />
     </Stack>
   );
 }

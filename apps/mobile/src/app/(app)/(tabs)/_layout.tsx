@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useCSSVariable } from 'uniwind';
 
 /**
- * Sekme çubuğu platformun kendisi çizer (iOS `UITabBar`, Android Material alt çubuk) — PanelUI
- * starter şablonundaki desen. className/token'lar native çubuğa ulaşmaz; renkler `useCSSVariable`
- * ile değer olarak verilir ve tema değişince yeniden çözülür. İkonlar platform başına adlandırılır:
- * iOS'ta SF Symbols, Android'de Material.
+ * Sekme çubuğunu platformun kendisi çizer (iOS `UITabBar`, Android Material alt çubuk).
+ * className/token'lar native çubuğa ulaşmaz; renkler `useCSSVariable` ile değer olarak verilir.
+ * İkonlar platformun kendi setidir (iOS SF Symbols, Android Material) — uygulamada ikonun
+ * kullanıldığı tek yer burasıdır. Her sekme kendi native Stack'ini taşır (`TabStack`).
  */
 export default function TabsLayout() {
   const { t } = useTranslation('common');
@@ -25,7 +25,7 @@ export default function TabsLayout() {
       indicatorColor={indicator}
       labelStyle={{ color: icon }}
     >
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         <NativeTabs.Trigger.Label>{t('nav.home')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>

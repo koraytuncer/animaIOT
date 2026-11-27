@@ -1,23 +1,22 @@
-import { Card, Typography } from 'panelui-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppMarkIcon } from '@/lib/icons';
 
 interface AuthLayoutProps {
   title: string;
   subtitle?: string;
   children: ReactNode;
-  /** Kartın üstünde, marka bloğunun altında (ör. onboarding `Steps`). */
+  /** Başlığın üstünde, marka satırının altında (ör. onboarding `Steps`). */
   header?: ReactNode;
-  /** Kartın altındaki satır (ör. "Hesabın yok mu? Kayıt ol"). */
+  /** Formun altındaki satır (ör. "Hesabın yok mu? Kayıt ol"). */
   footer?: ReactNode;
 }
 
 /**
- * Giriş/kayıt/onboarding çerçevesi — uygulama adı + PanelUI `Card` (başlık, içerik, alt bant).
- * Alanlar klavyeden kendileri kaçar (`Input avoidKeyboard`); KeyboardAvoidingView gerekmez.
+ * Giriş/kayıt/onboarding çerçevesi — düz beyaz sayfa: marka adı, büyük başlık, alanlar.
+ * Kart/çerçeve yok; form ekranın kendisidir. Alanlar klavyeden kendileri kaçar
+ * (`Input avoidKeyboard`); KeyboardAvoidingView gerekmez.
  */
 export function AuthLayout({ title, subtitle, children, header, footer }: AuthLayoutProps) {
   const { t } = useTranslation('common');
@@ -25,35 +24,29 @@ export function AuthLayout({ title, subtitle, children, header, footer }: AuthLa
 
   return (
     <ScrollView
-      className="flex-1"
+      className="flex-1 bg-card"
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
         flexGrow: 1,
-        justifyContent: 'center',
-        gap: 24,
-        paddingTop: insets.top + 24,
+        gap: 28,
+        paddingTop: insets.top + 32,
         paddingBottom: insets.bottom + 24,
-        paddingHorizontal: 16,
+        paddingHorizontal: 24,
       }}
     >
-      <View className="items-center gap-1">
-        <AppMarkIcon size={32} />
-        <Typography.Heading type="h3">{t('appName')}</Typography.Heading>
-        <Typography.Paragraph type="small" muted>
-          {t('tagline')}
-        </Typography.Paragraph>
-      </View>
+      <Text className="text-base font-bold text-primary">{t('appName')}</Text>
 
       {header}
 
-      <Card>
-        <Card.Header>
-          <Card.Title>{title}</Card.Title>
-          {subtitle ? <Card.Description>{subtitle}</Card.Description> : null}
-        </Card.Header>
-        <Card.Content className="gap-4">{children}</Card.Content>
-      </Card>
+      <View className="gap-2">
+        <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
+          {title}
+        </Text>
+        {subtitle ? <Text className="text-base leading-6 text-muted-foreground">{subtitle}</Text> : null}
+      </View>
+
+      <View className="gap-4">{children}</View>
 
       {footer}
     </ScrollView>

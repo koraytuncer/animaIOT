@@ -1,24 +1,19 @@
-import { BottomSheet, CheckIcon, ChevronsUpDownIcon, Item, PlusIcon } from 'panelui-native';
+import { BottomSheet } from 'panelui-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCSSVariable } from 'uniwind';
 import { useCities } from '@/features/cities/hooks/useCities';
 import { formatFarmLocation } from '@/features/cities/types/cityTaxonomyTypes';
 import { useFarms } from '@/features/farms/hooks/useFarms';
-import { FarmIcon } from '@/lib/icons';
 import { useFarmStore } from '@/store/farmStore';
+import { Row, Section, StatusText } from '@/ui';
 import { FarmFormSheet } from './FarmFormSheet';
 
 /**
- * Aktif çiftlik seçici — PanelUI `Item` tetikleyici + `BottomSheet` içinde çiftlik satırları.
+ * Aktif çiftlik seçici — gruplu satır tetikleyici + alttan açılan sayfada çiftlik satırları.
  * "Çiftlik ekle" seçim sheet'ini kapatıp form sheet'ini açar (ikisi de portal'da; sıra sorunu yok).
  */
 export function FarmSwitcher() {
   const { t } = useTranslation('farms');
-  const [foreground, muted] = useCSSVariable(['--color-foreground', '--color-muted-foreground']) as (
-    | string
-    | undefined
-  )[];
   const { data: farms = [], isLoading } = useFarms();
   const { data: cityTaxonomy } = useCities();
   const activeFarmId = useFarmStore((s) => s.activeFarmId);
@@ -49,64 +44,45 @@ export function FarmSwitcher() {
 
   return (
     <>
-      <Item variant="outline" onPress={() => setOpen(true)} accessibilityLabel={`${t('switcher.label')}: ${farmTitle}`}>
-        <Item.Media variant="icon">
-          <FarmIcon />
-        </Item.Media>
-        <Item.Content>
-          <Item.Title numberOfLines={1}>{farmTitle}</Item.Title>
-          <Item.Description numberOfLines={1}>{farmSubtitle}</Item.Description>
-        </Item.Content>
-        <Item.Actions>
-          <ChevronsUpDownIcon size={18} color={muted} />
-        </Item.Actions>
-      </Item>
+      <Section>
+        <Row
+          title={farmTitle}
+          subtitle={farmSubtitle}
+          chevron
+          onPress={() => setOpen(true)}
+          accessibilityHint={t('setActive')}
+        />
+      </Section>
 
       <BottomSheet open={open} onOpenChange={setOpen}>
         <BottomSheet.Content>
           <BottomSheet.Header title={t('switcher.label')} />
-          <BottomSheet.Body>
-            <Item.Group>
+          <BottomSheet.Body contentContainerStyle={{ gap: 16 }}>
+            <Section tone="sunken">
               {farms.map((farm) => {
                 const active = farm._id === activeFarm?._id;
                 return (
-                  <Item
+                  <Row
                     key={farm._id}
+                    title={farm.name}
+                    subtitle={formatFarmLocation(cityTaxonomy, farm.cityId, farm.districtId)}
+                    selected={active}
+                    trailing={active ? <StatusText tone="primary">{t('activeFarm')}</StatusText> : undefined}
                     onPress={() => selectFarm(farm._id)}
-                    accessibilityState={{ selected: active }}
-                  >
-                    <Item.Media variant="icon">
-                      <FarmIcon />
-                    </Item.Media>
-                    <Item.Content>
-                      <Item.Title numberOfLines={1}>{farm.name}</Item.Title>
-                      <Item.Description numberOfLines={1}>
-                        {formatFarmLocation(cityTaxonomy, farm.cityId, farm.districtId)}
-                      </Item.Description>
-                    </Item.Content>
-                    {active ? (
-                      <Item.Actions>
-                        <CheckIcon size={18} color={foreground} />
-                      </Item.Actions>
-                    ) : null}
-                  </Item>
+                  />
                 );
               })}
-              <Item.Separator />
-              <Item
+            </Section>
+            <Section tone="sunken">
+              <Row
+                title={t('switcher.add')}
+                tone="primary"
                 onPress={() => {
                   setOpen(false);
                   setCreateOpen(true);
                 }}
-              >
-                <Item.Media variant="icon">
-                  <PlusIcon size={18} color={foreground} />
-                </Item.Media>
-                <Item.Content>
-                  <Item.Title>{t('switcher.add')}</Item.Title>
-                </Item.Content>
-              </Item>
-            </Item.Group>
+              />
+            </Section>
           </BottomSheet.Body>
         </BottomSheet.Content>
       </BottomSheet>

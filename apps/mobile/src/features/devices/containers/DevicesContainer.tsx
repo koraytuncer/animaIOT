@@ -1,36 +1,38 @@
-import { Badge, Button, Item, Menu, PlusIcon, TrashIcon } from 'panelui-native';
-import type { ComponentProps } from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
 import { useConfirm } from '@/components/ConfirmDialog';
-import { Page } from '@/components/Page';
 import { EmptyView, ErrorView, ListSkeleton } from '@/components/StateViews';
 import { useAnimals } from '@/features/animals/hooks/useAnimals';
 import { useActiveFarmId } from '@/features/farms/hooks/useActiveFarmId';
-import { AssignmentIcon, DeviceIcon, UnassignIcon } from '@/lib/icons';
+import {
+  ActionSheet,
+  GroupedItem,
+  HeaderButton,
+  Row,
+  ScreenHeader,
+  StatusText,
+  useColors,
+  useScreenScroll,
+  type SheetAction,
+  type StatusTone,
+} from '@/ui';
 import { AssignDeviceSheet } from '../components/AssignDeviceSheet';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
 import { useActiveAssignments, useDeleteDevice, useDevices, useEndAssignment } from '../hooks/useDevices';
 import type { Device } from '../types/deviceTypes';
 
-type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>;
-
-const STATUS_BADGE: Record<string, BadgeVariant> = {
+const STATUS_TONE: Record<string, StatusTone> = {
   online: 'success',
   offline: 'destructive',
-  unknown: 'secondary',
+  unknown: 'muted',
 };
 
+/** Cihaz listesi — satıra dokununca işlemler alttan açılır (ata / atamayı kaldır / sil). */
 export function DevicesContainer() {
   const { t } = useTranslation('devices');
-  const insets = useSafeAreaInsets();
-  const [muted, destructive] = useCSSVariable(['--color-muted-foreground', '--color-destructive']) as (
-    | string
-    | undefined
-  )[];
+  const colors = useColors();
+  const scroll = useScreenScroll(0);
   const farmId = useActiveFarmId();
   const { data: devices, isPending, isError, refetch, isRefetching } = useDevices(farmId, { enabled: !!farmId });
   const { data: animals = [] } = useAnimals(farmId, { enabled: !!farmId });
@@ -41,6 +43,9 @@ export function DevicesContainer() {
   const { confirm, dialog } = useConfirm();
   const [formOpen, setFormOpen] = useState(false);
   const [assignDeviceId, setAssignDeviceId] = useState<string | null>(null);
+  // Kapanış animasyonu boyunca başlık/işlemler yerinde kalsın diye seçim kapanışta silinmez.
+  const [selected, setSelected] = useState<Device | null>(null);
+  const [actionsOpen, setActionsOpen] = useState(false);
 
   const assignmentMap = useMemo(() => {
     const animalById = new Map(animals.map((animal) => [animal._id, animal]));
@@ -82,102 +87,91 @@ export function DevicesContainer() {
   const showError = isError && !devices;
   // Atama listesi alınamadıysa cihazın boşta olduğu bilinemez; ata/sil kapalı tutulur.
   const assignmentsUnknown = !activeAssignments;
+  const rows = loading || showError ? [] : (devices ?? []);
+
+  // Atanmış cihaz silinemez — önce atama kaldırılır; işlemler atama durumuna göre değişir.
+  const selectedAssignment = selected ? assignmentMap.get(selected._id) : undefined;
+  const actions: SheetAction[] = !selected
+    ? []
+    : selectedAssignment
+      ? [
+          {
+            label: t('unassignTitle'),
+            destructive: true,
+            onPress: () => confirmUnassign(selectedAssignment.assignmentId),
+          },
+        ]
+      : [
+          { label: t('assignTitle'), disabled: assignmentsUnknown, onPress: () => setAssignDeviceId(selected._id) },
+          {
+            label: t('common:actions.delete'),
+            destructive: true,
+            disabled: assignmentsUnknown,
+            onPress: () => confirmDelete(selected),
+          },
+        ];
 
   return (
     <>
-      <Page
+      <ScreenHeader
+        large
         title={t('title')}
-        description={devices?.length ? t('description') : undefined}
-        actions={
-          farmId ? (
-            <Button size="icon" variant="ghost" onPress={() => setFormOpen(true)} accessibilityLabel={t('new')}>
-              <PlusIcon size={22} />
-            </Button>
-          ) : undefined
+        right={
+          farmId ? <HeaderButton label={t('common:actions.add')} onPress={() => setFormOpen(true)} /> : undefined
         }
-      >
-        <FlatList
-          data={loading || showError ? [] : (devices ?? [])}
-          keyExtractor={(item) => item._id}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1, gap: 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refreshAll} tintColor={muted} />}
-          ListEmptyComponent={
-            loading ? (
-              <ListSkeleton />
-            ) : showError ? (
-              <ErrorView onRetry={refreshAll} retrying={isRefetching} />
-            ) : (
-              <EmptyView
-                icon={<DeviceIcon tone="muted-foreground" />}
-                title={t('empty')}
-                description={t('emptyDescription')}
-                actionLabel={farmId ? t('new') : undefined}
-                onAction={farmId ? () => setFormOpen(true) : undefined}
-              />
-            )
-          }
-          renderItem={({ item }) => {
-            const assignment = assignmentMap.get(item._id);
-            const subtitle = assignment
-              ? `${t('assignedAnimal')}: ${assignment.animalLabel}`
-              : item.firmwareVersion
-                ? `v${item.firmwareVersion} · ${t('unassigned')}`
-                : t('unassigned');
+      />
+      <FlatList
+        {...scroll}
+        data={rows}
+        keyExtractor={(item) => item._id}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refreshAll} tintColor={colors.muted} />}
+        ListEmptyComponent={
+          loading ? (
+            <ListSkeleton />
+          ) : showError ? (
+            <ErrorView onRetry={refreshAll} retrying={isRefetching} />
+          ) : (
+            <EmptyView
+              title={t('empty')}
+              description={t('emptyDescription')}
+              actionLabel={farmId ? t('new') : undefined}
+              onAction={farmId ? () => setFormOpen(true) : undefined}
+            />
+          )
+        }
+        renderItem={({ item, index }) => {
+          const assignment = assignmentMap.get(item._id);
+          const subtitle = assignment
+            ? `${t('assignedAnimal')}: ${assignment.animalLabel}`
+            : item.firmwareVersion
+              ? `v${item.firmwareVersion} · ${t('unassigned')}`
+              : t('unassigned');
 
-            return (
-              // Satır dokunuşu aksiyon menüsünü açar (ata / atamayı kaldır / sil).
-              <Menu>
-                <Menu.Trigger>
-                  <Item variant="outline" accessibilityHint={t('common:actions.more')}>
-                    <Item.Media variant="icon">
-                      <DeviceIcon />
-                    </Item.Media>
-                    <Item.Content>
-                      <Item.Title numberOfLines={1}>{item.deviceCode}</Item.Title>
-                      <Item.Description numberOfLines={1}>{subtitle}</Item.Description>
-                    </Item.Content>
-                    <Item.Actions>
-                      <Badge variant={STATUS_BADGE[item.status] ?? 'secondary'}>{t(`status.${item.status}`)}</Badge>
-                    </Item.Actions>
-                  </Item>
-                </Menu.Trigger>
-                <Menu.Content align="end" width={260}>
-                  {/* Atanmış cihaz silinemez — önce atama kaldırılır; aksiyonlar atama durumuna göre değişir. */}
-                  {assignment ? (
-                    <Menu.Item
-                      variant="destructive"
-                      icon={<UnassignIcon size={16} tone="destructive" />}
-                      onSelect={() => confirmUnassign(assignment.assignmentId)}
-                    >
-                      {t('unassignTitle')}
-                    </Menu.Item>
-                  ) : (
-                    <>
-                      <Menu.Item
-                        icon={<AssignmentIcon size={16} />}
-                        disabled={assignmentsUnknown}
-                        onSelect={() => setAssignDeviceId(item._id)}
-                      >
-                        {t('assignTitle')}
-                      </Menu.Item>
-                      <Menu.Separator />
-                      <Menu.Item
-                        variant="destructive"
-                        icon={<TrashIcon size={16} color={destructive} />}
-                        disabled={assignmentsUnknown}
-                        onSelect={() => confirmDelete(item)}
-                      >
-                        {t('common:actions.delete')}
-                      </Menu.Item>
-                    </>
-                  )}
-                </Menu.Content>
-              </Menu>
-            );
-          }}
-        />
-      </Page>
+          return (
+            <GroupedItem index={index} count={rows.length}>
+              <Row
+                title={item.deviceCode}
+                subtitle={subtitle}
+                trailing={
+                  <StatusText tone={STATUS_TONE[item.status] ?? 'muted'}>{t(`status.${item.status}`)}</StatusText>
+                }
+                accessibilityHint={t('common:actions.more')}
+                onPress={() => {
+                  setSelected(item);
+                  setActionsOpen(true);
+                }}
+              />
+            </GroupedItem>
+          );
+        }}
+      />
+
+      <ActionSheet
+        open={actionsOpen}
+        onOpenChange={setActionsOpen}
+        title={selected?.deviceCode ?? ''}
+        actions={actions}
+      />
 
       {farmId ? <DeviceFormSheet open={formOpen} onOpenChange={setFormOpen} farmId={farmId} /> : null}
 

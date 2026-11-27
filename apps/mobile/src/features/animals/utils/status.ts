@@ -1,12 +1,9 @@
-import type { Badge } from 'panelui-native';
-import type { ComponentProps } from 'react';
+import type { StatusTone } from '@/ui';
 
-type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>;
-
-/** Hayvan durumu → PanelUI `Badge` varyantı (semantik renk; ham renk yok). */
-export const ANIMAL_STATUS_BADGE: Record<string, BadgeVariant> = {
+/** Hayvan durumu → durum tonu (semantik renk; ham renk yok). */
+export const ANIMAL_STATUS_TONE: Record<string, StatusTone> = {
   active: 'success',
   sick: 'warning',
   dead: 'destructive',
-  sold: 'secondary',
+  sold: 'muted',
 };

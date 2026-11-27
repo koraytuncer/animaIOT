@@ -17,7 +17,8 @@
     "upload": "Hochladen",
     "retry": "Erneut versuchen",
     "more": "Weitere Aktionen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "add": "Hinzufügen"
   },
   "country": "Land",
   "countryPlaceholder": "Land auswählen",

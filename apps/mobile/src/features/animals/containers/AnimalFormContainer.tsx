@@ -6,11 +6,11 @@ import { useEffect, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Page } from '@/components/Page';
+import { ErrorView, LoadingView } from '@/components/StateViews';
 import { useFarms } from '@/features/farms/hooks/useFarms';
 import i18n from '@/i18n';
 import { useFarmStore } from '@/store/farmStore';
+import { HeaderButton, ScreenHeader, useScreenScroll } from '@/ui';
 import { AnimalTaxonomyFields } from '../components/AnimalTaxonomyFields';
 import { EarTagInput } from '../components/EarTagInput';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
@@ -42,20 +42,26 @@ function parseISODate(value?: string): Date | undefined {
 }
 
 /**
- * Hayvan ekle/düzenle — tam ekran form sayfası. `animalId` verilirse düzenleme, verilmezse yeni kayıt.
+ * Hayvan ekle/düzenle — alttan açılan native form sayfası (başlıkta "İptal"). `animalId` verilirse düzenleme, verilmezse yeni kayıt.
  * PanelUI `Input` / `Select` / `DatePicker`, react-hook-form `Controller` ile bağlı.
  */
 export function AnimalFormContainer({ animalId }: { animalId?: string }) {
   const { t } = useTranslation('animals');
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const scroll = useScreenScroll(16);
   const isEdit = Boolean(animalId);
 
   const { data: taxonomy } = useAnimalTaxonomy();
   const { data: farms } = useFarms();
   const activeFarmId = useFarmStore((s) => s.activeFarmId);
   const farmId = activeFarmId ?? farms?.[0]?._id;
-  const { data: detail } = useAnimalDetail(animalId);
+  const {
+    data: detail,
+    isPending: detailPending,
+    isError: detailError,
+    refetch: refetchDetail,
+    isRefetching: detailRefetching,
+  } = useAnimalDetail(animalId);
   const animal = detail?.animal;
 
   const createAnimal = useCreateAnimal();
@@ -86,7 +92,9 @@ export function AnimalFormContainer({ animalId }: { animalId?: string }) {
   function onSubmit(values: AnimalCreateValues) {
     // Boş tarih '' göndermek backend ISO 8601 doğrulamasını patlatır — undefined'a çevir.
     const cleaned = { ...values, birthDate: values.birthDate || undefined };
-    if (isEdit && animal) {
+    if (isEdit) {
+      // Düzenlemede kayıt yüklenemediyse ASLA yeni kayıt oluşturulmaz.
+      if (!animal) return;
       updateAnimal.mutate({ id: animal._id, input: cleaned as AnimalUpdateValues }, { onSuccess: () => router.back() });
     } else if (farmId) {
       createAnimal.mutate({ ...cleaned, farmId }, { onSuccess: () => router.back() });
@@ -97,13 +105,31 @@ export function AnimalFormContainer({ animalId }: { animalId?: string }) {
   const today = useMemo(() => new Date(), []);
   const earliest = useMemo(() => new Date(today.getFullYear() - 30, 0, 1), [today]);
 
+  const header = (
+    <ScreenHeader
+      title={isEdit ? t('editTitle') : t('newTitle')}
+      left={<HeaderButton label={t('common:actions.cancel')} onPress={() => router.back()} />}
+    />
+  );
+
+  // Düzenleme: kayıt gelmeden form gösterilmez (boş form "yeni kayıt" gibi davranmasın).
+  if (isEdit && !animal) {
+    return (
+      <>
+        {header}
+        {detailPending ? (
+          <LoadingView />
+        ) : detailError ? (
+          <ErrorView onRetry={() => void refetchDetail()} retrying={detailRefetching} />
+        ) : null}
+      </>
+    );
+  }
+
   return (
-    <Page back title={isEdit ? t('editTitle') : t('newTitle')}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 16 }}
-      >
+    <>
+      {header}
+      <ScrollView {...scroll}>
         <Controller
           control={control}
           name="earTag"
@@ -182,15 +208,12 @@ export function AnimalFormContainer({ animalId }: { animalId?: string }) {
           />
         </View>
 
-        <View className="flex-row gap-3 pt-2">
-          <Button variant="outline" className="flex-1" onPress={() => router.back()}>
-            {t('common:actions.cancel')}
-          </Button>
-          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={isSaving}>
+        <View className="pt-2">
+          <Button fullWidth size="lg" onPress={handleSubmit(onSubmit)} loading={isSaving}>
             {isEdit ? t('common:actions.update') : t('common:actions.save')}
           </Button>
         </View>
       </ScrollView>
-    </Page>
+    </>
   );
 }

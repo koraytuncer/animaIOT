@@ -3,32 +3,29 @@ import '../global.css';
 import '../i18n';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { PanelUIProvider, useThemeMode } from 'panelui-native';
+import { PanelUIProvider, PanelUITheme } from 'panelui-native';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
 import { queryClient } from '@/api/queryClient';
+import { useColors } from '@/ui';
 
 // İlk temalı kare çizilene kadar açılış ekranı kalsın (tema rengi sıçraması olmasın).
 void SplashScreen.preventAutoHideAsync();
 
+// Uygulama yalnızca açık temadır: sistem koyu modda olsa da tema ve işletim sisteminin çizdiği
+// her şey (klavye, sekme çubuğu, uyarılar) açıkta sabitlenir. İlk kareden önce uygulanır.
+PanelUITheme.setTheme('light');
+
 /**
- * React Navigation kendi tema arka planını her ekranın üstüne boyar; tema canlı token'lardan
- * (`useCSSVariable`) kurulur ki sayfa PanelUI temasını izlesin — PanelUI starter şablonundaki desen.
+ * React Navigation kendi tema arka planını her ekranın üstüne boyar; renkler tasarım
+ * token'larından (`useColors`) gelir ki native geçişler ve başlıklar aynı paleti kullansın.
  */
 function ThemedNavigation() {
-  const { mode } = useThemeMode();
-  const [background, card, text, border, primary] = useCSSVariable([
-    '--color-background',
-    '--color-card',
-    '--color-foreground',
-    '--color-border',
-    '--color-primary',
-  ]) as (string | undefined)[];
+  const { background, card, foreground, border, primary } = useColors();
 
   // Pencerenin kendisi (status bar arkası, geçiş boşlukları) — className oraya ulaşamaz.
   useEffect(() => {
@@ -39,15 +36,14 @@ function ThemedNavigation() {
     void SplashScreen.hideAsync();
   }, []);
 
-  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
-    ...base,
-    dark: mode === 'dark',
+    ...DefaultTheme,
+    dark: false,
     colors: {
-      ...base.colors,
+      ...DefaultTheme.colors,
       ...(background ? { background } : null),
       ...(card ? { card } : null),
-      ...(text ? { text } : null),
+      ...(foreground ? { text: foreground } : null),
       ...(border ? { border } : null),
       ...(primary ? { primary, notification: primary } : null),
     },
@@ -61,8 +57,7 @@ function ThemedNavigation() {
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(app)" />
       </Stack>
-      {/* style="auto" değil: o işletim sisteminin görünümünü okur, PanelUI temasını değil. */}
-      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style="dark" />
     </ThemeProvider>
   );
 }
@@ -70,7 +65,7 @@ function ThemedNavigation() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      {/* Tek PanelUIProvider: gesture kökü, temalı arka plan, overlay portal'ı ve toast görünümü. */}
+      {/* Tek PanelUIProvider: gesture kökü, overlay portal'ı (sheet/seçici) ve toast görünümü. */}
       <PanelUIProvider>
         <QueryClientProvider client={queryClient}>
           <ThemedNavigation />
