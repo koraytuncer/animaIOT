@@ -30,6 +30,9 @@ if (!API_BASE_URL) {
   throw new Error('EXPO_PUBLIC_API_URL is not defined (check the .env file)');
 }
 
+/** API taban adresi (`.../api`) — axios dışı istekler (SSE) için. */
+export const apiBaseUrl: string = API_BASE_URL;
+
 /**
  * Merkezi HTTP istemcisi — web/admin ile aynı paylaşımlı çekirdek (`@repo/http`).
  *

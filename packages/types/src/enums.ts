@@ -111,6 +111,17 @@ export const RolloutScheduleType = {
 export type RolloutScheduleType = (typeof RolloutScheduleType)[keyof typeof RolloutScheduleType];
 export const ROLLOUT_SCHEDULE_TYPE_VALUES = Object.values(RolloutScheduleType);
 
+// Rollout geri dönüşünü (rollback) tetikleyen olay
+export const RolloutRollbackTrigger = {
+  /** Hata oranı eşiği aşıldı — otomatik durdurma. */
+  Halt: 'halt',
+  /** Admin "iptal et ve geri al" seçti. */
+  Cancel: 'cancel',
+} as const;
+export type RolloutRollbackTrigger =
+  (typeof RolloutRollbackTrigger)[keyof typeof RolloutRollbackTrigger];
+export const ROLLOUT_ROLLBACK_TRIGGER_VALUES = Object.values(RolloutRollbackTrigger);
+
 // Destek talebi durumu
 export const TicketStatus = {
   Open: 'open',
@@ -179,6 +190,7 @@ export const AuditAction = {
   DeviceDeleted: 'device_deleted',
   ApiKeyRegenerated: 'apikey_regenerated',
   FirmwareDeployed: 'firmware_deployed',
+  FirmwareRolloutCancelled: 'firmware_rollout_cancelled',
   AdminCreated: 'admin_created',
   AdminUpdated: 'admin_updated',
   AdminDeleted: 'admin_deleted',

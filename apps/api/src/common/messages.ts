@@ -27,6 +27,7 @@ export type FirmwareMessageMap = {
     rolloutNotFound: MessageKey;
     rolloutNotCancellable: MessageKey;
     checksumMismatch: MessageKey;
+    invalidRollbackFirmware: MessageKey;
   };
 };
 
@@ -46,6 +47,7 @@ export const ADMIN_FIRMWARE_MESSAGES: FirmwareMessageMap = {
     rolloutNotFound: 'admin.firmware.error.rolloutNotFound',
     rolloutNotCancellable: 'admin.firmware.error.rolloutNotCancellable',
     checksumMismatch: 'admin.firmware.error.checksumMismatch',
+    invalidRollbackFirmware: 'admin.firmware.error.invalidRollbackFirmware',
   },
 };
 
@@ -80,6 +82,10 @@ export const ADMIN_SETTINGS_MESSAGES = {
     updated: 'admin.settings.success.updated',
     smtpUpdated: 'admin.settings.success.smtpUpdated',
     smtpTested: 'admin.settings.success.smtpTested',
+  },
+  error: {
+    smtpNotConfigured: 'admin.settings.error.smtpNotConfigured',
+    smtpTestFailed: 'admin.settings.error.smtpTestFailed',
   },
 } as const;
 
@@ -125,6 +131,8 @@ export const MESSAGES = {
       tokenRefreshed: 'auth.success.tokenRefreshed',
       logout: 'auth.success.logout',
       passwordChanged: 'auth.success.passwordChanged',
+      passwordResetRequested: 'auth.success.passwordResetRequested',
+      passwordReset: 'auth.success.passwordReset',
     },
     error: {
       emailInUse: 'auth.error.emailInUse',
@@ -135,6 +143,7 @@ export const MESSAGES = {
       accountInactive: 'auth.error.accountInactive',
       invalidCurrentPassword: 'auth.error.invalidCurrentPassword',
       untrustedOrigin: 'auth.error.untrustedOrigin',
+      invalidResetToken: 'auth.error.invalidResetToken',
     },
   },
   farms: {
@@ -243,6 +252,27 @@ export const MESSAGES = {
     },
   },
   admin: ADMIN_MESSAGES,
+} as const;
+
+/**
+ * E-posta içerikleri (`i18n/<dil>/mail.json`) — HTTP yanıtı değil, gönderilen mailin metinleri.
+ * Parametreler nestjs-i18n biçiminde (`{name}`) verilir.
+ */
+export const MAIL_MESSAGES = {
+  footer: 'mail.footer',
+  greeting: 'mail.greeting',
+  passwordReset: {
+    subject: 'mail.passwordReset.subject',
+    intro: 'mail.passwordReset.intro',
+    action: 'mail.passwordReset.action',
+    linkHint: 'mail.passwordReset.linkHint',
+    expiry: 'mail.passwordReset.expiry',
+    ignore: 'mail.passwordReset.ignore',
+  },
+  smtpTest: {
+    subject: 'mail.smtpTest.subject',
+    body: 'mail.smtpTest.body',
+  },
 } as const;
 
 /**

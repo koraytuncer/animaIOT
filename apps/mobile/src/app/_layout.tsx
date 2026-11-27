@@ -2,7 +2,7 @@
 import '../global.css';
 import '../i18n';
 
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -10,7 +10,8 @@ import * as SystemUI from 'expo-system-ui';
 import { PanelUIProvider, PanelUITheme } from 'panelui-native';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { queryClient } from '@/api/queryClient';
+import { persistOptions, queryClient } from '@/api/queryClient';
+import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { useColors } from '@/ui';
 
 // İlk temalı kare çizilene kadar açılış ekranı kalsın (tema rengi sıçraması olmasın).
@@ -54,6 +55,7 @@ function ThemedNavigation() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
+        <Stack.Screen name="forgot-password" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(app)" />
       </Stack>
@@ -62,19 +64,26 @@ function ThemedNavigation() {
   );
 }
 
+/** Diskten geri yüklenen önbellek bayat sayılır: ekran hemen son bilinen veriyi gösterir, çevrimiçiyse
+ *  arkadan tazelenir (çiftlik listesi gibi `staleTime: Infinity` sorgular dahil). */
+function onCacheRestored() {
+  void queryClient.invalidateQueries();
+}
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      {/* QueryClientProvider PanelUIProvider'ın DIŞINDA olmalı: sheet/seçiciler PanelUI portal'ına
+      {/* Sorgu sağlayıcısı PanelUIProvider'ın DIŞINDA olmalı: sheet/seçiciler PanelUI portal'ına
           çizilir, portal host'u provider'ın içinde kalır — içeride olsaydı sheet'teki useQuery
-          "No QueryClient set" hatası verirdi. */}
-      <QueryClientProvider client={queryClient}>
+          "No QueryClient set" hatası verirdi. Persist sağlayıcısı çevrimdışı önbelleği geri yükler. */}
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions} onSuccess={onCacheRestored}>
         {/* Tek PanelUIProvider: gesture kökü, overlay portal'ı, toast görünümü ve
             (react-native-keyboard-controller kuruluyken) KeyboardProvider. */}
         <PanelUIProvider>
           <ThemedNavigation />
+          <ConnectionBanner />
         </PanelUIProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </SafeAreaProvider>
   );
 }

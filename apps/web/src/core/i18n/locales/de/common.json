@@ -108,5 +108,22 @@
     "maxLength": "Das Passwort darf höchstens {{count}} Zeichen lang sein",
     "mismatch": "Die Passwörter stimmen nicht überein",
     "sameAsCurrent": "Das neue Passwort darf nicht mit dem aktuellen übereinstimmen"
+  },
+  "forgotPassword": {
+    "description": "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link zum Zurücksetzen des Passworts.",
+    "email": "E-Mail",
+    "submit": "Link senden",
+    "validEmail": "Geben Sie eine gültige E-Mail-Adresse ein",
+    "sentTitle": "Prüfen Sie Ihr Postfach",
+    "sentDescription": "Falls ein Konto mit dieser Adresse existiert, erhalten Sie in wenigen Minuten einen Link zum Zurücksetzen. Prüfen Sie auch den Spam-Ordner.",
+    "tryAgain": "Andere Adresse verwenden",
+    "emailPlaceholder": "beispiel@email.com"
+  },
+  "resetPassword": {
+    "description": "Legen Sie ein neues Passwort mit mindestens {{count}} Zeichen fest. Beim Ändern werden alle Ihre Sitzungen abgemeldet.",
+    "new": "Neues Passwort",
+    "confirm": "Neues Passwort bestätigen",
+    "submit": "Passwort speichern",
+    "missingToken": "Dieser Link zum Zurücksetzen ist unvollständig oder ungültig. Bitte fordern Sie einen neuen Link an."
   }
 }

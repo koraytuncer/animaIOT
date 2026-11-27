@@ -10,12 +10,12 @@ build
 .agents
 docs
 
-# Ortam dosyaları image'a girmez — değişkenler Railway'den enjekte edilir.
+# Ortam dosyaları image'a girmez — değişkenler çalışma ortamından enjekte edilir.
 .env
 **/.env
 *.local
 
-# Yerel firmware deposu (prod'da Railway volume kullanılır)
+# Yerel firmware deposu (prod'da kalıcı volume kullanılır)
 apps/api/storage
 
 # mobile deploy edilmiyor; package.json'ı context'te kalmalı — npm ci
@@ -23,7 +23,7 @@ apps/api/storage
 apps/mobile/*
 !apps/mobile/package.json
 
-# Simülatörün yerel durum dosyaları (prod'da Railway volume'una yazılır)
+# Simülatörün yerel durum dosyaları (prod'da kalıcı volume'a yazılır)
 apps/simulator/devices.json
 apps/simulator/simulator.config.json
 apps/simulator/credentials*

@@ -10,7 +10,8 @@ import { DeviceInfoCard } from '../components/DeviceInfoCard';
 import { TelemetryGrid } from '../components/TelemetryGrid';
 import { TelemetryHistoryChart } from '../components/TelemetryHistoryChart';
 import { useAnimalTaxonomy } from '../hooks/useAnimalTaxonomy';
-import { useAnimalDetail, useDeleteAnimal } from '../hooks/useAnimals';
+import { useDeleteAnimal } from '../hooks/useAnimals';
+import { useLiveAnimalDetail } from '../hooks/useLiveAnimalDetail';
 import { findBreedLabel } from '../types/animalTaxonomyTypes';
 import { ANIMAL_STATUS_TONE } from '../utils/status';
 
@@ -34,10 +35,10 @@ export function AnimalDetailContainer() {
   const router = useRouter();
   const colors = useColors();
   const scroll = useScreenScroll();
-  // Sekmeler monte kaldığı için polling yalnızca bu ekran görünürken çalıştırılır.
+  // Sekmeler monte kaldığı için canlı akış (ve yedek polling) yalnızca bu ekran görünürken çalışır.
   const isFocused = useIsFocused();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, isPending, isError, refetch, isRefetching } = useAnimalDetail(id, { polling: isFocused });
+  const { data, live, isPending, isError, refetch, isRefetching } = useLiveAnimalDetail(id, isFocused);
   const { data: taxonomy } = useAnimalTaxonomy();
   const deleteAnimal = useDeleteAnimal();
   const { confirm, dialog } = useConfirm();
@@ -89,7 +90,7 @@ export function AnimalDetailContainer() {
             </View>
 
             {data.telemetry ? (
-              <TelemetryGrid data={data.telemetry} />
+              <TelemetryGrid data={data.telemetry} live={live} />
             ) : (
               <Section title={t('telemetry.title')}>
                 <Row title={t('noTelemetry')} />

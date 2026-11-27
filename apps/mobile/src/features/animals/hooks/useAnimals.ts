@@ -11,7 +11,7 @@ import type { AnimalCreateValues, AnimalUpdateValues } from '../schemas/animalSc
 export const ANIMALS_KEY = ['animals'] as const;
 const DASHBOARD_KEY = ['dashboard'] as const;
 
-/** Detay ekranı açıkken telemetri yenileme aralığı. */
+/** Canlı akış (SSE) kurulamadığında detay ekranındaki yedek yenileme aralığı. */
 const DETAIL_POLL_MS = 10_000;
 
 export function animalsQueryKey(farmId?: string) {
@@ -28,8 +28,9 @@ export function useAnimals(farmId?: string, options?: { enabled?: boolean }) {
 }
 
 /**
- * Hayvan detayı + son telemetri. `polling` yalnızca ekran odaktayken true verilir —
- * sekmeler monte kaldığı için aksi halde ekran terk edildikten sonra da istek atılır.
+ * Hayvan detayı + son telemetri. `polling` yalnızca ekran odaktayken ve canlı akış
+ * kurulamadığında true verilir (`useLiveAnimalDetail`) — sekmeler monte kaldığı için aksi
+ * halde ekran terk edildikten sonra da istek atılır.
  */
 export function useAnimalDetail(id: string | undefined, options?: { polling?: boolean }) {
   return useQuery({

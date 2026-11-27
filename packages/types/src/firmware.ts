@@ -1,5 +1,6 @@
 import type {
   FirmwareUpdateStatus,
+  RolloutRollbackTrigger,
   RolloutScheduleType,
   RolloutTargetType,
   UpdateChannel,
@@ -51,6 +52,18 @@ export interface FirmwareRollout {
   /** Hata oranı eşiği aşıldığı için otomatik durdurulduğu an — durum `failed` olur. */
   haltedAt?: string;
   haltReason?: string;
+  /**
+   * Geri dönülecek sürüm. Boşsa geri dönüşte her cihaz rollout öncesi sürümüne
+   * (güncelleme kaydındaki `fromFirmwareId` / `fromVersion`) döndürülür.
+   */
+  rollbackFirmwareId?: string;
+  /** Geri dönüşün kuyruğa alındığı an (otomatik durdurma veya "iptal et ve geri al"). */
+  rolledBackAt?: string;
+  rollbackTrigger?: RolloutRollbackTrigger;
+  /** Geri dönüş kaydı açılan cihaz sayısı. */
+  rollbackDeviceCount?: number;
+  /** Uyumlu geri dönüş sürümü bulunamadığı / başka güncellemesi aktif olduğu için atlanan cihazlar. */
+  rollbackSkippedCount?: number;
   createdAt: string;
 }
 
@@ -65,6 +78,8 @@ export interface CreateRolloutInput {
   scheduledAt?: string;
   percentage?: number;
   failureThresholdPercent?: number;
+  /** Opsiyonel geri dönülecek sürüm — durdurma / "iptal et ve geri al" anında kullanılır. */
+  rollbackFirmwareId?: string;
 }
 
 /** `POST /admin/firmware/:id/rollout` yanıtı. */
@@ -87,6 +102,10 @@ export interface FirmwareUpdateRecord {
   deviceCode: string;
   firmwareId: string;
   rolloutId?: string;
+  /** `true` → rollout geri alınırken açılan geri dönüş kaydı (`toVersion` eski sürümdür). */
+  isRollback?: boolean;
+  /** Kayıt açılırken cihazın çalıştırdığı firmware (biliniyorsa). */
+  fromFirmwareId?: string;
   fromVersion: string;
   toVersion: string;
   status: FirmwareUpdateStatus;
@@ -96,9 +115,36 @@ export interface FirmwareUpdateRecord {
   completedAt?: string;
 }
 
+/** Geri dönüş kayıtlarının durum dağılımı (`RolloutDetail.rollbackProgress`). */
+export interface RolloutRollbackProgress {
+  total: number;
+  pending: number;
+  inProgress: number;
+  success: number;
+  failed: number;
+  cancelled: number;
+}
+
 export interface RolloutDetail {
   rollout: FirmwareRollout;
+  /** Rollout kayıtları + varsa geri dönüş kayıtları (`isRollback: true`). */
   records: FirmwareUpdateRecord[];
+  /** Yalnızca geri dönüş kuyruğa alınmışsa (`rollout.rolledBackAt`) döner. */
+  rollbackProgress?: RolloutRollbackProgress;
+}
+
+/** `POST /admin/firmware/rollouts/:rolloutId/cancel` gövdesi. */
+export interface CancelRolloutInput {
+  /** `true` → yeni sürümü almış/denemiş cihazlar geri dönüş kuyruğuna alınır. */
+  rollback?: boolean;
+}
+
+/** `POST /admin/firmware/rollouts/:rolloutId/cancel` yanıtı. */
+export interface CancelRolloutResult {
+  ok: true;
+  /** Yalnızca `rollback: true` ile: geri dönüş kaydı açılan / atlanan cihaz sayısı. */
+  rollbackDeviceCount?: number;
+  rollbackSkippedCount?: number;
 }
 
 export interface FirmwareDetail {

@@ -16,6 +16,18 @@
 | [panels/mobile.md](panels/mobile.md) | Mobil uygulama (Expo / React Native) |
 | [panels/simulator.md](panels/simulator.md) | Cihaz simülatörü (sanal IoT filosu) |
 
+## Tek dosyalık dokümanlar
+
+Tarayıcıda doğrudan açılır, görseller içine gömülüdür (e-postayla gönderilebilir, yazdırılabilir).
+
+| Doküman | Kimin için |
+|---------|-----------|
+| [kullanim-kilavuzu.html](kullanim-kilavuzu.html) | Son kullanıcılar — çiftçi, partner ve yönetim paneli, ekran görüntüleriyle menü menü |
+| [tanitim.html](tanitim.html) | Ürünü değerlendiren firmalar — ürün tanıtımı ve devir kapsamı |
+| [teknik-dokumantasyon.html](teknik-dokumantasyon.html) | Kodu devralacak geliştirici ekip — mimari, kurulum, bilinen eksikler |
+
+Kılavuz ve tanıtım görselleri `scripts/docs/` betikleriyle yeniden üretilir ([scripts/docs/README.md](../scripts/docs/README.md)).
+
 ## Hızlı bakış
 
 ```

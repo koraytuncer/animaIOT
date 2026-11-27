@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,9 +18,11 @@ import { partnerLoginSchema, type PartnerLoginInput } from '../schemas/partnerAu
 interface PartnerLoginFormProps {
   loading?: boolean;
   onSubmit: (input: PartnerLoginInput) => void;
+  /** Parola etiketinin yanında gösterilir (ör. "Şifremi unuttum" bağlantısı). */
+  passwordAction?: ReactNode;
 }
 
-export function PartnerLoginForm({ loading, onSubmit }: PartnerLoginFormProps) {
+export function PartnerLoginForm({ loading, onSubmit, passwordAction }: PartnerLoginFormProps) {
   const { t } = useTranslation('partner');
   const form = useForm<PartnerLoginInput>({
     resolver: zodResolver(partnerLoginSchema),
@@ -47,7 +50,10 @@ export function PartnerLoginForm({ loading, onSubmit }: PartnerLoginFormProps) {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t('auth.password')}</FormLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FormLabel>{t('auth.password')}</FormLabel>
+                {passwordAction}
+              </div>
               <FormControl>
                 <PasswordInput placeholder={t('auth.passwordPlaceholder')} {...field} />
               </FormControl>

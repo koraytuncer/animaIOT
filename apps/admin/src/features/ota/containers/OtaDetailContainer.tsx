@@ -1,7 +1,21 @@
 import { useState } from 'react';
 import { NO_PERMISSION_HINT, usePermission } from '@/hooks/usePermission';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Card, Button, Badge, Skeleton, cn } from '@repo/ui';
+import {
+  Card,
+  Button,
+  Badge,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Label,
+  Skeleton,
+  cn,
+} from '@repo/ui';
 import {
   ArrowLeft,
   Rocket,
@@ -17,11 +31,21 @@ import {
   BarChart3,
   ChevronDown,
   OctagonAlert,
+  Undo2,
 } from 'lucide-react';
-import { useRolloutDetail, useCancelRollout } from '@/features/firmware/hooks/useFirmware';
+import {
+  useRolloutDetail,
+  useCancelRollout,
+  useFirmwareList,
+} from '@/features/firmware/hooks/useFirmware';
 import { FirmwareStatusBadge } from '@/features/firmware/components/FirmwareStatusBadge';
 import { formatDateTime } from '@/lib/date';
-import type { FirmwareUpdateRecord } from '@/features/firmware/types/firmwareTypes';
+import { ROLLOUT_DETAIL_COPY } from '@/lib/adminCopy';
+import type {
+  FirmwareRollout,
+  FirmwareUpdateRecord,
+  RolloutDetail,
+} from '@/features/firmware/types/firmwareTypes';
 import { FirmwareUpdateStatus } from '@repo/types';
 
 const TARGET_TYPE_LABELS: Record<string, string> = {
@@ -117,11 +141,23 @@ export function OtaDetailContainer() {
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data, isLoading } = useRolloutDetail(id);
+  const { data: firmwares = [] } = useFirmwareList();
   const cancelRollout = useCancelRollout();
   const { canManage } = usePermission();
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [rollbackOnCancel, setRollbackOnCancel] = useState(false);
+
+  function openCancelDialog() {
+    // Diyalog her açılışta varsayılana döner (yalnızca iptal)
+    setRollbackOnCancel(false);
+    setCancelOpen(true);
+  }
 
   function handleCancel() {
-    cancelRollout.mutate(id);
+    cancelRollout.mutate(
+      { rolloutId: id, rollback: rollbackOnCancel },
+      { onSuccess: () => setCancelOpen(false) },
+    );
   }
 
   if (isLoading) {
@@ -138,12 +174,15 @@ export function OtaDetailContainer() {
 
   if (!data) return null;
 
-  const { rollout, records } = data;
-  const inProgress = records.filter(r => r.status === FirmwareUpdateStatus.InProgress).length;
-  const pending = records.filter(r => r.status === FirmwareUpdateStatus.Pending).length;
-  const failed = records.filter(r => r.status === FirmwareUpdateStatus.Failed).length;
-  const successCount = records.filter(r => r.status === FirmwareUpdateStatus.Success).length;
-  const total = rollout.totalDevices || records.length;
+  const { rollout, records, rollbackProgress } = data;
+  // Geri dönüş kayıtları rollout ilerlemesine sayılmaz (ayrı kartta gösterilir)
+  const rolloutRecords = records.filter(r => !r.isRollback);
+  const inProgress = rolloutRecords.filter(r => r.status === FirmwareUpdateStatus.InProgress).length;
+  const pending = rolloutRecords.filter(r => r.status === FirmwareUpdateStatus.Pending).length;
+  const failed = rolloutRecords.filter(r => r.status === FirmwareUpdateStatus.Failed).length;
+  const successCount = rolloutRecords.filter(r => r.status === FirmwareUpdateStatus.Success).length;
+  const total = rollout.totalDevices || rolloutRecords.length;
+  const rollbackVersion = firmwares.find(f => f._id === rollout.rollbackFirmwareId)?.version;
   const pct = total === 0 ? 0 : Math.round((successCount / total) * 100);
 
   const canCancel =
@@ -172,7 +211,7 @@ export function OtaDetailContainer() {
           <Button
             variant="outline"
             size="sm"
-            onClick={handleCancel}
+            onClick={openCancelDialog}
             loading={cancelRollout.isPending}
             disabled={!canManage}
             title={!canManage ? NO_PERMISSION_HINT : undefined}
@@ -197,6 +236,10 @@ export function OtaDetailContainer() {
             </p>
           </div>
         </div>
+      )}
+
+      {rollout.rolledBackAt && (
+        <RollbackBanner rollout={rollout} progress={rollbackProgress} rollbackVersion={rollbackVersion} />
       )}
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -240,6 +283,9 @@ export function OtaDetailContainer() {
             {rollout.failureThresholdPercent
               ? ` · durdurma eşiği %${rollout.failureThresholdPercent}`
               : ''}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {ROLLOUT_DETAIL_COPY.rollbackPlanned(rollbackVersion)}
           </p>
         </Card>
       </div>
@@ -290,6 +336,81 @@ export function OtaDetailContainer() {
           )}
         </div>
       </Card>
+
+      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{ROLLOUT_DETAIL_COPY.cancelDialog.title}</DialogTitle>
+            <DialogDescription>{ROLLOUT_DETAIL_COPY.cancelDialog.description}</DialogDescription>
+          </DialogHeader>
+          <div className="flex items-start gap-2.5 rounded-lg border p-3">
+            <Checkbox
+              id="rollout-cancel-rollback"
+              checked={rollbackOnCancel}
+              onCheckedChange={(checked) => setRollbackOnCancel(checked === true)}
+              className="mt-0.5"
+            />
+            <div className="space-y-1">
+              <Label htmlFor="rollout-cancel-rollback">
+                {ROLLOUT_DETAIL_COPY.cancelDialog.rollbackOption}
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                {ROLLOUT_DETAIL_COPY.cancelDialog.rollbackTarget(rollbackVersion)}
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setCancelOpen(false)}>
+              {ROLLOUT_DETAIL_COPY.cancelDialog.dismiss}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleCancel}
+              loading={cancelRollout.isPending}
+              disabled={!canManage}
+            >
+              {rollbackOnCancel
+                ? ROLLOUT_DETAIL_COPY.cancelDialog.confirmWithRollback
+                : ROLLOUT_DETAIL_COPY.cancelDialog.confirm}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+interface RollbackBannerProps {
+  rollout: FirmwareRollout;
+  progress?: RolloutDetail['rollbackProgress'];
+  rollbackVersion?: string;
+}
+
+/** Geri dönüşün kuyruğa alındığını ve geri dönüş kayıtlarının ilerlemesini gösterir. */
+function RollbackBanner({ rollout, progress, rollbackVersion }: RollbackBannerProps) {
+  const active = progress ? progress.pending + progress.inProgress : 0;
+
+  return (
+    <div className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3">
+      <Undo2 className="mt-0.5 size-4 shrink-0 text-warning" />
+      <div className="text-sm">
+        <p className="font-medium">
+          {ROLLOUT_DETAIL_COPY.rollback.title(rollout.rollbackTrigger)}
+          {rollout.rolledBackAt && ` — ${formatDateTime(rollout.rolledBackAt)}`}
+        </p>
+        <p className="mt-0.5 text-muted-foreground">
+          {ROLLOUT_DETAIL_COPY.rollback.summary(
+            rollout.rollbackDeviceCount ?? 0,
+            rollout.rollbackSkippedCount ?? 0,
+          )}{' '}
+          {ROLLOUT_DETAIL_COPY.rollbackPlanned(rollbackVersion)}
+        </p>
+        {progress && progress.total > 0 && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {ROLLOUT_DETAIL_COPY.rollback.progress(progress.success, progress.failed, active)}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -323,6 +444,12 @@ function RecordRow({ record }: { record: FirmwareUpdateRecord }) {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          {record.isRollback && (
+            <Badge variant="outline" className="gap-1 text-warning border-warning/30">
+              <Undo2 className="size-3" />
+              {ROLLOUT_DETAIL_COPY.recordBadge}
+            </Badge>
+          )}
           {hasErrorDetail && (
             <Badge variant="outline" className="text-destructive border-destructive/30">
               Hata

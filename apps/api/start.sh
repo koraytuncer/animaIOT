@@ -1,7 +1,7 @@
 #!/bin/sh
 # Konteyner acilis sirasi: replica set -> migration -> API.
 #
-# Bu adimlar neden start command'e "&&" ile yazilmiyor: Railway start
+# Bu adimlar neden start command'e "&&" ile yazilmiyor: bazi platformlar start
 # command'i her zaman shell'e vermiyor; "&&" argüman olarak parcalaninca
 # yalnizca ilk komut calisiyor ve konteyner sessizce kapaniyor.
 set -e

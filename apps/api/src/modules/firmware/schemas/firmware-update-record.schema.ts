@@ -18,6 +18,18 @@ export class FirmwareUpdateRecord {
   @Prop({ type: Types.ObjectId, ref: 'FirmwareRollout' })
   rolloutId?: Types.ObjectId;
 
+  /**
+   * Rollout geri alinirken acilan geri donus kaydi. `rolloutId` geri alinan rollout'u,
+   * `firmwareId`/`toVersion` donulecek (eski) surumu gosterir. Cihaz icin normal bir
+   * guncellemeden farki yoktur (ayni /ota/check → download → ack akisi).
+   */
+  @Prop({ default: false })
+  isRollback: boolean;
+
+  /** Kayit acilirken cihazin calistirdigi firmware — geri donus hedefi icin saklanir. */
+  @Prop({ type: Types.ObjectId, ref: 'FirmwareVersion' })
+  fromFirmwareId?: Types.ObjectId;
+
   @Prop({ required: true })
   fromVersion: string;
 

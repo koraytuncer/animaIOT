@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { ChangePasswordInput } from '@repo/types';
+import type { ChangePasswordInput, ForgotPasswordInput, ResetPasswordInput } from '@repo/types';
 import { partnerAuthService } from '../services/partnerAuthService';
 import { usePartnerAuthStore } from '@/store/partnerAuthStore';
 import type { PartnerLoginInput } from '../schemas/partnerAuthSchema';
@@ -19,5 +19,18 @@ export function usePartnerChangePassword() {
   return useMutation({
     mutationFn: (input: ChangePasswordInput) => partnerAuthService.changePassword(input),
     onSuccess: (tokens) => usePartnerAuthStore.getState().setAccessToken(tokens.access_token),
+  });
+}
+
+/** Partner kullanıcısı için sıfırlama bağlantısı — bağlantı `/partner/reset-password`'e gider. */
+export function usePartnerForgotPassword() {
+  return useMutation({
+    mutationFn: (input: ForgotPasswordInput) => partnerAuthService.forgotPassword(input),
+  });
+}
+
+export function usePartnerResetPassword() {
+  return useMutation({
+    mutationFn: (input: ResetPasswordInput) => partnerAuthService.resetPassword(input),
   });
 }

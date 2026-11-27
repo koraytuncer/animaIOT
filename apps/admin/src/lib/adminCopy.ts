@@ -25,6 +25,15 @@ import {
 
 export const ROUTE_TITLES = {
   login: 'Yönetici Girişi',
+  forgotPassword: 'Şifremi Unuttum',
+  resetPassword: 'Yeni Şifre Belirle',
+} as const;
+
+/** Giriş / şifre sıfırlama sayfalarındaki bağlantılar (form metinleri core/i18n'de, @repo/ui sözleşmesi). */
+export const AUTH_COPY = {
+  forgotPasswordLink: 'Şifremi unuttum',
+  backToLogin: 'Girişe dön',
+  requestNewLink: 'Yeni bağlantı iste',
 } as const;
 
 export const PAGE_TITLES: Record<string, string> = {
@@ -213,6 +222,12 @@ export const ROLLOUT_COPY = {
     thresholdPlaceholder: 'Sunucu varsayılanı',
     thresholdHint:
       'Tamamlanan güncellemelerdeki hata oranı bu yüzdeye ulaşırsa dağıtım otomatik durdurulur.',
+    rollbackLabel: 'Geri Dönülecek Sürüm (opsiyonel)',
+    rollbackPrevious: 'Önceki sürüm (cihaz başına)',
+    rollbackHint:
+      'Dağıtım otomatik durdurulursa yeni sürümü almış cihazlar bu sürüme döndürülür. Seçilmezse her cihaz güncelleme öncesi sürümüne döner.',
+    rollbackEmpty:
+      'Bu donanımla uyumlu başka sürüm yok — dağıtım durdurulursa cihazlar güncelleme öncesi sürümlerine döner.',
   },
   confirmStep: {
     hint: 'Aşağıdaki ayarları onaylayarak dağıtımı başlatın.',
@@ -221,6 +236,8 @@ export const ROLLOUT_COPY = {
     firmware: 'Firmware',
     hardwareType: 'Donanım Tipi',
     threshold: 'Otomatik Durdurma Eşiği',
+    rollback: 'Geri Dönülecek Sürüm',
+    rollbackPrevious: 'Önceki sürüm',
     target: 'Hedef',
     timing: 'Zamanlama',
     gradual: 'Kademeli Dağıtım',
@@ -248,4 +265,34 @@ export const ROLLOUT_COPY = {
     beta: 'Beta',
     dev: 'Dev (Geliştirici)',
   },
+} as const;
+
+/** OTA dağıtım detayı — iptal / geri dönüş (rollback) metinleri. */
+export const ROLLOUT_DETAIL_COPY = {
+  cancelDialog: {
+    title: 'Dağıtımı iptal et',
+    description:
+      'Bekleyen cihazlara güncelleme gönderilmez. İsterseniz yeni sürümü almış cihazları da geri döndürebilirsiniz.',
+    rollbackOption: 'Yeni sürümü almış cihazları geri döndür',
+    rollbackTarget: (version?: string) =>
+      version
+        ? `Cihazlar v${version} sürümüne döndürülür (uyumsuz cihazlar önceki sürümlerine).`
+        : 'Her cihaz güncelleme öncesi sürümüne döndürülür.',
+    dismiss: 'Vazgeç',
+    confirm: 'İptal Et',
+    confirmWithRollback: 'İptal Et ve Geri Al',
+  },
+  rollbackPlanned: (version?: string) =>
+    version ? `Geri dönüş sürümü: v${version}` : 'Geri dönüş: önceki sürüm',
+  rollback: {
+    title: (trigger?: string) =>
+      trigger === 'cancel'
+        ? 'Dağıtım iptal edildi ve geri alındı'
+        : 'Dağıtım durduruldu ve otomatik geri alındı',
+    summary: (devices: number, skipped: number) =>
+      `${devices} cihaz geri dönüş kuyruğuna alındı${skipped > 0 ? `, ${skipped} cihaz atlandı (uyumlu sürüm yok veya başka güncellemesi sürüyor)` : ''}.`,
+    progress: (success: number, failed: number, active: number) =>
+      `${success} döndü · ${failed} hata · ${active} bekliyor`,
+  },
+  recordBadge: 'Geri dönüş',
 } as const;

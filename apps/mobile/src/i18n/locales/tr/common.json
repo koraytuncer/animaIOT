@@ -47,7 +47,8 @@
     "loadErrorDescription": "Bağlantınızı kontrol edip tekrar deneyin.",
     "networkError": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",
     "offlineTitle": "Bağlantı kurulamadı",
-    "offlineDescription": "Çiftlik bilgileriniz alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
+    "offlineDescription": "Çiftlik bilgileriniz alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "offlineBanner": "Çevrimdışı — son bilinen veriler gösteriliyor"
   },
   "table": {
     "actions": "İşlemler",

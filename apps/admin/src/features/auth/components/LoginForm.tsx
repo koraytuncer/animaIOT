@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -16,9 +17,11 @@ import { loginSchema, type LoginInput } from '../schemas/authSchema';
 interface LoginFormProps {
   loading?: boolean;
   onSubmit: (input: LoginInput) => void;
+  /** Parola etiketinin yanında gösterilir (ör. "Şifremi unuttum" bağlantısı). */
+  passwordAction?: ReactNode;
 }
 
-export function LoginForm({ loading, onSubmit }: LoginFormProps) {
+export function LoginForm({ loading, onSubmit, passwordAction }: LoginFormProps) {
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -45,7 +48,10 @@ export function LoginForm({ loading, onSubmit }: LoginFormProps) {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Şifre</FormLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FormLabel>Şifre</FormLabel>
+                {passwordAction}
+              </div>
               <FormControl>
                 <PasswordInput placeholder="••••••••" {...field} />
               </FormControl>

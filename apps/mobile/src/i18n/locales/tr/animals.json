@@ -62,7 +62,8 @@
     "90d": "3 Ay",
     "365d": "1 Yıl",
     "title": "Son Ölçümler",
-    "updatedAt": "Güncelleme: {{time}}"
+    "updatedAt": "Güncelleme: {{time}}",
+    "live": "Canlı"
   },
   "alerts": {
     "temperature": "Vücut sıcaklığı normal aralığın üzerinde (>39.5°C). Hayvanda ateş ya da enfeksiyon olabilir, kontrol etmeniz önerilir.",

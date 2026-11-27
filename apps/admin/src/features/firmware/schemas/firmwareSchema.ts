@@ -41,6 +41,8 @@ export const firmwareRolloutSchema = z
     percentage: z.number().int().min(1).max(100).optional(),
     // Tamamlanan güncellemelerdeki hata oranı bu yüzdeye ulaşırsa rollout otomatik durur.
     failureThresholdPercent: z.number().int().min(1).max(100).optional(),
+    // Dağıtım durdurulursa / "iptal et ve geri al" seçilirse cihazların döneceği sürüm (boş → önceki sürüm).
+    rollbackFirmwareId: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.scheduleType === RolloutScheduleType.Scheduled && !data.scheduledAt) {

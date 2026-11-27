@@ -34,6 +34,7 @@ tickets ────────────► Ticket                        @C
 audit-logs ─────────► Denetim kayıtları             @Controller('admin/audit-logs')
 webhooks ───────────► Outbound webhook              @Controller('admin/webhooks')
 system-settings ────► Sistem + SMTP ayarları        @Controller('admin/settings')
+mail ───────────────► SMTP ile mail gönderimi (MailService; controller yok)
 iot-gateways ───────► LoRa/MQTT gateway             @Controller('admin/gateways')
 alarm-rules ────────► Alarm esikleri                @Controller('admin/alarm-rules')
 ```
@@ -73,7 +74,7 @@ Modül klasör yapısı ve yeni modül kuralları: **[src/modules/README.md](src
 - `common/guards` — JWT, rol kontrolü (`AccountType.Admin`, `AccountType.Company`)
 - `common/messages.ts` — i18n mesaj anahtarları
 - `common/interceptors/transform.interceptor.ts` — standart response zarfı
-- `common/database/transaction.helper.ts` — `runInTransaction()`; kullanan modüller: auth (refresh rotate), assignments, firmware (rollout/silme), devices (admin silme), users (admin silme)
+- `common/database/transaction.helper.ts` — `runInTransaction()`; kullanan modüller: auth (refresh rotate, şifre sıfırlama), assignments, firmware (rollout/silme), devices (admin silme), users (admin silme)
 - `migrations/` — MongoDB veri migrasyonları
 
 ## Production Kurulumu
@@ -118,4 +119,11 @@ Bu adım atlanırsa transaction kullanan işlemler (refresh rotate, atama, rollo
   `.env.example`'daki örnek anahtar olamaz. Aksi halde API başlamaz.
 - **Reverse proxy**: load balancer / nginx arkasında `TRUST_PROXY` ayarlayın (ör. `1`). Ayarlanmazsa
   tüm istemciler proxy IP'sini paylaşır: giriş rate limit'i herkes için ortaklaşır ve audit log IP'leri anlamsızlaşır.
+- **E-posta (şifre sıfırlama)**: SMTP ayarları env'de değil, admin panelinde (Sistem Ayarları →
+  E-posta / SMTP) tutulur; "Test E-posta Gönder" ile doğrulayın. Maildeki bağlantılar `WEB_APP_URL`
+  (bireysel + partner) ve `ADMIN_APP_URL` (admin) adreslerine gider — production'da ikisini de panellerin
+  public adresine ayarlayın (tanımsızsa açılışta uyarı loglanır ve bağlantılar `localhost`'a işaret eder).
+  Bağlantı ömrü `PASSWORD_RESET_TOKEN_TTL_MINUTES` (varsayılan 60). SMTP yapılandırılmamışsa istek yine
+  başarılı döner, mail gönderilmez ve uyarı loglanır; geliştirmede (`NODE_ENV≠production`) sıfırlama
+  bağlantısı loga yazılır.
 - **Migration kilidi**: `npm run migrate` aynı anda yalnızca bir kez çalışır (`migration_locks`).

@@ -1,6 +1,11 @@
+import { RESET_PASSWORD_PATHS } from '@repo/types';
+
 export const ROUTES = {
   login: '/login',
   register: '/register',
+  forgotPassword: '/forgot-password',
+  /** E-postadaki sıfırlama bağlantısının hedefi — backend aynı sabitle bağlantı kurar. */
+  resetPassword: RESET_PASSWORD_PATHS.user,
   onboarding: '/onboarding',
   home: '/',
   farms: '/farms',
@@ -13,6 +18,8 @@ export const ROUTES = {
 /** Partner (kurumsal) alanı — bireysel kullanıcıdan ayrı namespace. */
 export const PARTNER_ROUTES = {
   login: '/partner/login',
+  forgotPassword: '/partner/forgot-password',
+  resetPassword: RESET_PASSWORD_PATHS.partner,
   onboarding: '/partner/onboarding',
   devices: '/partner/devices',
   deviceDetail: '/partner/devices/:id',

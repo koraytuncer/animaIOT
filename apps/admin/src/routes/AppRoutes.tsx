@@ -10,6 +10,8 @@ import { ROUTES } from './paths';
 
 // Sayfalar route bazında ayrı paketlere bölünür — ilk yüklemede yalnızca açılan sayfanın kodu iner.
 const LoginContainer = lazy(() => import('@/features/auth/containers/LoginContainer').then((m) => ({ default: m.LoginContainer })));
+const ForgotPasswordContainer = lazy(() => import('@/features/auth/containers/ForgotPasswordContainer').then((m) => ({ default: m.ForgotPasswordContainer })));
+const ResetPasswordContainer = lazy(() => import('@/features/auth/containers/ResetPasswordContainer').then((m) => ({ default: m.ResetPasswordContainer })));
 const DashboardContainer = lazy(() => import('@/features/dashboard/containers/DashboardContainer').then((m) => ({ default: m.DashboardContainer })));
 const PartnersContainer = lazy(() => import('@/features/partners/containers/PartnersContainer').then((m) => ({ default: m.PartnersContainer })));
 const PartnerDetailContainer = lazy(() => import('@/features/partners/containers/PartnerDetailContainer').then((m) => ({ default: m.PartnerDetailContainer })));
@@ -40,6 +42,12 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AuthLayout title={ROUTE_TITLES.login} />}>
         <Route path={ROUTES.login} element={<LoginContainer />} />
+      </Route>
+      <Route element={<AuthLayout title={ROUTE_TITLES.forgotPassword} />}>
+        <Route path={ROUTES.forgotPassword} element={<ForgotPasswordContainer />} />
+      </Route>
+      <Route element={<AuthLayout title={ROUTE_TITLES.resetPassword} />}>
+        <Route path={ROUTES.resetPassword} element={<ResetPasswordContainer />} />
       </Route>
 
       <Route

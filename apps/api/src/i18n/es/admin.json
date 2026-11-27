@@ -13,7 +13,8 @@
       "invalidSchedule": "Programación de rollout no válida",
       "rolloutNotFound": "Rollout no encontrado",
       "rolloutNotCancellable": "Este rollout ya no se puede cancelar",
-      "checksumMismatch": "La suma de comprobación del archivo no coincide con el SHA-256 esperado"
+      "checksumMismatch": "La suma de comprobación del archivo no coincide con el SHA-256 esperado",
+      "invalidRollbackFirmware": "Versión de reversión no válida: elija un firmware distinto de la versión desplegada que admita el mismo hardware"
     }
   },
   "users": {
@@ -45,6 +46,10 @@
       "updated": "Configuración actualizada",
       "smtpUpdated": "Configuración SMTP actualizada",
       "smtpTested": "Correo de prueba enviado"
+    },
+    "error": {
+      "smtpNotConfigured": "La configuración SMTP está incompleta. Guarde el servidor y el correo del remitente e inténtelo de nuevo.",
+      "smtpTestFailed": "No se pudo enviar el correo de prueba. Revise el servidor SMTP, el puerto, TLS y las credenciales."
     }
   },
   "gateways": {

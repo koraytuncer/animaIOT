@@ -26,7 +26,18 @@ export function PartnerLoginContainer() {
 
   return (
     <>
-      <PartnerLoginForm loading={isPending} onSubmit={handleSubmit} />
+      <PartnerLoginForm
+        loading={isPending}
+        onSubmit={handleSubmit}
+        passwordAction={
+          <Link
+            to={PARTNER_ROUTES.forgotPassword}
+            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {t('auth.forgotPassword')}
+          </Link>
+        }
+      />
       <p className="mt-4 text-center text-sm text-muted-foreground">
         <Link
           to={ROUTES.login}

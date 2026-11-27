@@ -108,5 +108,22 @@
     "maxLength": "Password can be at most {{count}} characters",
     "mismatch": "Passwords do not match",
     "sameAsCurrent": "The new password cannot be the same as the current one"
+  },
+  "forgotPassword": {
+    "description": "Enter the email address of your account and we'll send you a link to reset your password.",
+    "email": "Email",
+    "submit": "Send reset link",
+    "validEmail": "Enter a valid email",
+    "sentTitle": "Check your email",
+    "sentDescription": "If an account exists for this address, a password reset link will arrive within a few minutes. Check your inbox and spam folder.",
+    "tryAgain": "Try a different address",
+    "emailPlaceholder": "example@email.com"
+  },
+  "resetPassword": {
+    "description": "Choose a new password of at least {{count}} characters. Changing your password signs you out of all sessions.",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "submit": "Save password",
+    "missingToken": "This password reset link is incomplete or invalid. Please request a new link."
   }
 }

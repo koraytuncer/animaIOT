@@ -13,6 +13,8 @@ import { ROUTES, PARTNER_ROUTES } from './paths';
 // Sayfalar route bazında ayrı paketlere bölünür — ilk yüklemede yalnızca açılan sayfanın kodu iner.
 const LoginContainer = lazy(() => import('@/features/auth/containers/LoginContainer').then((m) => ({ default: m.LoginContainer })));
 const RegisterContainer = lazy(() => import('@/features/auth/containers/RegisterContainer').then((m) => ({ default: m.RegisterContainer })));
+const ForgotPasswordContainer = lazy(() => import('@/features/auth/containers/ForgotPasswordContainer').then((m) => ({ default: m.ForgotPasswordContainer })));
+const ResetPasswordContainer = lazy(() => import('@/features/auth/containers/ResetPasswordContainer').then((m) => ({ default: m.ResetPasswordContainer })));
 const SettingsContainer = lazy(() => import('@/features/auth/containers/SettingsContainer').then((m) => ({ default: m.SettingsContainer })));
 const OnboardingContainer = lazy(() => import('@/features/farms/containers/OnboardingContainer').then((m) => ({ default: m.OnboardingContainer })));
 const FarmsContainer = lazy(() => import('@/features/farms/containers/FarmsContainer').then((m) => ({ default: m.FarmsContainer })));
@@ -21,6 +23,8 @@ const AnimalDetailContainer = lazy(() => import('@/features/animals/containers/A
 const DevicesContainer = lazy(() => import('@/features/devices/containers/DevicesContainer').then((m) => ({ default: m.DevicesContainer })));
 const DashboardContainer = lazy(() => import('@/features/dashboard/containers/DashboardContainer').then((m) => ({ default: m.DashboardContainer })));
 const PartnerLoginContainer = lazy(() => import('@/features/partner-auth/containers/PartnerLoginContainer').then((m) => ({ default: m.PartnerLoginContainer })));
+const PartnerForgotPasswordContainer = lazy(() => import('@/features/partner-auth/containers/PartnerForgotPasswordContainer').then((m) => ({ default: m.PartnerForgotPasswordContainer })));
+const PartnerResetPasswordContainer = lazy(() => import('@/features/partner-auth/containers/PartnerResetPasswordContainer').then((m) => ({ default: m.PartnerResetPasswordContainer })));
 const PartnerOnboardingContainer = lazy(() => import('@/features/partner-auth/containers/PartnerOnboardingContainer').then((m) => ({ default: m.PartnerOnboardingContainer })));
 const PartnerDevicesContainer = lazy(() => import('@/features/partner-devices/containers/PartnerDevicesContainer').then((m) => ({ default: m.PartnerDevicesContainer })));
 const PartnerDeviceDetailContainer = lazy(() => import('@/features/partner-devices/containers/PartnerDeviceDetailContainer').then((m) => ({ default: m.PartnerDeviceDetailContainer })));
@@ -42,10 +46,22 @@ export function AppRoutes() {
       <Route element={<AuthLayout title={t('register.title')} />}>
         <Route path={ROUTES.register} element={<RegisterContainer />} />
       </Route>
+      <Route element={<AuthLayout title={t('forgotPassword.title')} />}>
+        <Route path={ROUTES.forgotPassword} element={<ForgotPasswordContainer />} />
+      </Route>
+      <Route element={<AuthLayout title={t('resetPassword.title')} />}>
+        <Route path={ROUTES.resetPassword} element={<ResetPasswordContainer />} />
+      </Route>
 
       {/* Auth — partner (kayıt yalnızca admin tarafından; self-registration yok) */}
       <Route element={<AuthLayout title={tf('auth.loginTitle')} />}>
         <Route path={PARTNER_ROUTES.login} element={<PartnerLoginContainer />} />
+      </Route>
+      <Route element={<AuthLayout title={tf('auth.forgotPasswordTitle')} />}>
+        <Route path={PARTNER_ROUTES.forgotPassword} element={<PartnerForgotPasswordContainer />} />
+      </Route>
+      <Route element={<AuthLayout title={tf('auth.resetPasswordTitle')} />}>
+        <Route path={PARTNER_ROUTES.resetPassword} element={<PartnerResetPasswordContainer />} />
       </Route>
 
       {/* Onboarding — çiftliği olmayan kullanıcılar */}

@@ -1,0 +1,16 @@
+{
+  "greeting": "Hola, {name}:",
+  "footer": "Este correo fue enviado automáticamente por AnimaIOT; no responda a este mensaje.",
+  "passwordReset": {
+    "subject": "Restablecimiento de contraseña de AnimaIOT",
+    "intro": "Hemos recibido una solicitud para restablecer la contraseña de su cuenta. Use el siguiente enlace para establecer una nueva contraseña.",
+    "action": "Restablecer mi contraseña",
+    "linkHint": "Si el botón no funciona, pegue este enlace en su navegador:",
+    "expiry": "El enlace es válido durante {minutes} minutos y solo puede usarse una vez.",
+    "ignore": "Si no ha realizado esta solicitud, puede ignorar este correo; su contraseña no cambiará."
+  },
+  "smtpTest": {
+    "subject": "Prueba SMTP de AnimaIOT",
+    "body": "Este es un correo de prueba. Su configuración SMTP funciona correctamente."
+  }
+}

@@ -40,7 +40,11 @@
     "pendingTitle": "Qeydiyyat Qəbul Edildi",
     "pendingMessage": "Şirkət hesabınız admin təsdiqini gözləyir. Təsdiqləndikdən sonra daxil ola bilərsiniz.",
     "backToLogin": "Girişə qayıt",
-    "userLoginLink": "Fərdi istifadəçi girişi"
+    "userLoginLink": "Fərdi istifadəçi girişi",
+    "forgotPassword": "Şifrəmi unutmuşam",
+    "forgotPasswordTitle": "Şifrəni Unutmusunuz?",
+    "resetPasswordTitle": "Yeni Şifrə Təyin Edin",
+    "requestNewLink": "Yeni keçid istə"
   },
   "devices": {
     "title": "Cihazlar",

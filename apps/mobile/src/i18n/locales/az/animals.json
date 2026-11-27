@@ -62,7 +62,8 @@
     "90d": "3 Ay",
     "365d": "1 İl",
     "title": "Son Ölçmələr",
-    "updatedAt": "Yenilənmə: {{time}}"
+    "updatedAt": "Yenilənmə: {{time}}",
+    "live": "Canlı"
   },
   "alerts": {
     "temperature": "Bədən istiliyi normal aralığın üstündədir (>39.5°C). Heyvanda qızdırma və ya infeksiya ola bilər, yoxlamaq tövsiyə olunur.",

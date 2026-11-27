@@ -40,7 +40,11 @@
     "pendingTitle": "Заявка принята",
     "pendingMessage": "Аккаунт компании ожидает одобрения администратора. После одобрения вы сможете войти.",
     "backToLogin": "Назад ко входу",
-    "userLoginLink": "Вход для пользователей"
+    "userLoginLink": "Вход для пользователей",
+    "forgotPassword": "Забыли пароль?",
+    "forgotPasswordTitle": "Восстановление пароля",
+    "resetPasswordTitle": "Новый пароль",
+    "requestNewLink": "Запросить новую ссылку"
   },
   "devices": {
     "title": "Устройства",

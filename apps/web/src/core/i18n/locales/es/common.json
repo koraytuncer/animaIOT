@@ -108,5 +108,22 @@
     "maxLength": "La contraseña puede tener como máximo {{count}} caracteres",
     "mismatch": "Las contraseñas no coinciden",
     "sameAsCurrent": "La nueva contraseña no puede ser igual a la actual"
+  },
+  "forgotPassword": {
+    "description": "Introduce el correo de tu cuenta y te enviaremos un enlace para restablecer la contraseña.",
+    "email": "Correo electrónico",
+    "submit": "Enviar enlace",
+    "validEmail": "Introduce un correo válido",
+    "sentTitle": "Revisa tu correo",
+    "sentDescription": "Si existe una cuenta con esta dirección, recibirás un enlace para restablecer la contraseña en unos minutos. Revisa la bandeja de entrada y la carpeta de spam.",
+    "tryAgain": "Probar otra dirección",
+    "emailPlaceholder": "ejemplo@correo.com"
+  },
+  "resetPassword": {
+    "description": "Elige una nueva contraseña de al menos {{count}} caracteres. Al cambiarla se cierran todas tus sesiones.",
+    "new": "Nueva contraseña",
+    "confirm": "Confirmar nueva contraseña",
+    "submit": "Guardar contraseña",
+    "missingToken": "Este enlace para restablecer la contraseña está incompleto o no es válido. Solicita un enlace nuevo."
   }
 }

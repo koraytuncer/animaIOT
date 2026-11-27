@@ -6,6 +6,8 @@ import {
   DEFAULT_ROLLOUT_TARGET_TYPE,
   FIRMWARE_UPDATE_STATUS_VALUES,
   type FirmwareUpdateStatus,
+  ROLLOUT_ROLLBACK_TRIGGER_VALUES,
+  type RolloutRollbackTrigger,
   ROLLOUT_SCHEDULE_TYPE_VALUES,
   type RolloutScheduleType,
   ROLLOUT_TARGET_TYPE_VALUES,
@@ -106,6 +108,24 @@ export class FirmwareRollout {
 
   @Prop()
   haltReason?: string;
+
+  /**
+   * Geri donusun kuyruga alindigi an. Bir kez set edilir (kosullu guncelleme) — ayni
+   * rollout icin geri donus iki kez acilmaz.
+   */
+  @Prop()
+  rolledBackAt?: Date;
+
+  @Prop({ type: String, enum: ROLLOUT_ROLLBACK_TRIGGER_VALUES })
+  rollbackTrigger?: RolloutRollbackTrigger;
+
+  /** Geri donus kaydi acilan cihaz sayisi. */
+  @Prop()
+  rollbackDeviceCount?: number;
+
+  /** Uyumlu geri donus surumu bulunamayan / baska aktif guncellemesi olan cihazlar. */
+  @Prop()
+  rollbackSkippedCount?: number;
 
   createdAt?: Date;
   updatedAt?: Date;

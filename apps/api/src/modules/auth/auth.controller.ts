@@ -12,7 +12,9 @@ import {
 } from '@nestjs/common';
 import type { Request as HttpRequest, Response as HttpResponse } from 'express';
 import { Throttle } from '@nestjs/throttler';
+import { I18nLang } from 'nestjs-i18n';
 import { AuthService } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 import { AuthCookieService } from './auth-cookie.service';
 import {
   RegisterDto,
@@ -21,6 +23,8 @@ import {
   RefreshTokenDto,
   LogoutDto,
   ChangePasswordDto,
+  ForgotPasswordDto,
+  ResetPasswordDto,
 } from './auth.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { MESSAGES } from '../../common/messages';
@@ -33,6 +37,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly authCookies: AuthCookieService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   @Post('register')
@@ -128,6 +133,27 @@ export class AuthController {
   ) {
     const tokens = await this.authService.changePassword(req.user.userId, dto);
     return this.authCookies.deliver(req, res, tokens);
+  }
+
+  /**
+   * Şifre sıfırlama bağlantısı ister — tüm hesap türleri (bireysel, partner, admin) için.
+   * Hesap olsun olmasın aynı yanıt döner; mail, isteğin diline (`x-lang`) göre hazırlanır.
+   */
+  @Post('forgot-password')
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ResponseMessage(MESSAGES.auth.success.passwordResetRequested)
+  async forgotPassword(@Body() dto: ForgotPasswordDto, @I18nLang() lang: string) {
+    await this.passwordReset.requestReset(dto.email, lang);
+  }
+
+  /** E-postadaki token ile yeni parola; tüm oturumlar kapanır, kullanıcı yeniden giriş yapar. */
+  @Post('reset-password')
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ResponseMessage(MESSAGES.auth.success.passwordReset)
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    await this.passwordReset.resetPassword(dto.token, dto.password);
   }
 
   @Get('me')

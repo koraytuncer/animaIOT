@@ -48,11 +48,12 @@ Güncelleme yoksa `{ "update": false, "configHash": "…" }`; kimlik hatasında 
 1. Efektif `updatePolicy` = `ota` (profil kaynaklı cihazda profilden gelir)
 2. Cihaz için aktif (`pending` / `in_progress`) bir `FirmwareUpdateRecord` var
 3. Donanım (`supportedHardware`) ve bootloader (`minimumBootloader`) uyumlu
-4. Firmware kanalı cihazın kanalıyla aynı
+4. Firmware kanalı cihazın kanalıyla aynı — geri dönüş kaydında (`isRollback`) aranmaz
 
 ## Hata / zaman aşımı yönetimi
 
 - `success: false` ack → `attempt` artar; `MAX_OTA_ATTEMPTS` (3)'te kayıt `failed`.
 - Ack gelmeden `MAX_OTA_DOWNLOADS` (5) indirme → kayıt `failed` (flash sırasında çöken cihaz).
 - `OTA_RECORD_STALE_HOURS` boyunca sonuçlanmayan kayıt saatlik iş tarafından `failed` yapılır.
-- Her sonuç rollout sayacını atomik artırır; hata oranı eşiği aşılırsa rollout durdurulur.
+- Her sonuç rollout sayacını atomik artırır; hata oranı eşiği aşılırsa rollout durdurulur ve yeni
+  sürümü almış cihazlar geri dönüş kuyruğuna alınır. Geri dönüş kayıtlarının sonucu sayaçlara girmez.

@@ -39,16 +39,35 @@ export const AUTH_ROUTES = {
   refresh: '/auth/refresh',
   logout: '/auth/logout',
   changePassword: '/auth/change-password',
+  forgotPassword: '/auth/forgot-password',
+  resetPassword: '/auth/reset-password',
   me: '/auth/me',
   partnerLogin: '/partners/login',
 } as const;
 
 /**
+ * Parola sıfırlama sayfasının panel içindeki yolu — backend e-postadaki bağlantıyı hesap
+ * türüne göre bu yolla kurar (`<panel adresi><yol>?token=...`), paneller rotayı aynı sabitten tanımlar.
+ * user → web bireysel alan, partner → web partner alanı, admin → admin paneli.
+ */
+export const RESET_PASSWORD_PATHS: Readonly<Record<AuthSession, string>> = {
+  user: '/reset-password',
+  partner: '/partner/reset-password',
+  admin: '/reset-password',
+};
+
+/** Sıfırlama bağlantısında tek kullanımlık token'ı taşıyan sorgu parametresi. */
+export const RESET_PASSWORD_TOKEN_PARAM = 'token';
+
+/**
  * 401'in "oturum süresi doldu" değil "kimlik bilgisi hatalı" anlamına geldiği uçlar —
- * istemci bunlarda sessiz refresh denemez ve oturumu temizlemez.
+ * istemci bunlarda sessiz refresh denemez ve oturumu temizlemez. Oturumsuz çağrılan
+ * şifre sıfırlama uçları da buradadır (eski bir oturum varsa önce yenileme yapılmasın).
  */
 export const CREDENTIAL_ROUTES: readonly string[] = [
   AUTH_ROUTES.login,
   AUTH_ROUTES.register,
   AUTH_ROUTES.partnerLogin,
+  AUTH_ROUTES.forgotPassword,
+  AUTH_ROUTES.resetPassword,
 ];

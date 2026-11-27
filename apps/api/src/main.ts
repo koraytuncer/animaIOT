@@ -1,14 +1,8 @@
-import { NestFactory, Reflector } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { I18nService } from 'nestjs-i18n';
-import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { i18nValidationExceptionFactory } from './common/validation/i18n-validation.factory';
+import { configureApp } from './app.setup';
 
 /** TRUST_PROXY: 'true' | 'false' | hop sayısı | Express'in kabul ettiği liste (loopback, CIDR...). */
 function parseTrustProxy(raw?: string): boolean | number | string | undefined {
@@ -21,21 +15,7 @@ function parseTrustProxy(raw?: string): boolean | number | string | undefined {
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.use(helmet());
-  app.setGlobalPrefix('api');
-  // DTO doğrulama hataları constraint adına göre i18n key'ine çevrilir (AllExceptionsFilter çevirir).
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      exceptionFactory: i18nValidationExceptionFactory,
-    }),
-  );
-  app.useGlobalInterceptors(
-    new RequestLoggingInterceptor(),
-    new TransformInterceptor(app.get(Reflector)),
-  );
-  app.useGlobalFilters(new AllExceptionsFilter(app.get(I18nService)));
+  configureApp(app);
 
   const configService = app.get(ConfigService);
 

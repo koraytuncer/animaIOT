@@ -62,7 +62,8 @@
     "90d": "3 Meses",
     "365d": "1 Año",
     "title": "Últimas mediciones",
-    "updatedAt": "Actualizado: {{time}}"
+    "updatedAt": "Actualizado: {{time}}",
+    "live": "En vivo"
   },
   "alerts": {
     "temperature": "La temperatura corporal está por encima del rango normal (>39.5°C). El animal puede tener fiebre o infección, se recomienda revisarlo.",

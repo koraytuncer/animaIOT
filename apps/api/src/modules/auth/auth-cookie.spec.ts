@@ -34,7 +34,7 @@ describe('cookie tabanlı oturum', () => {
         .fn()
         .mockResolvedValue({ access_token: 'access-3', refresh_token: 'refresh-3' }),
     };
-    const controller = new AuthController(authService as never, cookies);
+    const controller = new AuthController(authService as never, cookies, {} as never);
     return { cookies, authService, controller };
   }
 

@@ -115,6 +115,7 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   [AuditAction.DeviceDeleted]: 'Cihaz Silindi',
   [AuditAction.ApiKeyRegenerated]: 'API Anahtarı Yenilendi',
   [AuditAction.FirmwareDeployed]: 'Firmware Dağıtıldı',
+  [AuditAction.FirmwareRolloutCancelled]: 'Firmware Dağıtımı İptal Edildi',
   [AuditAction.AdminCreated]: 'Yönetici Oluşturuldu',
   [AuditAction.AdminUpdated]: 'Yönetici Güncellendi',
   [AuditAction.AdminDeleted]: 'Yönetici Silindi',

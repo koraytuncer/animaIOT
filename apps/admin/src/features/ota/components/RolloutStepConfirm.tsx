@@ -13,11 +13,14 @@ import { RolloutSummaryRow } from './RolloutSummaryRow';
 
 interface RolloutStepConfirmProps {
   selectedFirmware?: FirmwareVersion;
+  /** Seçilen geri dönüş sürümü; yoksa cihazlar önceki sürümlerine döner. */
+  rollbackFirmware?: FirmwareVersion;
   lastResult?: RolloutResultSummary | null;
 }
 
 export function RolloutStepConfirm({
   selectedFirmware,
+  rollbackFirmware,
   lastResult,
 }: RolloutStepConfirmProps) {
   const form = useFormContext<FirmwareRolloutInput>();
@@ -86,6 +89,13 @@ export function RolloutStepConfirm({
               %{values.failureThresholdPercent}
             </RolloutSummaryRow>
           )}
+          <RolloutSummaryRow label={ROLLOUT_COPY.confirmStep.rollback}>
+            {rollbackFirmware ? (
+              <span className="font-mono">v{rollbackFirmware.version}</span>
+            ) : (
+              ROLLOUT_COPY.confirmStep.rollbackPrevious
+            )}
+          </RolloutSummaryRow>
         </div>
       </div>
 

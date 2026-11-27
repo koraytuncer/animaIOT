@@ -1,6 +1,6 @@
 # AnimaIOT
 
-Büyükbaş hayvancılık IoT yönetim platformu. NestJS REST API + iki React arayüzü (çiftçi/partner + admin), MongoDB, MQTT telemetri.
+Büyükbaş ve küçükbaş hayvancılık IoT yönetim platformu. NestJS REST API + iki React web arayüzü (çiftçi/partner + admin) + Expo mobil uygulama, MongoDB, MQTT telemetri.
 
 ## Mimari
 
@@ -9,7 +9,7 @@ apps/
   api/    → NestJS backend (REST API, MQTT consumer)
   web/    → Bireysel çiftçi + partner kullanıcı arayüzü (Vite + React + shadcn/ui)
   admin/  → Yönetim paneli (cihaz envanteri, OTA, partnerlar, destek)
-  mobile/ → ESKİ mobil uygulama (NativeWind) — yerini ayrı repo aldı, bkz. aşağısı
+  mobile/ → Çiftçi mobil uygulaması (Expo / React Native, SDK 58 — PanelUI + Uniwind)
 packages/
   types/  → API sözleşmesi: enum, sabit, istek/yanıt tipleri (@repo/types)
   http/   → HTTP istemcisi + oturum + auth API — web, admin ve mobil ortak (@repo/http)
@@ -17,20 +17,13 @@ packages/
   config/ → Ortak tsconfig + ESLint (@repo/config)
 ```
 
-### 📱 Mobil uygulama ayrı repoda
+### 📱 Mobil uygulama
 
-Mobil artık bu monorepo'da geliştirilmiyor: **`animalot-mobile`** (Obytes iskeleti +
-Tamagui v2 + Expo SDK 57). Ayrılma sebepleri:
-
-- Mobil, EAS üzerinden tamamen farklı bir pipeline ile dağıtılıyor.
-- `@repo/types` bağı yalnızca 3 satırdı ve derlenmiş `dist/` çıktısına bağlı olması
-  kırılgandı (kaynakta var olan export'lar dist'te güncellenmeyince API build'i
-  patlamıştı). Yeni repoda bu tipler yerel olarak tutuluyor.
-
-`apps/mobile` **henüz silinmedi** — yeni uygulamanın ekranları hâlâ mock veriyle
-çalışıyor; gerçek API hook'ları (`useAnimals`, `useFarms`, `useDevices`,
-`useDashboardSummary`) ve servis katmanı oradan taşınacak. Taşıma bitince
-`apps/mobile` ve kök `package.json`'daki `mobile` script'i kaldırılacak.
+`apps/mobile`, bireysel ve kurumsal çiftçiler için Expo (React Native) uygulamasıdır: Expo SDK 58,
+`expo-router`, kendi tasarım sistemi (`src/ui/`) + PanelUI kontrolleri, Uniwind (Tailwind v4).
+Monorepo'nun npm workspace'idir — bağımlılıklar kökteki `npm install` ile kurulur; web ile aynı
+REST API'yi kullanır, oturum çekirdeği `@repo/http`'ten gelir (gövde modu, token'lar SecureStore'da).
+Detay: [apps/mobile/README.md](apps/mobile/README.md), [docs/panels/mobile.md](docs/panels/mobile.md)
 
 ### Kullanıcı tipleri
 
@@ -80,6 +73,9 @@ npm run web
 
 # Admin panel (http://localhost:5174)
 npm run admin
+
+# Mobil (Expo geliştirme sunucusu; .env için bkz. apps/mobile/README.md)
+npm run mobile
 ```
 
 ## Kimlik doğrulama (JWT + refresh token)
@@ -131,6 +127,7 @@ Dialog/sheet formlarında `form.reset()` **dialog açılırken** çalıştırıl
 | API | [apps/api/README.md](apps/api/README.md) |
 | Web | [apps/web/README.md](apps/web/README.md) |
 | Admin | [apps/admin/README.md](apps/admin/README.md) |
+| Mobil | [apps/mobile/README.md](apps/mobile/README.md) |
 | Claude kuralları | [CLAUDE.md](CLAUDE.md) |
 | Mimari (geniş) | [.claude/docs/animalot-mimari.md](.claude/docs/animalot-mimari.md) |
 
@@ -142,8 +139,9 @@ Dialog/sheet formlarında `form.reset()` **dialog açılırken** çalıştırıl
 
 ```bash
 npm run typecheck   # tüm workspace'lerde tip kontrolü
-npm run lint        # web, admin, @repo/ui, @repo/http
-npm run test        # API jest
+npm run lint        # web, admin, mobil, @repo/ui, @repo/http
+npm run test        # API jest + web/admin/@repo/http vitest
+npm run test:e2e    # API e2e (bellek içi MongoDB replica set)
 npm run build       # tipler + API + web + admin
 npm run dev:types   # @repo/types watch (tipleri sık değiştirirken)
 ```

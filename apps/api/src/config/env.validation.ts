@@ -6,6 +6,7 @@ import {
   IsNumberString,
   IsOptional,
   IsString,
+  IsUrl,
   Length,
   Matches,
   MinLength,
@@ -92,6 +93,22 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   AUTH_COOKIE_DOMAIN?: string;
+
+  // --- Şifre sıfırlama e-postası ---
+
+  /** E-postadaki bağlantıların panel adresleri (bireysel + partner → web, admin → admin paneli). */
+  @IsOptional()
+  @IsUrl({ require_tld: false, require_protocol: true, protocols: ['http', 'https'] })
+  WEB_APP_URL?: string;
+
+  @IsOptional()
+  @IsUrl({ require_tld: false, require_protocol: true, protocols: ['http', 'https'] })
+  ADMIN_APP_URL?: string;
+
+  /** Sıfırlama bağlantısının geçerlilik süresi (dakika). */
+  @IsOptional()
+  @IsNumberString({ no_symbols: true })
+  PASSWORD_RESET_TOKEN_TTL_MINUTES?: string;
 
   // --- MQTT tüketici ---
 

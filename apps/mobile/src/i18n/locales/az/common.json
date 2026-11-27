@@ -47,7 +47,8 @@
     "loadErrorDescription": "Bağlantınızı yoxlayıb yenidən cəhd edin.",
     "networkError": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın.",
     "offlineTitle": "Bağlantı qurulmadı",
-    "offlineDescription": "Ferma məlumatlarınız alınmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin."
+    "offlineDescription": "Ferma məlumatlarınız alınmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.",
+    "offlineBanner": "Oflayn — son məlum məlumatlar göstərilir"
   },
   "table": {
     "actions": "Əməliyyatlar",

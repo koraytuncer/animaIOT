@@ -1,4 +1,5 @@
 import type { FirmwareRolloutInput } from '@/features/firmware/schemas/firmwareSchema';
+import type { FirmwareVersion } from '@/features/firmware/types/firmwareTypes';
 import { RolloutScheduleType } from '@repo/types';
 import {
   cn,
@@ -9,13 +10,26 @@ import {
   FormLabel,
   FormMessage,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   toApiDate,
 } from '@repo/ui';
 import { tr } from 'date-fns/locale/tr';
 import { useFormContext } from 'react-hook-form';
 import { ROLLOUT_COPY } from '@/lib/adminCopy';
 
-export function RolloutStepSchedule() {
+/** Radix Select boş değer kabul etmez — "önceki sürüm" seçeneği bu değerle temsil edilir. */
+const PREVIOUS_VERSION_VALUE = '__previous__';
+
+interface RolloutStepScheduleProps {
+  /** Dağıtılan sürümle aynı donanımı destekleyen diğer sürümler. */
+  rollbackOptions: FirmwareVersion[];
+}
+
+export function RolloutStepSchedule({ rollbackOptions }: RolloutStepScheduleProps) {
   const form = useFormContext<FirmwareRolloutInput>();
   const watchedScheduleType = form.watch('scheduleType');
   const scheduleOptions = [
@@ -162,6 +176,44 @@ export function RolloutStepSchedule() {
                 <FormMessage />
                 <p className="text-[11px] text-muted-foreground">
                   {ROLLOUT_COPY.scheduleStep.thresholdHint}
+                </p>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="rollbackFirmwareId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{ROLLOUT_COPY.scheduleStep.rollbackLabel}</FormLabel>
+                <Select
+                  value={field.value ?? PREVIOUS_VERSION_VALUE}
+                  onValueChange={(value) =>
+                    field.onChange(value === PREVIOUS_VERSION_VALUE ? undefined : value)
+                  }
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value={PREVIOUS_VERSION_VALUE}>
+                      {ROLLOUT_COPY.scheduleStep.rollbackPrevious}
+                    </SelectItem>
+                    {rollbackOptions.map((firmware) => (
+                      <SelectItem key={firmware._id} value={firmware._id}>
+                        v{firmware.version} · {firmware.hardwareType}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+                <p className="text-[11px] text-muted-foreground">
+                  {rollbackOptions.length === 0
+                    ? ROLLOUT_COPY.scheduleStep.rollbackEmpty
+                    : ROLLOUT_COPY.scheduleStep.rollbackHint}
                 </p>
               </FormItem>
             )}

@@ -40,7 +40,11 @@
     "pendingTitle": "Registrierung erhalten",
     "pendingMessage": "Ihr Partnerenkonto wartet auf die Freigabe durch den Administrator. Nach der Freigabe können Sie sich anmelden.",
     "backToLogin": "Zurück zum Login",
-    "userLoginLink": "Anmeldung für Privatnutzer"
+    "userLoginLink": "Anmeldung für Privatnutzer",
+    "forgotPassword": "Passwort vergessen?",
+    "forgotPasswordTitle": "Passwort vergessen",
+    "resetPasswordTitle": "Neues Passwort festlegen",
+    "requestNewLink": "Neuen Link anfordern"
   },
   "devices": {
     "title": "Geräte",

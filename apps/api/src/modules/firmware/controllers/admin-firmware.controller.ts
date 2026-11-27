@@ -27,7 +27,7 @@ import {
   AuditLogsService,
   type AuditActor,
 } from '../../audit-logs/services/audit-logs.service';
-import { FirmwareUploadDto, FirmwareRolloutDto } from '../dto/firmware.dto';
+import { CancelRolloutDto, FirmwareUploadDto, FirmwareRolloutDto } from '../dto/firmware.dto';
 import {
   createFirmwareUploadOptions,
   getFirmwareMaxBytes,
@@ -61,11 +61,29 @@ export class AdminFirmwareController {
     return this.firmwareService.getRolloutDetail(rolloutId);
   }
 
-  /** Rollout iptal */
+  /** Rollout iptal — `rollback: true` ile yeni sürümü almış cihazlar geri döndürülür */
   @Post('rollouts/:rolloutId/cancel')
   @MinAdminRole(AdminRole.Admin, AdminRole.SuperAdmin)
-  cancelRollout(@Param('rolloutId', ParseObjectIdPipe) rolloutId: string) {
-    return this.firmwareService.cancelRollout(rolloutId);
+  async cancelRollout(
+    @Param('rolloutId', ParseObjectIdPipe) rolloutId: string,
+    @Body() dto: CancelRolloutDto,
+    @CurrentAuditActor() actor: AuditActor,
+  ) {
+    const result = await this.firmwareService.cancelRollout(rolloutId, {
+      rollback: dto.rollback === true,
+    });
+    await this.auditLogs.record({
+      action: AuditAction.FirmwareRolloutCancelled,
+      actor,
+      targetEntity: 'firmware_rollout',
+      targetId: rolloutId,
+      details: {
+        rollback: dto.rollback === true,
+        rollbackDeviceCount: result.rollbackDeviceCount,
+        rollbackSkippedCount: result.rollbackSkippedCount,
+      },
+    });
+    return result;
   }
 
   @Get(':id/download')
@@ -127,7 +145,7 @@ export class AdminFirmwareController {
       actor,
       targetEntity: 'firmware',
       targetId: id,
-      details: { targetType: dto.targetType },
+      details: { targetType: dto.targetType, rollbackFirmwareId: dto.rollbackFirmwareId },
     });
     return result;
   }

@@ -108,5 +108,22 @@
     "maxLength": "Şifre en fazla {{count}} karakter olabilir",
     "mismatch": "Şifreler eşleşmiyor",
     "sameAsCurrent": "Yeni şifre mevcut şifreyle aynı olamaz"
+  },
+  "forgotPassword": {
+    "description": "Hesabınıza kayıtlı e-posta adresini girin; şifrenizi sıfırlamanız için bir bağlantı gönderelim.",
+    "email": "E-posta",
+    "submit": "Sıfırlama bağlantısı gönder",
+    "validEmail": "Geçerli bir e-posta girin",
+    "sentTitle": "E-postanızı kontrol edin",
+    "sentDescription": "Bu adrese kayıtlı bir hesap varsa birkaç dakika içinde şifre sıfırlama bağlantısı gelecek. Gelen kutunuzu ve spam klasörünü kontrol edin.",
+    "tryAgain": "Farklı bir adres dene",
+    "emailPlaceholder": "ornek@eposta.com"
+  },
+  "resetPassword": {
+    "description": "Hesabınız için en az {{count}} karakterli yeni bir şifre belirleyin. Şifreniz değiştiğinde tüm oturumlarınız kapatılır.",
+    "new": "Yeni şifre",
+    "confirm": "Yeni şifre (tekrar)",
+    "submit": "Şifreyi kaydet",
+    "missingToken": "Bu şifre sıfırlama bağlantısı eksik veya hatalı. Lütfen yeni bir bağlantı isteyin."
   }
 }

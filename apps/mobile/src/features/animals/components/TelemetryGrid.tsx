@@ -8,6 +8,8 @@ import { getTelemetryAlert, type TelemetryAlert } from '../utils/telemetryThresh
 interface TelemetryGridProps {
   /** Sunucudan gelen son ölçüm — istemcide değiştirilmez/oynatılmaz. */
   data: AnimalTelemetry;
+  /** Canlı akış bağlıyken başlık notunda "Canlı" yazar. */
+  live?: boolean;
 }
 
 interface Metric {
@@ -22,8 +24,9 @@ interface Metric {
  * uyarıları yalnızca sunucunun döndürdüğü gerçek veriye dayanır; ölçüm zamanı başlığın yanındadır.
  * Eşik aşımında değer kırmızıya döner ve açıklaması aynı satırda, adın altında yazar.
  */
-export function TelemetryGrid({ data }: TelemetryGridProps) {
+export function TelemetryGrid({ data, live = false }: TelemetryGridProps) {
   const { t } = useTranslation('animals');
+  const updatedAt = t('telemetry.updatedAt', { time: timeAgo(data.updatedAt) });
 
   const base: Omit<Metric, 'alert'>[] = [
     { key: 'bodyTemperature', label: t('telemetry.bodyTemperature'), value: `${data.bodyTemperature}°` },
@@ -35,7 +38,7 @@ export function TelemetryGrid({ data }: TelemetryGridProps) {
   const metrics: Metric[] = base.map((metric) => ({ ...metric, alert: getTelemetryAlert(metric.key, data[metric.key]) }));
 
   return (
-    <Section title={t('telemetry.title')} note={t('telemetry.updatedAt', { time: timeAgo(data.updatedAt) })}>
+    <Section title={t('telemetry.title')} note={live ? `${t('telemetry.live')} · ${updatedAt}` : updatedAt}>
       {metrics.map(({ key, label, value, alert }) => (
         <View
           key={key}

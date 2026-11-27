@@ -87,6 +87,10 @@ Cihaz (periyodik) → POST /ota/check
   saatlik iş tarafından `failed` yapılır (hiç bağlanmayan cihaz rollout'u açık tutmaz).
 - Cihaz başına **tek aktif kayıt** vardır (partial unique index). Yeni rollout, cihazın önceki aktif
   kaydını iptal eder ("superseded").
+- **Geri dönüş (rollback):** durdurulan / "iptal et ve geri al" ile iptal edilen rollout'un cihazları
+  için açılan `isRollback: true` kayıtlar cihaza normal güncelleme gibi görünür (`check` eski sürümü
+  döner) — cihaz tarafında ayrı bir uç veya alan yoktur. Bu kayıtlarda kanal eşleşmesi aranmaz;
+  sonuçları rollout'un başarı/hata sayaçlarını etkilemez (bkz. [firmware](firmware.md#otomatik-geri-dönüş-rollback)).
 - `ota-fail` senaryosu (bkz. [simulator](../panels/simulator.md)) fail ack yolunu test eder.
 
 ## Ortam değişkenleri

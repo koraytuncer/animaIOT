@@ -3,8 +3,10 @@ import {
   type AuthResult,
   type AuthUserProfile,
   type ChangePasswordInput,
+  type ForgotPasswordInput,
   type PartnerLoginResult,
   type ProfileUpdateInput,
+  type ResetPasswordInput,
   type TokenResponse,
 } from '@repo/types';
 import type { HttpClient } from './client';
@@ -62,6 +64,19 @@ export function createAuthApi(http: HttpClient) {
     changePassword: async (input: ChangePasswordInput): Promise<TokenResponse> => {
       const { data } = await http.post<TokenResponse>(AUTH_ROUTES.changePassword, input);
       return data;
+    },
+
+    /**
+     * Sıfırlama bağlantısı ister. Yanıt hesabın varlığından bağımsız olarak aynıdır; çağıran
+     * kendi onay ekranını gösterdiği için başarı bildirimi bastırılır.
+     */
+    forgotPassword: async (input: ForgotPasswordInput): Promise<void> => {
+      await http.post(AUTH_ROUTES.forgotPassword, input, { silentSuccess: true });
+    },
+
+    /** E-postadaki token ile yeni parola belirler; kullanıcının tüm oturumları kapanır (yeni token dönmez). */
+    resetPassword: async (input: ResetPasswordInput): Promise<void> => {
+      await http.post(AUTH_ROUTES.resetPassword, input);
     },
 
     getProfile: async (): Promise<AuthUserProfile> => {

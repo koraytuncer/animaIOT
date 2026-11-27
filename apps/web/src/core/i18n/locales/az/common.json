@@ -108,5 +108,22 @@
     "maxLength": "Şifrə ən çox {{count}} simvol ola bilər",
     "mismatch": "Şifrələr uyğun gəlmir",
     "sameAsCurrent": "Yeni şifrə cari şifrə ilə eyni ola bilməz"
+  },
+  "forgotPassword": {
+    "description": "Hesabınıza bağlı e-poçt ünvanını daxil edin; şifrənizi sıfırlamaq üçün keçid göndərək.",
+    "email": "E-poçt",
+    "submit": "Sıfırlama keçidi göndər",
+    "validEmail": "Düzgün e-poçt daxil edin",
+    "sentTitle": "E-poçtunuzu yoxlayın",
+    "sentDescription": "Bu ünvana bağlı hesab varsa, bir neçə dəqiqə ərzində şifrə sıfırlama keçidi gələcək. Gələnlər qutusunu və spam qovluğunu yoxlayın.",
+    "tryAgain": "Başqa ünvan yoxla",
+    "emailPlaceholder": "numune@epost.com"
+  },
+  "resetPassword": {
+    "description": "Hesabınız üçün ən azı {{count}} simvoldan ibarət yeni şifrə təyin edin. Şifrə dəyişdikdə bütün sessiyalarınız bağlanır.",
+    "new": "Yeni şifrə",
+    "confirm": "Yeni şifrə (təkrar)",
+    "submit": "Şifrəni yadda saxla",
+    "missingToken": "Bu şifrə sıfırlama keçidi natamam və ya səhvdir. Zəhmət olmasa yeni keçid istəyin."
   }
 }

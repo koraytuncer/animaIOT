@@ -1,5 +1,5 @@
 {
-	# TLS Railway edge'inde sonlanır; Caddy düz HTTP konuşur.
+	# TLS önündeki reverse proxy / yük dengeleyicide sonlanır; Caddy düz HTTP konuşur.
 	auto_https off
 	admin off
 }
@@ -11,7 +11,7 @@ encode gzip
 # handle blokları birbirini dışlar ve yazıldıkları sırayla değerlendirilir —
 # /api istekleri SPA fallback'ine takılmadan API servisine gider.
 handle /api/* {
-	reverse_proxy {$API_INTERNAL_URL:http://api.railway.internal:3000} {
+	reverse_proxy {$API_INTERNAL_URL:http://api:3000} {
 		# SSE endpoint'leri var (telemetri canlı akışı); buffering kapatılmazsa
 		# olaylar tarayıcıya gecikmeli/toplu ulaşır.
 		flush_interval -1
@@ -19,6 +19,17 @@ handle /api/* {
 }
 
 handle {
+	# Güvenlik başlıkları — yalnız panel dosyalarına (HTML + asset); /api yanıtlarını API (helmet) belirler.
+	# CSP önce Report-Only: ihlaller tarayıcı konsolunda görünür, hiçbir şey engellenmez. Lottie
+	# oynatıcı (lottie-web) eval kullanabildiği için zorunlu moda geçmeden önce konsol izlenmeli
+	# (bkz. docs/api/auth.md → CSP). /api aynı origin'den proxy'lendiği için connect-src 'self' yeterli.
+	header {
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+	}
 	root * /srv
 	# React Router — bilinmeyen yollar index.html'e düşer.
 	try_files {path} /index.html

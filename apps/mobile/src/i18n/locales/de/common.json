@@ -47,7 +47,8 @@
     "loadErrorDescription": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "networkError": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung.",
     "offlineTitle": "Keine Verbindung",
-    "offlineDescription": "Ihre Betriebe konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
+    "offlineDescription": "Ihre Betriebe konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+    "offlineBanner": "Offline — zuletzt bekannte Daten werden angezeigt"
   },
   "table": {
     "actions": "Aktionen",

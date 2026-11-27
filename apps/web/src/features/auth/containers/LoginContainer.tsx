@@ -19,7 +19,18 @@ export function LoginContainer() {
 
   return (
     <>
-      <LoginForm loading={isPending} onSubmit={handleSubmit} />
+      <LoginForm
+        loading={isPending}
+        onSubmit={handleSubmit}
+        passwordAction={
+          <Link
+            to={ROUTES.forgotPassword}
+            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {t('login.forgotPassword')}
+          </Link>
+        }
+      />
       <p className="mt-4 text-center text-sm text-muted-foreground">
         {t('login.noAccount')}{' '}
         <Link to={ROUTES.register} className="font-medium underline underline-offset-4">

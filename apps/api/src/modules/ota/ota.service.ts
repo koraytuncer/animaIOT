@@ -84,7 +84,7 @@ export class OtaService {
           },
         },
       );
-      if (failed) await this.rolloutService.recordOutcome(pending.rolloutId, 'failed');
+      if (failed) await this.recordOutcome(pending, 'failed');
       return { update: false, configHash };
     }
 
@@ -103,7 +103,9 @@ export class OtaService {
       return { update: false, configHash };
     }
 
-    if (firmware.channel !== channel) {
+    // Geri donus kaydi kanal filtresinden muaftir: admin'in sectigi / cihazin onceki surumu
+    // farkli kanalda olabilir ve cihaz yine de ona donmelidir (donanim/bootloader kontrolu gecerli).
+    if (!pending.isRollback && firmware.channel !== channel) {
       return { update: false, configHash };
     }
 
@@ -217,7 +219,7 @@ export class OtaService {
         device.currentFirmwareId = firmware._id;
       }
       await device.save();
-      await this.rolloutService.recordOutcome(record.rolloutId, 'success');
+      await this.recordOutcome(record, 'success');
       return { ok: true, attempt: record.attempt };
     }
 
@@ -259,7 +261,19 @@ export class OtaService {
       },
     );
     // Sayac yalnizca kaydi gercekten kapatan istek icin artar (cift ack cift saymaz)
-    if (failed) await this.rolloutService.recordOutcome(incremented.rolloutId, 'failed');
+    if (failed) await this.recordOutcome(incremented, 'failed');
     return { ok: false, retry: false, attempt: incremented.attempt };
+  }
+
+  /**
+   * Rollout sayacini gunceller. Geri donus kayitlari rollout'un basari/hata sayaclarina
+   * girmez (rollout zaten kapanmistir; ilerlemeleri admin detayinda ayrica sayilir).
+   */
+  private async recordOutcome(
+    record: Pick<FirmwareUpdateRecord, 'rolloutId' | 'isRollback'>,
+    outcome: 'success' | 'failed',
+  ): Promise<void> {
+    if (record.isRollback) return;
+    await this.rolloutService.recordOutcome(record.rolloutId, outcome);
   }
 }

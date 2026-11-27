@@ -13,7 +13,8 @@
       "invalidSchedule": "Geçersiz rollout zamanlaması",
       "rolloutNotFound": "Rollout bulunamadı",
       "rolloutNotCancellable": "Bu rollout artık iptal edilemez",
-      "checksumMismatch": "Dosya sağlama toplamı beklenen SHA-256 ile eşleşmiyor"
+      "checksumMismatch": "Dosya sağlama toplamı beklenen SHA-256 ile eşleşmiyor",
+      "invalidRollbackFirmware": "Geri dönülecek sürüm geçersiz: dağıtılan sürümden farklı ve aynı donanımı destekleyen bir firmware seçin"
     }
   },
   "users": {
@@ -45,6 +46,10 @@
       "updated": "Ayarlar güncellendi",
       "smtpUpdated": "SMTP ayarları güncellendi",
       "smtpTested": "Test e-postası gönderildi"
+    },
+    "error": {
+      "smtpNotConfigured": "SMTP ayarları eksik. Sunucu ve gönderici e-posta adresini kaydedip tekrar deneyin.",
+      "smtpTestFailed": "Test e-postası gönderilemedi. SMTP sunucu, port, TLS ve kimlik bilgilerini kontrol edin."
     }
   },
   "gateways": {

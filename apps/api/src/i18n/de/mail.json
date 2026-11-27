@@ -1,0 +1,16 @@
+{
+  "greeting": "Hallo {name},",
+  "footer": "Diese E-Mail wurde automatisch von AnimaIOT gesendet; bitte nicht antworten.",
+  "passwordReset": {
+    "subject": "AnimaIOT: Passwort zurücksetzen",
+    "intro": "Wir haben eine Anfrage zum Zurücksetzen des Passworts für Ihr Konto erhalten. Über den folgenden Link legen Sie ein neues Passwort fest.",
+    "action": "Passwort zurücksetzen",
+    "linkHint": "Falls die Schaltfläche nicht funktioniert, fügen Sie diesen Link in Ihren Browser ein:",
+    "expiry": "Der Link ist {minutes} Minuten gültig und kann nur einmal verwendet werden.",
+    "ignore": "Falls Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren; Ihr Passwort bleibt unverändert."
+  },
+  "smtpTest": {
+    "subject": "AnimaIOT SMTP-Test",
+    "body": "Dies ist eine Test-E-Mail. Ihre SMTP-Einstellungen funktionieren."
+  }
+}

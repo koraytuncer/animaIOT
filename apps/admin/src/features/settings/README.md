@@ -59,4 +59,6 @@ flowchart TD
 ## İş Kuralları
 
 - SMTP şifreleri maskelenmiş dönebilir; güncellemede boş bırakılırsa değişmez.
-- Test e-postası mevcut SMTP ayarlarıyla gönderilir.
+- Test e-postası **kaydedilmiş** SMTP ayarlarıyla, oturum sahibi adminin e-posta adresine gerçekten gönderilir
+  (`MailService`, nodemailer). Ayar eksikse veya sunucu reddederse API 400 + açıklayıcı mesaj döner.
+- Bu ayarlar "şifremi unuttum" maillerinde de kullanılır; SMTP kapalıyken şifre sıfırlama maili gönderilmez.
