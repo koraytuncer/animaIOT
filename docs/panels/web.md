@@ -22,6 +22,7 @@
 | Rota | Sayfa | Tükettiği API |
 |------|-------|----------------|
 | `/login`, `/register`, `/onboarding` | Kimlik akışı | [auth](../api/auth.md) |
+| `/forgot-password`, `/reset-password?token=…` | Şifremi unuttum: bağlantı isteme + yeni şifre (maildeki bağlantının hedefi) | [auth](../api/auth.md) `POST /auth/forgot-password`, `/auth/reset-password` |
 | `/` | Dashboard — özet istatistikler | [dashboard](../api/dashboard.md) |
 | `/farms` | Çiftlik listesi/CRUD | [farms](../api/farms.md), [cities](../api/cities.md) |
 | `/animals`, `/animals/:id` | Hayvan listesi + detay (canlı telemetri SSE, geçmiş grafik, atama) | [animals](../api/animals.md), [assignments](../api/assignments.md) |
@@ -33,6 +34,7 @@
 | Rota | Sayfa | Tükettiği API |
 |------|-------|----------------|
 | `/partner/login`, `/partner/onboarding` | Partner girişi | [partners](../api/partners.md) `POST /partners/login` |
+| `/partner/forgot-password`, `/partner/reset-password?token=…` | Partner şifremi unuttum (company hesaplarının maildeki bağlantısı buraya gelir) | [auth](../api/auth.md) `POST /auth/forgot-password`, `/auth/reset-password` |
 | `/partner/devices`, `/partner/devices/:id` | Filo listesi + cihaz detayı (canlı telemetri SSE) | `GET /partners/devices*` |
 | `/partner/tickets`, `/partner/tickets/:id` | Destek talepleri | [tickets](../api/tickets.md) |
 | `/partner/alarm-rules` | Alarm eşik override'ları | [alarm-rules](../api/alarm-rules.md) |
@@ -79,6 +81,11 @@ src/
   token'ı reddederse (401/403) login'e dönülür.
 - **Şifre değiştirme:** hesap ayarları ve partner ayarları sayfalarında `ChangePasswordCard` (`@repo/ui`) —
   `POST /auth/change-password`. Diğer cihazlardaki oturumlar kapanır, bu sekme yeni token'la devam eder.
+- **Şifremi unuttum:** giriş formlarında parola etiketinin yanında bağlantı. Formlar `@repo/ui`'den
+  (`ForgotPasswordForm`, `ResetPasswordForm`; metinler `common.json` → `forgotPassword.*`, `resetPassword.*`).
+  Onay ekranı geneldir (hesabın varlığı açık edilmez). Yeni şifre kaydedilince tüm oturumlar kapanır ve login'e
+  dönülür. Sıfırlama rotaları `RESET_PASSWORD_PATHS`'ten (`@repo/types`) gelir — backend maildeki bağlantıyı aynı
+  sabitle kurar.
 - **Hata toast'ları:** merkezi interceptor yalnızca mutasyon (POST/PUT/PATCH/DELETE) hatalarında toast
   gösterir; sorgu hataları sayfanın kendi hata durumunda gösterilir. İstisna için istek ayarında
   `toastError: true` / `silentError: true` kullanılır.

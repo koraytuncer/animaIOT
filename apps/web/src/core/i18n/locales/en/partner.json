@@ -40,7 +40,11 @@
     "pendingTitle": "Registration Received",
     "pendingMessage": "Your company account is awaiting admin approval. You can log in once approved.",
     "backToLogin": "Back to login",
-    "userLoginLink": "Individual user login"
+    "userLoginLink": "Individual user login",
+    "forgotPassword": "Forgot password?",
+    "forgotPasswordTitle": "Forgot Password",
+    "resetPasswordTitle": "Set New Password",
+    "requestNewLink": "Request a new link"
   },
   "devices": {
     "title": "Devices",

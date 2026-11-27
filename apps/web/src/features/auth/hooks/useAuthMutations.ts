@@ -1,5 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
-import type { AuthResult, ChangePasswordInput, ProfileUpdateInput } from '@repo/types';
+import type {
+  AuthResult,
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  ProfileUpdateInput,
+  ResetPasswordInput,
+} from '@repo/types';
 import i18n, { setLanguage } from '@/core/i18n';
 import { authService } from '../services/authService';
 import { useAuthStore } from '@/store/authStore';
@@ -46,5 +52,19 @@ export function useChangePassword() {
   return useMutation({
     mutationFn: (input: ChangePasswordInput) => authService.changePassword(input),
     onSuccess: (tokens) => useAuthStore.getState().setAccessToken(tokens.access_token),
+  });
+}
+
+/** Sıfırlama bağlantısı ister — yanıt hesabın varlığından bağımsızdır (onay ekranı formda). */
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (input: ForgotPasswordInput) => authService.forgotPassword(input),
+  });
+}
+
+/** E-postadaki token ile yeni parola; sunucu tüm oturumları kapatır, kullanıcı yeniden giriş yapar. */
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: (input: ResetPasswordInput) => authService.resetPassword(input),
   });
 }

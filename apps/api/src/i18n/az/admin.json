@@ -13,7 +13,8 @@
       "invalidSchedule": "Yanlış rollout cədvəli",
       "rolloutNotFound": "Rollout tapılmadı",
       "rolloutNotCancellable": "Bu rollout artıq ləğv edilə bilməz",
-      "checksumMismatch": "Fayl yoxlama cəmi gözlənilən SHA-256 ilə uyğun gəlmir"
+      "checksumMismatch": "Fayl yoxlama cəmi gözlənilən SHA-256 ilə uyğun gəlmir",
+      "invalidRollbackFirmware": "Geri qayıdılacaq versiya etibarsızdır: yayılan versiyadan fərqli və eyni avadanlığı dəstəkləyən proqram təminatı seçin"
     }
   },
   "users": {
@@ -45,6 +46,10 @@
       "updated": "Tənzimləmələr yeniləndi",
       "smtpUpdated": "SMTP tənzimləmələri yeniləndi",
       "smtpTested": "Test e-poçtu göndərildi"
+    },
+    "error": {
+      "smtpNotConfigured": "SMTP ayarları natamamdır. Serveri və göndərən e-poçt ünvanını yadda saxlayıb yenidən cəhd edin.",
+      "smtpTestFailed": "Test e-poçtu göndərilə bilmədi. SMTP serverini, portu, TLS-i və giriş məlumatlarını yoxlayın."
     }
   },
   "gateways": {

@@ -40,7 +40,11 @@
     "pendingTitle": "Kaydınız Alındı",
     "pendingMessage": "Partner hesabınız yönetici onayı bekliyor. Onaylandığında giriş yapabilirsiniz.",
     "backToLogin": "Girişe dön",
-    "userLoginLink": "Bireysel kullanıcı girişi"
+    "userLoginLink": "Bireysel kullanıcı girişi",
+    "forgotPassword": "Şifremi unuttum",
+    "forgotPasswordTitle": "Şifremi Unuttum",
+    "resetPasswordTitle": "Yeni Şifre Belirle",
+    "requestNewLink": "Yeni bağlantı iste"
   },
   "devices": {
     "title": "Cihazlar",

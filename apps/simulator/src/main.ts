@@ -119,7 +119,7 @@ program
 program
   .command('serve')
   .description('Admin panelinin uzaktan kontrol edecegi simulator kontrol sunucusunu baslatir.')
-  // PORT: Railway gibi platformlar portu env ile enjekte eder.
+  // PORT: barindirma platformlari portu env ile enjekte edebilir.
   .option('--port <number>', 'Kontrol sunucusu portu', process.env.PORT || '3005')
   .option('--scale <number>', 'Zaman hizlandirma katsayisi (TIME_SCALE)', '1')
   .action((options: any) => {

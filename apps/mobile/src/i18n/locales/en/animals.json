@@ -62,7 +62,8 @@
     "90d": "3 Months",
     "365d": "1 Year",
     "title": "Latest Readings",
-    "updatedAt": "Updated {{time}}"
+    "updatedAt": "Updated {{time}}",
+    "live": "Live"
   },
   "alerts": {
     "temperature": "Body temperature is above normal range (>39.5°C). The animal may have fever or infection; inspection is recommended.",

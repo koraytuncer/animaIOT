@@ -2,7 +2,7 @@
 
 ## 1. Sistem Genel Bakış
 
-Multi-tenant SaaS platform. Büyükbaş hayvancılık IoT yönetimi.
+Multi-tenant SaaS platform. Büyükbaş ve küçükbaş hayvancılık IoT yönetimi.
 Üç ana kullanıcı tipi: **Admin**, **Partner**, **Bireysel kullanıcı (çiftçi)**.
 
 ---

@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { Model, Types } from 'mongoose';
 import { DeviceDocument } from '../../devices/device.schema';
-import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-version.schema';
+import { FirmwareVersionDocument } from '../schemas/firmware-version.schema';
 import { RolloutTarget } from '../schemas/firmware-rollout.schema';
 import {
   FirmwareRolloutInput,
@@ -104,9 +104,15 @@ export async function resolveTargetDeviceIds(
   return devices.map((d) => d._id);
 }
 
+/** Donanim uyumu icin gereken firmware alanlari (dokuman veya lean nesne). */
+export interface FirmwareHardwareInfo {
+  hardwareType: string;
+  supportedHardware?: string[];
+}
+
 export function isFirmwareHardwareCompatible(
   deviceHw: string | undefined,
-  firmware: Pick<FirmwareVersion, 'hardwareType' | 'supportedHardware'>,
+  firmware: FirmwareHardwareInfo,
 ): boolean {
   if (!deviceHw) return true;
   if (firmware.supportedHardware?.length) {
@@ -246,4 +252,193 @@ export function shouldHaltRollout(input: RolloutHaltInput): boolean {
   const completed = successCount + failedCount;
   if (completed === 0) return false;
   return (failedCount / completed) * 100 >= thresholdPercent;
+}
+
+// ---------------------------------------------------------------------------
+// Geri donus (rollback)
+// ---------------------------------------------------------------------------
+
+/**
+ * Cihaz yeni firmware'i aldi veya almaya calisti mi? Basariyla sonuclanan kayitlar ile en az
+ * bir kez indirilmis kayitlar (basarisiz ack, durdurma aninda flash ediliyor olabilecek aktif
+ * kayit) evet sayilir. Hic indirilmemis kayit hayir — cihaz yeni surumu hic almadi.
+ */
+export function wasUpdateAttempted(record: {
+  status: FirmwareUpdateStatus;
+  downloadCount?: number;
+}): boolean {
+  switch (record.status) {
+    case FirmwareUpdateStatuses.Success:
+    case FirmwareUpdateStatuses.InProgress:
+      return true;
+    case FirmwareUpdateStatuses.Failed:
+    case FirmwareUpdateStatuses.Pending:
+      return (record.downloadCount ?? 0) > 0;
+    default:
+      return false;
+  }
+}
+
+export interface RollbackDecisionInput {
+  /** Rollout kaydinin (geri donus oncesi) durumu. */
+  recordStatus: FirmwareUpdateStatus;
+  /** Cihazin bildirdigi mevcut surum. */
+  currentVersion?: string;
+  /** Rollout oncesi surum (kayittaki `fromVersion`). */
+  previousVersion?: string;
+  /** Geri alinan rollout'un surumu. */
+  rolloutVersion: string;
+  /** Donulecek surum. */
+  targetVersion: string;
+}
+
+/**
+ * Cihaz icin geri donus kaydi acilmali mi?
+ *  - Cihaz zaten hedef surumdeyse hayir (/ota/check ayni surume guncelleme teklif etmez;
+ *    kayit acilsa zaman asimina kadar bekler).
+ *  - Hala rollout surumunu calistiran cihaz geri doner.
+ *  - Basarili kayit + bilinmeyen surum → geri doner (ack aninda rollout surumune gecmisti).
+ *  - Basarisiz / yarida kalan cihaz rollout oncesi surumunde kaldiysa geri alinacak bir sey
+ *    yok; baska (belirsiz) bir surumdeyse geri doner.
+ */
+export function shouldRollBackDevice(input: RollbackDecisionInput): boolean {
+  const { recordStatus, currentVersion, previousVersion, rolloutVersion, targetVersion } = input;
+  if (targetVersion === rolloutVersion) return false;
+  if (currentVersion === targetVersion) return false;
+  if (currentVersion === rolloutVersion) return true;
+  if (recordStatus === FirmwareUpdateStatuses.Success) return currentVersion === undefined;
+  return currentVersion === undefined || currentVersion !== previousVersion;
+}
+
+export interface RollbackFirmwareCandidate extends FirmwareHardwareInfo {
+  _id: { toString(): string };
+  version: string;
+  minimumBootloader?: string;
+}
+
+export interface ResolveRollbackFirmwareInput<F extends RollbackFirmwareCandidate> {
+  /** Rollout'ta secilmis geri donus surumu (varsa). */
+  explicit?: F | null;
+  device: { hardwareType?: string; bootloaderVersion?: string };
+  record: { fromFirmwareId?: { toString(): string } | null; fromVersion?: string };
+  firmwaresById: Map<string, F>;
+  firmwaresByVersion: Map<string, F[]>;
+}
+
+/**
+ * Cihazin donecegi firmware'i secer: once rollout'un `rollbackFirmwareId`'si, cihaza uymuyorsa
+ * (farkli donanim / bootloader) veya secilmemisse cihazin rollout oncesi surumu
+ * (`fromFirmwareId`, yoksa `fromVersion` ile katalogda eslesen uyumlu surum).
+ * Uyumlu aday yoksa `undefined` — cihaz atlanir.
+ */
+export function resolveRollbackFirmware<F extends RollbackFirmwareCandidate>(
+  input: ResolveRollbackFirmwareInput<F>,
+): F | undefined {
+  const { explicit, device, record, firmwaresById, firmwaresByVersion } = input;
+
+  const candidates: F[] = [];
+  if (explicit) candidates.push(explicit);
+  const previousById = record.fromFirmwareId
+    ? firmwaresById.get(record.fromFirmwareId.toString())
+    : undefined;
+  if (previousById) candidates.push(previousById);
+  if (record.fromVersion) candidates.push(...(firmwaresByVersion.get(record.fromVersion) ?? []));
+
+  return candidates.find(
+    (firmware) =>
+      isFirmwareHardwareCompatible(device.hardwareType, firmware) &&
+      isBootloaderCompatible(device.bootloaderVersion, firmware.minimumBootloader),
+  );
+}
+
+export interface RollbackPlanRecord {
+  deviceId: { toString(): string };
+  status: FirmwareUpdateStatus;
+  fromVersion?: string;
+  fromFirmwareId?: { toString(): string } | null;
+}
+
+export interface RollbackPlanDevice {
+  currentFirmwareVersion?: string;
+  hardwareType?: string;
+  bootloaderVersion?: string;
+}
+
+export interface RollbackPlanInput<
+  R extends RollbackPlanRecord,
+  D extends RollbackPlanDevice,
+  F extends RollbackFirmwareCandidate,
+> {
+  /** Rollout'un yeni surumu almis/denemis cihaz kayitlari (`wasUpdateAttempted`). */
+  records: R[];
+  /** deviceId → cihaz (silinmis cihaz haritada yoktur ve sessizce atlanir). */
+  devices: Map<string, D>;
+  /** Baska bir aktif guncelleme kaydi olan cihazlar — cihaz basina tek aktif kayit kurali. */
+  busyDeviceIds: Set<string>;
+  explicit?: F | null;
+  firmwaresById: Map<string, F>;
+  firmwaresByVersion: Map<string, F[]>;
+  rolloutVersion: string;
+}
+
+export interface RollbackPlan<R, D, F> {
+  entries: { record: R; device: D; firmware: F }[];
+  /** Geri donmesi gerektigi halde kaydi acilamayan cihaz (uyumlu surum yok / mesgul). */
+  skipped: number;
+}
+
+/**
+ * Geri donus plani (saf fonksiyon — DB'siz test edilir). Cihaz basina bir giris; ayni cihazin
+ * birden fazla kaydi varsa ilki kullanilir. Geri donmesi gerekmeyen cihazlar (zaten hedef /
+ * rollout oncesi surumde) ne plana ne `skipped` sayisina girer.
+ */
+export function planRollback<
+  R extends RollbackPlanRecord,
+  D extends RollbackPlanDevice,
+  F extends RollbackFirmwareCandidate,
+>(input: RollbackPlanInput<R, D, F>): RollbackPlan<R, D, F> {
+  const entries: RollbackPlan<R, D, F>['entries'] = [];
+  const seen = new Set<string>();
+  let skipped = 0;
+
+  for (const record of input.records) {
+    const deviceId = record.deviceId.toString();
+    if (seen.has(deviceId)) continue;
+    seen.add(deviceId);
+
+    const device = input.devices.get(deviceId);
+    if (!device) continue;
+
+    const firmware = resolveRollbackFirmware({
+      explicit: input.explicit,
+      device,
+      record,
+      firmwaresById: input.firmwaresById,
+      firmwaresByVersion: input.firmwaresByVersion,
+    });
+
+    const needed = shouldRollBackDevice({
+      recordStatus: record.status,
+      currentVersion: device.currentFirmwareVersion,
+      previousVersion: record.fromVersion,
+      rolloutVersion: input.rolloutVersion,
+      targetVersion: firmware?.version ?? record.fromVersion ?? '',
+    });
+    if (!needed) continue;
+
+    if (!firmware || input.busyDeviceIds.has(deviceId)) {
+      skipped++;
+      continue;
+    }
+    entries.push({ record, device, firmware });
+  }
+
+  return { entries, skipped };
+}
+
+/** Iki firmware'in ortak destekledigi en az bir donanim var mi? */
+export function sharesHardware(a: FirmwareHardwareInfo, b: FirmwareHardwareInfo): boolean {
+  const hwA = a.supportedHardware?.length ? a.supportedHardware : [a.hardwareType];
+  const hwB = new Set(b.supportedHardware?.length ? b.supportedHardware : [b.hardwareType]);
+  return hwA.some((hw) => hwB.has(hw));
 }

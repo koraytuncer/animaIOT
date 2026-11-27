@@ -1,5 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
-import type { AuthResult, ChangePasswordInput, ProfileUpdateInput } from '@repo/types';
+import type {
+  AuthResult,
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  ProfileUpdateInput,
+} from '@repo/types';
 import i18n from '@/i18n';
 import { authService } from '../services/authService';
 import { useAuthStore } from '@/store/authStore';
@@ -54,5 +59,15 @@ export function useChangePassword() {
         useAuthStore.getState().setTokens(tokens.access_token, tokens.refresh_token);
       }
     },
+  });
+}
+
+/**
+ * Sıfırlama bağlantısı ister — yanıt hesabın varlığından bağımsızdır. Bağlantı web'deki
+ * `/reset-password` sayfasına gider; yeni şifre orada belirlenir.
+ */
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (input: ForgotPasswordInput) => authService.forgotPassword(input),
   });
 }

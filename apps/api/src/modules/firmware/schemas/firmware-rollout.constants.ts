@@ -53,6 +53,15 @@ export const FirmwareUpdateStatuses = {
 
 export const DEFAULT_FIRMWARE_UPDATE_STATUS: FirmwareUpdateStatus = 'pending';
 
+export const ROLLOUT_ROLLBACK_TRIGGER_VALUES = ['halt', 'cancel'] as const;
+
+export type RolloutRollbackTrigger = (typeof ROLLOUT_ROLLBACK_TRIGGER_VALUES)[number];
+
+export const RolloutRollbackTriggers = {
+  Halt: 'halt',
+  Cancel: 'cancel',
+} as const satisfies Record<string, RolloutRollbackTrigger>;
+
 export function isOtaUpdatePolicy(policy: string): boolean {
   return policy === 'ota';
 }

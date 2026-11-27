@@ -59,6 +59,26 @@ const translation: UiTranslations = {
     mismatch: 'Şifreler eşleşmiyor',
     sameAsCurrent: 'Yeni şifre mevcut şifreyle aynı olamaz'
   },
+  forgotPassword: {
+    description:
+      'Yönetici hesabınıza kayıtlı e-posta adresini girin; şifrenizi sıfırlamanız için bir bağlantı gönderelim.',
+    email: 'E-posta',
+    emailPlaceholder: 'ornek@animaiot.com',
+    submit: 'Sıfırlama bağlantısı gönder',
+    validEmail: 'Geçerli bir e-posta adresi girin.',
+    sentTitle: 'E-postanızı kontrol edin',
+    sentDescription:
+      'Bu adrese kayıtlı bir hesap varsa birkaç dakika içinde şifre sıfırlama bağlantısı gelecek. Gelen kutunuzu ve spam klasörünü kontrol edin.',
+    tryAgain: 'Farklı bir adres dene',
+  },
+  resetPassword: {
+    description:
+      'Hesabınız için en az {{count}} karakterli yeni bir şifre belirleyin. Şifreniz değiştiğinde tüm oturumlarınız kapatılır.',
+    new: 'Yeni şifre',
+    confirm: 'Yeni şifre (tekrar)',
+    submit: 'Şifreyi kaydet',
+    missingToken: 'Bu şifre sıfırlama bağlantısı eksik veya hatalı. Lütfen yeni bir bağlantı isteyin.',
+  },
   sidebar: {
     title: 'Kenar çubuğu',
     toggle: 'Kenar çubuğunu aç/kapat',

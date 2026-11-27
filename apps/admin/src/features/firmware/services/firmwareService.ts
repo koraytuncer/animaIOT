@@ -1,5 +1,7 @@
 import { http } from '@/core/api/http';
 import type {
+  CancelRolloutInput,
+  CancelRolloutResult,
   CreateRolloutResult,
   FirmwareDetail,
   FirmwareRollout,
@@ -76,8 +78,15 @@ export const firmwareService = {
     return data;
   },
 
-  cancelRollout: async (rolloutId: string): Promise<void> => {
-    await http.post(`/admin/firmware/rollouts/${rolloutId}/cancel`, {});
+  cancelRollout: async (
+    rolloutId: string,
+    input: CancelRolloutInput = {},
+  ): Promise<CancelRolloutResult> => {
+    const { data } = await http.post<CancelRolloutResult>(
+      `/admin/firmware/rollouts/${rolloutId}/cancel`,
+      input,
+    );
+    return data;
   },
 };
 

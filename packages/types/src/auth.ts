@@ -64,6 +64,17 @@ export interface ChangePasswordInput {
   newPassword: string;
 }
 
+/** `POST /auth/forgot-password` gövdesi — yanıt, hesabın varlığından bağımsız olarak aynıdır. */
+export interface ForgotPasswordInput {
+  email: string;
+}
+
+/** `POST /auth/reset-password` gövdesi — `token` e-postadaki bağlantıdan gelir. */
+export interface ResetPasswordInput {
+  token: string;
+  password: string;
+}
+
 /** Giriş yapmış partnerin kendi profili (`GET /partners/me`, PartnersService.toProfile ile hizalı). */
 export interface PartnerSelfProfile {
   id: string;

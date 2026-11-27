@@ -221,6 +221,8 @@ export { FieldLabel } from './components/common/FieldLabel';
 export { PageHeader } from './components/common/PageHeader';
 export { PasswordInput } from './components/common/PasswordInput';
 export { ChangePasswordCard } from './components/common/ChangePasswordCard';
+export { ForgotPasswordForm } from './components/common/ForgotPasswordForm';
+export { ResetPasswordForm } from './components/common/ResetPasswordForm';
 export { SearchableSelect } from './components/common/SearchableSelect';
 export type { SearchableSelectOption } from './components/common/SearchableSelect';
 export { TableRowActions } from './components/common/TableRowActions';

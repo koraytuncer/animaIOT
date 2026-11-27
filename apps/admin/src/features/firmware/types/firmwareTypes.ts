@@ -1,5 +1,7 @@
 // OTA/firmware sözleşmeleri paylaşımlı pakette tutulur (backend şemalarıyla tek kaynak).
 export type {
+  CancelRolloutInput,
+  CancelRolloutResult,
   CreateRolloutResult,
   FirmwareDetail,
   FirmwareRollout,

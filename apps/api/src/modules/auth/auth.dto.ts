@@ -90,6 +90,26 @@ export class ChangePasswordDto {
   newPassword: string;
 }
 
+/** "Şifremi unuttum" — yanıt, hesabın varlığından bağımsız olarak aynıdır. */
+export class ForgotPasswordDto {
+  @IsEmail()
+  @MaxLength(254)
+  email: string;
+}
+
+/** E-postadaki bağlantının token'ı ile yeni parola belirleme. */
+export class ResetPasswordDto {
+  // Ham token 64 hex karakterdir; üst sınır yalnızca aşırı uzun girdiyi keser
+  @IsString()
+  @MaxLength(256)
+  token: string;
+
+  @IsString()
+  @MinLength(PASSWORD_MIN_LENGTH)
+  @MaxLength(PASSWORD_MAX_LENGTH)
+  password: string;
+}
+
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()

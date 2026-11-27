@@ -13,7 +13,8 @@
       "invalidSchedule": "Invalid rollout schedule",
       "rolloutNotFound": "Rollout not found",
       "rolloutNotCancellable": "This rollout can no longer be cancelled",
-      "checksumMismatch": "File checksum does not match the expected SHA-256"
+      "checksumMismatch": "File checksum does not match the expected SHA-256",
+      "invalidRollbackFirmware": "Invalid rollback version: choose a firmware that differs from the deployed version and supports the same hardware"
     }
   },
   "users": {
@@ -45,6 +46,10 @@
       "updated": "Settings updated",
       "smtpUpdated": "SMTP settings updated",
       "smtpTested": "Test email sent"
+    },
+    "error": {
+      "smtpNotConfigured": "SMTP settings are incomplete. Save the server and sender email address, then try again.",
+      "smtpTestFailed": "The test email could not be sent. Check the SMTP server, port, TLS and credentials."
     }
   },
   "gateways": {

@@ -22,7 +22,13 @@ export const registerSchema = z.object({
   accountType: z.enum(['individual', 'corporate']),
 });
 
+/** "Şifremi unuttum" — yalnızca e-posta. */
+export const forgotPasswordSchema = z.object({
+  email: z.email({ error: () => i18n.t('auth:validation.validEmail') }),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ForgotPasswordFormInput = z.infer<typeof forgotPasswordSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const settingsSchema = z

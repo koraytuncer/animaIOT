@@ -130,7 +130,7 @@ function isLocalOrigin(origin: string): boolean {
  * animaIOT API'sinden bagimsizdir.
  *
  * Varsayilan olarak yalnizca loopback'e bind edilir (dev araci). Konteynerde
- * calistirmak icin SIM_CONTROL_HOST verilir (Railway private network: '::');
+ * calistirmak icin SIM_CONTROL_HOST verilir (ozel ag / IPv6 icin: '::');
  * bu durumda loopback korumasi kalktigi icin SIM_CONTROL_TOKEN zorunludur.
  */
 export function startControlServer(port: number, fleet: FleetManager): http.Server {

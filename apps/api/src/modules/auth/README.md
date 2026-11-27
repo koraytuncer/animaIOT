@@ -15,12 +15,17 @@ Bireysel (`individual`) ve admin (`admin`) kullanıcıların kayıt, giriş ve p
 | `RefreshTokenService` | `refresh-token.service.ts` — issuance, rotation, revocation |
 | `User` şeması | `apps/api/src/modules/auth/user.schema.ts` |
 | `RefreshToken` şeması | `schemas/refresh-token.schema.ts` |
+| `PasswordResetService` | `password-reset.service.ts` — "şifremi unuttum" token'ı + mail |
+| `PasswordResetToken` şeması | `schemas/password-reset-token.schema.ts` |
+| [Mail](../mail/mail.service.ts) | `MailService` — SMTP ayarları admin panelinden (`smtpsettings`) |
 
 ## Veri Modeli
 
 **User** — `firstName`, `lastName`, `email`, `passwordHash`, `accountType`, `country`, `language`, `role?` (admin), `partnerId?` (company)
 
 **RefreshToken** — `userId`, `tokenHash` (SHA-256), `expiresAt`, `revokedAt?`
+
+**PasswordResetToken** — `userId`, `tokenHash` (SHA-256), `expiresAt` (TTL), `usedAt?`
 
 ## Akış
 
@@ -55,6 +60,9 @@ sequenceDiagram
 | `POST` | `/api/auth/login` | Hayır | Giriş (individual + admin) |
 | `POST` | `/api/auth/refresh` | Hayır | Token rotation |
 | `POST` | `/api/auth/logout` | Hayır (refresh token) | Refresh token iptal; cookie modunda cookie silinir |
+| `POST` | `/api/auth/change-password` | JWT | Parola değişimi; tüm oturumlar kapanır, yeni token çifti döner |
+| `POST` | `/api/auth/forgot-password` | Hayır | Sıfırlama bağlantısı e-postalar; yanıt hesaptan bağımsız (throttle: 5/dk) |
+| `POST` | `/api/auth/reset-password` | Hayır (sıfırlama token'ı) | Yeni parola; token tüketilir, tüm oturumlar kapanır (throttle: 5/dk) |
 | `GET` | `/api/auth/me` | JWT | Profil oku |
 | `PATCH` | `/api/auth/me` | JWT | Profil güncelle |
 
@@ -107,6 +115,9 @@ JWT zorunlu. PATCH alanları: `firstName`, `lastName`, `phone` (opsiyonel).
 | `JWT_SECRET` | — | Access token imzası |
 | `JWT_EXPIRES_IN` | `15m` | Access token ömrü |
 | `JWT_REFRESH_EXPIRES_DAYS` | `30` | Refresh token ömrü (gün) |
+| `WEB_APP_URL` | `http://localhost:5173` | Sıfırlama bağlantısı — bireysel + partner (web) |
+| `ADMIN_APP_URL` | `http://localhost:5174` | Sıfırlama bağlantısı — admin paneli |
+| `PASSWORD_RESET_TOKEN_TTL_MINUTES` | `60` | Sıfırlama bağlantısının ömrü (dakika) |
 
 ## İş Kuralları
 
@@ -116,4 +127,8 @@ JWT zorunlu. PATCH alanları: `firstName`, `lastName`, `phone` (opsiyonel).
 - **Reuse detection:** İptal edilmiş refresh token tekrar gelirse kullanıcının tüm refresh token'ları revoke edilir.
 - Rotation `runInTransaction()` ile yapılır — replica set gerekir.
 - Admin kullanıcılar `accountType: admin` ile oluşturulur (seed veya admin-users modülü).
+- **Şifremi unuttum:** tüm hesap türleri için; yanıt hesap varlığını sızdırmaz, token tek kullanımlıktır ve
+  yalnızca hash'i saklanır, sıfırlamada tüm refresh token'lar revoke edilir. Bağlantı hesap türüne göre web
+  (`/reset-password`, `/partner/reset-password`) veya admin (`/reset-password`) paneline gider. Ayrıntı:
+  [docs/api/auth.md](../../../../../docs/api/auth.md).
 - Partner (company) hesapları `/auth/login` ile giriş yapamaz — `/partners/login` kullanmalı. Aksi halde bireysel uygulamada çiftliği olmayan kullanıcı gibi onboarding'e düşerlerdi.

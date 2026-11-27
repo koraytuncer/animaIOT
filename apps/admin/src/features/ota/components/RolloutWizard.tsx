@@ -92,6 +92,20 @@ export function RolloutWizard({
 
   const selectedFirmware = firmwares.find((f) => f._id === watchedFirmwareId);
 
+  // Geri dönüş sürümü adayları: dağıtılan sürümden farklı ve en az bir ortak donanımı destekleyen sürümler
+  const rollbackOptions = useMemo(() => {
+    if (!selectedFirmware) return [];
+    const hardwareOf = (f: FirmwareVersion) =>
+      f.supportedHardware?.length ? f.supportedHardware : [f.hardwareType];
+    const selectedHardware = new Set(hardwareOf(selectedFirmware));
+    return firmwares.filter(
+      (f) =>
+        f._id !== selectedFirmware._id &&
+        f.version !== selectedFirmware.version &&
+        hardwareOf(f).some((hw) => selectedHardware.has(hw)),
+    );
+  }, [firmwares, selectedFirmware]);
+
   const compatibleDevices = selectedFirmware
     ? devices.filter((d) => {
         const deviceHw = d.hardwareType;
@@ -185,7 +199,14 @@ export function RolloutWizard({
 
   function handleConfirmedSubmit() {
     setConfirmOpen(false);
-    const values = form.getValues();
+    const formValues = form.getValues();
+    // Firmware sonradan değiştirildiyse artık uyumsuz kalan geri dönüş seçimi gönderilmez
+    const values = {
+      ...formValues,
+      rollbackFirmwareId: rollbackOptions.some((f) => f._id === formValues.rollbackFirmwareId)
+        ? formValues.rollbackFirmwareId
+        : undefined,
+    };
     if (values.targetType === RolloutTargetType.Partners) {
       onSubmit({
         ...values,
@@ -231,11 +252,14 @@ export function RolloutWizard({
                   />
                 )}
                 {step === 3 && (
-                  <RolloutStepSchedule />
+                  <RolloutStepSchedule rollbackOptions={rollbackOptions} />
                 )}
                 {step === 4 && (
                   <RolloutStepConfirm
                     selectedFirmware={selectedFirmware}
+                    rollbackFirmware={rollbackOptions.find(
+                      (f) => f._id === form.getValues('rollbackFirmwareId'),
+                    )}
                     lastResult={lastResult}
                   />
                 )}

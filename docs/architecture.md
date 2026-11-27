@@ -94,10 +94,13 @@ Detaylı şema: [database-schema.md](database-schema.md)
    başlıkları, `Range` destekli; yalnızca kendi aktif kaydının firmware'i), SHA-256'yı doğrular, kurar,
    `POST /ota/ack` ile sonucu (success/fail) bildirir → `FirmwareUpdateRecord` kapanır, rollout sayacı
    atomik artar.
-5. Hata oranı eşiği aşılırsa rollout otomatik durdurulur (bekleyen kayıtlar iptal). Otomatik geri alma
-   (rollback) **yoktur**.
+5. Hata oranı eşiği aşılırsa rollout otomatik durdurulur (bekleyen kayıtlar iptal) ve aynı
+   transaction'da **otomatik geri dönüş** kuyruğa alınır: yeni sürümü almış/denemiş cihazlara
+   `rollbackFirmwareId`'ye (yoksa cihazın önceki sürümüne) dönen `isRollback` kayıtları açılır. Cihaz
+   bunu normal bir güncelleme olarak alır (3–4. adımlar; cihaz sözleşmesi değişmez).
 6. Admin rollout ilerlemesini `GET /admin/firmware/rollouts/:rolloutId` ile izler,
-   gerekirse `POST .../cancel` ile iptal eder (yalnızca `pending` / `in_progress`).
+   gerekirse `POST .../cancel` ile iptal eder (yalnızca `pending` / `in_progress`; `{ rollback: true }`
+   → iptal + geri dönüş).
 
 ## 6. Cihaz konfigürasyon modeli
 
@@ -120,6 +123,7 @@ Detaylı şema: [database-schema.md](database-schema.md)
 MongoDB **replica set zorunlu** (kurulum: `apps/api/README.md`). `runInTransaction()` kullanan yollar:
 
 - Refresh token rotation (auth)
+- Şifre sıfırlama: token tüketimi + parola + tüm refresh token'ların iptali (auth)
 - Assignment oluşturma/bitirme
 - Firmware rollout oluşturma / planlı rollout aktivasyonu / rollout iptali ve otomatik durdurma
   (firmware silme tek bir soft-delete güncellemesidir — transaction değil)

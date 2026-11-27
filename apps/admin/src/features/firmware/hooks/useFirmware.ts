@@ -86,10 +86,14 @@ export function useRolloutDetail(rolloutId: string) {
     queryKey: rolloutDetailKey(rolloutId),
     queryFn: ({ signal }) => firmwareService.getRolloutDetail(rolloutId, signal),
     enabled: !!rolloutId,
-    // Rollout devam ederken canlı ilerleme için sık yenile; bitmiş/iptal rollout'ta polling'i durdur.
+    // Rollout (veya geri dönüşü) devam ederken canlı ilerleme için sık yenile; bitince polling'i durdur.
     refetchInterval: (query) => {
       const status = query.state.data?.rollout.status;
-      const isActive = status === 'in_progress' || status === 'pending';
+      const rollback = query.state.data?.rollbackProgress;
+      const isActive =
+        status === 'in_progress' ||
+        status === 'pending' ||
+        (rollback ? rollback.pending + rollback.inProgress > 0 : false);
       return isActive ? 5_000 : false;
     },
   });
@@ -98,8 +102,9 @@ export function useRolloutDetail(rolloutId: string) {
 export function useCancelRollout() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (rolloutId: string) => firmwareService.cancelRollout(rolloutId),
-    onSuccess: (_data, rolloutId) => {
+    mutationFn: ({ rolloutId, rollback }: { rolloutId: string; rollback?: boolean }) =>
+      firmwareService.cancelRollout(rolloutId, { rollback }),
+    onSuccess: (_data, { rolloutId }) => {
       qc.invalidateQueries({ queryKey: ROLLOUT_KEY });
       qc.invalidateQueries({ queryKey: rolloutDetailKey(rolloutId) });
     },

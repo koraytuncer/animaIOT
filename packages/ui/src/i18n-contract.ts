@@ -54,5 +54,27 @@ export interface UiTranslations {
     mismatch: string;
     sameAsCurrent: string;
   };
+  /** ForgotPasswordForm metinleri — onay metni hesabın varlığını açık etmemelidir. */
+  forgotPassword: {
+    description: string;
+    email: string;
+    emailPlaceholder: string;
+    submit: string;
+    validEmail: string;
+    sentTitle: string;
+    sentDescription: string;
+    tryAgain: string;
+  };
+  /**
+   * ResetPasswordForm metinleri — `description` `{{count}}` (asgari uzunluk) alır; uzunluk ve
+   * eşleşme hataları `changePassword.*` anahtarlarından okunur.
+   */
+  resetPassword: {
+    description: string;
+    new: string;
+    confirm: string;
+    submit: string;
+    missingToken: string;
+  };
   sidebar: { title: string; toggle: string; mobileDescription: string };
 }

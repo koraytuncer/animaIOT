@@ -14,16 +14,22 @@ import {
   filterOtaEligibleDevices,
   isAlreadyOnVersion,
   isRolloutDue,
+  planRollback,
   resolveRolloutTarget,
   resolveTargetDeviceIds,
   selectRolloutCohort,
+  sharesHardware,
   shouldHaltRollout,
+  wasUpdateAttempted,
   type ResolvedRolloutTarget,
 } from '../utils/firmware-rollout.helper';
 import {
   DEFAULT_ROLLOUT_SCHEDULE_TYPE,
   FirmwareUpdateStatuses,
+  RolloutRollbackTriggers,
   RolloutScheduleTypes,
+  type FirmwareUpdateStatus,
+  type RolloutRollbackTrigger,
   type RolloutScheduleType,
 } from '../schemas/firmware-rollout.constants';
 
@@ -37,6 +43,51 @@ interface RolloutCohort {
   targeted: number;
   eligible: number;
   devices: DeviceDocument[];
+}
+
+/** Geri donus adayi rollout kaydi (lean). */
+interface RollbackCandidateRecord {
+  _id: Types.ObjectId;
+  deviceId: Types.ObjectId;
+  status: FirmwareUpdateStatus;
+  downloadCount?: number;
+  fromVersion?: string;
+  fromFirmwareId?: Types.ObjectId;
+}
+
+/** Geri donus icin gereken cihaz alanlari (lean). */
+interface RollbackDevice {
+  _id: Types.ObjectId;
+  deviceCode: string;
+  currentFirmwareVersion?: string;
+  currentFirmwareId?: Types.ObjectId;
+  hardwareType?: string;
+  bootloaderVersion?: string;
+}
+
+/** Geri donus katalog adayi (lean). */
+interface RollbackFirmware {
+  _id: Types.ObjectId;
+  version: string;
+  hardwareType: string;
+  supportedHardware?: string[];
+  minimumBootloader?: string;
+}
+
+export interface RollbackResult {
+  deviceCount: number;
+  skippedCount: number;
+}
+
+export interface CancelRolloutOptions {
+  /** `true` → yeni surumu almis/denemis cihazlar geri donus kuyruguna alinir. */
+  rollback?: boolean;
+}
+
+export interface CancelRolloutOutcome {
+  rollout: FirmwareRolloutDocument;
+  /** Yalnizca `rollback: true` ile. */
+  rollback?: RollbackResult;
 }
 
 @Injectable()
@@ -84,6 +135,10 @@ export class RolloutService {
       (!scheduledAt || Number.isNaN(scheduledAt.getTime()))
     ) {
       throw new BadRequestException(ADMIN_FIRMWARE_MESSAGES.error.invalidSchedule);
+    }
+
+    if (dto.rollbackFirmwareId) {
+      await this.assertValidRollbackFirmware(firmware, dto.rollbackFirmwareId);
     }
 
     const resolved = resolveRolloutTarget(dto);
@@ -161,6 +216,25 @@ export class RolloutService {
       selected: cohort.devices.length,
       skipped: cohort.targeted - cohort.eligible,
     };
+  }
+
+  /**
+   * Geri donus surumu: mevcut olmali, dagitilan surumden farkli olmali ve en az bir ortak
+   * donanimi desteklemeli (aksi halde hicbir cihaz ona donemez).
+   */
+  private async assertValidRollbackFirmware(
+    firmware: FirmwareVersionDocument,
+    rollbackFirmwareId: string,
+  ): Promise<void> {
+    const rollbackFirmware = await this.firmwareVersionModel.findById(rollbackFirmwareId);
+    if (
+      !rollbackFirmware ||
+      rollbackFirmware._id.equals(firmware._id) ||
+      rollbackFirmware.version === firmware.version ||
+      !sharesHardware(rollbackFirmware, firmware)
+    ) {
+      throw new BadRequestException(ADMIN_FIRMWARE_MESSAGES.error.invalidRollbackFirmware);
+    }
   }
 
   /**
@@ -242,6 +316,7 @@ export class RolloutService {
         _id: Types.ObjectId;
         deviceCode: string;
         currentFirmwareVersion?: string;
+        currentFirmwareId?: Types.ObjectId;
       };
 
       return {
@@ -249,6 +324,8 @@ export class RolloutService {
         deviceCode: snapshot.deviceCode,
         firmwareId: firmware._id,
         rolloutId,
+        // Geri donus hedefi icin rollout oncesi firmware saklanir
+        fromFirmwareId: snapshot.currentFirmwareId,
         fromVersion: snapshot.currentFirmwareVersion ?? 'unknown',
         toVersion: firmware.version,
         status: FirmwareUpdateStatuses.Pending,
@@ -423,15 +500,49 @@ export class RolloutService {
   }
 
   /**
-   * Hata orani esigi asildi — rollout'u durdur: durum `failed`, bekleyen cihaz kayitlari iptal.
-   * Kalan cihazlar bozuk firmware'i almaz. (Otomatik geri alma/rollback YOK — bkz. docs/api/firmware.md.)
+   * Hata orani esigi asildi — rollout'u durdur: durum `failed`, bekleyen cihaz kayitlari iptal
+   * (kalan cihazlar bozuk firmware'i almaz) ve yeni surumu almis/denemis cihazlar ayni
+   * transaction icinde geri donus kuyruguna alinir (bkz. `queueRollback`).
+   *
+   * Durdurma `status` kosullu guncelleme ile ustlenilir: ayni anda gelen iki basarisiz ack
+   * (veya iki instance) rollout'u iki kez durdurup iki kez geri donus acamaz.
    */
   private async haltRollout(rollout: FirmwareRolloutDocument): Promise<void> {
     const now = new Date();
     const completed = rollout.successCount + rollout.failedCount;
     const reason = `failure rate ${rollout.failedCount}/${completed} exceeded threshold`;
 
-    const halted = await runInTransaction(this.connection, async (session) => {
+    let outcome: { rollback: RollbackResult | null } | null;
+    try {
+      outcome = await this.runHalt(rollout, reason, now, true);
+    } catch (err) {
+      // Geri donus adimi hata verirse (or. es zamanli kayit cakismasi) transaction tumden geri
+      // alinir; durdurma yine de yapilmali — bozuk firmware dagitimi devam etmesin.
+      this.logger.error(
+        `Geri donus kuyruga alinamadi, rollout yalnizca durduruluyor (${rollout._id.toString()})`,
+        err instanceof Error ? err.stack : String(err),
+      );
+      outcome = await this.runHalt(rollout, reason, now, false);
+    }
+
+    if (outcome) {
+      const rollback = outcome.rollback
+        ? `geri donus: ${outcome.rollback.deviceCount} cihaz, ${outcome.rollback.skippedCount} atlandi`
+        : 'geri donus yok';
+      this.logger.error(
+        `Rollout otomatik durduruldu (${rollout._id.toString()}): ${reason}; ${rollback}`,
+      );
+    }
+  }
+
+  /** Durdurma transaction'i. @returns null → rollout zaten aktif degil (baska istek durdurdu). */
+  private runHalt(
+    rollout: FirmwareRolloutDocument,
+    reason: string,
+    now: Date,
+    withRollback: boolean,
+  ): Promise<{ rollback: RollbackResult | null } | null> {
+    return runInTransaction(this.connection, async (session) => {
       const updated = await this.firmwareRolloutModel.findOneAndUpdate(
         { _id: rollout._id, status: { $in: ACTIVE_UPDATE_STATUSES } },
         {
@@ -444,7 +555,12 @@ export class RolloutService {
         },
         { session, returnDocument: 'after' },
       );
-      if (!updated) return false;
+      if (!updated) return null;
+
+      // Adaylar iptalden ONCE okunur — indirmesi baslamis aktif kayitlar da dahil olsun
+      const candidates = withRollback
+        ? await this.loadRollbackCandidates(updated._id, session)
+        : [];
 
       await this.firmwareUpdateRecordModel.updateMany(
         { rolloutId: rollout._id, status: { $in: ACTIVE_UPDATE_STATUSES } },
@@ -457,14 +573,254 @@ export class RolloutService {
         },
         { session },
       );
-      return true;
+
+      if (!withRollback) return { rollback: null };
+      return {
+        rollback: await this.queueRollback(
+          updated,
+          candidates,
+          RolloutRollbackTriggers.Halt,
+          now,
+          session,
+        ),
+      };
+    });
+  }
+
+  /**
+   * Rollout iptali — yalnizca bekleyen/devam eden rollout iptal edilebilir. `rollback` istenirse
+   * yeni surumu almis/denemis cihazlar ayni transaction icinde geri donus kuyruguna alinir.
+   * @returns null → rollout yok veya artik aktif degil (tamamlanmis / iptal edilmis)
+   */
+  async cancelRollout(
+    rolloutId: Types.ObjectId | string,
+    options: CancelRolloutOptions = {},
+  ): Promise<CancelRolloutOutcome | null> {
+    const now = new Date();
+
+    const outcome = await runInTransaction(this.connection, async (session) => {
+      const rollout = await this.firmwareRolloutModel.findOneAndUpdate(
+        { _id: rolloutId, status: { $in: ACTIVE_UPDATE_STATUSES } },
+        { $set: { status: FirmwareUpdateStatuses.Cancelled, cancelledAt: now } },
+        { session, returnDocument: 'after' },
+      );
+      if (!rollout) return null;
+
+      const candidates = options.rollback
+        ? await this.loadRollbackCandidates(rollout._id, session)
+        : [];
+
+      // Bekleyen/devam eden cihaz kayitlarini da iptal et
+      await this.firmwareUpdateRecordModel.updateMany(
+        { rolloutId: rollout._id, status: { $in: ACTIVE_UPDATE_STATUSES } },
+        { $set: { status: FirmwareUpdateStatuses.Cancelled, completedAt: now } },
+        { session },
+      );
+
+      if (!options.rollback) return { rollout };
+
+      const rollback = await this.queueRollback(
+        rollout,
+        candidates,
+        RolloutRollbackTriggers.Cancel,
+        now,
+        session,
+      );
+      return { rollout, rollback: rollback ?? undefined };
     });
 
-    if (halted) {
-      this.logger.error(
-        `Rollout otomatik durduruldu (${rollout._id.toString()}): ${reason}`,
+    if (outcome?.rollback) {
+      this.logger.warn(
+        `Rollout iptal edildi ve geri alindi (${String(rolloutId)}): ` +
+          `${outcome.rollback.deviceCount} cihaz, ${outcome.rollback.skippedCount} atlandi`,
       );
     }
+    return outcome;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Geri donus (rollback)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Rollout'un yeni surumu almis veya almaya calismis cihaz kayitlari (geri donus adaylari).
+   * Iptal/supersede edilmis kayitlar dahil degildir — o cihazlar baska rollout'a gecmistir.
+   */
+  private async loadRollbackCandidates(
+    rolloutId: Types.ObjectId,
+    session: ClientSession,
+  ): Promise<RollbackCandidateRecord[]> {
+    const records = await this.firmwareUpdateRecordModel
+      .find({
+        rolloutId,
+        isRollback: { $ne: true },
+        status: {
+          $in: [
+            FirmwareUpdateStatuses.Success,
+            FirmwareUpdateStatuses.Failed,
+            ...ACTIVE_UPDATE_STATUSES,
+          ],
+        },
+      })
+      .select('deviceId status downloadCount fromVersion fromFirmwareId')
+      .sort({ createdAt: -1 })
+      .session(session)
+      .lean<RollbackCandidateRecord[]>();
+    return records.filter(wasUpdateAttempted);
+  }
+
+  /**
+   * Geri donus kayitlarini acar. Cihaz tarafi sozlesmesi degismez: cihaz bir sonraki
+   * `/ota/check`'te eski surumu normal bir guncelleme gibi alir (download → ack).
+   *
+   * Hedef: rollout'un `rollbackFirmwareId`'si; secilmemisse veya cihaza uymuyorsa cihazin
+   * rollout oncesi surumu (`fromFirmwareId` / `fromVersion`). Uyumlu surum bulunamayan veya
+   * baska aktif guncellemesi olan cihaz atlanir (`rollbackSkippedCount`).
+   *
+   * Idempotent: `rolledBackAt` yalnizca bir kez set edilir (kosullu guncelleme); ikinci cagri
+   * null doner. Cagiran transaction'in (durdurma / iptal) parcasi olarak calisir.
+   */
+  private async queueRollback(
+    rollout: FirmwareRolloutDocument,
+    candidates: RollbackCandidateRecord[],
+    trigger: RolloutRollbackTrigger,
+    now: Date,
+    session: ClientSession,
+  ): Promise<RollbackResult | null> {
+    const claimed = await this.firmwareRolloutModel.findOneAndUpdate(
+      { _id: rollout._id, rolledBackAt: { $exists: false } },
+      { $set: { rolledBackAt: now, rollbackTrigger: trigger } },
+      { session, returnDocument: 'after' },
+    );
+    if (!claimed) return null;
+
+    const result =
+      candidates.length > 0
+        ? await this.insertRollbackRecords(claimed, candidates, now, session)
+        : { deviceCount: 0, skippedCount: 0 };
+
+    await this.firmwareRolloutModel.updateOne(
+      { _id: rollout._id },
+      {
+        $set: {
+          rollbackDeviceCount: result.deviceCount,
+          rollbackSkippedCount: result.skippedCount,
+        },
+      },
+      { session },
+    );
+    return result;
+  }
+
+  private async insertRollbackRecords(
+    rollout: FirmwareRolloutDocument,
+    candidates: RollbackCandidateRecord[],
+    now: Date,
+    session: ClientSession,
+  ): Promise<RollbackResult> {
+    const deviceIds = [...new Set(candidates.map((r) => r.deviceId.toString()))].map(
+      (id) => new Types.ObjectId(id),
+    );
+
+    // Ayni session uzerinde paralel islem yapilmaz (Mongo transaction'larinda desteklenmez)
+    const devices = await this.deviceModel
+      .find({ _id: { $in: deviceIds } })
+      .select('deviceCode currentFirmwareVersion currentFirmwareId hardwareType bootloaderVersion')
+      .session(session)
+      .lean<RollbackDevice[]>();
+
+    // Rollout'un kendi aktif kayitlari bu noktada iptal edilmistir; kalanlar baska rollout'lara ait
+    const busy = await this.firmwareUpdateRecordModel
+      .find({ deviceId: { $in: deviceIds }, status: { $in: ACTIVE_UPDATE_STATUSES } })
+      .select('deviceId')
+      .session(session)
+      .lean<{ deviceId: Types.ObjectId }[]>();
+
+    const explicit = rollout.rollbackFirmwareId
+      ? await this.firmwareVersionModel
+          .findById(rollout.rollbackFirmwareId)
+          .session(session)
+          .lean<RollbackFirmware>()
+      : null;
+
+    // Rollout oncesi surumler — id ile (yeni kayitlar) veya surum adiyla (eski kayitlar)
+    const previousIds = candidates.flatMap((r) => (r.fromFirmwareId ? [r.fromFirmwareId] : []));
+    const previousVersions = [
+      ...new Set(
+        candidates.flatMap((r) =>
+          r.fromVersion && r.fromVersion !== 'unknown' ? [r.fromVersion] : [],
+        ),
+      ),
+    ];
+    const previous =
+      previousIds.length > 0 || previousVersions.length > 0
+        ? await this.firmwareVersionModel
+            .find({
+              $or: [{ _id: { $in: previousIds } }, { version: { $in: previousVersions } }],
+            })
+            .sort({ createdAt: -1 })
+            .session(session)
+            .lean<RollbackFirmware[]>()
+        : [];
+
+    const firmwaresById = new Map(previous.map((fw) => [fw._id.toString(), fw]));
+    const firmwaresByVersion = new Map<string, RollbackFirmware[]>();
+    for (const fw of previous) {
+      firmwaresByVersion.set(fw.version, [...(firmwaresByVersion.get(fw.version) ?? []), fw]);
+    }
+
+    const plan = planRollback({
+      records: candidates,
+      devices: new Map(devices.map((d) => [d._id.toString(), d])),
+      busyDeviceIds: new Set(busy.map((r) => r.deviceId.toString())),
+      explicit,
+      firmwaresById,
+      firmwaresByVersion,
+      rolloutVersion: rollout.firmwareVersion,
+    });
+
+    if (plan.entries.length > 0) {
+      await this.firmwareUpdateRecordModel.insertMany(
+        plan.entries.map(({ device, firmware }) => ({
+          deviceId: device._id,
+          deviceCode: device.deviceCode,
+          firmwareId: firmware._id,
+          rolloutId: rollout._id,
+          isRollback: true,
+          fromFirmwareId: device.currentFirmwareId,
+          fromVersion: device.currentFirmwareVersion ?? 'unknown',
+          toVersion: firmware.version,
+          status: FirmwareUpdateStatuses.Pending,
+          attempt: 1,
+          startedAt: now,
+        })),
+        { session },
+      );
+    }
+
+    return { deviceCount: plan.entries.length, skippedCount: plan.skipped };
+  }
+
+  /** Geri donus kayitlarinin durum dagilimi (admin rollout detayi). */
+  async getRollbackProgress(rolloutId: Types.ObjectId) {
+    const counts = await this.firmwareUpdateRecordModel.aggregate<{
+      _id: string;
+      count: number;
+    }>([
+      { $match: { rolloutId, isRollback: true } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]);
+    const countOf = (status: string) =>
+      counts.find((row) => row._id === status)?.count ?? 0;
+
+    return {
+      total: counts.reduce((sum, row) => sum + row.count, 0),
+      pending: countOf(FirmwareUpdateStatuses.Pending),
+      inProgress: countOf(FirmwareUpdateStatuses.InProgress),
+      success: countOf(FirmwareUpdateStatuses.Success),
+      failed: countOf(FirmwareUpdateStatuses.Failed),
+      cancelled: countOf(FirmwareUpdateStatuses.Cancelled),
+    };
   }
 
   /** Aktif kayit kalmadiysa rollout'u kapatir (index'li tek `exists` sorgusu). */
@@ -510,7 +866,7 @@ export class RolloutService {
       _id: string;
       count: number;
     }>([
-      { $match: { rolloutId: rollout._id } },
+      { $match: { rolloutId: rollout._id, isRollback: { $ne: true } } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
     if (counts.length === 0) return;

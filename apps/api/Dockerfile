@@ -1,4 +1,4 @@
-# NestJS API — build context repo köküdür (Railway'de Root Directory = /).
+# NestJS API — build context repo köküdür (docker build -f apps/api/Dockerfile .).
 # npm workspaces nedeniyle apps/api tek başına build edilemez: package-lock.json
 # ve packages/types kökte durur.
 FROM node:22-alpine

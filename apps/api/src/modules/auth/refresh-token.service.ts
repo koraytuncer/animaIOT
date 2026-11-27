@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { ClientSession, Connection, Model } from 'mongoose';
+import { ClientSession, Connection, Model, Types } from 'mongoose';
 import { createHash, randomBytes } from 'crypto';
 import { AccountType, PartnerStatus } from '@repo/types';
 import { User, UserDocument } from './user.schema';
@@ -11,6 +11,14 @@ import { Partner, PartnerDocument } from '../partners/partner.schema';
 import { MESSAGES } from '../../common/messages';
 import { runInTransaction } from '../../common/database/transaction.helper';
 import type { TokenPair } from './types/token.types';
+
+/**
+ * Şemalardaki `@Prop({ type: Types.ObjectId })` alanları Mixed olarak kurulur; string id ile yapılan
+ * filtreler ObjectId olarak saklanan değerle eşleşmez. Bu yüzden id'ler sorgudan önce açıkça çevrilir.
+ */
+function toObjectId(id: string): Types.ObjectId | string {
+  return Types.ObjectId.isValid(id) ? new Types.ObjectId(id) : id;
+}
 
 export type { TokenPair } from './types/token.types';
 
@@ -120,7 +128,7 @@ export class RefreshTokenService {
       {
         tokenHash: this.hash(rawToken),
         revokedAt: null,
-        ...(userId ? { userId } : {}),
+        ...(userId ? { userId: toObjectId(userId) } : {}),
       },
       { revokedAt: new Date() },
     );
@@ -128,7 +136,7 @@ export class RefreshTokenService {
 
   async revokeAllForUser(userId: string, session?: ClientSession): Promise<void> {
     await this.refreshTokenModel.updateMany(
-      { userId, revokedAt: null },
+      { userId: toObjectId(userId), revokedAt: null },
       { revokedAt: new Date() },
       session ? { session } : undefined,
     );
@@ -137,7 +145,7 @@ export class RefreshTokenService {
   /** Bir partnere bagli tum kullanicilarin oturumlarini kapatir (askiya alma). */
   async revokeAllForPartner(partnerId: string, session?: ClientSession): Promise<void> {
     const users = await this.userModel
-      .find({ partnerId, accountType: AccountType.Company })
+      .find({ partnerId: toObjectId(partnerId), accountType: AccountType.Company })
       .select('_id')
       .session(session ?? null);
     if (users.length === 0) return;

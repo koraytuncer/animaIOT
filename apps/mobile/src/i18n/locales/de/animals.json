@@ -62,7 +62,8 @@
     "90d": "3 Monate",
     "365d": "1 Jahr",
     "title": "Letzte Messwerte",
-    "updatedAt": "Aktualisiert: {{time}}"
+    "updatedAt": "Aktualisiert: {{time}}",
+    "live": "Live"
   },
   "alerts": {
     "temperature": "Körpertemperatur über dem Normalbereich (>39,5 °C). Möglicherweise Fieber oder Infektion beim Tier – eine Überprüfung wird empfohlen.",

@@ -21,8 +21,12 @@
     "build:types": "npm run build --workspace=@repo/types",
     "dev:types": "npm run dev --workspace=@repo/types",
     "typecheck": "npm run build:types && npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspace=apps/web --workspace=apps/admin --workspace=@repo/ui --workspace=@repo/http",
+    "lint": "npm run lint --workspace=apps/web --workspace=apps/admin --workspace=apps/mobile --workspace=@repo/ui --workspace=@repo/http",
     "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e --workspace=apps/api",
     "build": "npm run build:types && npm run build --workspace=apps/api --workspace=apps/web --workspace=apps/admin"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
   }
 }

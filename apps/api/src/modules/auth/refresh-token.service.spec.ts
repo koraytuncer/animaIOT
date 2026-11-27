@@ -104,7 +104,7 @@ describe('RefreshTokenService', () => {
       new UnauthorizedException(MESSAGES.auth.error.refreshTokenReused),
     );
     expect(refreshTokenModel.updateMany).toHaveBeenCalledWith(
-      { userId: String(userId), revokedAt: null },
+      { userId, revokedAt: null },
       expect.objectContaining({ revokedAt: expect.any(Date) }),
       undefined,
     );

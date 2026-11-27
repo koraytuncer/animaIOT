@@ -4,8 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import { Connection, Model } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import { createHash } from 'crypto';
 import { createReadStream } from 'fs';
 import { pipeline } from 'stream/promises';
@@ -15,14 +15,12 @@ import { Device, DeviceDocument } from '../../devices/device.schema';
 import { isAllowedFirmwareFileName } from '../config/firmware-upload.config';
 import type { FirmwareUploadFile } from '../types/firmware-upload.types';
 import { FirmwareStorageService } from './firmware-storage.service';
-import { RolloutService } from './rollout.service';
+import { RolloutService, type CancelRolloutOptions } from './rollout.service';
 import { FirmwareVersion, FirmwareVersionDocument } from '../schemas/firmware-version.schema';
 import { softDeletePatch } from '../../../common/database/soft-delete.plugin';
 import { FirmwareRollout, FirmwareRolloutDocument } from '../schemas/firmware-rollout.schema';
 import { FirmwareUpdateRecord, FirmwareUpdateRecordDocument } from '../schemas/firmware-update-record.schema';
 import { FirmwareUploadDto } from '../dto/firmware.dto';
-import { FirmwareUpdateStatuses } from '../schemas/firmware-rollout.constants';
-import { ACTIVE_UPDATE_STATUSES } from '../utils/firmware-rollout.helper';
 
 /** Firmware detayinda donen rollout / gecmis kaydi ust siniri. */
 const FIRMWARE_DETAIL_LIST_LIMIT = 200;
@@ -35,7 +33,6 @@ async function sha256OfFile(filePath: string): Promise<string> {
   await pipeline(createReadStream(filePath), hash);
   return hash.digest('hex');
 }
-import { runInTransaction } from '../../../common/database/transaction.helper';
 
 @Injectable()
 export class FirmwareService {
@@ -48,7 +45,6 @@ export class FirmwareService {
     private firmwareUpdateRecordModel: Model<FirmwareUpdateRecordDocument>,
     @InjectModel(Device.name)
     private deviceModel: Model<DeviceDocument>,
-    @InjectConnection() private connection: Connection,
     private readonly firmwareStorage: FirmwareStorageService,
     private readonly rolloutService: RolloutService,
   ) {}
@@ -187,40 +183,29 @@ export class FirmwareService {
 
     await this.rolloutService.syncRolloutProgress(rollout._id);
 
-    const synced = await this.firmwareRolloutModel.findById(rolloutId);
+    const synced = (await this.firmwareRolloutModel.findById(rolloutId)) ?? rollout;
+    // Rollout kayitlari + geri donus kayitlari (isRollback) — en yeni once
     const records = await this.firmwareUpdateRecordModel
       .find({ rolloutId: rollout._id })
       .sort({ createdAt: -1 })
       .limit(ROLLOUT_RECORDS_LIMIT);
 
-    return { rollout: synced ?? rollout, records };
+    const rollbackProgress = synced.rolledBackAt
+      ? await this.rolloutService.getRollbackProgress(rollout._id)
+      : undefined;
+
+    return { rollout: synced, records, rollbackProgress };
   }
 
   /**
    * Rollout iptali — yalnizca bekleyen/devam eden rollout iptal edilebilir. Tamamlanmis
    * (success/failed) veya zaten iptal edilmis rollout'un durumu degistirilmez.
+   * `rollback: true` → yeni surumu almis/denemis cihazlar geri donus kuyruguna alinir.
    */
-  async cancelRollout(rolloutId: string) {
-    const now = new Date();
+  async cancelRollout(rolloutId: string, options: CancelRolloutOptions = {}) {
+    const outcome = await this.rolloutService.cancelRollout(rolloutId, options);
 
-    const cancelled = await runInTransaction(this.connection, async (session) => {
-      const rollout = await this.firmwareRolloutModel.findOneAndUpdate(
-        { _id: rolloutId, status: { $in: ACTIVE_UPDATE_STATUSES } },
-        { $set: { status: FirmwareUpdateStatuses.Cancelled, cancelledAt: now } },
-        { session, returnDocument: 'after' },
-      );
-      if (!rollout) return false;
-
-      // Bekleyen/devam eden cihaz kayitlarini da iptal et
-      await this.firmwareUpdateRecordModel.updateMany(
-        { rolloutId: rollout._id, status: { $in: ACTIVE_UPDATE_STATUSES } },
-        { $set: { status: FirmwareUpdateStatuses.Cancelled, completedAt: now } },
-        { session },
-      );
-      return true;
-    });
-
-    if (!cancelled) {
+    if (!outcome) {
       const exists = await this.firmwareRolloutModel.exists({ _id: rolloutId });
       if (!exists) {
         throw new NotFoundException(ADMIN_FIRMWARE_MESSAGES.error.rolloutNotFound);
@@ -228,6 +213,14 @@ export class FirmwareService {
       throw new BadRequestException(ADMIN_FIRMWARE_MESSAGES.error.rolloutNotCancellable);
     }
 
-    return { ok: true };
+    return {
+      ok: true as const,
+      ...(outcome.rollback
+        ? {
+            rollbackDeviceCount: outcome.rollback.deviceCount,
+            rollbackSkippedCount: outcome.rollback.skippedCount,
+          }
+        : {}),
+    };
   }
 }

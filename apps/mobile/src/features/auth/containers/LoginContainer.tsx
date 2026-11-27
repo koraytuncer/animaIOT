@@ -75,6 +75,12 @@ export function LoginContainer() {
         )}
       />
 
+      <View className="items-end">
+        <Button variant="ghost" size="sm" onPress={() => router.push('/forgot-password')}>
+          {t('login.forgotPassword')}
+        </Button>
+      </View>
+
       <Button onPress={() => handleSubmit(onSubmit)()} loading={isPending} fullWidth>
         {t('login.submit')}
       </Button>

@@ -3,6 +3,7 @@ import {
   IsOptional,
   IsInt,
   IsArray,
+  IsBoolean,
   IsMongoId,
   Min,
   Max,
@@ -137,6 +138,11 @@ export class FirmwareRolloutDto {
   @Max(100)
   failureThresholdPercent?: number;
 
+  /**
+   * Geri donulecek surum. Rollout otomatik durdurulursa (veya "iptal et ve geri al" ile iptal
+   * edilirse) yeni surumu almis/denemis cihazlar bu surume dondurulur. Bos ise her cihaz
+   * rollout oncesi surumune doner.
+   */
   @IsOptional()
   @IsMongoId()
   rollbackFirmwareId?: string;
@@ -144,4 +150,12 @@ export class FirmwareRolloutDto {
   @IsOptional()
   @IsMongoId()
   createdBy?: string;
+}
+
+/** `POST /admin/firmware/rollouts/:rolloutId/cancel` govdesi. */
+export class CancelRolloutDto {
+  /** `true` → yeni surumu almis/denemis cihazlar geri donus kuyruguna alinir. */
+  @IsOptional()
+  @IsBoolean()
+  rollback?: boolean;
 }

@@ -12,7 +12,7 @@ Cihaz tarafı polling/ack uçları [ota](ota.md) modülündedir.
 | GET | `/admin/firmware` | Admin | Firmware sürüm kataloğu |
 | GET | `/admin/firmware/rollouts` | Admin | Rollout kampanyaları (en yeni 200) |
 | GET | `/admin/firmware/rollouts/:rolloutId` | Admin | Rollout detayı + cihaz kayıtları (en yeni 1000) |
-| POST | `/admin/firmware/rollouts/:rolloutId/cancel` | Admin (admin+) | Rollout'u iptal eder (yalnızca `pending` / `in_progress`) |
+| POST | `/admin/firmware/rollouts/:rolloutId/cancel` | Admin (admin+) | Rollout'u iptal eder (yalnızca `pending` / `in_progress`); `{ rollback: true }` ile geri alır |
 | GET | `/admin/firmware/:id/download` | Admin | Binary'yi indirir (panelden doğrulama için) |
 | GET | `/admin/firmware/:id/devices` | Admin | Bu sürümü koşan cihazlar |
 | GET | `/admin/firmware/:id` | Admin | Firmware detayı + son 200 rollout / 200 güncelleme kaydı |
@@ -50,7 +50,7 @@ Multipart alanları: `file` + `version`, `hardwareType`, `releaseNote?`, `channe
 | `scheduledAt` | ISO 8601 — `scheduled` için zorunlu |
 | `percentage` | 1–100 — **kademeli (staged) rollout** |
 | `failureThresholdPercent` | 1–100 — otomatik durdurma eşiği (yoksa `OTA_ROLLOUT_FAILURE_THRESHOLD_PERCENT`) |
-| `rollbackFirmwareId` | Yalnızca **saklanır** — otomatik geri alma uygulanmaz (aşağıya bakın) |
+| `rollbackFirmwareId` | Opsiyonel **geri dönüş sürümü** — durdurma / "iptal et ve geri al" anında kullanılır (aşağıya bakın). Var olmalı, dağıtılan sürümden farklı olmalı ve en az bir ortak donanımı desteklemeli; aksi halde `400 admin.firmware.error.invalidRollbackFirmware` |
 
 Yanıt: `{ rollout, targeted, eligible, selected, skipped }` — `selected` yüzde uygulandıktan sonra
 gerçekten kayıt açılan cihaz sayısıdır.
@@ -76,20 +76,46 @@ gerçekten kayıt açılan cihaz sayısıdır.
 
 Tamamlanan güncellemeler içinde hata oranı eşiğe ulaşırsa (ve en az
 `OTA_ROLLOUT_HALT_MIN_FAILURES` hata varsa) rollout durdurulur: durum `failed`, `haltedAt` +
-`haltReason` set edilir, bekleyen cihaz kayıtları `cancelled` olur — kalan cihazlar firmware'i almaz.
+`haltReason` set edilir, bekleyen cihaz kayıtları `cancelled` olur — kalan cihazlar firmware'i almaz —
+ve aynı transaction içinde **otomatik geri dönüş** kuyruğa alınır (aşağıda).
 
-### Geri alma (rollback) — uygulanmadı
+### Otomatik geri dönüş (rollback)
 
-`rollbackFirmwareId` saklanır fakat **hiçbir otomatik geri alma yapılmaz**: başarıyla güncellenmiş
-cihazlar eski sürüme döndürülmez. Geri almak için eski firmware'e yeni bir rollout açılmalıdır.
-Admin arayüzü bu alanı gizlemeli veya "yalnızca not" olarak göstermelidir.
+Tetikleyiciler: **otomatik durdurma** (her zaman) ve admin'in **"iptal et ve geri al"** seçimi
+(`POST /admin/firmware/rollouts/:rolloutId/cancel` gövdesi `{ "rollback": true }`; gövdesiz / `false`
+yalnızca iptal eder). Yanıt: `{ ok: true, rollbackDeviceCount?, rollbackSkippedCount? }`.
+
+- **Kimler geri döner:** rollout'un yeni sürümü almış veya almaya çalışmış cihazları — `success`
+  kayıtlar ile en az bir kez indirilmiş (`downloadCount > 0` / `in_progress`) kayıtlar. Hiç
+  indirilmemiş, iptal/supersede edilmiş kayıtlar dahil edilmez. Zaten hedef sürümde olan, başarısız
+  olup rollout öncesi sürümünde kalan veya sonradan başka sürüme geçmiş cihazlara dokunulmaz.
+- **Hedef sürüm:** rollout'un `rollbackFirmwareId`'si; seçilmemişse ya da cihazın donanımı/bootloader'ı
+  ile uyumsuzsa cihazın **rollout öncesi sürümü** — kayıttaki `fromFirmwareId` (yeni kayıtlarda
+  saklanır), yoksa `fromVersion` ile katalogda eşleşen uyumlu sürüm.
+- **Atlananlar:** uyumlu hedef sürümü bulunamayan veya başka rollout'tan aktif kaydı olan cihazlar
+  (`rollbackSkippedCount`; cihaz başına tek aktif kayıt kuralı korunur).
+- **Cihaz sözleşmesi değişmez:** her cihaz için `isRollback: true` olan yeni bir `pending`
+  `FirmwareUpdateRecord` açılır (`rolloutId` = geri alınan rollout, `firmwareId`/`toVersion` = eski
+  sürüm). Cihaz bir sonraki `POST /ota/check`'te eski sürümü normal bir güncelleme gibi alır →
+  download → ack. Geri dönüş kaydı **kanal filtresinden muaftır** (donanım/bootloader kontrolü geçerli).
+- **Idempotent / çok instance güvenli:** durdurma ve iptal `status` koşullu güncellemeyle, geri dönüş
+  ise `rolledBackAt` yokken koşullu güncellemeyle **tek kez** üstlenilir; aday okuma, iptal ve geri
+  dönüş kayıtları aynı transaction'dadır (ya hepsi ya hiçbiri).
+- **Rollout alanları:** `rolledBackAt`, `rollbackTrigger` (`halt` | `cancel`), `rollbackDeviceCount`,
+  `rollbackSkippedCount`. Geri dönüş kayıtları rollout'un `successCount`/`failedCount` sayaçlarına
+  girmez; `GET /admin/firmware/rollouts/:rolloutId` yanıtında ayrıca `rollbackProgress`
+  (`total`/`pending`/`inProgress`/`success`/`failed`/`cancelled`) döner, `records` geri dönüş
+  kayıtlarını da içerir.
+- **Denetim kaydı:** admin iptali `firmware_rollout_cancelled` (`details.rollback`, sayılar) olarak
+  yazılır. Otomatik durdurma/geri dönüş bir admin eylemi olmadığından denetim kaydı yerine
+  `RolloutService` hata logu düşer.
 
 ## Rollout yaşam döngüsü
 
 ```
 pending ──(immediate / zamanı gelen scheduled)──► in_progress ──► success   (tüm kayıtlar başarılı)
-   │                                                  │      └──► failed    (en az bir hata / otomatik durdurma)
-   └──────────────── cancel ──────────────────────────┴──────► cancelled
+   │                                                  │      └──► failed    (en az bir hata / otomatik durdurma → geri dönüş)
+   └──────────────── cancel ──────────────────────────┴──────► cancelled (rollback: true → geri dönüş)
 ```
 
 1. Kayıt açılırken cihazın başka rollout'tan kalan aktif kaydı varsa iptal edilir ("superseded");

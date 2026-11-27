@@ -47,7 +47,8 @@
     "loadErrorDescription": "Comprueba tu conexión e inténtalo de nuevo.",
     "networkError": "No se pudo conectar con el servidor. Comprueba tu conexión.",
     "offlineTitle": "Sin conexión",
-    "offlineDescription": "No se pudieron cargar tus granjas. Comprueba tu conexión a internet e inténtalo de nuevo."
+    "offlineDescription": "No se pudieron cargar tus granjas. Comprueba tu conexión a internet e inténtalo de nuevo.",
+    "offlineBanner": "Sin conexión — mostrando los últimos datos conocidos"
   },
   "table": {
     "actions": "Acciones",

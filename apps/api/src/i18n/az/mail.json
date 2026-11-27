@@ -1,0 +1,16 @@
+{
+  "greeting": "Salam {name},",
+  "footer": "Bu e-poçt AnimaIOT tərəfindən avtomatik göndərilib; zəhmət olmasa cavab verməyin.",
+  "passwordReset": {
+    "subject": "AnimaIOT şifrə sıfırlama",
+    "intro": "Hesabınız üçün şifrə sıfırlama sorğusu aldıq. Yeni şifrə təyin etmək üçün aşağıdakı keçiddən istifadə edin.",
+    "action": "Şifrəmi sıfırla",
+    "linkHint": "Düymə işləməsə, bu keçidi brauzerinizə yapışdırın:",
+    "expiry": "Keçid {minutes} dəqiqə etibarlıdır və yalnız bir dəfə istifadə edilə bilər.",
+    "ignore": "Bu sorğunu siz etməmisinizsə, bu e-poçtu nəzərə almaya bilərsiniz; şifrəniz dəyişməyəcək."
+  },
+  "smtpTest": {
+    "subject": "AnimaIOT SMTP testi",
+    "body": "Bu test e-poçtudur. SMTP ayarlarınız düzgün işləyir."
+  }
+}

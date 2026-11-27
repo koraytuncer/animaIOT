@@ -20,6 +20,8 @@
 | --------------------- | ---------------------------- |
 | `/partner/login`      | `PartnerLoginContainer`      |
 | `/partner/onboarding` | `PartnerOnboardingContainer` |
+| `/partner/forgot-password` | `PartnerForgotPasswordContainer` |
+| `/partner/reset-password?token=…` | `PartnerResetPasswordContainer` — company hesaplarının maildeki bağlantısı |
 
 ## Klasör Yapısı
 

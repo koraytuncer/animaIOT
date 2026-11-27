@@ -1,4 +1,5 @@
 import { Controller, Get, Put, Post, Body, UseGuards } from '@nestjs/common';
+import { I18nLang } from 'nestjs-i18n';
 import { AccountType, AuditAction } from '@repo/types';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { Roles } from '../../../common/decorators/roles.decorator';
@@ -65,9 +66,10 @@ export class AdminSettingsController {
     return result;
   }
 
+  /** Kayıtlı SMTP ayarlarıyla, isteği yapan adminin e-posta adresine test maili gönderir. */
   @Post('smtp/test')
   @ResponseMessage(MESSAGES.admin.settings.success.smtpTested)
-  testSmtp() {
-    return this.systemSettingsService.testSmtp();
+  testSmtp(@CurrentAuditActor() actor: AuditActor, @I18nLang() lang: string) {
+    return this.systemSettingsService.testSmtp(actor.email, lang);
   }
 }

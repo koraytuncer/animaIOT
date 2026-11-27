@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AnimaIOT — Teknik dokümantasyon</title>
+    <style>
+      :root {
+        --brand: oklch(0.488 0.243 264.376);
+        --brand-soft: oklch(0.97 0.02 264);
+        --brand-ink: oklch(0.38 0.18 264);
+        --ink: oklch(0.278 0.029 256.8);
+        --muted: oklch(0.551 0.023 264.4);
+        --line: oklch(0.928 0.006 264.5);
+        --bg: oklch(0.984 0.003 247.9);
+        --card: oklch(1 0 0);
+        --code: oklch(0.208 0.042 265.8);
+        --code-ink: oklch(0.929 0.013 255.5);
+        --code-soft: oklch(0.961 0.009 255);
+        --head: oklch(0.968 0.007 247.9);
+        --ok: oklch(0.527 0.137 150.1);
+        --no: oklch(0.505 0.19 27.5);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+      .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+      nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 24px 18px; background: var(--card); border-right: 1px solid var(--line); }
+      nav .brand { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+      nav .brand span { color: var(--brand); }
+      nav small { color: var(--muted); display: block; margin-bottom: 16px; }
+      nav a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 14px; }
+      nav a:hover { background: var(--brand-soft); }
+      nav a.sub { padding-left: 20px; color: var(--muted); font-size: 13px; }
+      main { padding: 40px clamp(20px, 5vw, 64px) 96px; max-width: 1040px; }
+      main a { color: var(--brand-ink); }
+      h1 { font-size: 30px; margin: 0 0 8px; }
+      h2 { font-size: 22px; margin: 56px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+      h3 { font-size: 17px; margin: 28px 0 8px; }
+      p { margin: 10px 0; }
+      .lead { color: var(--muted); font-size: 16px; }
+      code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-soft); padding: 1px 5px; border-radius: 4px; }
+      pre { background: var(--code); color: var(--code-ink); padding: 16px 18px; border-radius: 10px; overflow-x: auto; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      pre code { background: none; padding: 0; color: inherit; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+      th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { background: var(--head); font-weight: 600; }
+      tr:last-child td { border-bottom: 0; }
+      .why { background: var(--brand-soft); border-left: 4px solid var(--brand); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+      .why b { color: var(--brand-ink); }
+      .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+      .card h4 { margin: 0 0 4px; font-size: 15px; }
+      .card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+      .do, .dont { padding-left: 22px; }
+      .do li::marker { content: "✓  "; color: var(--ok); }
+      .dont li::marker { content: "✗  "; color: var(--no); }
+      .erd { margin: 16px 0 8px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+      .erd svg { display: block; width: 100%; min-width: 760px; height: auto; }
+      .erd figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+      .erd-box rect { fill: var(--card); stroke: oklch(0.86 0.012 264); stroke-width: 1.2; }
+      .erd-box.ref rect { fill: var(--head); stroke-dasharray: 4 3; }
+      .erd-head { stroke: var(--line); }
+      .erd-title { font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--brand-ink); }
+      .erd-tag { font: 10px system-ui, sans-serif; fill: var(--muted); }
+      .erd-f { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--ink); }
+      .erd-f.pk { font-weight: 700; }
+      .erd-n { font: 10px system-ui, sans-serif; fill: var(--muted); }
+      .erd-n.fk { fill: var(--brand-ink); }
+      .erd-e { fill: none; stroke: oklch(0.62 0.12 264); stroke-width: 1.4; }
+      .erd-e.dash { stroke-dasharray: 5 4; }
+      .erd-ah { fill: oklch(0.62 0.12 264); }
+      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } }
+      @media print { nav { display: none; } .layout { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <nav>
+        <div class="brand">Anima<span>IOT</span></div>
+        <small>Teknik dokümantasyon · 2026-11-27</small>
+        <a href="#genel">1. Genel bakış</a>
+        <a href="#monorepo">2. Monorepo ve npm workspaces</a>
+        <a href="#uygulamalar">3. Uygulamalar ve teknolojiler</a>
+        <a href="#paketler">4. Paylaşılan paketler</a>
+        <a href="#api">5. API mimarisi</a>
+        <a class="sub" href="#api-modul">Modül yapısı</a>
+        <a class="sub" href="#api-istek">Bir isteğin yolu</a>
+        <a class="sub" href="#api-zarf">Yanıt zarfı</a>
+        <a href="#veri">6. Veri modeli ve MongoDB</a>
+        <a class="sub" href="#veri-hiyerarsi">İki sahiplik hiyerarşisi</a>
+        <a class="sub" href="#veri-diyagram">Veritabanı diyagramları</a>
+        <a class="sub" href="#veri-koleksiyon">Koleksiyonlar</a>
+        <a class="sub" href="#veri-tx">Replica set ve transaction</a>
+        <a class="sub" href="#veri-migration">Migration'lar</a>
+        <a href="#auth">7. Kimlik ve yetki</a>
+        <a href="#iot">8. IoT veri akışı</a>
+        <a class="sub" href="#iot-ingest">Telemetriden ekrana</a>
+        <a class="sub" href="#iot-alarm">Alarm kuralları</a>
+        <a class="sub" href="#iot-config">Cihaz konfigürasyonu</a>
+        <a class="sub" href="#iot-ota">OTA (firmware)</a>
+        <a class="sub" href="#iot-sim">Simülatör</a>
+        <a href="#frontend">9. Frontend mimarisi</a>
+        <a class="sub" href="#fe-klasor">Klasör yapısı</a>
+        <a class="sub" href="#fe-akis">Veri akışı ve oturum</a>
+        <a href="#mobil">10. Mobil uygulama</a>
+        <a href="#tasarim">11. Tasarım sistemi</a>
+        <a href="#isim">12. İsimlendirme ve kodlama kuralları</a>
+        <a href="#i18n">13. Çok dillilik</a>
+        <a href="#entegrasyon">14. Entegrasyonlar</a>
+        <a href="#kalite">15. Kalite: tip, lint, test, CI</a>
+        <a href="#pratik">16. En iyi pratikler</a>
+        <a href="#komutlar">17. Kurulum ve komutlar</a>
+        <a href="#deploy">18. Deploy (Docker)</a>
+        <a href="#eksikler">19. Bilinen eksikler ve yol haritası</a>
+      </nav>
+      <main>
+        <h1>AnimaIOT — Teknik dokümantasyon</h1>
+        <p class="lead">
+          AnimaIOT büyükbaş ve küçükbaş hayvancılık (sığır, koyun, keçi) için bir IoT izleme platformudur: tasma cihazları hayvanın vücut sıcaklığı,
+          nabız, aktivite, geviş ve batarya verisini gönderir; sistem bu veriyi toplar, alarm üretir, panellere canlı
+          yansıtır ve partner sistemlerine webhook ile iletir. Bu sayfa sistemi devralacak yazılım ekibi için yazıldı:
+          projenin nasıl kurulduğunu, hangi parçanın neden öyle tasarlandığını, klasör ve isimlendirme kurallarını ve
+          bilinen eksikleri tek yerde anlatır. Uç nokta ayrıntıları <code>docs/api/*.md</code>, koleksiyonlar
+          <code>docs/database-schema.md</code>, paneller <code>docs/panels/*.md</code> altındadır.
+        </p>
+
+        <h2 id="genel">1. Genel bakış</h2>
+        <div class="grid">
+          <div class="card"><h4>Tek depo</h4><p>5 uygulama + 4 paylaşılan paket, npm workspaces.</p></div>
+          <div class="card"><h4>Tek API</h4><p>NestJS 11, 22 iş modülü, yaklaşık 120 uç, MongoDB (replica set).</p></div>
+          <div class="card"><h4>Üç arayüz</h4><p>Çiftçi + partner web paneli, yönetim paneli, Expo mobil uygulaması.</p></div>
+          <div class="card"><h4>Cihaz sözleşmesi</h4><p>Cihaz yalnızca <code>device-gateway</code>, <code>ota</code> ve MQTT ile konuşur; simülatör de aynı sözleşmeyi kullanır.</p></div>
+        </div>
+        <pre><code>┌─────────────┐  HTTP (device-gateway, ota)          ┌──────────────────┐
+│ IoT cihaz    │ ───────────────────────────────────► │                  │
+│ (veya        │  MQTT (telemetri)                    │   NestJS API     │──► MongoDB (replica set)
+│  simülatör)  │ ───────────────► Broker ───────────► │   /api           │──► Partner webhook (HMAC)
+└─────────────┘                                       └──────┬───────────┘
+                              REST + SSE                     │
+        ┌───────────────┬───────────────┬────────────────────┤
+        ▼               ▼               ▼                    ▼
+   apps/web        apps/admin      apps/mobile        /api/v1 (API key)
+   çiftçi+partner  yönetim         çiftçi             partner entegrasyonu</code></pre>
+        <p>
+          Sistemin en önemli iki tasarım kararı şunlardır: <b>iki paralel sahiplik hiyerarşisi</b> (bireysel çiftçi ve
+          partner şirket, yalnızca cihaz–hayvan atamasında kesişir) ve <b>sabit cihaz sözleşmesi</b> (gerçek firmware
+          geldiğinde API değişmez; bugün simülatörün konuştuğu uçları gerçek cihaz konuşur). Dokümanın geri kalanındaki
+          kararların çoğu bu ikisinden türer.
+        </p>
+
+        <h2 id="monorepo">2. Monorepo ve npm workspaces</h2>
+        <pre><code>animalOT/
+├─ apps/
+│  ├─ api/         NestJS API (tek backend) — REST, SSE, MQTT tüketicisi
+│  ├─ web/         Bireysel çiftçi (/) + partner (/partner/*) paneli — React + Vite
+│  ├─ admin/       Yönetim paneli — React + Vite
+│  ├─ mobile/      Çiftçi mobil uygulaması — Expo (React Native)
+│  └─ simulator/   Sanal tasma filosu (CLI + yerel kontrol sunucusu)
+├─ packages/
+│  ├─ types/       @repo/types  — API sözleşmesi: enum'lar, sabitler, istek/yanıt tipleri
+│  ├─ http/        @repo/http   — HTTP istemcisi, oturum, auth API, React Query varsayılanları
+│  ├─ ui/          @repo/ui     — shadcn bileşenleri, ortak bileşenler, uygulama iskeleti, tema token'ları
+│  └─ config/      @repo/config — ortak tsconfig ve ESLint
+├─ docs/           Mimari, şema, modül başına API referansı, panel dokümanları, bu sayfa
+├─ .github/workflows/ci.yml
+└─ package.json    workspaces: ["apps/*", "packages/*"] + kök script'ler + React overrides</code></pre>
+        <div class="why">
+          <b>Neden monorepo?</b> API ile üç arayüz aynı enum'ları (alarm tipi, cihaz durumu, hesap tipi), aynı yol ve
+          başlık sabitlerini (<code>AUTH_ROUTES</code>, <code>x-auth-session</code>) ve aynı oturum mantığını kullanıyor.
+          Ayrı depolarda bunlar kopyalanır ve ayrışır. Tek depoda <code>@repo/types</code>'ta bir alan değişince derleyici
+          API'yi ve panelleri birlikte uyarır; değişiklik tek commit'te gider.
+        </div>
+        <div class="why">
+          <b>Neden npm workspaces (Turborepo yok)?</b> Proje beş uygulama ve dört paketle küçük; görev grafiği basit
+          (önce <code>@repo/types</code> derlenir, sonra diğerleri). Bu sıra kök script'lerde ve <code>pre*</code>
+          kancalarında elle tanımlıdır. Kök <code>overrides</code> React sürümünü (<code>19.3.0</code>) web, admin ve
+          mobil için tek noktadan sabitler — bu yüzden mobil SDK yükseltmesi web/admin'in React sürümünü de etkiler.
+        </div>
+
+        <h2 id="uygulamalar">3. Uygulamalar ve teknolojiler</h2>
+        <table>
+          <tr><th>Uygulama</th><th>Kim kullanır</th><th>Teknoloji</th><th>Port (geliştirme)</th></tr>
+          <tr><td><code>apps/api</code></td><td>Tüm arayüzler, cihazlar, partner sunucuları</td><td>NestJS 11, Mongoose 9 (MongoDB), mqtt 5, nestjs-i18n, @nestjs/jwt + passport-jwt, bcrypt, helmet, @nestjs/throttler, @nestjs/schedule, class-validator, Jest 30</td><td>3000 (<code>/api</code>)</td></tr>
+          <tr><td><code>apps/web</code></td><td>Bireysel/kurumsal çiftçi + partner şirket</td><td>React 19.3, Vite 8, React Router 7, TanStack Query 5, Zustand 5, React Hook Form + Zod 4, Tailwind 4 + shadcn/ui, Recharts, react-i18next</td><td>5173</td></tr>
+          <tr><td><code>apps/admin</code></td><td>AnimaIOT ekibi (superadmin → observer)</td><td>Web ile aynı yığın; arayüz sabit Türkçe</td><td>5174</td></tr>
+          <tr><td><code>apps/mobile</code></td><td>Çiftçi (telefon)</td><td>Expo SDK 58, React Native 0.88, expo-router, PanelUI (<code>panelui-native</code>) + Uniwind (Tailwind 4), Reanimated 4, react-native-keyboard-controller</td><td>8081 (Metro)</td></tr>
+          <tr><td><code>apps/simulator</code></td><td>Geliştirici / test</td><td>Node + TypeScript, commander, mqtt; yerel kontrol sunucusu</td><td>3005 (<code>serve</code>)</td></tr>
+        </table>
+        <div class="why">
+          <b>Neden paneller istemci tarafı (Vite SPA)?</b> Paneller giriş arkasında; arama motoru görmez, sunucu tarafı
+          işleme kazanç getirmez. Derlenen statik dosyalar Caddy ile sunulur, <code>/api</code> aynı origin'den API'ye
+          yönlendirilir (bkz. <a href="#deploy">Deploy</a>) — böylece tarayıcı oturumu httpOnly cookie ile çalışabilir.
+        </div>
+        <div class="why">
+          <b>Neden simülatör ayrı bir uygulama?</b> Gerçek tasma gelmeden sistemi uçtan uca çalıştırmak için. Simülatör
+          API'ye özel hiçbir şey kullanmaz; yalnızca gerçek cihaz sözleşmesini konuşur. Kaldırılıp gerçek cihaz
+          bağlandığında API'de değişiklik gerekmez.
+        </div>
+
+        <h2 id="paketler">4. Paylaşılan paketler</h2>
+        <table>
+          <tr><th>Paket</th><th>İçerik</th><th>Kural</th></tr>
+          <tr><td><code>@repo/types</code></td><td><code>enums.ts</code> (durum/rol/tip + <code>*_VALUES</code>), <code>api.ts</code> (<code>API_PREFIX</code>, <code>LANG_HEADER</code>, <code>AUTH_SESSION_HEADER</code>, <code>refreshCookieName()</code>, parola sınırları), <code>auth.ts</code>, <code>firmware.ts</code>, <code>contracts.ts</code></td><td>Backend şemasına/DTO'suna alan eklenince sözleşme tipi aynı PR'da güncellenir. API ve mobil derlenmiş <code>dist/</code>'i, Vite uygulamaları kaynağı okur.</td></tr>
+          <tr><td><code>@repo/http</code></td><td><code>createHttpClient</code> (zarf açma, <code>x-lang</code>, 401'de tekil sessiz refresh), <code>createAuthStore</code>, <code>createAuthApi</code>, <code>createAppQueryClient</code>; tarayıcıya özel <code>@repo/http/web</code> → <code>createWebSession()</code></td><td>Çekirdek platformdan bağımsızdır (React Native'de aynen çalışır); depolama, bildirim ve yönlendirme dışarıdan verilir.</td></tr>
+          <tr><td><code>@repo/ui</code></td><td>shadcn/ui bileşenleri, ortak bileşenler (DataTable, PageHeader, ConfirmDialog, PasswordInput, ChangePasswordCard), uygulama iskeleti (<code>AppShell</code>, <code>SidebarAppLayout</code>, <code>SessionGate</code> …), tema token'ları (<code>styles/index.css</code>)</td><td>Paylaşımlı bileşenlerin beklediği metinler <code>UiTranslations</code> sözleşmesiyle derleme zamanında doğrulanır.</td></tr>
+          <tr><td><code>@repo/config</code></td><td><code>tsconfig/react-app.json</code>, <code>react-library.json</code>, <code>vite-node.json</code>, <code>eslint/react.mjs</code></td><td>Uygulamalar göreli yolla genişletir.</td></tr>
+        </table>
+        <p>
+          Bağımlılık yönü tektir: <code>apps → packages</code>. Web, admin ve mobilin ortak kullandığı her şey pakette
+          tek kaynaktan gelir. Bilerek uygulama içinde bırakılanlar: özelliğe özgü tipler/servisler/sorgu anahtarları
+          (web ve admin aynı varlığın farklı uçlarını kullanır), rota tanımları ve mobil arayüz bileşenleri
+          (<code>@repo/ui</code> DOM/Radix tabanlıdır).
+        </p>
+
+        <h2 id="api">5. API mimarisi</h2>
+        <p>
+          API bir <b>modüler monolit</b>tir: tek süreç, tek veritabanı, iş alanlarına göre ayrılmış modüller. Tüm uçlar
+          <code>/api</code> önekiyle sunulur. Modüller (22): <code>auth</code>, <code>users</code>, <code>partners</code>,
+          <code>farms</code>, <code>animals</code>, <code>devices</code>, <code>assignments</code>, <code>telemetry</code>,
+          <code>device-gateway</code>, <code>ota</code>, <code>firmware</code>, <code>config-profiles</code>,
+          <code>alarms</code>, <code>alarm-rules</code>, <code>dashboard</code>, <code>cities</code>, <code>tickets</code>,
+          <code>audit-logs</code>, <code>webhooks</code>, <code>system-settings</code>, <code>iot-gateways</code>,
+          <code>health</code>.
+        </p>
+        <div class="why">
+          <b>Neden "god module" yok?</b> Admin uçları ayrı bir <code>admin</code> modülünde toplanmaz; her domain kendi
+          admin controller'ını taşır (<code>controllers/admin-*.controller.ts</code> → <code>/api/admin/...</code>).
+          Böylece bir alanın kuralları (ör. cihaz silme) tek modülde kalır. Repository katmanı ve ayrı RBAC modülü de
+          bilerek yoktur: Mongoose + servis yeterli, rol denetimi <code>auth</code> + <code>users</code> ile yapılır.
+        </div>
+
+        <h3 id="api-modul">Modül yapısı</h3>
+        <p>Klasör derinliği karmaşıklığa göre ölçeklenir; her modül aynı ağaca sahip olmak zorunda değildir.</p>
+        <pre><code># Düz yapı — basit CRUD (cities, dashboard, assignments, animals, farms, ota, telemetry)
+cities/
+├─ cities.module.ts
+├─ cities.controller.ts
+├─ cities.service.ts
+└─ city.schema.ts
+
+# Zengin domain — çok servis, upload, orkestrasyon (firmware, devices)
+firmware/
+├─ firmware.module.ts
+├─ controllers/   admin-firmware.controller.ts
+├─ services/      firmware.service.ts, rollout.service.ts, firmware-storage.service.ts
+├─ use-cases/     deploy-firmware.use-case.ts   (yalnız çok adımlı orkestrasyon)
+├─ dto/  schemas/  config/  types/  utils/</code></pre>
+        <table>
+          <tr><th>Klasör</th><th>Ne zaman açılır</th></tr>
+          <tr><td><code>controllers/</code>, <code>services/</code></td><td>2+ controller / 2+ servis olduğunda</td></tr>
+          <tr><td><code>dto/</code>, <code>schemas/</code></td><td>En az bir DTO / Mongoose şeması olduğunda</td></tr>
+          <tr><td><code>use-cases/</code></td><td>Yalnız çok adımlı orkestrasyon (ör. <code>DeployFirmwareUseCase</code>); CRUD için açılmaz</td></tr>
+          <tr><td><code>config/</code>, <code>types/</code>, <code>utils/</code></td><td>Modüle özel yapılandırma / DTO olmayan tipler / saf yardımcılar</td></tr>
+        </table>
+        <p>Ortak altyapı <code>apps/api/src/common/</code> altındadır:</p>
+        <table>
+          <tr><th>Parça</th><th>Rol</th></tr>
+          <tr><td><code>guards/</code></td><td><code>JwtAuthGuard</code>, <code>RolesGuard</code> (<code>@Roles</code>, <code>@MinAdminRole</code>), <code>ApiKeyGuard</code></td></tr>
+          <tr><td><code>interceptors/</code></td><td><code>TransformInterceptor</code> (yanıt zarfı + mesaj çevirisi), <code>RequestLoggingInterceptor</code></td></tr>
+          <tr><td><code>filters/all-exceptions.filter.ts</code></td><td>Hata çevirisi + standart hata gövdesi</td></tr>
+          <tr><td><code>messages.ts</code></td><td>Tüm i18n mesaj anahtarları (<code>MESSAGES.*</code>)</td></tr>
+          <tr><td><code>database/</code></td><td><code>runInTransaction()</code>, soft-delete eklentisi, replica set kurulumu, çiftlik kapsamı yardımcısı</td></tr>
+          <tr><td><code>decorators/</code></td><td><code>@Public</code>, <code>@ResponseMessage</code>, <code>@RawResponse</code>, <code>@Roles</code>, <code>@MinAdminRole</code></td></tr>
+          <tr><td><code>crypto/</code></td><td><code>SecretCryptoService</code> — AES-256-GCM ile şifreli saklanan sırlar (SMTP parolası, webhook secret)</td></tr>
+          <tr><td><code>pipes/parse-object-id.pipe.ts</code></td><td>Geçersiz ObjectId 400 döner</td></tr>
+        </table>
+
+        <h3 id="api-istek">Bir isteğin yolu</h3>
+        <table>
+          <tr><th>Sıra</th><th>Katman</th><th>Ne yapar</th></tr>
+          <tr><td>1</td><td><code>helmet</code>, CORS</td><td>Güvenlik başlıkları; production'da <code>CORS_ORIGINS</code> zorunlu, geliştirmede tüm origin'ler serbest.</td></tr>
+          <tr><td>2</td><td><code>RequestContextMiddleware</code></td><td>İstek bağlamını (denetim kaydı için aktör, IP) hazırlar.</td></tr>
+          <tr><td>3</td><td><code>ThrottlerGuard</code> (global)</td><td>Varsayılan 100 istek/dk; giriş, kayıt, refresh ve cihaz uçlarında özel sınırlar.</td></tr>
+          <tr><td>4</td><td><code>JwtAuthGuard</code> (global)</td><td><code>@Public()</code> dışında her uç geçerli access token ister.</td></tr>
+          <tr><td>5</td><td><code>RolesGuard</code> (global)</td><td><code>@Roles(AccountType.Admin)</code> ve <code>@MinAdminRole(...)</code> metadata'sı varsa uygular, yoksa geçer.</td></tr>
+          <tr><td>6</td><td><code>ValidationPipe</code></td><td>DTO'yu doğrular (<code>whitelist</code> + <code>transform</code>); hata constraint adına göre i18n anahtarına çevrilir.</td></tr>
+          <tr><td>7</td><td>Controller → Servis</td><td>İş kuralı; çok belgeli yazma gerekiyorsa <code>runInTransaction()</code>.</td></tr>
+          <tr><td>8</td><td><code>TransformInterceptor</code> / <code>AllExceptionsFilter</code></td><td>Başarıyı ya da hatayı tek biçimli zarfa sarar; mesajı <code>x-lang</code> diline çevirir.</td></tr>
+        </table>
+        <p>
+          Cihaz uçları (<code>device-gateway</code>, <code>ota</code>) <code>@Public()</code>'tır ama JWT yerine
+          <code>deviceCode + deviceSecret</code> ile <code>DeviceAuthService</code>'te doğrulanır. Partner sunucu uçları
+          (<code>/api/v1/*</code>) <code>ApiKeyGuard</code> ile korunur.
+        </p>
+
+        <h3 id="api-zarf">Yanıt zarfı</h3>
+        <pre><code>// Başarı (TransformInterceptor) — message, @ResponseMessage(MESSAGES...) anahtarının çevirisi
+{ "success": true, "message": "Hayvan oluşturuldu", "data": { … } }
+
+// Hata (AllExceptionsFilter)
+{ "success": false, "message": "Bu küpe numarası zaten kayıtlı", "data": null }</code></pre>
+        <ul>
+          <li><code>@RawResponse()</code> (SSE akışları) ve dosya indirmeleri (<code>StreamableFile</code>/<code>Buffer</code>) zarfa sarılmaz.</li>
+          <li>Mongo <code>CastError</code> → 400 (<code>common.invalidId</code>); yinelenen anahtar (E11000) → 409, alana özel mesaj (<code>DUPLICATE_FIELD_MESSAGES</code>).</li>
+          <li>Frontend zarfı <code>@repo/http</code>'te açar; ekranlar doğrudan <code>data</code> ile çalışır.</li>
+        </ul>
+        <div class="why">
+          <b>Neden zarf?</b> Başarı ve hata mesajı her zaman sunucudan, kullanıcının dilinde gelir. Arayüz uç noktaya özel
+          hata metni yazmaz; mutasyon bildirimleri HTTP katmanında sunucu mesajından gösterilir.
+        </div>
+
+        <h2 id="veri">6. Veri modeli ve MongoDB</h2>
+        <h3 id="veri-hiyerarsi">İki sahiplik hiyerarşisi</h3>
+        <pre><code>Partner (şirket)                           User (bireysel çiftçi)
+  └─ Device (cihaz filosu)                 └─ Farm (çiftlik)
+        │                                        └─ Animal (hayvan, küpe no)
+        │                                              │
+        └────────── Assignment (deviceId ↔ animalId, startDate/endDate) ─┘</code></pre>
+        <ul>
+          <li><b>Partner</b> (<code>accountType=company</code>): cihaz filosu, webhook, ticket, alarm kuralı gibi B2B özellikler. Kendi kendine kayıt yoktur; partneri admin oluşturur.</li>
+          <li><b>Bireysel kullanıcı</b> (<code>accountType=individual</code>): çiftlik ve hayvanlarını yönetir; cihazı kod + aktivasyon koduyla sahiplenir (<code>claim</code>) ve hayvana atar.</li>
+          <li><b>Device</b> hem <code>farmId</code> hem <code>assignedToPartnerId</code> taşır; aynı model iki sahiplik yolunu destekler.</li>
+          <li><b>Admin</b> (<code>accountType=admin</code>): sistemi yöneten üçüncü sınıf; roller <code>superadmin &gt; admin &gt; support &gt; observer</code>.</li>
+        </ul>
+        <div class="why">
+          <b>Neden her koleksiyonda <code>tenantId</code> yok?</b> Tek bir kiracı kökü yoktur (çift sahiplik). Kapsamı
+          mevcut <code>farmId</code> / <code>partnerId</code> alanları sağlar; ek bir <code>tenantId</code> gürültü olurdu.
+          Telemetri kaydı yalnızca <code>deviceId</code> taşır; hayvanla eşleme okuma anında <code>Assignment</code>
+          pencereleriyle yapılır — cihaz başka hayvana takılınca geçmiş veri doğru hayvanda kalır.
+        </div>
+
+        <h3 id="veri-diyagram">Veritabanı diyagramları</h3>
+        <p>
+          Oklar referans veren alandan (çocuk) referans verilen koleksiyona (ebeveyn) gider. MongoDB'de yabancı anahtar
+          kısıtı yoktur; bütünlüğü servisler ve transaction'lar sağlar. Kesikli çizgi ObjectId değil string kod ile
+          bağlantıdır; kesikli çerçeveli kutu, başka diyagramda ayrıntısı verilen koleksiyondur. Kutularda yalnızca
+          ilişki ve sorgu açısından önemli alanlar gösterilir; tam liste <code>docs/database-schema.md</code>'dedir.
+        </p>
+        <!-- ERD:core -->
+<figure class="erd"><svg viewBox="0 0 960 760" role="img" aria-labelledby="erd-core-t">
+<title id="erd-core-t">Çekirdek koleksiyonlar: kullanıcı, partner, çiftlik, hayvan, cihaz, atama, telemetri ve alarm ilişkileri</title>
+<defs><marker id="erd-core-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="erd-ah"/></marker></defs>
+<path class="erd-e" d="M220 90 L260 90" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M500 90 L460 90" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M120 40 L120 18 L600 18 L600 40" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M120 236 L120 188" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M220 262 L360 262 L360 152" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M500 330 L220 330" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M600 236 L600 188" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M120 468 L120 348" marker-end="url(#erd-core-arrow)"/><path class="erd-e dash" d="M120 616 L120 664" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M260 530 L220 530" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M360 468 L360 390 L500 390" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M600 468 L600 420" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M740 330 L700 330" marker-end="url(#erd-core-arrow)"/>
+<g class="erd-box"><rect x="20" y="40" width="200" height="148" rx="8"/><path class="erd-head" d="M20 70h200"/><text class="erd-title" x="30" y="60">users</text><text class="erd-tag" x="210" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="87">_id</text><text class="erd-n" x="210" y="87" text-anchor="end">PK</text><text class="erd-f" x="30" y="105">email</text><text class="erd-n" x="210" y="105" text-anchor="end">partial unique</text><text class="erd-f" x="30" y="123">accountType</text><text class="erd-n" x="210" y="123" text-anchor="end">3 hesap tipi</text><text class="erd-f" x="30" y="141">role</text><text class="erd-n" x="210" y="141" text-anchor="end">yalnız admin</text><text class="erd-f fk" x="30" y="159">partnerId</text><text class="erd-n fk" x="210" y="159" text-anchor="end">→ partners</text><text class="erd-f fk" x="30" y="177">companyCityId</text><text class="erd-n fk" x="210" y="177" text-anchor="end">→ cities</text></g><g class="erd-box"><rect x="260" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M260 70h200"/><text class="erd-title" x="270" y="60">cities</text><text class="erd-tag" x="450" y="60" text-anchor="end">seed</text><text class="erd-f pk" x="270" y="87">_id</text><text class="erd-n" x="450" y="87" text-anchor="end">PK</text><text class="erd-f" x="270" y="105">countryCode</text><text class="erd-f" x="270" y="123">code</text><text class="erd-n" x="450" y="123" text-anchor="end">{countryCode,code} unique</text><text class="erd-f" x="270" y="141">districts[]</text><text class="erd-n" x="450" y="141" text-anchor="end">gömülü</text></g><g class="erd-box"><rect x="500" y="40" width="200" height="148" rx="8"/><path class="erd-head" d="M500 70h200"/><text class="erd-title" x="510" y="60">partners</text><text class="erd-tag" x="690" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="510" y="87">_id</text><text class="erd-n" x="690" y="87" text-anchor="end">PK</text><text class="erd-f" x="510" y="105">name</text><text class="erd-f" x="510" y="123">email</text><text class="erd-n" x="690" y="123" text-anchor="end">partial unique</text><text class="erd-f" x="510" y="141">apiKey</text><text class="erd-n" x="690" y="141" text-anchor="end">SHA-256 özeti</text><text class="erd-f" x="510" y="159">status</text><text class="erd-f fk" x="510" y="177">cityId</text><text class="erd-n fk" x="690" y="177" text-anchor="end">→ cities</text></g><g class="erd-box"><rect x="740" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M740 70h200"/><text class="erd-title" x="750" y="60">alarmrules</text><text class="erd-f" x="750" y="87">scope</text><text class="erd-n" x="930" y="87" text-anchor="end">system|partner|farm|device</text><text class="erd-f fk" x="750" y="105">entityId</text><text class="erd-n fk" x="930" y="105" text-anchor="end">partner|farm|device</text><text class="erd-f" x="750" y="123">thresholds</text><text class="erd-n" x="930" y="123" text-anchor="end">gömülü eşikler</text><text class="erd-f" x="750" y="141">enabled</text></g><g class="erd-box"><rect x="20" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M20 266h200"/><text class="erd-title" x="30" y="256">farms</text><text class="erd-tag" x="210" y="256" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="283">_id</text><text class="erd-n" x="210" y="283" text-anchor="end">PK</text><text class="erd-f" x="30" y="301">name</text><text class="erd-f fk" x="30" y="319">userId</text><text class="erd-n fk" x="210" y="319" text-anchor="end">→ users</text><text class="erd-f fk" x="30" y="337">cityId</text><text class="erd-n fk" x="210" y="337" text-anchor="end">→ cities</text></g><g class="erd-box"><rect x="500" y="236" width="200" height="184" rx="8"/><path class="erd-head" d="M500 266h200"/><text class="erd-title" x="510" y="256">devices</text><text class="erd-tag" x="690" y="256" text-anchor="end">soft delete</text><text class="erd-f pk" x="510" y="283">_id</text><text class="erd-n" x="690" y="283" text-anchor="end">PK</text><text class="erd-f" x="510" y="301">deviceCode</text><text class="erd-n" x="690" y="301" text-anchor="end">partial unique</text><text class="erd-f" x="510" y="319">status</text><text class="erd-f" x="510" y="337">lastSeenAt</text><text class="erd-f fk" x="510" y="355">farmId</text><text class="erd-n fk" x="690" y="355" text-anchor="end">→ farms</text><text class="erd-f fk" x="510" y="373">assignedToPartnerId</text><text class="erd-n fk" x="690" y="373" text-anchor="end">→ partners</text><text class="erd-f fk" x="510" y="391">currentFirmwareId</text><text class="erd-n fk" x="690" y="391" text-anchor="end">→ OTA</text><text class="erd-f fk" x="510" y="409">configProfileId</text><text class="erd-n fk" x="690" y="409" text-anchor="end">→ OTA</text></g><g class="erd-box"><rect x="740" y="236" width="200" height="184" rx="8"/><path class="erd-head" d="M740 266h200"/><text class="erd-title" x="750" y="256">alarms</text><text class="erd-f" x="750" y="283">type · metric</text><text class="erd-f" x="750" y="301">value · threshold</text><text class="erd-f" x="750" y="319">status</text><text class="erd-n" x="930" y="319" text-anchor="end">aktif|çözüldü</text><text class="erd-f fk" x="750" y="337">deviceId</text><text class="erd-n fk" x="930" y="337" text-anchor="end">→ devices</text><text class="erd-f fk" x="750" y="355">animalId</text><text class="erd-n fk" x="930" y="355" text-anchor="end">denormalize</text><text class="erd-f fk" x="750" y="373">farmId</text><text class="erd-n fk" x="930" y="373" text-anchor="end">denormalize</text><text class="erd-f fk" x="750" y="391">partnerId</text><text class="erd-n fk" x="930" y="391" text-anchor="end">denormalize</text><text class="erd-f" x="750" y="409">resolvedAt</text></g><g class="erd-box"><rect x="20" y="468" width="200" height="148" rx="8"/><path class="erd-head" d="M20 498h200"/><text class="erd-title" x="30" y="488">animals</text><text class="erd-tag" x="210" y="488" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="515">_id</text><text class="erd-n" x="210" y="515" text-anchor="end">PK</text><text class="erd-f" x="30" y="533">earTag</text><text class="erd-n" x="210" y="533" text-anchor="end">partial unique</text><text class="erd-f" x="30" y="551">animalType</text><text class="erd-n" x="210" y="551" text-anchor="end">kod → animaltypes</text><text class="erd-f" x="30" y="569">breed</text><text class="erd-n" x="210" y="569" text-anchor="end">kod</text><text class="erd-f" x="30" y="587">status</text><text class="erd-f fk" x="30" y="605">farmId</text><text class="erd-n fk" x="210" y="605" text-anchor="end">→ farms</text></g><g class="erd-box"><rect x="260" y="468" width="200" height="130" rx="8"/><path class="erd-head" d="M260 498h200"/><text class="erd-title" x="270" y="488">assignments</text><text class="erd-f pk" x="270" y="515">_id</text><text class="erd-n" x="450" y="515" text-anchor="end">PK</text><text class="erd-f fk" x="270" y="533">animalId</text><text class="erd-n fk" x="450" y="533" text-anchor="end">→ animals</text><text class="erd-f fk" x="270" y="551">deviceId</text><text class="erd-n fk" x="450" y="551" text-anchor="end">→ devices</text><text class="erd-f" x="270" y="569">startDate</text><text class="erd-f" x="270" y="587">endDate</text><text class="erd-n" x="450" y="587" text-anchor="end">null = aktif</text></g><g class="erd-box"><rect x="500" y="468" width="200" height="112" rx="8"/><path class="erd-head" d="M500 498h200"/><text class="erd-title" x="510" y="488">telemetries</text><text class="erd-tag" x="690" y="488" text-anchor="end">Time Series</text><text class="erd-f fk" x="510" y="515">deviceId</text><text class="erd-n fk" x="690" y="515" text-anchor="end">metaField → devices</text><text class="erd-f" x="510" y="533">timestamp</text><text class="erd-n" x="690" y="533" text-anchor="end">timeField</text><text class="erd-f" x="510" y="551">metrics</text><text class="erd-n" x="690" y="551" text-anchor="end">sıcaklık, nabız…</text><text class="erd-f" x="510" y="569">deviceInfo</text><text class="erd-n" x="690" y="569" text-anchor="end">pil, sinyal…</text></g><g class="erd-box"><rect x="20" y="664" width="200" height="76" rx="8"/><path class="erd-head" d="M20 694h200"/><text class="erd-title" x="30" y="684">animaltypes</text><text class="erd-tag" x="210" y="684" text-anchor="end">seed</text><text class="erd-f" x="30" y="711">code</text><text class="erd-n" x="210" y="711" text-anchor="end">string kod</text><text class="erd-f" x="30" y="729">breeds[]</text><text class="erd-n" x="210" y="729" text-anchor="end">gömülü</text></g>
+</svg></figure>
+<!-- /ERD -->
+        <p><b>Çekirdek.</b> İki sahiplik ağacı (kullanıcı → çiftlik → hayvan, partner → cihaz) yalnızca
+          <code>assignments</code> ile kesişir. <code>alarmrules.entityId</code> <code>scope</code>'a göre partner, çiftlik
+          ya da cihazı gösterir (polimorfik). <code>alarms</code> sorgu hızı için çiftlik/partner/hayvan kimliklerini
+          kopyalar.</p>
+        <!-- ERD:ota -->
+<figure class="erd"><svg viewBox="0 0 960 490" role="img" aria-labelledby="erd-ota-t">
+<title id="erd-ota-t">OTA ve konfigürasyon koleksiyonları: cihaz, konfigürasyon profili, firmware sürümü, rollout ve güncelleme kaydı</title>
+<defs><marker id="erd-ota-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="erd-ah"/></marker></defs>
+<path class="erd-e" d="M260 110 L220 110" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M460 130 L500 130" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M360 300 L360 170" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M460 330 L600 330 L600 196" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M460 400 L740 400" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M840 300 L840 120 L700 120" marker-end="url(#erd-ota-arrow)"/>
+<g class="erd-box"><rect x="20" y="40" width="200" height="130" rx="8"/><path class="erd-head" d="M20 70h200"/><text class="erd-title" x="30" y="60">configprofiles</text><text class="erd-tag" x="210" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="87">_id</text><text class="erd-n" x="210" y="87" text-anchor="end">PK</text><text class="erd-f" x="30" y="105">profileName</text><text class="erd-f" x="30" y="123">protocol</text><text class="erd-n" x="210" y="123" text-anchor="end">http|mqtt|lora…</text><text class="erd-f" x="30" y="141">intervalSec</text><text class="erd-f" x="30" y="159">updatePolicy</text><text class="erd-n" x="210" y="159" text-anchor="end">kanal + politika</text></g><g class="erd-box ref"><rect x="260" y="40" width="200" height="130" rx="8"/><path class="erd-head" d="M260 70h200"/><text class="erd-title" x="270" y="60">devices</text><text class="erd-tag" x="450" y="60" text-anchor="end">çekirdek</text><text class="erd-f pk" x="270" y="87">_id</text><text class="erd-n" x="450" y="87" text-anchor="end">PK</text><text class="erd-f" x="270" y="105">hardwareType</text><text class="erd-f" x="270" y="123">bootloaderVersion</text><text class="erd-f fk" x="270" y="141">configProfileId</text><text class="erd-n fk" x="450" y="141" text-anchor="end">→ configprofiles</text><text class="erd-f fk" x="270" y="159">currentFirmwareId</text><text class="erd-n fk" x="450" y="159" text-anchor="end">→ firmware</text></g><g class="erd-box"><rect x="500" y="40" width="200" height="148" rx="8"/><path class="erd-head" d="M500 70h200"/><text class="erd-title" x="510" y="60">firmwareversions</text><text class="erd-tag" x="690" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="510" y="87">_id</text><text class="erd-n" x="690" y="87" text-anchor="end">PK</text><text class="erd-f" x="510" y="105">version</text><text class="erd-n" x="690" y="105" text-anchor="end">{version,hw} unique</text><text class="erd-f" x="510" y="123">supportedHardware[]</text><text class="erd-f" x="510" y="141">minimumBootloader</text><text class="erd-f" x="510" y="159">channel</text><text class="erd-n" x="690" y="159" text-anchor="end">stable|beta…</text><text class="erd-f" x="510" y="177">checksum · storageKey</text></g><g class="erd-box"><rect x="260" y="300" width="200" height="166" rx="8"/><path class="erd-head" d="M260 330h200"/><text class="erd-title" x="270" y="320">firmwareupdaterecords</text><text class="erd-f fk" x="270" y="347">deviceId</text><text class="erd-n fk" x="450" y="347" text-anchor="end">→ devices</text><text class="erd-f fk" x="270" y="365">firmwareId</text><text class="erd-n fk" x="450" y="365" text-anchor="end">→ firmwareversions</text><text class="erd-f fk" x="270" y="383">rolloutId</text><text class="erd-n fk" x="450" y="383" text-anchor="end">→ rollouts</text><text class="erd-f fk" x="270" y="401">fromFirmwareId</text><text class="erd-n fk" x="450" y="401" text-anchor="end">geri dönüş hedefi</text><text class="erd-f" x="270" y="419">isRollback</text><text class="erd-n" x="450" y="419" text-anchor="end">geri dönüş kaydı</text><text class="erd-f" x="270" y="437">status</text><text class="erd-n" x="450" y="437" text-anchor="end">pending…success</text><text class="erd-f" x="270" y="455">downloadCount · attempt</text></g><g class="erd-box"><rect x="740" y="300" width="200" height="166" rx="8"/><path class="erd-head" d="M740 330h200"/><text class="erd-title" x="750" y="320">firmwarerollouts</text><text class="erd-f fk" x="750" y="347">firmwareId</text><text class="erd-n fk" x="930" y="347" text-anchor="end">→ firmwareversions</text><text class="erd-f fk" x="750" y="365">rollbackFirmwareId</text><text class="erd-n fk" x="930" y="365" text-anchor="end">→ firmware</text><text class="erd-f" x="750" y="383">targetType</text><text class="erd-n" x="930" y="383" text-anchor="end">devices|partners|hw|profil</text><text class="erd-f fk" x="750" y="401">targetDeviceIds[]</text><text class="erd-n fk" x="930" y="401" text-anchor="end">→ devices</text><text class="erd-f fk" x="750" y="419">targetPartnerIds[]</text><text class="erd-n fk" x="930" y="419" text-anchor="end">→ partners</text><text class="erd-f fk" x="750" y="437">createdBy</text><text class="erd-n fk" x="930" y="437" text-anchor="end">→ users</text><text class="erd-f" x="750" y="455">status</text><text class="erd-n" x="930" y="455" text-anchor="end">halted · rolledBackAt</text></g>
+</svg></figure>
+<!-- /ERD -->
+        <p><b>OTA ve konfigürasyon.</b> Her rollout cihaz başına bir <code>firmwareupdaterecords</code> kaydı açar; cihaz
+          başına tek aktif kayıt vardır (partial unique). Geri dönüşte aynı <code>rolloutId</code> ile
+          <code>isRollback: true</code> kayıtlar açılır, hedef <code>rollbackFirmwareId</code> ya da
+          <code>fromFirmwareId</code>'dir.</p>
+        <!-- ERD:ops -->
+<figure class="erd"><svg viewBox="0 0 960 600" role="img" aria-labelledby="erd-ops-t">
+<title id="erd-ops-t">Kimlik, entegrasyon ve yönetim koleksiyonları: oturum ve sıfırlama tokenları, denetim günlüğü, webhook, gateway, destek talebi ve tekil ayarlar</title>
+<defs><marker id="erd-ops-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="erd-ah"/></marker></defs>
+<path class="erd-e" d="M360 152 L360 236" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M220 290 L260 290" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M460 300 L500 300" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M600 152 L600 236" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M740 100 L700 100" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M740 300 L700 300" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M360 450 L360 364" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M600 450 L600 346" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M500 500 L480 500 L480 340 L460 340" marker-end="url(#erd-ops-arrow)"/>
+<g class="erd-box"><rect x="20" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M20 70h200"/><text class="erd-title" x="30" y="60">systemsettings</text><text class="erd-tag" x="210" y="60" text-anchor="end">tekil belge</text><text class="erd-f" x="30" y="87">defaultIntervalSec</text><text class="erd-f" x="30" y="105">maintenanceMode</text><text class="erd-f" x="30" y="123">maxDevicesPerPartner</text><text class="erd-f" x="30" y="141">sessionTimeoutMinutes</text></g><g class="erd-box"><rect x="260" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M260 70h200"/><text class="erd-title" x="270" y="60">refreshtokens</text><text class="erd-tag" x="450" y="60" text-anchor="end">TTL</text><text class="erd-f fk" x="270" y="87">userId</text><text class="erd-n fk" x="450" y="87" text-anchor="end">→ users</text><text class="erd-f" x="270" y="105">tokenHash</text><text class="erd-n" x="450" y="105" text-anchor="end">unique, SHA-256</text><text class="erd-f" x="270" y="123">expiresAt</text><text class="erd-n" x="450" y="123" text-anchor="end">TTL index</text><text class="erd-f" x="270" y="141">revokedAt</text><text class="erd-n" x="450" y="141" text-anchor="end">rotation / reuse</text></g><g class="erd-box"><rect x="500" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M500 70h200"/><text class="erd-title" x="510" y="60">webhooks</text><text class="erd-tag" x="690" y="60" text-anchor="end">soft delete</text><text class="erd-f" x="510" y="87">name · url</text><text class="erd-f" x="510" y="105">events[]</text><text class="erd-f" x="510" y="123">isActive</text><text class="erd-f fk" x="510" y="141">partnerId</text><text class="erd-n fk" x="690" y="141" text-anchor="end">→ partners</text></g><g class="erd-box"><rect x="740" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M740 70h200"/><text class="erd-title" x="750" y="60">webhookdeliveries</text><text class="erd-tag" x="930" y="60" text-anchor="end">TTL 30 gün</text><text class="erd-f fk" x="750" y="87">webhookId</text><text class="erd-n fk" x="930" y="87" text-anchor="end">→ webhooks</text><text class="erd-f fk" x="750" y="105">partnerId</text><text class="erd-n fk" x="930" y="105" text-anchor="end">→ partners</text><text class="erd-f" x="750" y="123">status · attempt</text><text class="erd-f" x="750" y="141">nextAttemptAt</text><text class="erd-n" x="930" y="141" text-anchor="end">retry işi</text></g><g class="erd-box"><rect x="20" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M20 266h200"/><text class="erd-title" x="30" y="256">passwordresettokens</text><text class="erd-tag" x="210" y="256" text-anchor="end">TTL</text><text class="erd-f fk" x="30" y="283">userId</text><text class="erd-n fk" x="210" y="283" text-anchor="end">→ users</text><text class="erd-f" x="30" y="301">tokenHash</text><text class="erd-n" x="210" y="301" text-anchor="end">unique, SHA-256</text><text class="erd-f" x="30" y="319">expiresAt</text><text class="erd-n" x="210" y="319" text-anchor="end">TTL index</text><text class="erd-f" x="30" y="337">usedAt</text><text class="erd-n" x="210" y="337" text-anchor="end">tek kullanım</text></g><g class="erd-box ref"><rect x="260" y="236" width="200" height="130" rx="8"/><path class="erd-head" d="M260 266h200"/><text class="erd-title" x="270" y="256">users</text><text class="erd-tag" x="450" y="256" text-anchor="end">çekirdek</text><text class="erd-f pk" x="270" y="283">_id</text><text class="erd-n" x="450" y="283" text-anchor="end">PK</text><text class="erd-f" x="270" y="301">email</text><text class="erd-n" x="450" y="301" text-anchor="end">partial unique</text><text class="erd-f" x="270" y="319">accountType · role</text><text class="erd-f fk" x="270" y="337">partnerId</text><text class="erd-n fk" x="450" y="337" text-anchor="end">→ partners</text><text class="erd-f" x="270" y="355">passwordChangedAt</text></g><g class="erd-box ref"><rect x="500" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M500 266h200"/><text class="erd-title" x="510" y="256">partners</text><text class="erd-tag" x="690" y="256" text-anchor="end">çekirdek</text><text class="erd-f pk" x="510" y="283">_id</text><text class="erd-n" x="690" y="283" text-anchor="end">PK</text><text class="erd-f" x="510" y="301">apiKey</text><text class="erd-n" x="690" y="301" text-anchor="end">SHA-256 özeti</text><text class="erd-f" x="510" y="319">webhookSecret</text><text class="erd-n" x="690" y="319" text-anchor="end">imza</text><text class="erd-f" x="510" y="337">status</text><text class="erd-n" x="690" y="337" text-anchor="end">askıda → oturum kapanır</text></g><g class="erd-box"><rect x="740" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M740 266h200"/><text class="erd-title" x="750" y="256">gateways</text><text class="erd-tag" x="930" y="256" text-anchor="end">soft delete</text><text class="erd-f" x="750" y="283">gatewayCode</text><text class="erd-n" x="930" y="283" text-anchor="end">partial unique</text><text class="erd-f" x="750" y="301">status · lastSeenAt</text><text class="erd-f" x="750" y="319">connectedDeviceCount</text><text class="erd-f fk" x="750" y="337">partnerId</text><text class="erd-n fk" x="930" y="337" text-anchor="end">→ partners</text></g><g class="erd-box"><rect x="20" y="450" width="200" height="112" rx="8"/><path class="erd-head" d="M20 480h200"/><text class="erd-title" x="30" y="470">smtpsettings</text><text class="erd-tag" x="210" y="470" text-anchor="end">tekil belge</text><text class="erd-f" x="30" y="497">host · port · secure</text><text class="erd-f" x="30" y="515">user</text><text class="erd-f" x="30" y="533">password</text><text class="erd-n" x="210" y="533" text-anchor="end">AES-256-GCM</text><text class="erd-f" x="30" y="551">fromAddress · fromName</text></g><g class="erd-box"><rect x="260" y="450" width="200" height="112" rx="8"/><path class="erd-head" d="M260 480h200"/><text class="erd-title" x="270" y="470">auditlogs</text><text class="erd-tag" x="450" y="470" text-anchor="end">append-only</text><text class="erd-f" x="270" y="497">action</text><text class="erd-f fk" x="270" y="515">adminUserId</text><text class="erd-n fk" x="450" y="515" text-anchor="end">→ users</text><text class="erd-f" x="270" y="533">targetEntity · targetId</text><text class="erd-f" x="270" y="551">details · ipAddress</text></g><g class="erd-box"><rect x="500" y="450" width="200" height="130" rx="8"/><path class="erd-head" d="M500 480h200"/><text class="erd-title" x="510" y="470">tickets</text><text class="erd-f fk" x="510" y="497">partnerId</text><text class="erd-n fk" x="690" y="497" text-anchor="end">→ partners</text><text class="erd-f fk" x="510" y="515">createdBy</text><text class="erd-n fk" x="690" y="515" text-anchor="end">→ users</text><text class="erd-f fk" x="510" y="533">deviceId</text><text class="erd-n fk" x="690" y="533" text-anchor="end">→ devices (ops.)</text><text class="erd-f" x="510" y="551">subject · message</text><text class="erd-f" x="510" y="569">status · priority</text></g>
+</svg></figure>
+<!-- /ERD -->
+        <p><b>Kimlik, entegrasyon, yönetim.</b> Token koleksiyonları ham değeri değil SHA-256 özetini tutar ve TTL index'iyle
+          kendiliğinden silinir. <code>systemsettings</code> ve <code>smtpsettings</code> ilişkisiz tekil belgelerdir.</p>
+
+        <h3 id="veri-koleksiyon">Koleksiyonlar</h3>
+        <table>
+          <tr><th>Grup</th><th>Koleksiyonlar</th></tr>
+          <tr><td>Kimlik</td><td><code>users</code> (üç hesap tipi tek koleksiyonda), <code>partners</code>, <code>refreshtokens</code> (TTL ile silinir)</td></tr>
+          <tr><td>Çiftlik</td><td><code>farms</code>, <code>animals</code>, <code>animaltypes</code> (tür + ırk taksonomisi), <code>cities</code> (çoklu ülke il/ilçe)</td></tr>
+          <tr><td>Cihaz</td><td><code>devices</code>, <code>assignments</code>, <code>configprofiles</code>, <code>gateways</code></td></tr>
+          <tr><td>Telemetri ve alarm</td><td><code>telemetries</code> (<b>Time Series</b>, 2 yıl saklama, granularity <code>minutes</code>), <code>alarms</code>, <code>alarmrules</code></td></tr>
+          <tr><td>OTA</td><td><code>firmwareversions</code>, <code>firmwarerollouts</code>, <code>firmwareupdaterecords</code></td></tr>
+          <tr><td>Entegrasyon ve yönetim</td><td><code>webhooks</code>, <code>webhookdeliveries</code> (30 gün TTL), <code>tickets</code>, <code>auditlogs</code>, <code>smtpsettings</code>, <code>systemsettings</code>, <code>passwordresettokens</code> (şifre sıfırlama, TTL), <code>migrations</code>, <code>migration_locks</code></td></tr>
+        </table>
+        <ul>
+          <li><b>Soft delete</b> (<code>common/database/soft-delete.plugin.ts</code>): users, partners, farms, animals, devices, gateways, configprofiles, webhooks, firmwareversions. Eklenti tüm sorgulara <code>deletedAt: null</code> koyar; silinmişlere <code>.setOptions({ withDeleted: true })</code> ile erişilir.</li>
+          <li>Soft delete uygulanan koleksiyonlarda tüm benzersizlik kısıtları <b>partial</b>'dır (<code>deletedAt: null</code>) — silinen kayıt aynı değerle yeni kayıt açmayı engellemez.</li>
+          <li>Hassas alanlar: <code>devices.deviceSecret</code> ve <code>pairingCode</code> <code>select: false</code>; cihaz sırrı ve partner API key'i SHA-256 özeti olarak saklanır; parolalar bcrypt ile.</li>
+          <li>Ayrıntılı index ve alan listesi: <code>docs/database-schema.md</code>.</li>
+        </ul>
+
+        <h3 id="veri-tx">Replica set ve transaction</h3>
+        <p>
+          MongoDB <b>replica set olmak zorundadır</b>; Mongoose transaction'ları yalnız replica set'te çalışır.
+          <code>MONGO_AUTO_INIT_REPLICA_SET=true</code> iken API açılışta <code>rs.initiate()</code>'i idempotent olarak
+          çalıştırır; ama <code>mongod</code>'un <code>--replSet rs0</code> ile başlatılmış olması gerekir (bkz.
+          <code>apps/api/README.md</code>). <code>runInTransaction()</code> kullanan işlemler:
+        </p>
+        <ul>
+          <li>Refresh token rotation (auth)</li>
+          <li>Atama (assignment) oluşturma / bitirme</li>
+          <li>Firmware rollout oluşturma, planlı rollout aktivasyonu, rollout iptali ve otomatik durdurma</li>
+          <li>Admin cihaz silme, admin kullanıcı silme</li>
+        </ul>
+        <div class="why">
+          <b>Neden replica set şartı?</b> Bu işlemler birden çok belgeyi birlikte değiştirir (ör. atama açarken cihazın
+          önceki atamasını kapatmak). Yarım kalırsa bir cihaz iki hayvana bağlı görünür ya da rotation'da iki geçerli
+          token oluşur. Replica set atlanırsa bu işlemler çalışma zamanında hata verir.
+        </div>
+
+        <h3 id="veri-migration">Migration'lar</h3>
+        <ul>
+          <li>Konum: <code>apps/api/src/migrations/</code> — <code>registry.ts</code> (sıra), <code>runner.ts</code>, <code>scripts/</code> (35 betik, adlandırma <code>YYYYMMDDHHmmss-aciklama.ts</code>).</li>
+          <li>Hepsi idempotenttir; uygulananlar <code>migrations</code> koleksiyonunda izlenir. <code>migration_locks</code> eşzamanlı çalıştırmayı engeller (30 dk sonra bayatlar).</li>
+          <li>Demo seed'leri (<code>seed-partners-admin</code>, <code>seed-demo-device-secrets</code>) <code>NODE_ENV=production</code> iken veri yazmaz.</li>
+          <li>Uygulanmış bir migration dosyası sonradan değiştirilmez; düzeltme yeni migration ile yapılır.</li>
+        </ul>
+
+        <h2 id="auth">7. Kimlik ve yetki</h2>
+        <table>
+          <tr><th>Mekanizma</th><th>Kimin için</th><th>Nasıl</th></tr>
+          <tr><td>JWT + refresh token</td><td>Web, admin, mobil kullanıcıları ve partner girişi</td><td>Access token HS256, varsayılan 15 dk (<code>JWT_EXPIRES_IN</code>). Refresh token opak, varsayılan 30 gün (<code>JWT_REFRESH_EXPIRES_DAYS</code>). <b>Rotation + reuse detection</b> (<code>RefreshTokenService</code>): her yenilemede eski token geçersizleşir; kullanılmış token tekrar gelirse kullanıcının tüm oturumları kapanır.</td></tr>
+          <tr><td>API key</td><td>Partner sunucu-sunucu entegrasyonu</td><td><code>ApiKeyGuard</code> — <code>/api/v1/devices</code>, <code>/api/v1/alarms</code>. Anahtar özeti saklanır; admin yeniden üretebilir.</td></tr>
+          <tr><td>Device secret</td><td>Cihazlar</td><td>HTTP'de gövdede, OTA indirmede <code>x-device-code</code> / <code>x-device-secret</code> başlıklarında, MQTT'de payload içinde. Sır asla URL'de taşınmaz.</td></tr>
+          <tr><td>Public</td><td>Giriş/kayıt, health, cihaz uçları</td><td><code>@Public()</code> dekoratörü.</td></tr>
+        </table>
+        <h3>İki taşıma modu</h3>
+        <table>
+          <tr><th></th><th>Cookie modu (web, admin)</th><th>Gövde modu (mobil, API istemcisi)</th></tr>
+          <tr><td>Tetikleyen</td><td><code>x-auth-session: user | partner | admin</code> başlığı</td><td>Başlık yok</td></tr>
+          <tr><td>Refresh token</td><td>httpOnly cookie <code>animaiot_rt_&lt;oturum&gt;</code>, <code>Path=/api/auth</code>, <code>SameSite=Strict</code> (ayarlanabilir), production'da <code>Secure</code></td><td>Gövdede; mobilde <code>expo-secure-store</code></td></tr>
+          <tr><td>Access token</td><td>Yalnız bellekte; sayfa yenilenince cookie ile yeniden alınır</td><td>SecureStore</td></tr>
+          <tr><td>CSRF</td><td>SameSite + özel başlık (CORS preflight) + <code>refresh</code>/<code>logout</code>'ta <code>Origin</code> denetimi</td><td>—</td></tr>
+        </table>
+        <ul>
+          <li><b>Parola:</b> 8–72 karakter, bcrypt. Değişince tüm refresh token'lar iptal edilir ve <code>passwordChangedAt</code> öncesi üretilmiş access token'lar reddedilir.</li>
+          <li><b>Şifremi unuttum:</b> <code>POST /auth/forgot-password</code> hesap varlığını sızdırmayan genel yanıt döner; tek kullanımlık token'ın yalnızca SHA-256 hash'i saklanır (varsayılan 60 dk, TTL). <code>POST /auth/reset-password</code> token'ı transaction içinde atomik tüketir, parolayı yazar ve tüm oturumları kapatır. Bağlantı hesap türüne göre web (bireysel/partner) veya admin paneline gider.</li>
+          <li><b>Askıya alınan partner</b>in kullanıcıları hem JWT doğrulamasında hem rotation'da reddedilir.</li>
+          <li><b>Admin rolleri</b> arayüzde <code>usePermission</code> ile görünürlüğü daraltır; asıl denetim API'dedir (<code>@MinAdminRole</code>). Observer salt okur, support yalnız destek taleplerini yönetir.</li>
+          <li><b>İlk süper admin:</b> <code>INITIAL_ADMIN_EMAIL</code> / <code>INITIAL_ADMIN_PASSWORD</code> tanımlıysa ve hiç süper admin yoksa açılışta oluşturulur; sonra değişkenler kaldırılır ve parola değiştirilir.</li>
+          <li><b>Denetim kaydı:</b> admin controller'ları önemli mutasyonlarda <code>AuditLogsService</code> ile kim/ne/ne zaman yazar; <code>GET /api/admin/audit-logs</code>.</li>
+        </ul>
+        <div class="why">
+          <b>Neden tarayıcıda cookie, mobilde gövde?</b> Tarayıcıda JavaScript'in okuyabildiği bir depoda uzun ömürlü
+          refresh token tutmak XSS'te çalınmasına yol açar; httpOnly cookie bunu engeller. Mobilde XSS yüzeyi yok,
+          işletim sisteminin güvenli deposu (Keychain/Keystore) daha uygun. İki mod da aynı <code>RefreshTokenService</code>'i kullanır.
+        </div>
+
+        <h2 id="iot">8. IoT veri akışı</h2>
+        <h3 id="iot-ingest">Telemetriden ekrana</h3>
+        <pre><code>cihaz ──MQTT telemetry/{deviceCode}──► broker ──$share/&lt;grup&gt;/telemetry/+──► MqttConsumerService ─┐
+cihaz ──POST /api/device-gateway/telemetry────────────────────────────────────────────────────────┤
+                                                                                                  ▼
+                                          DeviceAuthService (deviceSecret) → aralık + zaman doğrulaması
+                                                                                                  ▼
+                                    TelemetryService.save → telemetries (Time Series, idempotent)
+                                          │                         │                          │
+                                          ▼                         ▼                          ▼
+                              AlarmEvaluationService      TelemetryEventsService (SSE)   lastSeenAt / online
+                                          │                         │                          │
+                                          ▼                         ▼                          ▼
+                               alarms + webhook            web/partner canlı ekran    DeviceStatusMonitorService
+                         (alarm.created / alarm.resolved)                              → device.offline webhook</code></pre>
+        <ol>
+          <li><b>Giriş:</b> MQTT (<code>telemetry/{deviceCode}</code>) ya da HTTP (<code>POST /device-gateway/telemetry</code>). İki yol da cihaz sırrıyla doğrulanır; MQTT'de topic ve payload <code>deviceCode</code>'u eşleşmelidir.</li>
+          <li><b>Doğrulama:</b> fiziksel aralık (ör. sıcaklık −40…85, nabız 0…400) ve zaman penceresi (şimdi − 30 gün … şimdi + 5 dk). Aralık dışı değer reddedilir, sahte alarm üretmez.</li>
+          <li><b>Kayıt:</b> <code>telemetries</code> Time Series koleksiyonu. Aynı <code>(deviceId, timestamp)</code> ikinci kez yazılmaz — HTTP retry ve MQTT QoS 1 yeniden teslimi güvenlidir.</li>
+          <li><b>Alarm:</b> <code>AlarmEvaluationService</code> asenkron ve cihaz başına sıralı çalışır (aşağıya bakın).</li>
+          <li><b>Canlı yayın:</b> SSE — bireysel <code>GET /animals/:id/telemetry/stream</code>, partner <code>GET /partners/devices/:id/telemetry/stream</code>. Mobil de aynı akışa <code>expo/fetch</code> ile bağlanır (ekran odakta ve uygulama ön plandayken); bağlantı art arda kurulamazsa 10 sn polling'e düşer.</li>
+          <li><b>Durum izleme:</b> <code>DeviceStatusMonitorService</code> <code>lastSeenAt</code>'e bakarak cihazı offline işaretler; eşik efektif raporlama aralığının 2 katı, en az <code>DEVICE_OFFLINE_GRACE_SEC</code>. Geçiş atomiktir; tek <code>device.offline</code> olayı üretilir.</li>
+        </ol>
+
+        <h3 id="iot-alarm">Alarm kuralları</h3>
+        <ul>
+          <li>Tipler: <code>high_temperature</code>, <code>low_temperature</code>, <code>high_heart_rate</code>, <code>low_heart_rate</code>, <code>low_battery</code>, <code>cover_open</code>. Durum: <code>active</code> → <code>resolved</code>.</li>
+          <li>Kural önceliği <b>cihaz → çiftlik → partner → sistem</b>; ilk bulunan kazanır (30 sn süreç içi önbellek). Sistem varsayılanlarını admin, partner override'ını partner yönetir.</li>
+          <li>Eşik aşımında alarm açılır; değer histerezis bandının dışına dönünce otomatik çözülür. Cihaz + tip başına tek aktif alarm partial unique index ile garanti edilir (<code>ALARM_TRIGGER_CONSECUTIVE</code> ile ardışık okuma şartı).</li>
+          <li>Cihaz bir partnera atanmışsa olay partnerın webhook'larına gider.</li>
+        </ul>
+
+        <h3 id="iot-config">Cihaz konfigürasyonu</h3>
+        <ul>
+          <li><b>ConfigProfile</b> yalnız şablondur (ölçüm periyodu vb.). Efektif config profil + cihaz override'larının birleşimidir (<code>DeviceRuntimeConfigService</code>) ve bir <code>configHash</code> üretir.</li>
+          <li>Cihaz ilk açılışta <code>POST /device-gateway/bootstrap</code> ile efektif config'i çeker. Her telemetri yanıtı güncel <code>configHash</code>'i döner; hash değiştiyse cihaz yeniden bootstrap eder.</li>
+          <li><b>IoT gateway</b> kayıtları (<code>/admin/gateways</code>) sahadaki LoRa/MQTT köprü cihazlarının envanteridir.</li>
+        </ul>
+
+        <h3 id="iot-ota">OTA (firmware güncelleme)</h3>
+        <ol>
+          <li>Admin binary'yi yükler (<code>POST /admin/firmware</code>); dosya belleğe alınmadan diske akıtılır, isteğe bağlı <code>expectedSha256</code> doğrulanır.</li>
+          <li>Admin dağıtım kampanyası açar (<code>POST /admin/firmware/:id/rollout</code>, <code>DeployFirmwareUseCase</code>, transaction'lı). <code>percentage</code> ile kademeli (deterministik kohort), <code>scheduledAt</code> ile planlı; planlı olanları <code>RolloutSchedulerService</code> dakikada bir atomik olarak başlatır.</li>
+          <li>Cihaz <code>POST /ota/check</code> → <code>GET /ota/firmware/:id/download</code> (başlıklarla kimlik, <code>Range</code> destekli) → SHA-256 doğrular → <code>POST /ota/ack</code>.</li>
+          <li>Hata oranı eşiği aşılırsa rollout otomatik durur (bekleyen kayıtlar iptal) ve aynı transaction'da <b>otomatik geri dönüş</b> kuyruğa alınır: yeni sürümü almış/denemiş cihazlar seçilen geri dönüş sürümüne (<code>rollbackFirmwareId</code>; yoksa cihazın önceki sürümüne) normal bir OTA güncellemesi olarak döner — cihaz sözleşmesi değişmez. Admin de iptal ederken "iptal et ve geri al" (<code>{ rollback: true }</code>) seçebilir.</li>
+        </ol>
+
+        <h3 id="iot-sim">Simülatör</h3>
+        <p>
+          <code>apps/simulator</code> OTA yetenekli varsayılan firmware'in davranış modelidir: bootstrap → telemetri →
+          OTA döngüsü. Cihaz kodu düzeni <code>HYO-A26-0001</code> (<code>{prefix}-{parti}-{sıra}</code>). Senaryolar:
+          <code>normal</code>, <code>fever</code>, <code>low-battery</code>, <code>cover-open</code>, <code>offline</code>,
+          <code>ota-fail</code>, <code>flappy</code>. Admin panelindeki "Cihaz Simülatörü" sayfası yalnız geliştirmede
+          (ya da <code>VITE_ENABLE_SIMULATOR=true</code> ile) derlemeye girer ve <code>127.0.0.1:3005</code>'teki kontrol
+          sunucusuna bağlanır. Üretilen cihaz sırları <code>apps/simulator/devices.json</code>'da durur ve git'e eklenmez.
+        </p>
+
+        <h2 id="frontend">9. Frontend mimarisi</h2>
+        <p>Web ve admin aynı kalıbı kullanır: <b>özellik-öncelikli (feature-first) klasörler + container deseni + paylaşımlı oturum ve iskelet</b>.</p>
+        <h3 id="fe-klasor">Klasör yapısı</h3>
+        <pre><code>apps/web/src/                      (apps/admin/src/ benzer)
+├─ routes/          AppRoutes.tsx, paths.ts (ROUTES, PARTNER_ROUTES)
+├─ core/
+│  ├─ api/          session.ts (@repo/http ile oturum), http.ts, partnerHttp.ts, queryClient.ts
+│  ├─ i18n/         locales/&lt;dil&gt;/&lt;namespace&gt;.json, config, dateLocale, setLanguage
+│  └─ layouts/      MainLayout, AuthLayout
+├─ components/      common/ (ProtectedRoute, RequireFarm, NavUser …), sidebar/
+├─ hooks/           useEventStream (ortak SSE), usePersistHydrated, useActiveFarmScope
+├─ store/           Zustand store'lar
+└─ features/
+   └─ animals/
+      ├─ types/        animalTypes.ts           (API sözleşmesinin aynası)
+      ├─ services/     animalsService.ts        (yalnız HTTP çağrıları)
+      ├─ hooks/        useAnimals.ts            (TanStack Query, sorgu anahtarları)
+      ├─ schemas/      animalSchema.ts          (Zod form şeması)
+      ├─ components/   AnimalFormDialog.tsx …   (sunum)
+      ├─ containers/   AnimalsContainer.tsx …   (orkestrasyon: hook'ları bağlar)
+      └─ utils/        labels.ts, format.ts</code></pre>
+        <p>
+          Web'de özellikler: <code>animals</code>, <code>auth</code>, <code>cities</code>, <code>dashboard</code>,
+          <code>devices</code>, <code>farms</code> ve partner alanı için <code>partner-auth</code>,
+          <code>partner-devices</code>, <code>partner-tickets</code>, <code>partner-alarm-rules</code>,
+          <code>partner-settings</code>. Admin'de: <code>partners</code>, <code>devices</code>, <code>config-profiles</code>,
+          <code>firmware</code>, <code>ota</code> (veri katmanı bilerek <code>firmware</code>'den), <code>alarm-rules</code>,
+          <code>gateways</code>, <code>integrations</code>, <code>tickets</code>, <code>audit-logs</code>,
+          <code>admin-users</code>, <code>settings</code>, <code>account</code>, <code>simulator</code>, <code>dashboard</code>.
+        </p>
+        <h3 id="fe-akis">Veri akışı ve oturum</h3>
+        <pre><code>Rota → Container → hooks/ (TanStack Query) → services/ → @repo/http istemcisi → /api
+                └→ Component / Form (yalnız props alır)</code></pre>
+        <ul>
+          <li><b>Sunucu durumu</b> TanStack Query'de (<code>retry: 1</code>, <code>staleTime: 30 sn</code>), <b>istemci durumu</b> (oturum profili, aktif çiftlik) Zustand'da.</li>
+          <li><b>Oturum:</b> <code>createWebSession()</code> store + http + auth API + <code>logout</code> + sekmeler arası eşitleme kurar. Web'de iki ayrı oturum vardır (<code>userSession</code>, <code>partnerSession</code>), admin'de <code>adminSession</code>.</li>
+          <li><b>Sessiz refresh:</b> 401'de tek bir yenileme yapılır ve istek tekrarlanır. Sonuç üç durumludur: <i>ok</i>, <i>invalid</i> (401/403 → oturum kapanır), <i>transient</i> (ağ hatası / 429 / 5xx → oturum korunur). Yenileme Web Locks ile sekmeler arasında sıraya sokulur.</li>
+          <li><b>Canlı veri:</b> <code>useEventStream</code> (fetch-event-source, <code>Authorization</code> başlığı); 401'de token yenileyip yeniden bağlanır, ağ hatasında 1 sn → 30 sn üstel geri çekilme.</li>
+          <li><b>Formlar:</b> React Hook Form + Zod v4. Dialog/sheet formlarında <code>form.reset()</code> dialog <b>açılırken</b> çağrılır (<code>useEffect</code> + <code>open</code>), kapanışta değil.</li>
+          <li><b>Proxy:</b> geliştirmede Vite <code>/api</code>'yi <code>API_PROXY_TARGET</code>'a (varsayılan <code>http://localhost:3000</code>) yönlendirir.</li>
+        </ul>
+
+        <h2 id="mobil">10. Mobil uygulama</h2>
+        <ul>
+          <li><b>Yığın:</b> Expo SDK 58, React Native 0.88, expo-router (dosya tabanlı rotalar <code>src/app/</code>), React Query + Zustand, RHF + Zod. Bağımlılıklar kökte <code>npm install</code> ile kurulur; RN paketleri köke hoist edilir (PanelUI ve Uniwind <code>react-native</code>'i oradan çözer).</li>
+          <li><b>Arayüz:</b> kendi tasarım sistemi (<code>src/ui/</code> + <code>src/global.css</code> token'ları, yalnız açık tema). Form kontrolleri, sheet, seçici ve grafik için <code>panelui-native</code>; stil hattı Uniwind (Tailwind 4).</li>
+          <li><b>Oturum:</b> gövde modu; token çifti <code>expo-secure-store</code>'da, profil AsyncStorage'da. HTTP çekirdeği web ile aynı paketten (<code>@repo/http</code>).</li>
+          <li><b>Overlay kuralları:</b> <code>QueryClientProvider</code> <code>PanelUIProvider</code>'ın dışındadır (sheet'ler portal'a çizilir). Native modal rotaları (<code>presentation: 'modal'</code>) <code>ModalPortalScope</code> ile sarılır; Input içeren sheet'lerin sonunda <code>SheetKeyboardSpacer</code> bulunur.</li>
+          <li><b>Expo Go:</b> iOS'ta yalnız en son SDK'yı çalıştırır; telefondaki Expo Go güncellenince proje <code>npx expo install expo@^&lt;sdk&gt; --fix</code> ile yükseltilir.</li>
+          <li>Ayrıntı ve bilinen eksikler: <code>docs/panels/mobile.md</code>.</li>
+        </ul>
+
+        <h2 id="tasarim">11. Tasarım sistemi</h2>
+        <ul>
+          <li>Web ve admin: <b>shadcn/ui</b> (New York stili, neutral taban), Radix primitifleri, <b>Tailwind CSS v4</b>. Ortak bileşenler <code>@repo/ui</code>'dadır.</li>
+          <li>Renkler <b>OKLCH</b> ile CSS custom property olarak tanımlıdır (<code>apps/web/src/index.css</code>, <code>apps/admin/src/index.css</code>, aynı token seti). Felsefe <b>gri tonlar + az vurgu</b>: primary/secondary/accent/muted nötrdür (chroma 0).</li>
+          <li>Durum renkleri yalnız token'dan: <code>--destructive</code>, <code>--success</code>, <code>--info</code>, <code>--warning</code>. <code>text-green-500</code> gibi sabit renk yasaktır.</li>
+          <li>Font tek ailedir: <b>Geist Variable</b>. Köşe tabanı <code>--radius: 0.625rem</code>. Koyu mod <code>.dark</code> sınıfıyla; koyu modda sidebar-primary mavi vurgu kullanır.</li>
+          <li>İkon yalnız <b>Lucide React</b>. Sınıf birleştirme <code>cn()</code> (clsx + tailwind-merge), varyantlar CVA ile.</li>
+          <li>Inline <code>style</code> yazılmaz, hex/rgb kullanılmaz; yeni renk gerekiyorsa <code>index.css</code>'teki değişken sistemine eklenir.</li>
+          <li>Responsive kırılım 768 px (<code>useIsMobile</code>); sidebar mobilde daralır.</li>
+        </ul>
+
+        <h2 id="isim">12. İsimlendirme ve kodlama kuralları</h2>
+        <table>
+          <tr><th>Ne</th><th>Kural</th><th>Örnek</th></tr>
+          <tr><td>Dil</td><td>Kod ve değişken adları İngilizce; yorumlar Türkçe; kullanıcıya görünen her metin i18n'den</td><td><code>createAnimal</code> · <code>// Küpe no partial unique</code></td></tr>
+          <tr><td>API dosyaları</td><td>kebab-case + rol soneki</td><td><code>admin-devices.controller.ts</code>, <code>device-auth.service.ts</code>, <code>device.schema.ts</code>, <code>firmware.dto.ts</code>, <code>deploy-firmware.use-case.ts</code></td></tr>
+          <tr><td>API modül klasörü</td><td>kebab-case, domain adı</td><td><code>iot-gateways</code>, <code>audit-logs</code></td></tr>
+          <tr><td>Admin uçları</td><td>Aynı modülde, <code>admin/</code> önekli</td><td><code>@Controller('admin/devices')</code></td></tr>
+          <tr><td>Frontend bileşen dosyası</td><td>PascalCase</td><td><code>AnimalFormDialog.tsx</code>, <code>AnimalsContainer.tsx</code></td></tr>
+          <tr><td>Hook / servis / şema</td><td>camelCase</td><td><code>useAnimals.ts</code>, <code>animalsService.ts</code>, <code>animalSchema.ts</code></td></tr>
+          <tr><td>Sabit küme</td><td><code>as const</code> nesne + türetilmiş tip + <code>*_VALUES</code></td><td><code>AlarmType</code>, <code>ALARM_TYPE_VALUES</code></td></tr>
+          <tr><td>Enum değeri</td><td>snake_case küçük harf</td><td><code>high_temperature</code>, <code>in_progress</code></td></tr>
+          <tr><td>Webhook olayı</td><td><code>varlık.geçmiş_zaman</code></td><td><code>alarm.created</code>, <code>device.offline</code></td></tr>
+          <tr><td>Mesaj anahtarı</td><td><code>MESSAGES.*</code> üzerinden namespace'li i18n anahtarı</td><td><code>auth.error.invalidRefreshToken</code></td></tr>
+          <tr><td>Migration</td><td>Zaman damgası + açıklama</td><td><code>20261124130000-iot-pipeline-hardening.ts</code></td></tr>
+          <tr><td>Ürün adı</td><td>Ekranda <code>AnimaIOT</code>, teknik tanımlayıcıda <code>animaiot</code></td><td><code>animaiot_rt_user</code>, <code>x-animaiot-signature</code></td></tr>
+        </table>
+
+        <h2 id="i18n">13. Çok dillilik</h2>
+        <table>
+          <tr><th>Yer</th><th>Diller</th><th>Konum ve kural</th></tr>
+          <tr><td>Web</td><td>tr, en, de, az, es, ru</td><td><code>apps/web/src/core/i18n/locales/&lt;dil&gt;/&lt;ns&gt;.json</code>; namespace'ler: common, auth, farms, animals, devices, dashboard, partner, tickets. Hook dışında <code>i18n.t('ns:key')</code>, tarih biçimi <code>getDateLocale()</code>.</td></tr>
+          <tr><td>Admin</td><td>Sabit tr</td><td><code>apps/admin/src/core/i18n/</code>; paylaşımlı bileşen metinleri <code>UiTranslations</code> sözleşmesine karşı derlenir.</td></tr>
+          <tr><td>Mobil</td><td>tr, en, de, az, es, ru</td><td><code>apps/mobile/src/i18n/locales/</code>; ilk açılışta cihaz dili, desteklenmiyorsa en.</td></tr>
+          <tr><td>API</td><td>tr, en, de, az, es, ru</td><td><code>apps/api/src/i18n/&lt;dil&gt;/</code> (12 namespace). Dil sırasıyla <code>x-lang</code> başlığı, <code>?lang=</code>, <code>Accept-Language</code>; varsayılan tr.</td></tr>
+        </table>
+        <ul>
+          <li>Backend'e yeni mesaj: <code>common/messages.ts</code>'e anahtar + tüm dil JSON'larına çeviri. Çeviriyi <code>TransformInterceptor</code> ve <code>AllExceptionsFilter</code> yapar.</li>
+          <li>Yeni dil (backend): <code>i18n/&lt;kod&gt;/</code> klasörü açıp JSON'ları çevirmek yeterlidir, kod değişikliği gerekmez. Frontend'de klasör + <code>config.ts</code> kaydı + bayrak (<code>public/flags/</code>).</li>
+          <li>Her PR öncesi: yeni kullanıcı metni anahtarlandı mı, tüm dil dosyalarına eklendi mi (en az İngilizce), hardcoded Türkçe kaldı mı.</li>
+        </ul>
+
+        <h2 id="entegrasyon">14. Entegrasyonlar</h2>
+        <table>
+          <tr><th>Konu</th><th>Yaklaşım</th></tr>
+          <tr><td>Partner webhook'ları</td><td>Olaylar: <code>alarm.created</code>, <code>alarm.resolved</code>, <code>device.online</code>, <code>device.offline</code> (yalnız partnera atanmış cihazlar). Gövde <code>{ event, timestamp, data }</code>; başlıklar <code>x-animaiot-event</code> ve <code>x-animaiot-signature: sha256=&lt;hex&gt;</code> (ham gövde üzerinde, partnerın <code>whsec_…</code> secret'ıyla HMAC-SHA256). Teslimat <code>webhookdeliveries</code>'e yazılır; kalıcı retry (üstel bekleme + jitter, en fazla 1 saat), <code>lockedUntil</code> kilidi, eşzamanlılık sınırı. SSRF koruması: production'da yalnız https ve genel IP, DNS çözümü her gönderimde, bağlantı doğrulanmış IP'ye sabitlenir, redirect izlenmez.</td></tr>
+          <tr><td>Partner REST (v1)</td><td><code>/api/v1/devices</code>, <code>/api/v1/devices/:id</code>, <code>/api/v1/alarms</code> — API key ile.</td></tr>
+          <tr><td>MQTT broker</td><td>Harici bir broker gerekir (geliştirmede Mosquitto, <code>MQTT_URL</code>). Paylaşımlı abonelik <code>$share/&lt;MQTT_SHARED_GROUP&gt;/telemetry/+</code>, kalıcı oturum + sabit <code>MQTT_CLIENT_ID</code>, <code>MQTT_MAX_IN_FLIGHT</code> ile backpressure. Üretimde <code>MQTT_TLS=true</code> önerilir. Broker yapılandırması depoda yoktur.</td></tr>
+          <tr><td>SMTP</td><td>Ayarlar admin panelinden girilir, parola AES-256-GCM ile şifreli saklanır. <code>MailService</code> (nodemailer) ayarları her gönderimde veritabanından okur; <code>POST /admin/settings/smtp/test</code> kayıtlı ayarlarla oturum sahibinin adresine gerçek test maili atar. "Şifremi unuttum" mailleri de bu ayarlarla, isteğin dilinde gönderilir; SMTP yapılandırılmamışsa istek yine başarılı döner ve uyarı loglanır.</td></tr>
+          <tr><td>Firmware deposu</td><td>Yerel disk (<code>FIRMWARE_STORAGE_PATH</code>, <code>FIRMWARE_MAX_FILE_SIZE_MB</code>).</td></tr>
+        </table>
+
+        <h2 id="kalite">15. Kalite: tip, lint, test, CI</h2>
+        <ul>
+          <li><b>CI</b> (<code>.github/workflows/ci.yml</code>, Node 22): <code>main</code>'e push ve her PR'da paralel işler — <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run test</code>, <code>npm run build</code> ve API e2e (<code>npm run test:e2e</code>).</li>
+          <li><b>Tip kontrolü</b> tüm workspace'lerde (önce <code>@repo/types</code> derlenir).</li>
+          <li><b>Lint</b> kökten web, admin, mobil, <code>@repo/ui</code>, <code>@repo/http</code> için (web/admin/paketler <code>packages/config/eslint/react.mjs</code>; mobil <code>eslint-config-expo</code> ile <code>apps/mobile/eslint.config.js</code>). API'nin kendi ESLint yapılandırması vardır ama kök lint'e dahil değildir.</li>
+          <li><b>Testler:</b> API'de Jest ile 13 test dosyası, 178 test — rol guard'ı, webhook URL doğrulaması ve SSRF koruması, alarm karar mantığı, refresh token rotation, auth cookie, dashboard, rollout yardımcıları, OTA controller ve HTTP Range, telemetri DTO'su, MQTT tüketicisi, şifre sıfırlama, e-posta servisi ve rollout geri dönüşü.</li>
+          <li><b>API e2e</b> (<code>apps/api/test/</code>, <code>npm run test:e2e</code>): bellek içi tek düğümlü MongoDB replica set (<code>mongodb-memory-server-core</code>) üzerinde sağlık, kayıt, giriş, refresh rotation/reuse ve cookie modu; CI'da ayrı iş olarak koşar. Geliştirme veritabanına ve broker'a dokunmaz.</li>
+          <li><b>Frontend testleri</b> Vitest + Testing Library (jsdom) ile: <code>@repo/http</code> (sessiz refresh, logout kuralları, auth store), web (zod şemaları, <code>DeviceFormDialog</code>) ve admin (firmware şeması, <code>GatewayFormSheet</code>). Mobilde test yoktur.</li>
+        </ul>
+
+        <h2 id="pratik">16. En iyi pratikler</h2>
+        <h3>Yapın</h3>
+        <ul class="do">
+          <li>Birden çok belgeyi birlikte değiştiren işlemi <code>runInTransaction()</code> içinde yapın.</li>
+          <li>Yeni uçta <code>@ResponseMessage(MESSAGES...)</code> kullanın; mesaj anahtarını <code>messages.ts</code>'e ve tüm dil JSON'larına ekleyin.</li>
+          <li>Admin ucunu ilgili modülde <code>controllers/admin-*.controller.ts</code> olarak açın; yıkıcı işlemi <code>@MinAdminRole</code> ile koruyun ve denetim kaydı yazın.</li>
+          <li>Sözleşme tipini (<code>@repo/types</code>) backend DTO/şema değişikliğiyle aynı PR'da güncelleyin.</li>
+          <li>Soft delete'li koleksiyona benzersiz alan eklerken index'i <code>deletedAt: null</code> ile partial yapın.</li>
+          <li>Şema değişikliği gerektiren veri dönüşümünü idempotent bir migration ile yapın.</li>
+          <li>Cihaz tarafı davranışı değiştiğinde simülatörü de güncelleyin; sözleşme ikisinde aynı kalmalı.</li>
+          <li>Yeni endpoint/modül/sayfa eklediğinizde ilgili <code>docs/</code> dosyasını aynı PR'da güncelleyin.</li>
+          <li>Yeni UI bileşeni gerekiyorsa önce shadcn/ui'den ekleyin (<code>npx shadcn@latest add &lt;bileşen&gt;</code>).</li>
+        </ul>
+        <h3>Yapmayın</h3>
+        <ul class="dont">
+          <li>Kullanıcıya görünen metni bileşene ya da API mesajına gömmek.</li>
+          <li>Sabit renk (<code>text-green-500</code>, hex, rgb) ya da inline <code>style</code> yazmak.</li>
+          <li>Cihaz sırrını ya da token'ı URL'de taşımak, loglamak.</li>
+          <li>Ayrı bir <code>admin</code> modülü, repository katmanı ya da CRUD için <code>use-cases/</code> açmak.</li>
+          <li>Uygulanmış bir migration dosyasını değiştirmek.</li>
+          <li>Yetkiyi yalnız arayüzde denetlemek; her kural API'de de zorlanır.</li>
+          <li>Dialog formunu kapanışta sıfırlamak (kapanış animasyonunda alanlar boşalır).</li>
+          <li><code>.env</code> dosyasını, <code>devices.json</code>'u ya da gerçek sırları depoya koymak.</li>
+          <li>Birden fazla API instance'ına geçmeden önce aşağıdaki tek instance varsayımlarını çözmeden ölçeklemek.</li>
+        </ul>
+
+        <h2 id="komutlar">17. Kurulum ve komutlar</h2>
+        <p><b>Önkoşullar:</b> Node.js 20+ (CI 22 kullanır), MongoDB <b>replica set</b> (<code>rs0</code>), MQTT broker (ör. Mosquitto, <code>localhost:1883</code>).</p>
+        <pre><code>npm install                       # tüm workspace'ler; postinstall @repo/types'i derler
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+cp apps/admin/.env.example apps/admin/.env
+cp apps/simulator/.env.example apps/simulator/.env
+
+npm run api                       # API — http://localhost:3000/api
+npm run web                       # Çiftçi/partner paneli — http://localhost:5173
+npm run admin                     # Yönetim paneli — http://localhost:5174
+npm run mobile                    # Expo (Metro); önbellek sorunu: cd apps/mobile &amp;&amp; npx expo start --clear
+
+npm run migrate --workspace=apps/api           # migration'lar (idempotent, kilitli)
+npm run setup:replica-set --workspace=apps/api # rs.initiate (idempotent)
+
+npm run typecheck                 # tipler + tüm workspace'ler
+npm run lint                      # web, admin, mobil, @repo/ui, @repo/http
+npm run test                      # API Jest + web/admin/@repo/http Vitest
+npm run test:e2e                  # API e2e (bellek içi MongoDB)
+npm run build                     # tipler + API + web + admin
+npm run dev:types                 # @repo/types watch
+
+npm run sim -- provision --prefix HYO --batch A26 --count 10 --hw STM32
+npm run sim -- run --scenario normal --scale 10
+npm run sim:serve                 # admin "Cihaz Simülatörü" sayfasının bağlandığı kontrol sunucusu
+npm run sim -- scenario HYO-A26-0003 fever
+npm run sim -- webhook-listen &lt;whsec_...&gt;</code></pre>
+        <p><b>Önemli API ortam değişkenleri</b> (<code>apps/api/.env.example</code>):</p>
+        <table>
+          <tr><th>Grup</th><th>Değişkenler</th></tr>
+          <tr><td>Veritabanı</td><td><code>MONGO_URI</code> (<code>?replicaSet=rs0</code>), <code>MONGO_AUTO_INIT_REPLICA_SET</code>, <code>MONGO_REPLICA_SET_NAME</code></td></tr>
+          <tr><td>Kimlik</td><td><code>JWT_SECRET</code> (production'da ≥ 32 karakter, örnek değer olamaz), <code>JWT_EXPIRES_IN</code>, <code>JWT_REFRESH_EXPIRES_DAYS</code>, <code>SECRETS_ENCRYPTION_KEY</code> (64 hex), <code>INITIAL_ADMIN_EMAIL</code> / <code>_PASSWORD</code>, <code>AUTH_COOKIE_SAMESITE</code> / <code>_SECURE</code> / <code>_DOMAIN</code></td></tr>
+          <tr><td>E-posta</td><td><code>WEB_APP_URL</code>, <code>ADMIN_APP_URL</code> (sıfırlama bağlantılarının panel adresleri; production'da public adres verilmeli), <code>PASSWORD_RESET_TOKEN_TTL_MINUTES</code> (varsayılan 60). SMTP sunucusu env'de değil, admin panelinde.</td></tr>
+          <tr><td>Ağ</td><td><code>PORT</code>, <code>CORS_ORIGINS</code> (production'da zorunlu), <code>TRUST_PROXY</code></td></tr>
+          <tr><td>MQTT</td><td><code>MQTT_URL</code>, <code>MQTT_USERNAME</code> / <code>_PASSWORD</code>, <code>MQTT_TLS</code>, <code>MQTT_REQUIRE_DEVICE_AUTH</code>, <code>MQTT_SHARED_GROUP</code>, <code>MQTT_CLIENT_ID</code>, <code>MQTT_MAX_IN_FLIGHT</code></td></tr>
+          <tr><td>Cihaz ve OTA</td><td><code>DEVICE_OFFLINE_CHECK_INTERVAL_MS</code>, <code>DEVICE_OFFLINE_GRACE_SEC</code>, <code>DEVICE_RATE_LIMIT_PER_MIN</code>, <code>FIRMWARE_STORAGE_PATH</code>, <code>OTA_ROLLOUT_FAILURE_THRESHOLD_PERCENT</code>, <code>ALARM_TRIGGER_CONSECUTIVE</code></td></tr>
+          <tr><td>Webhook</td><td><code>WEBHOOK_TIMEOUT_MS</code>, <code>WEBHOOK_RETRY_DELAY_MS</code>, <code>WEBHOOK_MAX_ATTEMPTS</code>, <code>WEBHOOK_MAX_CONCURRENCY</code>, <code>WEBHOOK_ALLOW_HTTP</code>, <code>WEBHOOK_ALLOW_PRIVATE_TARGETS</code></td></tr>
+        </table>
+
+        <h2 id="deploy">18. Deploy (Docker)</h2>
+        <p>Platformdan bağımsızdır: her uygulamanın kendi <code>Dockerfile</code>'ı vardır ve herhangi bir konteyner ortamında çalışır. Build bağlamı depo köküdür (npm workspaces nedeniyle uygulamalar tek başına derlenemez), ör. <code>docker build -f apps/api/Dockerfile .</code></p>
+        <table>
+          <tr><th>Servis</th><th>İmaj</th><th>Açılış</th><th>Sağlık kontrolü</th></tr>
+          <tr><td><code>api</code></td><td><code>node:22-alpine</code>; yalnız api + types workspace'i kurulur</td><td><code>start.sh</code>: <code>setup:replica-set</code> → <code>migrate</code> → <code>node apps/api/dist/src/main.js</code></td><td><code>/api/health</code></td></tr>
+          <tr><td><code>web</code>, <code>admin</code></td><td>Vite derlemesi → <code>caddy:2-alpine</code></td><td>Caddy statik dosyaları sunar, <code>/api/*</code>'ı <code>API_INTERNAL_URL</code>'e (varsayılan <code>http://api:3000</code>; admin'de simülatör için <code>SIM_INTERNAL_URL</code>) yönlendirir; SSE için <code>flush_interval -1</code></td><td><code>/</code></td></tr>
+          <tr><td><code>simulator</code></td><td>Node</td><td><code>node /app/apps/simulator/dist/main.js serve</code></td><td>—</td></tr>
+        </table>
+        <ul>
+          <li>MongoDB (replica set) ve MQTT broker bu depoda tanımlı değildir; ayrı servis olarak sağlanmalıdır.</li>
+          <li>Production'da: <code>NODE_ENV=production</code>, güçlü <code>JWT_SECRET</code> ve <code>SECRETS_ENCRYPTION_KEY</code>, <code>CORS_ORIGINS</code> paneli sunan origin'leri içermeli, proxy arkasında <code>TRUST_PROXY</code>, her API instance'ı için benzersiz ve sabit <code>MQTT_CLIENT_ID</code>.</li>
+          <li>Ürün henüz canlıya alınmamıştır; barındırma ortamı devralan ekibin seçimine bırakılmıştır.</li>
+        </ul>
+
+        <h2 id="eksikler">19. Bilinen eksikler ve yol haritası</h2>
+        <h3>Tek instance varsayımları (yatay ölçeklemeden önce çözülmeli)</h3>
+        <table>
+          <tr><th>Bileşen</th><th>Sorun</th><th>Çözüm yönü</th></tr>
+          <tr><td>SSE canlı yayın</td><td>Süreç içi <code>Subject</code>; istemci yalnız bağlı olduğu instance'a düşen okumaları görür</td><td>Redis pub/sub</td></tr>
+          <tr><td>Hız sınırlama</td><td>Sayaçlar bellekte; sınır instance başına uygulanır</td><td>Paylaşımlı throttler deposu</td></tr>
+          <tr><td>Firmware deposu</td><td>Yerel disk; instance'lar arasında paylaşılmaz, geçici konteynerde kaybolur</td><td>Kalıcı volume ya da S3 uyumlu depo</td></tr>
+        </table>
+        <p>Redis henüz devrede değildir (<code>IS_REDIS_ENABLED=false</code>). MQTT tüketimi, telemetri kaydı, alarm açma/kapatma, offline geçişi, planlı rollout ve webhook retry ise çoklu instance'ta güvenlidir (atomik koşullu güncellemeler).</p>
+        <h3>Ürün ve altyapı eksikleri</h3>
+        <ul>
+          <li><b>E-posta (giderildi):</b> SMTP ile gönderim, gerçek SMTP testi ve "şifremi unuttum" akışı (web, partner, admin; mobilde bağlantı isteme) artık çalışıyor. Kalan: e-posta doğrulama ve bildirim mailleri yok; mobilde yeni şifre uygulama içinde değil, maildeki web bağlantısında belirlenir.</li>
+          <li><b>Gerçek cihaz firmware'i depoda yok;</b> sistem bugün simülatörle doğrulanıyor. Sözleşme sabit olduğu için gerçek firmware API değişikliği gerektirmemeli.</li>
+          <li><b>Test kapsamı dar:</b> frontend testleri yalnızca kritik akışları (oturum yenileme, şemalar, iki form) kapsar; mobilde test yok.</li>
+          <li><b>CSP yalnız raporlama modunda:</b> web/admin Caddyfile'ları <code>Content-Security-Policy-Report-Only</code> ve temel güvenlik başlıklarını (<code>nosniff</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>) ekler; Lottie oynatıcının <code>eval</code> ihlali production konsolunda doğrulanıp zorunlu <code>Content-Security-Policy</code>'ye geçilmeli, rapor toplayıcı uç yok — <code>docs/api/auth.md</code>.</li>
+          <li><b>Mobil:</b> hava durumu kartı kaldırıldı; çevrimdışı önbellek salt okunur (çevrimdışı yapılan değişiklikler kuyruğa alınmaz); <code>app.json</code>/EAS yayın kimlikleri (iOS <code>bundleIdentifier</code>, EAS <code>projectId</code>) henüz gerçek değil.</li>        </ul>
+        <p class="lead">
+          Ayrıntılar: <code>docs/architecture.md</code>, <code>docs/database-schema.md</code>, <code>docs/packages.md</code>,
+          <code>docs/api/</code> (modül başına uç referansı), <code>docs/panels/</code> (web, admin, mobil, simülatör),
+          <code>apps/api/README.md</code> ve <code>apps/api/src/modules/README.md</code>.
+        </p>
+      </main>
+    </div>
+  </body>
+</html>

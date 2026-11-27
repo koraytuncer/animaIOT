@@ -48,6 +48,7 @@ Bunun dışında `AccountType.Admin` (rolü `superadmin/admin/support/observer`)
 | `webhookdeliveries` | `webhooks/schemas/webhook-delivery.schema.ts` | ✅ aktif | Webhook teslim deneme logu |
 | `tickets` | `tickets/ticket.schema.ts` | ✅ aktif | Partner ↔ admin destek talebi |
 | `refreshtokens` | `auth/schemas/refresh-token.schema.ts` | ✅ aktif | JWT refresh token rotasyonu (TTL ile otomatik silinir) |
+| `passwordresettokens` | `auth/schemas/password-reset-token.schema.ts` | ✅ aktif | "Şifremi unuttum" tek kullanımlık token'ı (TTL ile otomatik silinir) |
 | `auditlogs` | `audit-logs/schemas/audit-log.schema.ts` | ✅ aktif | Admin aksiyon denetim günlüğü (**yazma yolu eklendi** — §4) |
 | `smtpsettings` | `system-settings/schemas/smtp-settings.schema.ts` | ✅ aktif | Tekil SMTP config dokümanı |
 | `systemsettings` | `system-settings/schemas/system-settings.schema.ts` | ✅ aktif | Tekil sistem geneli config dokümanı |
@@ -61,7 +62,7 @@ Bunun dışında `AccountType.Admin` (rolü `superadmin/admin/support/observer`)
 Tüm hesap tipleri tek koleksiyonda: `accountType` (`individual` / `company` / `admin`) alanı ayırt eder.
 - `partnerId → partners._id` (yalnız `company` tipinde dolu)
 - `role` (yalnız `admin` tipinde anlamlı: `superadmin/admin/support/observer`)
-- Referans alan: `farms.userId`, `refreshtokens.userId`, `auditlogs.adminUserId`, `tickets.createdBy`, `firmwarerollouts.createdBy`
+- Referans alan: `farms.userId`, `refreshtokens.userId`, `passwordresettokens.userId`, `auditlogs.adminUserId`, `tickets.createdBy`, `firmwarerollouts.createdBy`
 - **Soft delete:** `email` benzersizliği partial unique index ile (yalnız silinmemiş kayıtlar).
 
 ### partners
@@ -98,7 +99,11 @@ OTA/konfigürasyon domaini:
 - `configprofiles`: cihaza uygulanabilir hazır config şablonları. **Soft delete.**
 - `firmwareversions`: firmware binary kataloğu, `{version,hardwareType}` partial unique. **Soft delete** (blob storage korunur — geri getirilebilirlik; fiziksel GC ileriye bırakıldı).
 - `firmwarerollouts`: OTA kampanyası — hedefleme 4 şekilde (`devices`/`partners`/`hardware_type`/`config_profile`). `firmwareId → firmwareversions`. *(device_group hedeflemesi kaldırıldı — §4.)*
-- `firmwareupdaterecords`: rollout+cihaz başına deneme/sonuç kaydı.
+- `firmwareupdaterecords`: rollout+cihaz başına deneme/sonuç kaydı. `fromFirmwareId` (rollout öncesi
+  firmware) geri dönüş hedefi için saklanır; `isRollback: true` kayıtlar geri alınan rollout'un
+  (`rolloutId`) cihazlarını eski sürüme döndürür. `firmwarerollouts` geri dönüşü `rolledBackAt`,
+  `rollbackTrigger`, `rollbackDeviceCount`, `rollbackSkippedCount` ile izler (migration gerekmez — yeni
+  alanlar opsiyonel, sorgular `isRollback: { $ne: true }` kullanır).
 
 ### gateways / webhooks / webhookdeliveries
 Partner bazlı entegrasyon altyapısı. `gateways` ve `webhooks` **soft delete** (`gatewayCode` partial unique). `webhookdeliveries` teslimat logu — `{webhookId,createdAt}` index'i var.
@@ -109,11 +114,17 @@ Partner ↔ admin destek talebi. `partnerId`, `createdBy → users`, `deviceId` 
 ### refreshtokens
 Auth oturum/rotasyon. `expiresAt` TTL index (otomatik silme), `tokenHash` unique (ham token saklanmaz).
 
+### passwordresettokens
+"Şifremi unuttum" bağlantısı. `userId → users`, `tokenHash` unique (SHA-256; ham token yalnızca maildeki
+bağlantıda), `expiresAt` TTL index (`PASSWORD_RESET_TOKEN_TTL_MINUTES`, varsayılan 60 dk), `usedAt` (tüketildiği
+veya geçersiz kılındığı an). Kullanıcı başına yalnızca son bağlantı geçerlidir. Ayrıntı: [auth.md](api/auth.md).
+
 ### auditlogs
 Admin denetim günlüğü. `AuditLogsService.record()` ile kritik admin aksiyonlarında yazılır (§4). `adminUserId → users`. **Soft delete yok** (append-only denetim kaydı).
 
 ### smtpsettings / systemsettings
-Her biri **tekil doküman** (singleton). `testSmtp()` şu an placeholder.
+Her biri **tekil doküman** (singleton). SMTP parolası AES-256-GCM ile şifreli; `MailService` her gönderimde
+`smtpsettings`'i okur (SMTP testi + şifre sıfırlama maili).
 
 ### migrations
 Mongoose şeması yok; `runner.ts` `{name, appliedAt}` yazar, tekrar çalışmayı engeller.
@@ -148,6 +159,7 @@ alınır. Denetim yazımı ana işlemi bloklamaz (hata yutulur, loglanır).
 | `alarms` | `deviceId`, `farmId`, `partnerId`, `animalId`, `{deviceId,type,status}` | Değişmedi |
 | `alarmrules` | 2 partial unique | Değişmedi |
 | `refreshtokens` | `userId`, `tokenHash` unique, `expiresAt` TTL | Değişmedi |
+| `passwordresettokens` | `userId`, `tokenHash` unique, `expiresAt` TTL | Yeni (şifre sıfırlama) |
 | `firmwareversions` | `{version,hardwareType}` **partial unique** | |
 | `gateways` | `gatewayCode` **partial unique**, `partnerId` | partnerId index'i **eklendi** |
 | `webhookdeliveries` | `partnerId`, `{webhookId,createdAt:-1}` | compound **eklendi** |
@@ -166,7 +178,7 @@ benzersiz değerle yeni kayıt oluşturmayı engellemez.
 - `softDeletePatch(deletedBy?)` yardımcısı ile delete call-site'ları `findByIdAndUpdate` set'e çevrildi.
 
 **Uygulanan:** devices, animals, farms, partners, users, gateways, configprofiles, webhooks, firmwareversions.
-**Uygulanmayan** (append-only/log/join/sistem): telemetries, alarms, auditlogs, refreshtokens,
+**Uygulanmayan** (append-only/log/join/sistem): telemetries, alarms, auditlogs, refreshtokens, passwordresettokens,
 webhookdeliveries, firmwareupdaterecords, assignments, migrations, cities, animaltypes.
 
 ## 7. Uygulanan değişiklikler (2026-07-04 best-practice pass)

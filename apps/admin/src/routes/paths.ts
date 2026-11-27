@@ -1,5 +1,10 @@
+import { RESET_PASSWORD_PATHS } from '@repo/types';
+
 export const ROUTES = {
   login: '/login',
+  forgotPassword: '/forgot-password',
+  /** E-postadaki sıfırlama bağlantısının hedefi — backend aynı sabitle bağlantı kurar. */
+  resetPassword: RESET_PASSWORD_PATHS.admin,
   home: '/',
   account: '/account',
   partners: '/partners',

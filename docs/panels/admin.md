@@ -15,6 +15,7 @@ HTTP ve oturum: paylaşımlı `@repo/http` (`createWebSession`, `session: 'admin
 | Rota | Sayfa | Tükettiği API |
 |------|-------|----------------|
 | `/login` | Admin girişi | [auth](../api/auth.md) |
+| `/forgot-password`, `/reset-password?token=…` | Şifremi unuttum: bağlantı isteme + yeni şifre (admin hesaplarının maildeki bağlantısı) | [auth](../api/auth.md) `POST /auth/forgot-password`, `/auth/reset-password` |
 | `/` | Dashboard | admin liste uçları (özet) |
 | `/partners`, `/partners/:id` | Partner yönetimi: oluşturma, onay, API key, cihaz atama | [partners](../api/partners.md) |
 | `/devices` | Cihaz filosu: CRUD, bulk üretim, bulk config, firmware atama, unassign | [devices](../api/devices.md) |
@@ -27,7 +28,7 @@ HTTP ve oturum: paylaşımlı `@repo/http` (`createWebSession`, `session: 'admin
 | `/tickets`, `/tickets/:id` | Destek talepleri (partner ↔ admin) | [tickets](../api/tickets.md) |
 | `/audit-logs` | Denetim kayıtları | [audit-logs](../api/audit-logs.md) |
 | `/admin-users`, `/admin-users/:id` | Admin kullanıcı CRUD (superadmin) | [users](../api/users.md) |
-| `/settings` | Sistem + SMTP ayarları | [system-settings](../api/system-settings.md) |
+| `/settings` | Sistem + SMTP ayarları; "Test E-posta Gönder" kayıtlı ayarlarla oturum sahibinin adresine gerçek mail atar | [system-settings](../api/system-settings.md) |
 | `/account` | Oturum sahibi hesabı | [auth](../api/auth.md) |
 | `/simulator` | **Cihaz Simülatörü** dev sayfası — lokal kontrol sunucusuna (`127.0.0.1:3005`) bağlanır | [simulator](simulator.md) |
 
@@ -66,12 +67,19 @@ src/
   Yönetici olmayan bir hesapla girişte açılan cookie oturumu hemen kapatılır.
 - **Oturum kapatma:** `adminSession.logout()` cookie'yi iptal eder, profil ve React Query cache'ini temizler.
 - **Şifre değiştirme:** Hesabım sayfasında `ChangePasswordCard` (`@repo/ui`) — `POST /auth/change-password`.
-- **OTA dağıtımı:** kademeli yüzde ve ileri tarihli başlatma backend'de gerçekten uygulanır; sihirbazda
-  **rollback alanı yoktur** (backend'de uygulanmadığı için kaldırıldı). Sihirbaz isteğe bağlı *otomatik durdurma
-  eşiği* (`failureThresholdPercent`) alır, `scheduledAt` ISO 8601 gönderilir. Oluşturma sonucu hedef / uygun /
-  seçilen / atlanan sayılarını gösterir. Detay sayfası otomatik durdurulan dağıtımı (`haltedAt`, `haltReason`;
-  durum `failed`) uyarı olarak, uygun cihaz sayısını ve eşiği özet kartında gösterir. İptal yalnızca
-  `pending` / `in_progress` durumunda sunulur.
+- **OTA dağıtımı:** kademeli yüzde ve ileri tarihli başlatma backend'de gerçekten uygulanır. Sihirbaz isteğe
+  bağlı *otomatik durdurma eşiği* (`failureThresholdPercent`) ve *Geri dönülecek sürüm* (`rollbackFirmwareId`;
+  yalnızca dağıtılan sürümle ortak donanımı destekleyen diğer sürümler listelenir, boş → "önceki sürüm")
+  alır, `scheduledAt` ISO 8601 gönderilir. Oluşturma sonucu hedef / uygun / seçilen / atlanan sayılarını
+  gösterir. Detay sayfası otomatik durdurulan dağıtımı (`haltedAt`, `haltReason`; durum `failed`) uyarı
+  olarak, uygun cihaz sayısını, eşiği ve geri dönüş sürümünü özet kartında gösterir.
+- **Otomatik geri dönüş:** dağıtım otomatik durdurulduğunda yeni sürümü almış/denemiş cihazlar backend'de
+  seçilen geri dönüş sürümüne (yoksa cihazın önceki sürümüne) geri döndürülür. Detay sayfası geri dönüşü
+  (`rolledBackAt`, `rollbackTrigger`, kuyruğa alınan / atlanan cihaz sayısı, `rollbackProgress`) ayrı bir
+  uyarıda gösterir; geri dönüş kayıtları cihaz listesinde "Geri dönüş" rozetiyle işaretlenir ve dağıtım
+  ilerlemesine sayılmaz. İptal yalnızca `pending` / `in_progress` durumunda sunulur; iptal diyaloğunda
+  "Yeni sürümü almış cihazları geri döndür" seçilirse iptal `{ rollback: true }` ile gönderilir.
+  Ayrıntı: [api/firmware.md](../api/firmware.md#otomatik-geri-dönüş-rollback).
 - **Firmware yükleme:** isteğe bağlı *Beklenen SHA-256* alanı — sunucu yüklenen dosyanın özetini bununla karşılaştırır.
 - **Webhook teslimatları:** `?limit=` ile en yeni 50 kayıt istenir (sunucu üst sınırı 200).
 - **Firmware yükleme:** genel 15 sn zaman aşımı uygulanmaz; ilerleme yüzdesi yükleme panelinde gösterilir.

@@ -18,6 +18,8 @@ Admin paneline **giriş** ve oturum yönetimi. Yalnızca `accountType === admin`
 | Path | Container | Auth |
 |------|-----------|------|
 | `/login` | `LoginContainer` | Public (`AuthLayout`) |
+| `/forgot-password` | `ForgotPasswordContainer` | Public (`AuthLayout`) |
+| `/reset-password?token=…` | `ResetPasswordContainer` — maildeki bağlantının hedefi | Public (`AuthLayout`) |
 
 ## Klasör Yapısı
 

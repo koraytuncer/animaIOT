@@ -13,7 +13,8 @@
       "invalidSchedule": "Ungültiger Rollout-Zeitplan",
       "rolloutNotFound": "Rollout nicht gefunden",
       "rolloutNotCancellable": "Dieser Rollout kann nicht mehr abgebrochen werden",
-      "checksumMismatch": "Die Prüfsumme der Datei stimmt nicht mit dem erwarteten SHA-256 überein"
+      "checksumMismatch": "Die Prüfsumme der Datei stimmt nicht mit dem erwarteten SHA-256 überein",
+      "invalidRollbackFirmware": "Ungültige Rollback-Version: Wählen Sie eine Firmware, die sich von der verteilten Version unterscheidet und dieselbe Hardware unterstützt"
     }
   },
   "users": {
@@ -45,6 +46,10 @@
       "updated": "Einstellungen aktualisiert",
       "smtpUpdated": "SMTP-Einstellungen aktualisiert",
       "smtpTested": "Test-E-Mail gesendet"
+    },
+    "error": {
+      "smtpNotConfigured": "Die SMTP-Einstellungen sind unvollständig. Speichern Sie Server und Absenderadresse und versuchen Sie es erneut.",
+      "smtpTestFailed": "Die Test-E-Mail konnte nicht gesendet werden. Prüfen Sie SMTP-Server, Port, TLS und Zugangsdaten."
     }
   },
   "gateways": {

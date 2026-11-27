@@ -18,6 +18,8 @@
 |------|-----------|
 | `/login` | `LoginContainer` |
 | `/register` | `RegisterContainer` |
+| `/forgot-password` | `ForgotPasswordContainer` (`ForgotPasswordForm`, `@repo/ui`) |
+| `/reset-password?token=…` | `ResetPasswordContainer` (`ResetPasswordForm`, `@repo/ui`) — maildeki bağlantının hedefi |
 
 ## Klasör Yapısı
 

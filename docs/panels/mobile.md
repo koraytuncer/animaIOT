@@ -17,6 +17,7 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı token setini ve i18n altyapı
 | Rota | Ekran | Tükettiği API |
 |------|-------|----------------|
 | `login`, `register`, `onboarding` | Kimlik akışı | [auth](../api/auth.md) |
+| `forgot-password` | Şifremi unuttum — sıfırlama bağlantısı ister; yeni şifre maildeki **web** bağlantısında (`/reset-password`) belirlenir, uygulamada derin bağlantı yok | [auth](../api/auth.md) `POST /auth/forgot-password` |
 | `(app)/` dashboard | Özet | [dashboard](../api/dashboard.md) |
 | `(app)/` farms | Çiftlikler | [farms](../api/farms.md), [cities](../api/cities.md) |
 | `(app)/` animals | Hayvanlar + detay (son telemetri + geçmiş grafiği) | [animals](../api/animals.md) |
@@ -43,10 +44,11 @@ Web ile aynı REST API'yi (`/api`) tüketir, aynı token setini ve i18n altyapı
 
 ```
 src/
-  app/                    expo-router rotaları ((app)/, login, register, onboarding)
-  api/                    http + authApi (paylaşımlı @repo/http çekirdeği), queryClient (focusManager)
+  app/                    expo-router rotaları ((app)/, login, register, forgot-password, onboarding)
+  api/                    http + authApi (paylaşımlı @repo/http çekirdeği), queryClient (focusManager + kalıcı
+                          önbellek), network (onlineManager ↔ expo-network), useEventStream (SSE)
   components/             StateViews (LoadingView, ErrorView, EmptyView, ListSkeleton), ConfirmDialog (useConfirm),
-                          PasswordInput
+                          PasswordInput, ConnectionBanner
   ui/                     tasarım sistemi: Screen, Section/Row, Stat, StatusText, ActionSheet, colors
   features/<domain>/      animals, farms, devices, auth, dashboard, cities
   i18n/                   locales + config
@@ -142,18 +144,31 @@ Sayfa iskeleti, liste, kart, rozet, başlık için PanelUI bileşeni (`ScrollHea
   çiftlik listesi alınamazsa kullanıcı onboarding'e atılmaz, çevrimdışı ekranı gösterilir.
 - **Bildirim (toast):** yalnızca mutasyonlar toast gösterir; arka plan GET/polling hataları toast üretmez.
 - **Yenileme:** listelerde ve detayda pull-to-refresh; uygulama ön plana dönünce bayat sorgular yenilenir
-  (`focusManager` ↔ `AppState`). Hayvan detayındaki 10 sn'lik telemetri yenilemesi yalnız ekran odaktayken çalışır.
+  (`focusManager` ↔ `AppState`), bağlantı geri gelince de yenilenir (`onlineManager` ↔ `expo-network`).
+- **Canlı telemetri (SSE):** hayvan detayı `GET /animals/:id/telemetry/stream`'e bağlanır
+  (`useLiveAnimalDetail` → `src/api/useEventStream.ts`). RN'de `EventSource` olmadığı için `expo/fetch`'in akış
+  gövdesi okunur (ek paket yok); token `Authorization: Bearer` başlığıyla gider. 401'de bir kez sessiz refresh +
+  yeni token'la tekrar; ağ hatasında üstel geri çekilme (1 sn → 30 sn); sunucu akışı 15 dk'da kapatınca yeniden
+  bağlanılır. Akış yalnız ekran odaktayken, uygulama ön plandayken (`AppState`) ve hayvana cihaz atanmışken açıktır;
+  ekrandan çıkınca / arka plana geçince kapanır. Akış art arda 3 kez açılamazsa (ya da 403/404 gibi kalıcı
+  hatada) **10 sn polling** yedek olarak devreye girer, akış bağlanınca durur. Bağlıyken ölçüm başlığında "Canlı"
+  yazar; canlı okuma cihaz bölümünün pil/kapak/son iletişim bilgisini de günceller.
 - **Telemetri geçmişi:** aralık yerel gün sınırlarıyla tam ISO zaman damgası olarak gönderilir (salt tarih
   sunucuda UTC gece yarısı sayılır ve bugünün verisi dışarıda kalır).
 - **Telemetri:** ekranda yalnızca sunucudan gelen son ölçüm ve onun zamanı gösterilir; istemcide değer üretilmez.
-  Gerçek zamanlı akış (SSE) mobilde yoktur — bkz. "Bilinen eksikler".
+- **Çevrimdışı önbellek:** React Query önbelleği AsyncStorage'a kalıcı yazılır
+  (`@tanstack/react-query-persist-client` + `query-async-storage-persister`, anahtar `animaiot-query-cache`,
+  ömür 24 saat, uygulama sürümü değişince atılır). Açılışta geri yüklenir, son bilinen veri hemen görünür ve
+  çevrimiçiyse arkadan tazelenir. Telemetri geçmişi (grafik) boyut nedeniyle saklanmaz; token'lar sorgu
+  önbelleğinde yoktur (SecureStore). Çıkışta (`resetSession`) disk önbelleği de silinir. Sorgular
+  `networkMode: 'always'` çalışır: çevrimdışıyken duraklamaz, önbellek yoksa `ErrorView` gösterilir.
+- **Bağlantı bandı:** cihaz çevrimdışıyken (`expo-network`) altta, sekme çubuğunun üstünde küçük bir şerit
+  (`ConnectionBanner`) "son bilinen veriler gösteriliyor" der; dokunuşu engellemez.
 
 ## Bilinen eksikler
 
 - Hava durumu yok: sahte veri gösteren kart kaldırıldı; gerçek hava API'si bağlanınca eklenecek.
-- Çevrimdışı önbellek (kalıcı sorgu önbelleği) ve bağlantı durumu bandı yok — `@react-native-community/netinfo`,
-  `@tanstack/react-query-persist-client`, `@tanstack/query-async-storage-persister` kurulunca eklenecek.
-- SSE ile canlı telemetri yok (RN'de `fetch` akışı için ek paket gerekir); şimdilik 10 sn polling.
+- Çevrimdışı önbellek salt okunurdur: çevrimdışı yapılan değişiklikler kuyruğa alınmaz (mutasyon hata verir).
 - ESLint yapılandırması yok (`eslint-config-expo` kurulu değil).
 - `app.json` yayın kimlikleri (Android `package`, iOS `bundleIdentifier`) ve EAS `projectId` henüz gerçek değerler değil.
 

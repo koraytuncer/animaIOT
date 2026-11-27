@@ -47,7 +47,8 @@
     "loadErrorDescription": "Check your connection and try again.",
     "networkError": "Couldn't reach the server. Check your connection.",
     "offlineTitle": "Can't connect",
-    "offlineDescription": "We couldn't load your farms. Check your internet connection and try again."
+    "offlineDescription": "We couldn't load your farms. Check your internet connection and try again.",
+    "offlineBanner": "Offline — showing last known data"
   },
   "table": {
     "actions": "Actions",
