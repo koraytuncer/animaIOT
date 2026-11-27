@@ -387,9 +387,9 @@ export class WebhookDispatcherService {
           headers: {
             'Content-Type': 'application/json',
             'Content-Length': body.length,
-            'User-Agent': 'heyeio-webhooks/1',
-            'x-heyeio-event': context.event,
-            'x-heyeio-signature': signature,
+            'User-Agent': 'animaiot-webhooks/1',
+            'x-animaiot-event': context.event,
+            'x-animaiot-signature': signature,
           },
         },
         (response) => {

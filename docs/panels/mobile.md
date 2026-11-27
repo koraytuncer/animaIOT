@@ -91,6 +91,8 @@ JS'te renk gerekiyorsa `useColors()` (`src/ui/colors.ts`).
 | `Stat` / `StatGrid` | Sayı karoları (ana sayfa) |
 | `StatusText` | Durum: renkli nokta + metin (dolgulu rozet yerine) |
 | `ActionSheet` | Bir kaydın işlemleri — alttan açılan satırlar |
+| `SheetKeyboardSpacer` | Input içeren her `BottomSheet.Content`'in **en sonuna** konur; klavye açılınca sheet aksiyonlarıyla birlikte klavyenin üstüne çıkar (PanelUI sheet'i kendisi kalkmaz) |
+| `ModalPortalScope` | `presentation: 'modal'` rotaları sarar: modalın içine kendi portal host'u + gesture kökü — yoksa Select/sheet native modalın **arkasında** açılır |
 
 `src/components/`: `StateViews` (`LoadingView` = native gösterge, `ErrorView`, `EmptyView`, `ListSkeleton`),
 `ConfirmDialog` (`useConfirm` → native `Alert`; yalnız web önizlemede diyalog), `PasswordInput`.
@@ -108,6 +110,10 @@ Sayfa iskeleti, liste, kart, rozet, başlık için PanelUI bileşeni (`ScrollHea
 - Yalnız semantik token sınıfları (`bg-card`, `text-muted-foreground`); `dark:` yok; `gap-*` (`space-*` değil).
 - Metne CSS `uppercase` uygulanmaz (dil kuralı bilmez: TR "Bilgiler" → "BILGILER").
 - Overlay'ler `open`/`onOpenChange` ile; koşullu unmount edilmez. Sheet içindeki `Select` kendi sheet'ini açar.
+- **Provider sırası:** `QueryClientProvider` `PanelUIProvider`'ın **dışında** olmalı — overlay'ler PanelUI portal'ına
+  çizilir; içeride olursa sheet'teki `useQuery` "No QueryClient set" verir.
+- **Native modal rotası** (`presentation: 'modal'`) `ModalPortalScope` ile sarılır; Input'lu sheet'e `SheetKeyboardSpacer`.
+  Klavye için `react-native-keyboard-controller` kuruludur (PanelUIProvider `KeyboardProvider`'ı kendisi takar).
 - **Toast:** `src/api/http.ts` PanelUI'ın modül seviyesindeki `toast.show()`'unu çağırır; üstte ve açık bir
   `BottomSheet`'in de üstünde görünür. Yalnız mutasyonlar toast gösterir.
 - **Web önizleme:** tarayıcıda platform sekme çubuğu olmadığı için `(tabs)/_layout.web.tsx` altta bir sekme
@@ -157,5 +163,9 @@ Sayfa iskeleti, liste, kart, rozet, başlık için PanelUI bileşeni (`ScrollHea
   **https** zorunludur (Android/iOS düz http'yi varsayılan olarak engeller).
 - `eas.json` development / preview / production profillerini ve profil başına API adresi yer tutucularını içerir.
 - Yeni native modül eklenince Metro reload yetmez — dev/native build yeniden derlenir.
+- **Expo SDK 58** (RN 0.88, React 19.3 — kökteki `overrides` web/admin ile ortak). iOS'ta Expo Go yalnız en son
+  SDK'yı çalıştırır; telefondaki Expo Go güncellenince proje de `npx expo install expo@^<sdk> --fix` ile yükseltilir.
+  Bağımlılıklar kökte `npm install` ile kurulur (npm workspace); RN paketleri köke hoist edilmelidir — PanelUI/Uniwind
+  kökte durur ve `react-native`'i oradan çözer.
 
 Çalıştırma detayları: [apps/mobile/README.md](../../apps/mobile/README.md)

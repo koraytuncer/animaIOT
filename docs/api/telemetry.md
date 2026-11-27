@@ -130,6 +130,6 @@ bucket başına ~1 ölçüm düşürüyordu). Değişiklik `collMod` ile yapıl�
 | `MQTT_USERNAME` / `MQTT_PASSWORD` | — | API'nin broker kimliği |
 | `MQTT_TLS` | `false` | `mqtts` + sertifika doğrulaması |
 | `MQTT_REQUIRE_DEVICE_AUTH` | `true` | Payload'da `deviceSecret` zorunluluğu |
-| `MQTT_SHARED_GROUP` | `heyeio-api` | Paylaşımlı abonelik grubu (boş → düz abonelik) |
-| `MQTT_CLIENT_ID` | `heyeio-api-<hostname>` | Instance başına **sabit ve benzersiz** olmalı |
+| `MQTT_SHARED_GROUP` | `animaiot-api` | Paylaşımlı abonelik grubu (boş → düz abonelik) |
+| `MQTT_CLIENT_ID` | `animaiot-api-<hostname>` | Instance başına **sabit ve benzersiz** olmalı |
 | `MQTT_MAX_IN_FLIGHT` | `32` | Eşzamanlı işlenen mesaj sınırı |

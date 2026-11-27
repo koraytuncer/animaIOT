@@ -133,7 +133,7 @@ export function CorporateInfoStep({ user, onComplete, stepper }: CorporateInfoSt
       />
 
       <Button
-        onPress={handleSubmit(onSubmit)}
+        onPress={() => handleSubmit(onSubmit)()}
         loading={updateProfile.isPending}
         endContent={<ChevronRightIcon size={16} />}
         fullWidth

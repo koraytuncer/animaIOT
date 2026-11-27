@@ -66,8 +66,8 @@ src/
   yenilenip bağlantı tekrar denenir; ağ hatasında üstel geri çekilme (1 sn → 30 sn) uygulanır.
 - Tarih formatları `getDateLocale()` ile aktif dile göre.
 - **Oturum modeli (httpOnly cookie):** refresh token tarayıcıda JS'in göremediği httpOnly cookie'dedir
-  (`heyeio_rt_user`, `heyeio_rt_partner`); access token **yalnızca bellektedir**. localStorage'da sadece profil
-  durur (`heyeio-auth`, `heyeio-partner-auth`) — oturum, profilin varlığıyla tanımlanır. Sayfa yenilenince ilk
+  (`animaiot_rt_user`, `animaiot_rt_partner`); access token **yalnızca bellektedir**. localStorage'da sadece profil
+  durur (`animaiot-auth`, `animaiot-partner-auth`) — oturum, profilin varlığıyla tanımlanır. Sayfa yenilenince ilk
   API isteğinden önce cookie ile sessizce yeni access token alınır. Eski sürümün localStorage'daki token'ları
   ilk açılışta silinir (kullanıcı bir kez yeniden giriş yapar).
 - **Oturum kapatma:** `userSession.logout()` / `partnerSession.logout()` sunucudaki cookie'yi iptal eder, sonra

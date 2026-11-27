@@ -30,7 +30,7 @@ export function DashboardContainer() {
     <div className="p-4 lg:p-6">
       <PageHeader
         title={PAGE_HEADERS.dashboard}
-        description="HeyeIO yönetim paneline hoş geldiniz."
+        description="AnimaIOT yönetim paneline hoş geldiniz."
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map((mod) => (

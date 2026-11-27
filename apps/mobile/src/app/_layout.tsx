@@ -65,12 +65,16 @@ function ThemedNavigation() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      {/* Tek PanelUIProvider: gesture kökü, overlay portal'ı (sheet/seçici) ve toast görünümü. */}
-      <PanelUIProvider>
-        <QueryClientProvider client={queryClient}>
+      {/* QueryClientProvider PanelUIProvider'ın DIŞINDA olmalı: sheet/seçiciler PanelUI portal'ına
+          çizilir, portal host'u provider'ın içinde kalır — içeride olsaydı sheet'teki useQuery
+          "No QueryClient set" hatası verirdi. */}
+      <QueryClientProvider client={queryClient}>
+        {/* Tek PanelUIProvider: gesture kökü, overlay portal'ı, toast görünümü ve
+            (react-native-keyboard-controller kuruluyken) KeyboardProvider. */}
+        <PanelUIProvider>
           <ThemedNavigation />
-        </QueryClientProvider>
-      </PanelUIProvider>
+        </PanelUIProvider>
+      </QueryClientProvider>
     </SafeAreaProvider>
   );
 }

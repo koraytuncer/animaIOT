@@ -36,7 +36,7 @@ export function createFirmwareUploadOptions(maxBytes = getFirmwareMaxBytes()): M
     storage: diskStorage({
       destination: tmpdir(),
       filename: (_req, _file, callback) =>
-        callback(null, `heyeio-fw-upload-${randomUUID()}.tmp`),
+        callback(null, `animaiot-fw-upload-${randomUUID()}.tmp`),
     }),
     limits: { fileSize: maxBytes, files: 1 },
     fileFilter: (_req, file, callback) => {

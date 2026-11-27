@@ -31,7 +31,7 @@ Gerçek IoT tasma cihazları gelmeden önce sistemin uçtan uca test edilmesi ge
 | Yeni modül | `apps/api/src/modules/device-gateway/` (bootstrap + HTTP telemetri) | Cihaz sözleşmesi tek yerde; `ota` modülü emsali |
 | Config sync | Ayrı bootstrap endpoint'i + OTA check yanıtına `configHash` alanı | Cihaz OTA poll'unda config değişimini ucuza öğrenir, ikinci poll döngüsü gerekmez |
 | Alarm hook noktası | `TelemetryService.save` (`saveFromMqtt` rename) | MQTT + HTTP tek boğaz noktası |
-| Webhook HTTP | Native `fetch` (Node 24) + HMAC-SHA256 `x-heyeio-signature` | Yeni bağımlılık yok; WebhookDelivery şeması hazır |
+| Webhook HTTP | Native `fetch` (Node 24) + HMAC-SHA256 `x-animaiot-signature` | Yeni bağımlılık yok; WebhookDelivery şeması hazır |
 | Canlı dashboard | React Query `refetchInterval: 10_000` | En basit; SSE ileriye not |
 | Offline tespiti | `DeviceStatusMonitorService` — 60sn'de bir `lastSeenAt > max(2×intervalSec, 120sn)` kontrolü | `@nestjs/schedule` bağımlılığı gerekmez |
 | Simülatör runtime | Saf TS + `tsx` + `commander` + `mqtt` paketi; Nest yok | Hafif; api'nin kullandığı mqtt paketiyle aynı |
@@ -81,7 +81,7 @@ Gerçek IoT tasma cihazları gelmeden önce sistemin uçtan uca test edilmesi ge
 ## Faz D — Webhook dispatcher
 
 - `webhooks/services/webhook-dispatcher.service.ts` (yeni):
-  - `dispatchToPartner(partnerId, event, payload)`: partner.webhookUrl yoksa sessiz geç; body `{event, timestamp, data}`; header'lar `x-heyeio-event`, `x-heyeio-signature: sha256=<hmac-sha256(webhookSecret, rawBody)>`
+  - `dispatchToPartner(partnerId, event, payload)`: partner.webhookUrl yoksa sessiz geç; body `{event, timestamp, data}`; header'lar `x-animaiot-event`, `x-animaiot-signature: sha256=<hmac-sha256(webhookSecret, rawBody)>`
   - Mevcut `WebhooksService.test()` gerçek POST atacak şekilde yeniden yazılır (şu an sadece pending satır ekliyor)
   - Her deneme `WebhookDelivery` satırı (şemada `webhookId` optional yapılır + `partnerId?` eklenir — additive, migration gerekmez)
   - Native fetch, 10sn timeout, 1 retry (30sn sonra); telemetri yoluna asla hata fırlatmaz. Env: `WEBHOOK_TIMEOUT_MS`, `WEBHOOK_RETRY_DELAY_MS`

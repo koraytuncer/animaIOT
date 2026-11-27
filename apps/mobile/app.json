@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "HeyeIO",
-    "slug": "heyeio-mobile",
+    "name": "AnimaIOT",
+    "slug": "animaiot-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "heyeio",
+    "scheme": "animaiot",
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {
@@ -15,7 +15,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.heyeiomobile"
+      "package": "com.animaiot.mobile"
     },
     "plugins": [
       "expo-router",
@@ -28,7 +28,9 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "expo-font",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

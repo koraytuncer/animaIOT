@@ -1,5 +1,5 @@
 {
-  "name": "heyeio",
+  "name": "animaiot",
   "version": "1.0.0",
   "private": true,
   "workspaces": [
@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "overrides": {
-    "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "scripts": {
     "api": "npm run start:dev --workspace=apps/api",

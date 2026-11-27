@@ -26,7 +26,7 @@ export function PartnerSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 <Building2 className="size-5" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">HeyeIO</span>
+                <span className="truncate font-semibold">AnimaIOT</span>
                 <span className="truncate text-xs text-muted-foreground">{t('appName')}</span>
               </div>
             </SidebarMenuButton>

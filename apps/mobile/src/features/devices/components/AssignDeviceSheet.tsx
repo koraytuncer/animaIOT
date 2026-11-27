@@ -72,7 +72,7 @@ export function AssignDeviceSheet({ open, onOpenChange, deviceId, animals }: Ass
           <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
             {t('common:actions.cancel')}
           </Button>
-          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={assignDevice.isPending}>
+          <Button className="flex-1" onPress={() => handleSubmit(onSubmit)()} loading={assignDevice.isPending}>
             {t('common:actions.assign')}
           </Button>
         </BottomSheet.Footer>

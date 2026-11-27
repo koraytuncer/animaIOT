@@ -17,7 +17,7 @@ export const useFarmStore = create<FarmState>()(
       clear: () => set({ activeFarmId: null }),
     }),
     {
-      name: 'heyeio-active-farm',
+      name: 'animaiot-active-farm',
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

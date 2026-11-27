@@ -40,7 +40,8 @@ export default function TabsLayoutWeb() {
           options={{
             title: t(tab.label),
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? tab.iconActive : tab.icon} size={22} color={color} />
+              // RN 0.88 ColorValue tipi @expo/vector-icons ile uyusmuyor; web'de renk her zaman string
+              <Ionicons name={focused ? tab.iconActive : tab.icon} size={22} color={color as string} />
             ),
           }}
         />

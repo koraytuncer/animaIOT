@@ -8,7 +8,7 @@ function resolveTitle(pathname: string): string {
   const match = Object.entries(PAGE_TITLES).find(
     ([path]) => path !== ROUTES.home && pathname.startsWith(path),
   );
-  return match?.[1] ?? 'HeyeIO Admin';
+  return match?.[1] ?? 'AnimaIOT Admin';
 }
 
 export function SiteHeader() {

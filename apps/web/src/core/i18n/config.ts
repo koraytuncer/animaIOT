@@ -19,7 +19,7 @@ export const DEFAULT_LANGUAGE: LanguageCode = 'tr';
 export const FALLBACK_LANGUAGE: LanguageCode = 'tr';
 
 /** localStorage'da seçili dilin saklandığı anahtar. */
-export const LANGUAGE_STORAGE_KEY = 'heyeio-language';
+export const LANGUAGE_STORAGE_KEY = 'animaiot-language';
 
 /**
  * Çeviri namespace'leri — her özellik kendi dosyasında.

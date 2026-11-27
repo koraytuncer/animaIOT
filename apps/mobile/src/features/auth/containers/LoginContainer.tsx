@@ -69,13 +69,13 @@ export function LoginContainer() {
             errorMessage={error?.message}
             placeholder={t('login.passwordPlaceholder')}
             autoComplete="password"
-            onSubmitEditing={handleSubmit(onSubmit)}
+            onSubmitEditing={() => handleSubmit(onSubmit)()}
             avoidKeyboard
           />
         )}
       />
 
-      <Button onPress={handleSubmit(onSubmit)} loading={isPending} fullWidth>
+      <Button onPress={() => handleSubmit(onSubmit)()} loading={isPending} fullWidth>
         {t('login.submit')}
       </Button>
     </AuthLayout>

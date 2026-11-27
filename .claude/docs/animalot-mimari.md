@@ -1,4 +1,4 @@
-# HeyeIO — Tam Mimari ve Veri Akış Dokümanı
+# AnimaIOT — Tam Mimari ve Veri Akış Dokümanı
 
 ## 1. Sistem Genel Bakış
 

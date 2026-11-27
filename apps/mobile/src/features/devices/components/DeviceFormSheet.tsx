@@ -3,6 +3,7 @@ import { BottomSheet, Button, Input } from 'panelui-native';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { SheetKeyboardSpacer } from '@/ui';
 import { useClaimDevice } from '../hooks/useDevices';
 import { deviceClaimSchema, type DeviceClaimValues } from '../schemas/deviceSchema';
 
@@ -85,10 +86,12 @@ export function DeviceFormSheet({ open, onOpenChange, farmId }: DeviceFormSheetP
           <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
             {t('common:actions.cancel')}
           </Button>
-          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={claimDevice.isPending}>
+          <Button className="flex-1" onPress={() => handleSubmit(onSubmit)()} loading={claimDevice.isPending}>
             {t('claimAction')}
           </Button>
         </BottomSheet.Footer>
+        {/* Klavye açılınca sheet aksiyonlarıyla birlikte klavyenin üstüne çıkar. */}
+        <SheetKeyboardSpacer />
       </BottomSheet.Content>
     </BottomSheet>
   );

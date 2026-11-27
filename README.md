@@ -1,4 +1,4 @@
-# AnimaIOT (HeyeIO)
+# AnimaIOT
 
 Büyükbaş hayvancılık IoT yönetim platformu. NestJS REST API + iki React arayüzü (çiftçi/partner + admin), MongoDB, MQTT telemetri.
 

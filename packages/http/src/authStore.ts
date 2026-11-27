@@ -22,7 +22,7 @@ export interface AuthSessionState<TProfile> {
 }
 
 export interface CreateAuthStoreOptions {
-  /** Kalıcı depo anahtarı (ör. `heyeio-auth`). */
+  /** Kalıcı depo anahtarı (ör. `animaiot-auth`). */
   name: string;
   /**
    * true: token'lar da kalıcı depoya yazılır — yalnızca güvenli depo (SecureStore) verilen

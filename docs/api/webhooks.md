@@ -52,7 +52,7 @@ API, kullanıcının girdiği URL'ye istek attığı için hedef adres kısıtla
 
 ## İmza doğrulama (partner tarafı)
 
-- Başlıklar: `x-heyeio-event`, `x-heyeio-signature: sha256=<hex>` — gövdenin ham baytları üzerinde
+- Başlıklar: `x-animaiot-event`, `x-animaiot-signature: sha256=<hex>` — gövdenin ham baytları üzerinde
   partnerın **webhook secret**'ı (`whsec_...`) ile HMAC-SHA256.
 - Gövde: `{ event, timestamp, data }`. `timestamp` imzalı gövdenin içindedir; alıcı tekrar oynatmayı
   (replay) bu alanla sınırlayabilir. Yeniden denemelerde gövde (ve `timestamp`) **aynı** kalır.

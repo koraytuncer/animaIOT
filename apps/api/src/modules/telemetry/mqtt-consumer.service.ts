@@ -64,12 +64,12 @@ export class MqttConsumerService implements OnModuleInit, OnModuleDestroy {
     const password = this.config.get<string>('MQTT_PASSWORD');
     const tls = this.config.get<string>('MQTT_TLS') === 'true';
     const sharedGroup = this.config
-      .get<string>('MQTT_SHARED_GROUP', 'heyeio-api')
+      .get<string>('MQTT_SHARED_GROUP', 'animaiot-api')
       .trim();
     // Kalici oturum icin instance basina SABIT client id (ayni id iki instance'ta olursa broker birini dusurur)
     const clientId = this.config.get<string>(
       'MQTT_CLIENT_ID',
-      `heyeio-api-${hostname()}`,
+      `animaiot-api-${hostname()}`,
     );
     const maxInFlight = Number(
       this.config.get<string>('MQTT_MAX_IN_FLIGHT', String(DEFAULT_MAX_IN_FLIGHT)),

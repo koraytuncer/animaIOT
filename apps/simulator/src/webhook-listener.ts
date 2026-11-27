@@ -22,12 +22,12 @@ export function startWebhookListener(port: number, secret: string): http.Server 
       return;
     }
 
-    const signatureHeader = req.headers['x-heyeio-signature'];
+    const signatureHeader = req.headers['x-animaiot-signature'];
     const signature = Array.isArray(signatureHeader) ? signatureHeader[0] : signatureHeader;
-    const eventHeader = req.headers['x-heyeio-event'];
+    const eventHeader = req.headers['x-animaiot-event'];
 
     logger.log(`Istek geldi: POST ${req.url}`);
-    logger.log(`x-heyeio-event: ${String(eventHeader)}`);
+    logger.log(`x-animaiot-event: ${String(eventHeader)}`);
 
     const chunks: Buffer[] = [];
     let received = 0;
@@ -53,7 +53,7 @@ export function startWebhookListener(port: number, secret: string): http.Server 
       logger.log(`Gelen Raw Body: ${body}`);
 
       if (!signature) {
-        logger.warn(`Dogrulama basarisiz: x-heyeio-signature header bulunamadi`);
+        logger.warn(`Dogrulama basarisiz: x-animaiot-signature header bulunamadi`);
         res.writeHead(400, { 'Content-Type': 'text/plain' });
         res.end('Missing signature header');
         return;

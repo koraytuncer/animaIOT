@@ -61,8 +61,8 @@ src/
   (support + admin + superadmin), `isSuperAdmin`. Observer salt okur; support yalnızca destek taleplerini
   yönetir. Yazma butonları yetkisiz rolde pasif görünür, satır aksiyonları gizlenir; `RequireRole` rota
   seviyesinde korur (simülatör). Asıl denetim API tarafındadır.
-- **Oturum modeli (httpOnly cookie):** refresh token httpOnly cookie'de (`heyeio_rt_admin`), access token yalnızca
-  bellekte; localStorage'da sadece profil (`heyeio-admin-auth`). Ayrıntı: [web.md](web.md) ve [api/auth.md](../api/auth.md).
+- **Oturum modeli (httpOnly cookie):** refresh token httpOnly cookie'de (`animaiot_rt_admin`), access token yalnızca
+  bellekte; localStorage'da sadece profil (`animaiot-admin-auth`). Ayrıntı: [web.md](web.md) ve [api/auth.md](../api/auth.md).
   Yönetici olmayan bir hesapla girişte açılan cookie oturumu hemen kapatılır.
 - **Oturum kapatma:** `adminSession.logout()` cookie'yi iptal eder, profil ve React Query cache'ini temizler.
 - **Şifre değiştirme:** Hesabım sayfasında `ChangePasswordCard` (`@repo/ui`) — `POST /auth/change-password`.

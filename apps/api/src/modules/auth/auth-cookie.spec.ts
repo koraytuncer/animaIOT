@@ -40,9 +40,9 @@ describe('cookie tabanlı oturum', () => {
 
   describe('parseCookieHeader', () => {
     it('birden çok cookie ve kodlanmış değerleri ayrıştırır', () => {
-      expect(parseCookieHeader('a=1; heyeio_rt_user=abc%20def; b="q"')).toEqual({
+      expect(parseCookieHeader('a=1; animaiot_rt_user=abc%20def; b="q"')).toEqual({
         a: '1',
-        heyeio_rt_user: 'abc def',
+        animaiot_rt_user: 'abc def',
         b: 'q',
       });
       expect(parseCookieHeader(undefined)).toEqual({});

@@ -101,7 +101,7 @@ export function createWebSession<TProfile>({
     notify: notifyWithToast,
     getFallbackErrorMessage,
     getNetworkErrorMessage,
-    withRefreshLock: createWebRefreshLock(`heyeio-refresh:${session}`),
+    withRefreshLock: createWebRefreshLock(`animaiot-refresh:${session}`),
   });
 
   const authApi = createAuthApi(http);

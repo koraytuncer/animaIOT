@@ -62,12 +62,12 @@ export const seedPartnersAdmin: Migration = {
 
     // --- Super admin ---
     await users.updateOne(
-      { email: 'admin@heyeio.com' },
+      { email: 'admin@animaiot.com' },
       {
         $set: {
           firstName: 'Sistem',
           lastName: 'Yöneticisi',
-          email: 'admin@heyeio.com',
+          email: 'admin@animaiot.com',
           phone: '+900000000000',
           passwordHash: adminHash,
           country: 'TR',
@@ -80,7 +80,7 @@ export const seedPartnersAdmin: Migration = {
       },
       { upsert: true },
     );
-    console.log('  → admin: admin@heyeio.com / admin123');
+    console.log('  → admin: admin@animaiot.com / admin123');
 
     // Demo partner lokasyonu — taksonomiden ilçesi olan ilk TR ilini seç (profil tam görünsün)
     const demoCity = await db

@@ -60,7 +60,7 @@ Bireysel (individual)          Partner (company)
 
 - `packages/http/src/client.ts` — zarf açma, bildirim, 401 refresh; `packages/http/src/web.ts` — tarayıcı oturumu (httpOnly cookie)
 - `http` → `useAuthStore` (bireysel), `partnerHttp` → `usePartnerAuthStore` (partner)
-- Store: `access_token` + `refresh_token` persist (`heyeio-auth`, `heyeio-partner-auth`)
+- Store: `access_token` + `refresh_token` persist (`animaiot-auth`, `animaiot-partner-auth`)
 
 ## Form dialog konvansiyonu
 

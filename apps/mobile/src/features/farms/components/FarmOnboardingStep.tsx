@@ -59,7 +59,7 @@ export function FarmOnboardingStep({ onBack, onTransitionStart, stepper }: FarmO
       <FarmLocationFields control={control} watch={watch} setValue={setValue} errors={errors} />
 
       <Button
-        onPress={handleSubmit(onSubmit)}
+        onPress={() => handleSubmit(onSubmit)()}
         loading={createFarm.isPending}
         fullWidth
       >

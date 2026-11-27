@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FarmLocationFields } from '@/features/cities/components/FarmLocationFields';
+import { SheetKeyboardSpacer } from '@/ui';
 import { useCreateFarm, useUpdateFarm } from '../hooks/useFarms';
 import { farmSchema, type FarmFormValues } from '../schemas/farmSchema';
 import type { Farm } from '../types/farmTypes';
@@ -86,10 +87,12 @@ export function FarmFormSheet({ open, onOpenChange, farm }: FarmFormSheetProps) 
           <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
             {t('common:actions.cancel')}
           </Button>
-          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={isSaving}>
+          <Button className="flex-1" onPress={() => handleSubmit(onSubmit)()} loading={isSaving}>
             {isEdit ? t('common:actions.update') : t('common:actions.save')}
           </Button>
         </BottomSheet.Footer>
+        {/* Klavye açılınca sheet aksiyonlarıyla birlikte klavyenin üstüne çıkar. */}
+        <SheetKeyboardSpacer />
       </BottomSheet.Content>
     </BottomSheet>
   );

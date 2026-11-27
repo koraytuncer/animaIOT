@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { PasswordInput } from '@/components/PasswordInput';
+import { SheetKeyboardSpacer } from '@/ui';
 import { useChangePassword } from '../hooks/useAuthMutations';
 import { changePasswordSchema, type ChangePasswordValues } from '../schemas/authSchema';
 
@@ -74,10 +75,12 @@ export function ChangePasswordSheet({ open, onOpenChange }: ChangePasswordSheetP
           <Button variant="outline" className="flex-1" onPress={() => onOpenChange(false)}>
             {t('common:actions.cancel')}
           </Button>
-          <Button className="flex-1" onPress={handleSubmit(onSubmit)} loading={changePassword.isPending}>
+          <Button className="flex-1" onPress={() => handleSubmit(onSubmit)()} loading={changePassword.isPending}>
             {t('auth:changePassword.submit')}
           </Button>
         </BottomSheet.Footer>
+        {/* Klavye açılınca sheet aksiyonlarıyla birlikte klavyenin üstüne çıkar. */}
+        <SheetKeyboardSpacer />
       </BottomSheet.Content>
     </BottomSheet>
   );

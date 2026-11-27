@@ -10,8 +10,8 @@ import type { StateStorage } from 'zustand/middleware';
  * Neden ayrı: SecureStore değer başına ~2 KB sınırına sahiptir; profil nesnesi büyüyebilir
  * ama hassas olan yalnızca token'lardır. Web'de SecureStore yoktur → AsyncStorage'a düşülür.
  */
-const ACCESS_TOKEN_KEY = 'heyeio-auth.access-token';
-const REFRESH_TOKEN_KEY = 'heyeio-auth.refresh-token';
+const ACCESS_TOKEN_KEY = 'animaiot-auth.access-token';
+const REFRESH_TOKEN_KEY = 'animaiot-auth.refresh-token';
 
 /** Store biçimi sürümü — 2'den önce alanlar `token` / `user` adını taşıyordu. */
 const CURRENT_VERSION = 2;

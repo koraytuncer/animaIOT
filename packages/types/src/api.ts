@@ -25,7 +25,7 @@ export type AuthSession = (typeof AUTH_SESSIONS)[number];
 
 /** Oturum türüne ait httpOnly refresh cookie adı. */
 export function refreshCookieName(session: AuthSession): string {
-  return `heyeio_rt_${session}`;
+  return `animaiot_rt_${session}`;
 }
 
 /** Parola alt/üst sınırı — bcrypt 72 bayttan sonrasını yok sayar. */

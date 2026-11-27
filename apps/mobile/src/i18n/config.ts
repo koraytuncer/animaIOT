@@ -21,7 +21,7 @@ export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 export const FALLBACK_LANGUAGE: LanguageCode = 'en';
 
 /** AsyncStorage'da seçili dilin saklandığı anahtar. */
-export const LANGUAGE_STORAGE_KEY = 'heyeio-language';
+export const LANGUAGE_STORAGE_KEY = 'animaiot-language';
 
 /**
  * Çeviri namespace'leri — her özellik kendi dosyasında.

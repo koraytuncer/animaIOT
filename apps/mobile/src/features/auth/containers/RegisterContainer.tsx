@@ -238,7 +238,7 @@ export function RegisterContainer() {
         />
       </View>
 
-      <Button onPress={handleSubmit(onSubmit)} loading={isPending} fullWidth>
+      <Button onPress={() => handleSubmit(onSubmit)()} loading={isPending} fullWidth>
         {t('register.submit')}
       </Button>
     </AuthLayout>

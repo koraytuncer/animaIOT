@@ -40,7 +40,7 @@ atomik sahiplenme) kullanır.
 | | Cookie modu (web, admin) | Gövde modu (mobil, API istemcisi) |
 |---|---|---|
 | Başlık | `x-auth-session: <oturum>` | — |
-| Refresh token nerede | httpOnly cookie `heyeio_rt_<oturum>` (JS göremez) | İstemcide (mobil: SecureStore) |
+| Refresh token nerede | httpOnly cookie `animaiot_rt_<oturum>` (JS göremez) | İstemcide (mobil: SecureStore) |
 | Giriş / kayıt / parola değişimi yanıtı | `{ access_token, ... }` + `Set-Cookie` | `{ access_token, refresh_token, ... }` |
 | `POST /auth/refresh` gövdesi | boş (cookie okunur; gövdedeki token **yok sayılır**) | `{ refresh_token }` |
 | `POST /auth/logout` gövdesi | boş (cookie okunur ve silinir) | `{ refresh_token }` |
@@ -98,4 +98,4 @@ deneyin; gerekiyorsa Lottie ifadelerini kapatın ya da o sayfaya özel gevşetin
 - **JWT**: imza algoritması `HS256` olarak sabittir (imzalama ve doğrulama).
 - **İlk süper admin**: `INITIAL_ADMIN_EMAIL` / `INITIAL_ADMIN_PASSWORD` tanımlıysa ve sistemde hiç
   süper admin yoksa API açılışında oluşturulur (`InitialAdminService`). Demo seed hesapları
-  (`admin@heyeio.com` vb.) production'da oluşturulmaz.
+  (`admin@animaiot.com` vb.) production'da oluşturulmaz.

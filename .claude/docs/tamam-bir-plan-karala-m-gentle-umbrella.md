@@ -73,7 +73,7 @@ Bulk create aynı `prefix-batch` için mevcut en yüksek numarayı bulup devam e
 ### Adım F — Partner cihazları kendi yazılımına bağlar (Partner paneli)
 - Partner **kendi panelinden** (`/partner/settings`, `/partner/devices`) sadece atanan cihazları görür (`partners.service.ts:108 getDevices`), telemetriyi canlı izler.
 - **Sürü yönetim yazılımına bağlama — iki yol:**
-  - **Push (webhook) — KURULU ✅:** Partner `webhookUrl` girer; animaIOT `device.online`/`device.offline` ve alarm olaylarını **HMAC imzalı** (`x-heyeio-signature`) olarak partnernın yazılımına POST eder (`webhook-dispatcher.service.ts`, `device-auth.service.ts:52`, `device-status-monitor.service.ts:60`).
+  - **Push (webhook) — KURULU ✅:** Partner `webhookUrl` girer; animaIOT `device.online`/`device.offline` ve alarm olaylarını **HMAC imzalı** (`x-animaiot-signature`) olarak partnernın yazılımına POST eder (`webhook-dispatcher.service.ts`, `device-auth.service.ts:52`, `device-status-monitor.service.ts:60`).
   - **Pull (çekme) — ŞU AN YOK ❌:** Partnernın `apiKey`'i (`ak_...`) üretiliyor ve panelde salt-okunur gösteriliyor, **ama bu key ile veri çekilebilecek public REST API henüz yok.** → **Bölüm 2'de kurulacak.**
 
 ## 3. Cihaz "bağlı/bağlı değil" mantığı

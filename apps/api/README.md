@@ -108,7 +108,7 @@ Bu adım atlanırsa transaction kullanan işlemler (refresh rotate, atama, rollo
 ### İlk admin ve sırlar (production)
 
 - **Demo hesaplar production'da oluşturulmaz.** `NODE_ENV=production` iken `npm run migrate`,
-  `admin@heyeio.com / admin123` gibi demo admin/partner hesaplarını ve bilinen demo cihaz secret'larını
+  `admin@animaiot.com / admin123` gibi demo admin/partner hesaplarını ve bilinen demo cihaz secret'larını
   yazmaz. Bunlar yalnızca geliştirme ortamı içindir.
 - **İlk süper admin**: `INITIAL_ADMIN_EMAIL` ve `INITIAL_ADMIN_PASSWORD` (en az 8 karakter) tanımlayın.
   API açılışında sistemde hiç süper admin yoksa hesap oluşturulur. Ardından değişkenleri ortamdan

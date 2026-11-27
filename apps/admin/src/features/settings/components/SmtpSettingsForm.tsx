@@ -135,7 +135,7 @@ export function SmtpSettingsForm({
                   <FormItem>
                     <FormLabel>Gonderici E-posta</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="noreply@heyeio.com" {...field} />
+                      <Input type="email" placeholder="noreply@animaiot.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -148,7 +148,7 @@ export function SmtpSettingsForm({
                   <FormItem>
                     <FormLabel>Gonderici Adi</FormLabel>
                     <FormControl>
-                      <Input placeholder="HeyeIO" {...field} />
+                      <Input placeholder="AnimaIOT" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -209,7 +209,7 @@ export function AnimalFormContainer({ animalId }: { animalId?: string }) {
         </View>
 
         <View className="pt-2">
-          <Button fullWidth size="lg" onPress={handleSubmit(onSubmit)} loading={isSaving}>
+          <Button fullWidth size="lg" onPress={() => handleSubmit(onSubmit)()} loading={isSaving}>
             {isEdit ? t('common:actions.update') : t('common:actions.save')}
           </Button>
         </View>

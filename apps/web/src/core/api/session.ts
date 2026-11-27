@@ -9,12 +9,12 @@ const getFallbackErrorMessage = () => i18n.t('common:status.unexpectedError');
 const getNetworkErrorMessage = () => i18n.t('common:status.networkError');
 
 /**
- * Bireysel kullanıcı oturumu. Refresh token httpOnly cookie'de (`heyeio_rt_user`), access token
+ * Bireysel kullanıcı oturumu. Refresh token httpOnly cookie'de (`animaiot_rt_user`), access token
  * yalnızca bellekte; localStorage'da sadece profil durur. Kurulum paylaşımlı `@repo/http/web`'tedir.
  */
 export const userSession = createWebSession<AuthUserProfile>({
   session: 'user',
-  storageKey: 'heyeio-auth',
+  storageKey: 'animaiot-auth',
   loginPath: '/login',
   queryClient,
   getLang,
@@ -24,10 +24,10 @@ export const userSession = createWebSession<AuthUserProfile>({
   onClear: () => useFarmStore.getState().clear(),
 });
 
-/** Partner oturumu — bireysel oturumdan tamamen ayrı cookie (`heyeio_rt_partner`) ve store. */
+/** Partner oturumu — bireysel oturumdan tamamen ayrı cookie (`animaiot_rt_partner`) ve store. */
 export const partnerSession = createWebSession<PartnerSelfProfile>({
   session: 'partner',
-  storageKey: 'heyeio-partner-auth',
+  storageKey: 'animaiot-partner-auth',
   loginPath: '/partner/login',
   queryClient,
   getLang,

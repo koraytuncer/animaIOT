@@ -32,7 +32,7 @@ export const useFarmStore = create<FarmState>()(
         }),
     }),
     {
-      name: 'heyeio-active-farm',
+      name: 'animaiot-active-farm',
       partialize: (state) => ({ activeFarmId: state.activeFarmId }),
     },
   ),

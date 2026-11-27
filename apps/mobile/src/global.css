@@ -7,7 +7,7 @@
 @source '../../../node_modules/panelui-native/src';
 
 /*
- * HeyeIO mobil tasarım sistemi — token'lar (bkz. docs/panels/mobile.md, src/ui/).
+ * AnimaIOT mobil tasarım sistemi — token'lar (bkz. docs/panels/mobile.md, src/ui/).
  * Uygulama YALNIZCA açık temadır. `dark` varyantı bilerek aynı değerleri taşır: sistem koyu
  * modda olsa da (ya da bir bileşen koyu temaya düşse de) arayüz açık kalır.
  * Değerler statik hex/rgba olmalı (native color-mix çözemez).

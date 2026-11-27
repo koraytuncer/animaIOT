@@ -13,7 +13,7 @@ interface LegacyAuthState {
  * token'ların da kalıcı olmasıdır (SecureStore), çünkü native'de httpOnly cookie modeli yoktur.
  */
 export const useAuthStore = createAuthStore<AuthUserProfile>({
-  name: 'heyeio-auth',
+  name: 'animaiot-auth',
   persistTokens: true,
   storage: authStorage,
   version: 2,
