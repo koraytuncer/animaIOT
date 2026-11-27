@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
+  StreamableFile,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { I18nContext } from 'nestjs-i18n';
@@ -19,6 +20,7 @@ export interface ApiResponse<T> {
 /**
  * Tüm başarılı response'ları tek tip zarfa sarar: { success, message, data }.
  * message, @ResponseMessage'dan okunan i18n key'inin çevrilmiş halidir.
+ * İstisnalar: @RawResponse route'ları (SSE) ve StreamableFile/Buffer dönen dosya indirmeleri.
  */
 @Injectable()
 export class TransformInterceptor<T> implements NestInterceptor<
@@ -47,11 +49,18 @@ export class TransformInterceptor<T> implements NestInterceptor<
       : messageKey;
 
     return next.handle().pipe(
-      map((data) => ({
-        success: true,
-        message,
-        data: (data ?? null) as T | null,
-      })),
+      map((data) => {
+        // Dosya indirme (StreamableFile/Buffer) ham döner: zarfa sarılırsa Nest stream yerine
+        // JSON serileştirir ve cihaz/admin firmware yerine `{ success, data: {...} }` alır.
+        if (data instanceof StreamableFile || Buffer.isBuffer(data)) {
+          return data as unknown as ApiResponse<T>;
+        }
+        return {
+          success: true,
+          message,
+          data: (data ?? null) as T | null,
+        };
+      }),
     );
   }
 }
