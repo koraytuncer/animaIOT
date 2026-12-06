@@ -23,8 +23,8 @@ Tarayıcıda doğrudan açılır, görseller içine gömülüdür (e-postayla g�
 | Doküman | Kimin için |
 |---------|-----------|
 | [kullanim-kilavuzu.html](kullanim-kilavuzu.html) | Son kullanıcılar — çiftçi, partner ve yönetim paneli, ekran görüntüleriyle menü menü |
-| [tanitim.html](tanitim.html) | Ürünü değerlendiren firmalar — ürün tanıtımı ve devir kapsamı |
-| [teknik-dokumantasyon.html](teknik-dokumantasyon.html) | Kodu devralacak geliştirici ekip — mimari, kurulum, bilinen eksikler |
+| [tanitim.html](tanitim.html) | Ürünü tanımak isteyenler — ne yaptığı, kimler için olduğu, açık kaynak lisansı |
+| [teknik-dokumantasyon.html](teknik-dokumantasyon.html) | Katkı verecek ya da kendi sunucusunda çalıştıracak geliştiriciler — mimari, kurulum, bilinen eksikler |
 
 Kılavuz ve tanıtım görselleri `scripts/docs/` betikleriyle yeniden üretilir ([scripts/docs/README.md](../scripts/docs/README.md)).
 

@@ -1,10 +1,10 @@
 {
   "name": "api",
   "version": "0.0.1",
+  "license": "AGPL-3.0-only",
   "description": "",
   "author": "",
   "private": true,
-  "license": "UNLICENSED",
   "scripts": {
     "build:types": "tsc -p ../../packages/types/tsconfig.json",
     "prebuild": "npm run build:types",

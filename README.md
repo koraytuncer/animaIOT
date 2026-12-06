@@ -2,6 +2,8 @@
 
 Büyükbaş ve küçükbaş hayvancılık IoT yönetim platformu. NestJS REST API + iki React web arayüzü (çiftçi/partner + admin) + Expo mobil uygulama, MongoDB, MQTT telemetri.
 
+Açık kaynaktır ve [GNU AGPL-3.0](LICENSE) ile lisanslanmıştır. Katkı için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik açığı bildirimi için [SECURITY.md](SECURITY.md).
+
 ## Mimari
 
 ```
@@ -133,7 +135,7 @@ Dialog/sheet formlarında `form.reset()` **dialog açılırken** çalıştırıl
 
 ## ESLint
 
-`apps/api` kendi flat config'ine sahiptir. `apps/web`, `apps/admin`, `packages/ui` ve `packages/http` ortak kural setini kullanır (`packages/config/eslint/react.mjs`).
+`apps/api` kendi flat config'ine sahiptir. `apps/web`, `apps/admin`, `packages/ui` ve `packages/http` ortak kural setini kullanır (`packages/config/eslint/react.mjs`); `apps/mobile` `eslint-config-expo` kullanır.
 
 ## Kök komutlar
 
@@ -147,3 +149,15 @@ npm run dev:types   # @repo/types watch (tipleri sık değiştirirken)
 ```
 
 `npm install` sonrası `@repo/types` otomatik derlenir (`postinstall`).
+
+## Lisans
+
+Copyright (C) 2026 Koray Tuncer
+
+Bu program özgür yazılımdır: Free Software Foundation tarafından yayımlanan GNU Affero Genel Kamu Lisansı'nın
+3. sürümü koşulları altında yeniden dağıtabilir ve/veya değiştirebilirsiniz. Program yararlı olması umuduyla,
+ancak HİÇBİR GARANTİ olmaksızın dağıtılmaktadır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+
+Kısaca: kodu kullanabilir, değiştirebilir ve ticari amaçla çalıştırabilirsiniz. Değiştirilmiş bir sürümü
+dağıtır **ya da ağ üzerinden hizmet olarak sunarsanız**, o sürümün kaynak kodunu da AGPL-3.0 ile kullanıcılarınıza
+açmanız gerekir.

@@ -119,7 +119,7 @@
         <p class="lead">
           AnimaIOT büyükbaş ve küçükbaş hayvancılık (sığır, koyun, keçi) için bir IoT izleme platformudur: tasma cihazları hayvanın vücut sıcaklığı,
           nabız, aktivite, geviş ve batarya verisini gönderir; sistem bu veriyi toplar, alarm üretir, panellere canlı
-          yansıtır ve partner sistemlerine webhook ile iletir. Bu sayfa sistemi devralacak yazılım ekibi için yazıldı:
+          yansıtır ve partner sistemlerine webhook ile iletir. Proje AGPL-3.0 lisanslı açık kaynaktır. Bu sayfa projeye katkı verecek ya da onu kendi sunucusunda çalıştıracak geliştiriciler için yazıldı:
           projenin nasıl kurulduğunu, hangi parçanın neden öyle tasarlandığını, klasör ve isimlendirme kurallarını ve
           bilinen eksikleri tek yerde anlatır. Uç nokta ayrıntıları <code>docs/api/*.md</code>, koleksiyonlar
           <code>docs/database-schema.md</code>, paneller <code>docs/panels/*.md</code> altındadır.
@@ -684,7 +684,7 @@ npm run sim -- webhook-listen &lt;whsec_...&gt;</code></pre>
         <ul>
           <li>MongoDB (replica set) ve MQTT broker bu depoda tanımlı değildir; ayrı servis olarak sağlanmalıdır.</li>
           <li>Production'da: <code>NODE_ENV=production</code>, güçlü <code>JWT_SECRET</code> ve <code>SECRETS_ENCRYPTION_KEY</code>, <code>CORS_ORIGINS</code> paneli sunan origin'leri içermeli, proxy arkasında <code>TRUST_PROXY</code>, her API instance'ı için benzersiz ve sabit <code>MQTT_CLIENT_ID</code>.</li>
-          <li>Ürün henüz canlıya alınmamıştır; barındırma ortamı devralan ekibin seçimine bırakılmıştır.</li>
+          <li>Ürün henüz canlıya alınmamıştır; barındırma ortamı kurulumu yapanın seçimine bırakılmıştır.</li>
         </ul>
 
         <h2 id="eksikler">19. Bilinen eksikler ve yol haritası</h2>

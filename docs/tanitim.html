@@ -111,7 +111,7 @@
   <body>
     <header class="cover">
       <div class="inner">
-        <span class="tag">Ürün tanıtımı · Kaynak kodu ile devir</span>
+        <span class="tag">Ürün tanıtımı · Açık kaynak (AGPL-3.0)</span>
         <h1>AnimaIOT<span>.</span></h1>
         <p class="value">
           Büyükbaş ve küçükbaş hayvancılık için uçtan uca IoT yönetim platformu: sensörlü cihazdan gelen veriyi
@@ -122,7 +122,7 @@
           <div class="fact"><b>3 istemci</b><small>Web, yönetim paneli, mobil uygulama</small></div>
           <div class="fact"><b>22 API modülü</b><small>Her biri ayrı referans dokümanıyla</small></div>
           <div class="fact"><b>6 dil</b><small>TR, EN, DE, AZ, ES, RU</small></div>
-          <div class="fact"><b>Cihazsız test</b><small>Dahili cihaz simülatörü</small></div>
+          <div class="fact"><b>Açık kaynak</b><small>AGPL-3.0 lisanslı, kendi sunucunuzda çalışır</small></div>
         </div>
       </div>
     </header>
@@ -347,9 +347,9 @@
         </table>
       </section>
 
-      <!-- Devralan ekip -->
+      <!-- Geliştiriciler -->
       <section id="hazir">
-        <span class="eyebrow">Devralan ekip için</span>
+        <span class="eyebrow">Geliştiriciler için</span>
         <h2>Neler hazır</h2>
         <div class="grid two">
           <div class="card">
@@ -367,21 +367,22 @@
               <li>Cihaz simülatörü: toplu cihaz üretir, telemetri ve OTA döngüsünü gerçek cihaz sözleşmesiyle çalıştırır</li>
               <li>Ateş gibi senaryolar canlı tetiklenerek alarm akışı denenir</li>
               <li>Partner webhook'u yerelde dinlenip imzası doğrulanır</li>
-              <li>API'de 13 test dosyasında 178 otomatik test</li>
+              <li>API'de 224 birim testi ve 12 uçtan uca test; web, yönetim paneli ve paylaşılan HTTP paketinde 45 arayüz testi</li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- Devir paketi -->
-      <section id="devir">
-        <span class="eyebrow">Devir</span>
-        <h2>Devir paketinde neler var</h2>
+      <!-- Açık kaynak -->
+      <section id="acik-kaynak">
+        <span class="eyebrow">Açık kaynak</span>
+        <h2>Açık kaynak ve lisans</h2>
+        <p class="lead">AnimaIOT'un tüm kaynak kodu GNU Affero Genel Kamu Lisansı v3 (AGPL-3.0) ile açıktır.</p>
         <div class="grid">
-          <div class="card"><h3>Kaynak kod</h3><p>Tüm uygulamalar ve paylaşılan paketler, eksiksiz git geçmişiyle birlikte.</p></div>
-          <div class="card"><h3>Dokümanlar</h3><p>API referansları, mimari, veritabanı şeması, teknik dokümantasyon, kullanım kılavuzu.</p></div>
-          <div class="card"><h3>Kurulum ve dağıtım rehberi</h3><p>Yerel ortamı ayağa kaldırma, ortam değişkenleri, veritabanı göçleri ve canlıya alma adımları.</p></div>
-          <div class="card"><h3>Geçiş desteği</h3><p>Devralan ekibin onboarding'i ve soru-cevap desteği; süresi ve kapsamı anlaşmaya göre belirlenir.</p></div>
+          <div class="card"><h3>Serbestçe kullanın</h3><p>Kodu indirip kendi sunucunuzda çalıştırabilir, inceleyebilir, değiştirebilir ve ticari amaçla da kullanabilirsiniz.</p></div>
+          <div class="card"><h3>Değişiklikleri paylaşın</h3><p>Değiştirdiğiniz sürümü başkalarına dağıtır ya da ağ üzerinden hizmet olarak sunarsanız, o sürümün kaynak kodunu da aynı lisansla kullanıcılarınıza açmanız gerekir.</p></div>
+          <div class="card"><h3>Her şey depoda</h3><p>Tüm uygulamalar ve paylaşılan paketler, API referansları, mimari, veritabanı şeması, teknik dokümantasyon, kullanım kılavuzu, kurulum ve Docker ile dağıtım adımları.</p></div>
+          <div class="card"><h3>Katkıya açık</h3><p>Hata bildirimi, öneri ve pull request'ler GitHub üzerinden kabul edilir; güvenlik açıkları herkese açık olmayan kanaldan bildirilir.</p></div>
         </div>
       </section>
 
@@ -389,7 +390,7 @@
       <section id="durum">
         <span class="eyebrow">Şeffaflık</span>
         <h2>Mevcut durum ve yol haritası</h2>
-        <p class="lead">Neyin hazır olduğunu ve devralan ekibin nereden devam edeceğini açıkça paylaşıyoruz.</p>
+        <p class="lead">Neyin hazır olduğunu ve katkıya en çok nerede ihtiyaç olduğunu açıkça paylaşıyoruz.</p>
         <div class="status">
           <div class="card ready">
             <span class="pill ok">Hazır</span>
@@ -414,7 +415,7 @@
           <div class="card next">
             <span class="pill warn">Sonraki adım</span>
             <h3>Test kapsamı</h3>
-            <p>API'de otomatik testler mevcut; arayüzler ve uçtan uca senaryolar için test kapsamı genişletilebilir.</p>
+            <p>API'de birim ve uçtan uca testler, web ve yönetim panelinde kritik akış testleri var; mobil uygulama ve daha geniş arayüz senaryoları için kapsam genişletilebilir.</p>
           </div>
         </div>
         <p class="note">Bu belgede müşteri, gelir ya da pazar verisi yer almaz; yalnızca ürünün kendisi ve kod tabanından doğrulanabilen bilgiler yazılmıştır.</p>
@@ -422,14 +423,15 @@
 
       <!-- İletişim -->
       <section id="iletisim">
-        <span class="eyebrow">İletişim</span>
-        <h2>Demo ve görüşme</h2>
+        <span class="eyebrow">Başlayın</span>
+        <h2>Kaynak kod ve katkı</h2>
         <div class="contact">
-          <p class="placeholder">Canlı demo, kod incelemesi (gizlilik sözleşmesi sonrası) ve devir koşulları için bu belgeyi size ileten kişiyle iletişime geçebilirsiniz.</p>
+          <p class="who"><a href="https://github.com/koraytuncer/animaIOT">github.com/koraytuncer/animaIOT</a></p>
+          <p class="placeholder">Kurulum için depodaki README'yi, katkı için CONTRIBUTING.md'yi okuyun. Sorular ve öneriler için GitHub'da issue açabilirsiniz.</p>
         </div>
       </section>
 
-      <footer>AnimaIOT · Ürün tanıtımı</footer>
+      <footer>AnimaIOT · Ürün tanıtımı · AGPL-3.0</footer>
     </main>
   </body>
 </html>
