@@ -37,4 +37,4 @@ simulator/
 ## Notlar
 
 - Admin paneli i18n'siz (TR sabit) — hardcoded TR string tutarlıdır.
-- Sürecin tamamı için bkz. [Cihaz Yaşam Döngüsü Raporu](../../../../../.claude/plans/tamam-bir-plan-karala-m-gentle-umbrella.md) ve [apps/simulator](../../../../simulator/README.md).
+- Sürecin tamamı için bkz. [docs/panels/simulator.md](../../../../../docs/panels/simulator.md) ve [apps/simulator](../../../../simulator/README.md).

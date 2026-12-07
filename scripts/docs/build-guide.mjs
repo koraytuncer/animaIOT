@@ -1,19 +1,26 @@
 /* eslint-disable no-console */
-// `node scripts/docs/build-guide.mjs` → docs/kullanim-kilavuzu.html (görseller gömülü, tek dosya).
+// `node scripts/docs/build-guide.mjs` → docs/kullanim-kilavuzu.html.
 // Önce görseller: `node scripts/docs/guide-shots.mjs` (bkz. scripts/docs/README.md).
 //
-//   GUIDE_OUT=<klasör> node scripts/docs/build-guide.mjs [--embed-tanitim]
+//   GUIDE_OUT=<klasör> node scripts/docs/build-guide.mjs [--embed-tanitim] [--embed]
 //
-// --embed-tanitim: docs/tanitim.html içindeki <!-- SHOT:<ad> --> yer tutucularına da aynı görselleri gömer
-// (daha önce gömülmüş görseller yeniden üretimde güncellenir).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// Varsayılan: görseller docs/images/screens/<ad>.jpg olarak kopyalanır, HTML göreli yolla bağlar
+// (git'te ayrı dosya, README ve GitHub Pages aynı görselleri kullanır).
+// --embed: görseller HTML'e base64 gömülür — e-postayla gönderilecek tek dosyalık kopya için.
+// --embed-tanitim: docs/tanitim.html içindeki <!-- SHOT:<ad> --> yer tutucularına da aynı görselleri koyar
+// (daha önce konmuş görseller yeniden üretimde güncellenir).
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { ADMIN, FARMER, FLOWS, INTRO, PARTNER, QUICKSTART } from './guide-content.mjs';
 
 const OUT = process.env.GUIDE_OUT ?? './.guide';
 const IMG = `${OUT}/shots`;
+const EMBED = process.argv.includes('--embed');
+const SCREENS_DIR = 'images/screens';
+const REPO_URL = 'https://github.com/koraytuncer/animaIOT';
 const docsPath = (name) => fileURLToPath(new URL(`../../docs/${name}`, import.meta.url));
+if (!EMBED) mkdirSync(docsPath(SCREENS_DIR), { recursive: true });
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -24,16 +31,21 @@ const slug = (s) =>
     .replace(/^-|-$/g, '');
 
 const missing = [];
-const dataUri = (name) => {
+// Kılavuz altındaki tarih için en yeni görselin çekim zamanı (betiğin çalıştığı gün değil)
+let shotDate = 0;
+const imageSrc = (name) => {
   const file = `${IMG}/${name}.jpg`;
   if (!existsSync(file)) {
     missing.push(name);
     return null;
   }
-  return `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;
+  shotDate = Math.max(shotDate, statSync(file).mtimeMs);
+  if (EMBED) return `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;
+  copyFileSync(file, docsPath(`${SCREENS_DIR}/${name}.jpg`));
+  return `${SCREENS_DIR}/${name}.jpg`;
 };
 const image = (name, alt) => {
-  const src = dataUri(name);
+  const src = imageSrc(name);
   return src
     ? `<figure><img loading="lazy" src="${src}" alt="${esc(alt)}" /><figcaption>${esc(alt)}</figcaption></figure>`
     : '';
@@ -126,12 +138,13 @@ figure { margin: 14px 0 0; } figure img { width: 100%; border: 1px solid var(--l
 figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .lightbox { position: fixed; inset: 0; background: oklch(0.2 0.02 260 / 0.85); display: none; align-items: center; justify-content: center; z-index: 9; cursor: zoom-out; }
 .lightbox.open { display: flex; } .lightbox img { max-width: 96vw; max-height: 94vh; border-radius: 8px; }
-.meta { color: var(--muted); font-size: 12.5px; margin-top: 40px; }
+.meta { color: var(--muted); font-size: 12.5px; margin-top: 40px; } .meta + .meta { margin-top: 4px; } .meta a { color: var(--brand-ink); }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } .panels { grid-template-columns: 1fr; } main { padding: 18px; } }
 @media print { nav, .lightbox { display: none !important; } .layout { grid-template-columns: 1fr; } .item { break-inside: avoid; } }
 </style></head><body><div class="layout">
 <nav><div class="brand"><b>AnimaIOT</b> · Kılavuz</div><input id="filter" type="search" placeholder="Menü ara…" />${nav}</nav>
-<main>${body}<p class="meta">Ekran görüntüleri demo verisiyle ${new Date().toISOString().slice(0, 10)} tarihinde alınmıştır; görseldeki kişi, firma ve cihaz adları örnektir. Görsele tıklayınca büyür.</p></main></div>
+<main>${body}<p class="meta">Ekran görüntüleri demo verisiyle ${new Date(shotDate || Date.now()).toISOString().slice(0, 10)} tarihinde alınmıştır; görseldeki kişi, firma ve cihaz adları örnektir. Görsele tıklayınca büyür.</p>
+<p class="meta">Diğer dokümanlar: <a href="tanitim.html">Ürün tanıtımı</a> · <a href="teknik-dokumantasyon.html">Teknik dokümantasyon</a> (kurulum, mimari) · <a href="${REPO_URL}">Kaynak kod (GitHub)</a></p></main></div>
 <div class="lightbox" id="lightbox"><img alt="" /></div>
 <script>
 const lb = document.getElementById('lightbox')
@@ -149,7 +162,7 @@ document.querySelectorAll('h2[id], h3[id], .part[id]').forEach((h) => observer.o
 
 writeFileSync(docsPath('kullanim-kilavuzu.html'), html);
 console.log(
-  `docs/kullanim-kilavuzu.html yazıldı (${Math.round(html.length / 1024)} KB)`,
+  `docs/kullanim-kilavuzu.html yazıldı (${Math.round(html.length / 1024)} KB, ${EMBED ? 'görseller gömülü' : `görseller docs/${SCREENS_DIR}/`})`,
   missing.length ? `— eksik görsel: ${missing.join(', ')}` : '',
 );
 
@@ -168,7 +181,7 @@ if (process.argv.includes('--embed-tanitim')) {
   doc = doc.replace(
     /<!-- SHOT:([\w-]+) -->(\s*<div class="shot">[\s\S]*?<\/div>)?/g,
     (whole, name) => {
-      const src = dataUri(name);
+      const src = imageSrc(name);
       if (!src) return whole;
       count += 1;
       return `<!-- SHOT:${name} -->\n            <div class="shot"><img src="${src}" alt="${esc(TANITIM_ALT[name] ?? name)}" /></div>`;
