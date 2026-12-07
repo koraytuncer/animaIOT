@@ -10,12 +10,15 @@ AnimaIOT'a katkı verdiğiniz için teşekkürler. Hata bildirimi, öneri ve pul
 
 ## Geliştirme ortamı
 
-Kurulum kök [README.md](README.md) ve her uygulamanın kendi `apps/*/README.md` dosyasında. Kısaca:
+Kurulum kök [README.tr.md](README.tr.md#hızlı-başlangıç) ([English](README.md#quick-start)) ve her uygulamanın kendi
+`apps/*/README.md` dosyasında. Kısaca:
 
 ```bash
+docker compose up -d        # MongoDB (replica set) + Mosquitto
 npm install                 # kökte; @repo/types otomatik derlenir
-npm run api                 # MongoDB replica set gerekir — apps/api/README.md
-npm run web                 # / npm run admin / npm run mobile
+# apps/{api,web,admin,simulator}/.env.example → .env
+npm run migrate             # şema + demo hesaplar
+npm run api                 # / npm run web / npm run admin / npm run mobile
 npm run sim:serve           # cihaz simülatörü (gerçek donanım gerekmez)
 ```
 

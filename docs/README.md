@@ -16,9 +16,10 @@
 | [panels/mobile.md](panels/mobile.md) | Mobil uygulama (Expo / React Native) |
 | [panels/simulator.md](panels/simulator.md) | Cihaz simülatörü (sanal IoT filosu) |
 
-## Tek dosyalık dokümanlar
+## HTML dokümanlar (GitHub Pages)
 
-Tarayıcıda doğrudan açılır, görseller içine gömülüdür (e-postayla gönderilebilir, yazdırılabilir).
+`docs/` klasörü GitHub Pages ile yayınlanır: **https://koraytuncer.github.io/animaIOT/** — giriş sayfası
+[index.html](index.html). Dosyalar tarayıcıda yerelden de açılır.
 
 | Doküman | Kimin için |
 |---------|-----------|
@@ -26,7 +27,10 @@ Tarayıcıda doğrudan açılır, görseller içine gömülüdür (e-postayla g�
 | [tanitim.html](tanitim.html) | Ürünü tanımak isteyenler — ne yaptığı, kimler için olduğu, açık kaynak lisansı |
 | [teknik-dokumantasyon.html](teknik-dokumantasyon.html) | Katkı verecek ya da kendi sunucusunda çalıştıracak geliştiriciler — mimari, kurulum, bilinen eksikler |
 
-Kılavuz ve tanıtım görselleri `scripts/docs/` betikleriyle yeniden üretilir ([scripts/docs/README.md](../scripts/docs/README.md)).
+Ekran görüntüleri `images/screens/<ad>.jpg` altındadır; kılavuz, tanıtım, Pages giriş sayfası ve kök README aynı
+dosyaları kullanır. `scripts/docs/` betikleriyle yeniden üretilir ([scripts/docs/README.md](../scripts/docs/README.md));
+e-postayla gönderilecek tek dosyalık (görselleri gömülü) kopya için `build-guide.mjs --embed`. `.nojekyll`,
+Pages'in dosyaları Jekyll'dan geçirmeden olduğu gibi sunmasını sağlar.
 
 ## Hızlı bakış
 

@@ -78,7 +78,7 @@
     <div class="layout">
       <nav>
         <div class="brand">Anima<span>IOT</span></div>
-        <small>Teknik dokümantasyon · 2026-11-27</small>
+        <small>Teknik dokümantasyon · 2026-12-07</small>
         <a href="#genel">1. Genel bakış</a>
         <a href="#monorepo">2. Monorepo ve npm workspaces</a>
         <a href="#uygulamalar">3. Uygulamalar ve teknolojiler</a>
@@ -124,6 +124,12 @@
           bilinen eksikleri tek yerde anlatır. Uç nokta ayrıntıları <code>docs/api/*.md</code>, koleksiyonlar
           <code>docs/database-schema.md</code>, paneller <code>docs/panels/*.md</code> altındadır.
         </p>
+        <p>
+          Paneller ekran ekran <a href="kullanim-kilavuzu.html">kullanım kılavuzunda</a>, ürünün kısa özeti
+          <a href="tanitim.html">tanıtım sayfasında</a> anlatılır. Kaynak kod:
+          <a href="https://github.com/koraytuncer/animaIOT">github.com/koraytuncer/animaIOT</a>.
+          Hızlıca ayağa kaldırmak için <a href="#komutlar">17. Kurulum ve komutlar</a>.
+        </p>
 
         <h2 id="genel">1. Genel bakış</h2>
         <div class="grid">
@@ -150,7 +156,7 @@
         </p>
 
         <h2 id="monorepo">2. Monorepo ve npm workspaces</h2>
-        <pre><code>animalOT/
+        <pre><code>animaIOT/
 ├─ apps/
 │  ├─ api/         NestJS API (tek backend) — REST, SSE, MQTT tüketicisi
 │  ├─ web/         Bireysel çiftçi (/) + partner (/partner/*) paneli — React + Vite
@@ -634,20 +640,22 @@ cihaz ──POST /api/device-gateway/telemetry───────────�
         </ul>
 
         <h2 id="komutlar">17. Kurulum ve komutlar</h2>
-        <p><b>Önkoşullar:</b> Node.js 20+ (CI 22 kullanır), MongoDB <b>replica set</b> (<code>rs0</code>), MQTT broker (ör. Mosquitto, <code>localhost:1883</code>).</p>
-        <pre><code>npm install                       # tüm workspace'ler; postinstall @repo/types'i derler
+        <p><b>Önkoşullar:</b> Node.js 20+ (CI 22 kullanır) ve Docker. Kökteki <code>docker-compose.yml</code> geliştirme altyapısını kaldırır: MongoDB tek node <b>replica set</b> (<code>rs0</code>, healthcheck <code>rs.initiate</code>'i kendisi yapar) ve Mosquitto (<code>localhost:1883</code>, kimlik doğrulamasız — yalnız geliştirme). Docker kullanmayan kurulum için <code>apps/api/README.md</code> → "Replica Set".</p>
+        <pre><code>docker compose up -d              # MongoDB (replica set) + Mosquitto
+npm install                       # tüm workspace'ler; postinstall @repo/types'i derler
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 cp apps/admin/.env.example apps/admin/.env
 cp apps/simulator/.env.example apps/simulator/.env
+npm run migrate                   # migration'lar + demo verisi (idempotent, kilitli)
 
 npm run api                       # API — http://localhost:3000/api
 npm run web                       # Çiftçi/partner paneli — http://localhost:5173
 npm run admin                     # Yönetim paneli — http://localhost:5174
 npm run mobile                    # Expo (Metro); önbellek sorunu: cd apps/mobile &amp;&amp; npx expo start --clear
 
-npm run migrate --workspace=apps/api           # migration'lar (idempotent, kilitli)
-npm run setup:replica-set --workspace=apps/api # rs.initiate (idempotent)
+npm run setup:replica-set --workspace=apps/api # rs.initiate (idempotent; Docker'sız kurulum)
+docker compose down -v            # altyapıyı durdur + veritabanını sil
 
 npm run typecheck                 # tipler + tüm workspace'ler
 npm run lint                      # web, admin, mobil, @repo/ui, @repo/http
@@ -661,6 +669,7 @@ npm run sim -- run --scenario normal --scale 10
 npm run sim:serve                 # admin "Cihaz Simülatörü" sayfasının bağlandığı kontrol sunucusu
 npm run sim -- scenario HYO-A26-0003 fever
 npm run sim -- webhook-listen &lt;whsec_...&gt;</code></pre>
+        <p><b>Demo hesaplar</b> (<code>migrate</code> yalnız <code>NODE_ENV</code> production değilken oluşturur): yönetim paneli <code>admin@animaiot.com</code> / <code>admin123</code>, partner <code>partner@demo.com</code> / <code>partner123</code>; bireysel çiftçi <code>/register</code>'dan kaydolur. Cihaz yoksa <code>npm run sim -- provision --count 5</code> ve <code>npm run sim -- run</code> ile sanal filo telemetri gönderir.</p>
         <p><b>Önemli API ortam değişkenleri</b> (<code>apps/api/.env.example</code>):</p>
         <table>
           <tr><th>Grup</th><th>Değişkenler</th></tr>
@@ -682,7 +691,7 @@ npm run sim -- webhook-listen &lt;whsec_...&gt;</code></pre>
           <tr><td><code>simulator</code></td><td>Node</td><td><code>node /app/apps/simulator/dist/main.js serve</code></td><td>—</td></tr>
         </table>
         <ul>
-          <li>MongoDB (replica set) ve MQTT broker bu depoda tanımlı değildir; ayrı servis olarak sağlanmalıdır.</li>
+          <li>Kökteki <code>docker-compose.yml</code> yalnız yerel geliştirme içindir (kimlik doğrulamasız broker, tek node replica set). Production'da MongoDB (replica set) ve MQTT broker (kimlik doğrulama + TLS) ayrı servis olarak sağlanmalıdır.</li>
           <li>Production'da: <code>NODE_ENV=production</code>, güçlü <code>JWT_SECRET</code> ve <code>SECRETS_ENCRYPTION_KEY</code>, <code>CORS_ORIGINS</code> paneli sunan origin'leri içermeli, proxy arkasında <code>TRUST_PROXY</code>, her API instance'ı için benzersiz ve sabit <code>MQTT_CLIENT_ID</code>.</li>
           <li>Ürün henüz canlıya alınmamıştır; barındırma ortamı kurulumu yapanın seçimine bırakılmıştır.</li>
         </ul>
@@ -706,7 +715,8 @@ npm run sim -- webhook-listen &lt;whsec_...&gt;</code></pre>
         <p class="lead">
           Ayrıntılar: <code>docs/architecture.md</code>, <code>docs/database-schema.md</code>, <code>docs/packages.md</code>,
           <code>docs/api/</code> (modül başına uç referansı), <code>docs/panels/</code> (web, admin, mobil, simülatör),
-          <code>apps/api/README.md</code> ve <code>apps/api/src/modules/README.md</code>.
+          <code>apps/api/README.md</code> ve <code>apps/api/src/modules/README.md</code>. Ekran ekran kullanım:
+          <a href="kullanim-kilavuzu.html">kullanım kılavuzu</a>.
         </p>
       </main>
     </div>

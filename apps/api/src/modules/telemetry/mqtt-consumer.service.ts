@@ -66,11 +66,11 @@ export class MqttConsumerService implements OnModuleInit, OnModuleDestroy {
     const sharedGroup = this.config
       .get<string>('MQTT_SHARED_GROUP', 'animaiot-api')
       .trim();
-    // Kalici oturum icin instance basina SABIT client id (ayni id iki instance'ta olursa broker birini dusurur)
-    const clientId = this.config.get<string>(
-      'MQTT_CLIENT_ID',
-      `animaiot-api-${hostname()}`,
-    );
+    // Kalici oturum icin instance basina SABIT client id (ayni id iki instance'ta olursa broker birini dusurur).
+    // `MQTT_CLIENT_ID=` bos tanimliysa get() varsayilani degil '' doner — bos deger de otomatik id'ye duser.
+    const clientId =
+      this.config.get<string>('MQTT_CLIENT_ID')?.trim() ||
+      `animaiot-api-${hostname()}`;
     const maxInFlight = Number(
       this.config.get<string>('MQTT_MAX_IN_FLIGHT', String(DEFAULT_MAX_IN_FLIGHT)),
     );

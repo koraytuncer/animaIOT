@@ -1,7 +1,7 @@
 # Doküman betikleri
 
-`docs/kullanim-kilavuzu.html` (ekran görüntülü kullanım kılavuzu) ve `docs/tanitim.html` içindeki görseller bu
-betiklerle üretilir. Hepsi **ayrı bir demo veritabanına** bağlı, ayrı portlarda çalışan bir API ve panellere karşı
+`docs/kullanim-kilavuzu.html` (ekran görüntülü kullanım kılavuzu), `docs/tanitim.html` ve kök README'nin kullandığı
+`docs/images/screens/` görselleri bu betiklerle üretilir. Hepsi **ayrı bir demo veritabanına** bağlı, ayrı portlarda çalışan bir API ve panellere karşı
 koşar; geliştirme ya da canlı veritabanına karşı çalıştırmayın (kayıt, cihaz ve telemetri üretirler).
 
 | Betik | Ne yapar |
@@ -9,7 +9,7 @@ koşar; geliştirme ya da canlı veritabanına karşı çalıştırmayın (kayı
 | `guide-seed.mjs` | Demo verisi: partnerler, 12 cihaz, profiller, gateway'ler, webhook, firmware + OTA, çiftçi, 2 çiftlik, 10 hayvan, cihaz sahiplenme ve atama, destek talepleri, 7 günlük telemetri. Çıktı `GUIDE_OUT/state.json` |
 | `guide-shots.mjs` | Playwright ile panellere giriş yapar, her ekranı ve başlıca diyalogları 1440×900 / tr-TR JPEG olarak `GUIDE_OUT/shots/` altına çeker |
 | `guide-content.mjs` | Kılavuz metinleri (menü/düğme adları panellerdeki gerçek metinlerle aynı olmalı) |
-| `build-guide.mjs` | Metin + görselleri tek HTML'e gömer → `docs/kullanim-kilavuzu.html`; `--embed-tanitim` ile `docs/tanitim.html` görsellerini de günceller |
+| `build-guide.mjs` | Metinden `docs/kullanim-kilavuzu.html` üretir, görselleri `docs/images/screens/<ad>.jpg` olarak kopyalar; `--embed-tanitim` ile `docs/tanitim.html` görsellerini de günceller, `--embed` ile görselleri HTML'e gömer (e-posta için tek dosya) |
 | `build-erd.mjs` | `docs/teknik-dokumantasyon.html` içindeki veritabanı diyagramlarını (SVG) üretir; demo ortamı gerektirmez. Şema değişince kutu/alan listesini güncelleyip çalıştırın |
 
 ## Yeniden üretmek

@@ -8,3 +8,10 @@ Thumbs.db
 
 # Firmware binary dosyaları (yerel depolama)
 apps/api/storage/
+
+# Claude oturum/plan çıktıları ve kişisel hafıza — kalıcı doküman docs/ altındadır
+.claude/docs/
+.claude/memory/
+.claude/plans/
+.claude/plan.md
+.claude/settings.local.json
