@@ -11,9 +11,9 @@ farmer / partner / admin panels and forwards events to partner systems via webho
 
 NestJS REST API · two React web panels · Expo mobile app · MongoDB · MQTT · device simulator.
 
-**Docs** (in Turkish): [Product overview](https://koraytuncer.github.io/animaIOT/tanitim.html) ·
-[User guide](https://koraytuncer.github.io/animaIOT/kullanim-kilavuzu.html) ·
-[Technical documentation](https://koraytuncer.github.io/animaIOT/teknik-dokumantasyon.html)
+**Docs** ([English](https://koraytuncer.github.io/animaIOT/?lang=en) · [Türkçe](https://koraytuncer.github.io/animaIOT/?lang=tr)): [Product overview](https://koraytuncer.github.io/animaIOT/overview.html) ·
+[User guide](https://koraytuncer.github.io/animaIOT/user-guide.html) ·
+[Technical documentation](https://koraytuncer.github.io/animaIOT/technical-docs.html)
 
 ## Screenshots
 
@@ -23,7 +23,7 @@ NestJS REST API · two React web panels · Expo mobile app · MongoDB · MQTT ·
 | **Admin panel — device fleet** | **Admin panel — OTA rollout** |
 | ![Admin device list](docs/images/screens/admin-devices.jpg) | ![OTA rollout detail](docs/images/screens/admin-ota-detail.jpg) |
 
-Every screen, menu by menu, is in the [user guide](https://koraytuncer.github.io/animaIOT/kullanim-kilavuzu.html). The UI ships in 6 languages; screenshots show the Turkish locale.
+Every screen, menu by menu, is in the [user guide](https://koraytuncer.github.io/animaIOT/user-guide.html). The UI ships in 6 languages; screenshots show the Turkish locale.
 
 ## Features
 
@@ -97,13 +97,13 @@ npm run mobile   # Expo dev server — see apps/mobile/README.md for .env
 
 | Document | Contents |
 |----------|----------|
-| [Product overview](https://koraytuncer.github.io/animaIOT/tanitim.html) | What it does, who it is for, how it works, roadmap |
-| [User guide](https://koraytuncer.github.io/animaIOT/kullanim-kilavuzu.html) | Farmer, partner and admin panels — with screenshots |
-| [Technical documentation](https://koraytuncer.github.io/animaIOT/teknik-dokumantasyon.html) | Architecture, data model, IoT flow, setup, deployment, known gaps |
+| [Product overview](https://koraytuncer.github.io/animaIOT/overview.html) | What it does, who it is for, how it works, roadmap |
+| [User guide](https://koraytuncer.github.io/animaIOT/user-guide.html) | Farmer, partner and admin panels — with screenshots |
+| [Technical documentation](https://koraytuncer.github.io/animaIOT/technical-docs.html) | Architecture, data model, IoT flow, setup, deployment, known gaps |
 | [docs/](docs/README.md) | Architecture, database schema, per-module API reference, panel docs |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | Contribution guide · vulnerability reporting |
 
-Project documentation, code comments and commit messages are in Turkish; code identifiers are in English. Issues and pull requests are welcome in English or Turkish. The HTML docs live in `docs/` and are published with GitHub Pages.
+The HTML docs (overview, user guide, technical documentation) are available in English and Turkish and are published from `docs/` with GitHub Pages. The Markdown reference under `docs/`, code comments and commit messages are in Turkish; code identifiers are in English. Issues and pull requests are welcome in English or Turkish.
 
 ## Architecture
 

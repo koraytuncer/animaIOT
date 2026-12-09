@@ -1,5 +1,7 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AnimaIOT — Kullanım kılavuzu</title>
+<link rel="alternate" hreflang="tr" href="kullanim-kilavuzu.html" /><link rel="alternate" hreflang="en" href="user-guide.html" />
+<script src="assets/lang-switch.js" defer></script>
 <style>
 :root {
   --brand: oklch(0.488 0.243 264.376); --brand-ink: oklch(0.38 0.2 264); --brand-soft: oklch(0.97 0.02 264);
@@ -28,7 +30,7 @@ ul, ol { margin: 4px 0 8px; padding-left: 22px; } .steps li { margin: 8px 0; }
 .tip { background: var(--brand-soft); border-left: 3px solid var(--brand); padding: 8px 12px; border-radius: 6px; font-size: 14px; }
 figure { margin: 14px 0 0; } figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; display: block; }
 figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.lightbox { position: fixed; inset: 0; background: oklch(0.2 0.02 260 / 0.85); display: none; align-items: center; justify-content: center; z-index: 9; cursor: zoom-out; }
+.lightbox { position: fixed; inset: 0; background: oklch(0.2 0.02 260 / 0.85); display: none; align-items: center; justify-content: center; z-index: 30; cursor: zoom-out; }
 .lightbox.open { display: flex; } .lightbox img { max-width: 96vw; max-height: 94vh; border-radius: 8px; }
 .meta { color: var(--muted); font-size: 12.5px; margin-top: 40px; } .meta + .meta { margin-top: 4px; } .meta a { color: var(--brand-ink); }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } .panels { grid-template-columns: 1fr; } main { padding: 18px; } }

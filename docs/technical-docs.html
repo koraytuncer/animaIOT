@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AnimaIOT — Technical documentation</title>
+    <link rel="alternate" hreflang="tr" href="teknik-dokumantasyon.html" />
+    <link rel="alternate" hreflang="en" href="technical-docs.html" />
+    <script src="assets/lang-switch.js" defer></script>
+    <style>
+      :root {
+        --brand: oklch(0.488 0.243 264.376);
+        --brand-soft: oklch(0.97 0.02 264);
+        --brand-ink: oklch(0.38 0.18 264);
+        --ink: oklch(0.278 0.029 256.8);
+        --muted: oklch(0.551 0.023 264.4);
+        --line: oklch(0.928 0.006 264.5);
+        --bg: oklch(0.984 0.003 247.9);
+        --card: oklch(1 0 0);
+        --code: oklch(0.208 0.042 265.8);
+        --code-ink: oklch(0.929 0.013 255.5);
+        --code-soft: oklch(0.961 0.009 255);
+        --head: oklch(0.968 0.007 247.9);
+        --ok: oklch(0.527 0.137 150.1);
+        --no: oklch(0.505 0.19 27.5);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+      .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+      nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 24px 18px; background: var(--card); border-right: 1px solid var(--line); }
+      nav .brand { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+      nav .brand span { color: var(--brand); }
+      nav small { color: var(--muted); display: block; margin-bottom: 16px; }
+      nav a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 14px; }
+      nav a:hover { background: var(--brand-soft); }
+      nav a.sub { padding-left: 20px; color: var(--muted); font-size: 13px; }
+      main { padding: 40px clamp(20px, 5vw, 64px) 96px; max-width: 1040px; }
+      main a { color: var(--brand-ink); }
+      h1 { font-size: 30px; margin: 0 0 8px; }
+      h2 { font-size: 22px; margin: 56px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+      h3 { font-size: 17px; margin: 28px 0 8px; }
+      p { margin: 10px 0; }
+      .lead { color: var(--muted); font-size: 16px; }
+      code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-soft); padding: 1px 5px; border-radius: 4px; }
+      pre { background: var(--code); color: var(--code-ink); padding: 16px 18px; border-radius: 10px; overflow-x: auto; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      pre code { background: none; padding: 0; color: inherit; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+      th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { background: var(--head); font-weight: 600; }
+      tr:last-child td { border-bottom: 0; }
+      .why { background: var(--brand-soft); border-left: 4px solid var(--brand); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+      .why b { color: var(--brand-ink); }
+      .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+      .card h4 { margin: 0 0 4px; font-size: 15px; }
+      .card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+      .do, .dont { padding-left: 22px; }
+      .do li::marker { content: "✓  "; color: var(--ok); }
+      .dont li::marker { content: "✗  "; color: var(--no); }
+      .erd { margin: 16px 0 8px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+      .erd svg { display: block; width: 100%; min-width: 760px; height: auto; }
+      .erd figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+      .erd-box rect { fill: var(--card); stroke: oklch(0.86 0.012 264); stroke-width: 1.2; }
+      .erd-box.ref rect { fill: var(--head); stroke-dasharray: 4 3; }
+      .erd-head { stroke: var(--line); }
+      .erd-title { font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--brand-ink); }
+      .erd-tag { font: 10px system-ui, sans-serif; fill: var(--muted); }
+      .erd-f { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--ink); }
+      .erd-f.pk { font-weight: 700; }
+      .erd-n { font: 10px system-ui, sans-serif; fill: var(--muted); }
+      .erd-n.fk { fill: var(--brand-ink); }
+      .erd-e { fill: none; stroke: oklch(0.62 0.12 264); stroke-width: 1.4; }
+      .erd-e.dash { stroke-dasharray: 5 4; }
+      .erd-ah { fill: oklch(0.62 0.12 264); }
+      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } }
+      @media print { nav { display: none; } .layout { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <nav>
+        <div class="brand">Anima<span>IOT</span></div>
+        <small>Technical documentation · 2026-12-07</small>
+        <a href="#genel">1. Overview</a>
+        <a href="#monorepo">2. Monorepo and npm workspaces</a>
+        <a href="#uygulamalar">3. Applications and technologies</a>
+        <a href="#paketler">4. Shared packages</a>
+        <a href="#api">5. API architecture</a>
+        <a class="sub" href="#api-modul">Module structure</a>
+        <a class="sub" href="#api-istek">The path of a request</a>
+        <a class="sub" href="#api-zarf">Response envelope</a>
+        <a href="#veri">6. Data model and MongoDB</a>
+        <a class="sub" href="#veri-hiyerarsi">Two ownership hierarchies</a>
+        <a class="sub" href="#veri-diyagram">Database diagrams</a>
+        <a class="sub" href="#veri-koleksiyon">Collections</a>
+        <a class="sub" href="#veri-tx">Replica set and transactions</a>
+        <a class="sub" href="#veri-migration">Migrations</a>
+        <a href="#auth">7. Authentication and authorization</a>
+        <a href="#iot">8. IoT data flow</a>
+        <a class="sub" href="#iot-ingest">From telemetry to screen</a>
+        <a class="sub" href="#iot-alarm">Alarm rules</a>
+        <a class="sub" href="#iot-config">Device configuration</a>
+        <a class="sub" href="#iot-ota">OTA (firmware)</a>
+        <a class="sub" href="#iot-sim">Simulator</a>
+        <a href="#frontend">9. Frontend architecture</a>
+        <a class="sub" href="#fe-klasor">Folder structure</a>
+        <a class="sub" href="#fe-akis">Data flow and session</a>
+        <a href="#mobil">10. Mobile app</a>
+        <a href="#tasarim">11. Design system</a>
+        <a href="#isim">12. Naming and coding conventions</a>
+        <a href="#i18n">13. Internationalization</a>
+        <a href="#entegrasyon">14. Integrations</a>
+        <a href="#kalite">15. Quality: types, lint, tests, CI</a>
+        <a href="#pratik">16. Best practices</a>
+        <a href="#komutlar">17. Setup and commands</a>
+        <a href="#deploy">18. Deploy (Docker)</a>
+        <a href="#eksikler">19. Known gaps and roadmap</a>
+      </nav>
+      <main>
+        <h1>AnimaIOT — Technical documentation</h1>
+        <p class="lead">
+          AnimaIOT is an IoT monitoring platform for cattle and small-ruminant livestock farming (cattle, sheep, goats): collar devices send the animal's body temperature,
+          heart rate, activity, rumination and battery data; the system collects this data, raises alarms, streams it live
+          to the panels and forwards it to partner systems via webhooks. The project is open source under the AGPL-3.0 license. This page is written for developers who will contribute to the project or run it on their own servers:
+          it explains in one place how the project is built, why each part is designed the way it is, the folder and naming conventions, and the
+          known gaps. Endpoint details live under <code>docs/api/*.md</code>, collections under
+          <code>docs/database-schema.md</code>, and panels under <code>docs/panels/*.md</code>.
+        </p>
+        <p>
+          The panels are described screen by screen in the <a href="user-guide.html">user guide</a>, and a short product summary is on the
+          <a href="overview.html">overview page</a>. Source code:
+          <a href="https://github.com/koraytuncer/animaIOT">github.com/koraytuncer/animaIOT</a>.
+          To get it running quickly, see <a href="#komutlar">17. Setup and commands</a>.
+        </p>
+
+        <h2 id="genel">1. Overview</h2>
+        <div class="grid">
+          <div class="card"><h4>Single repository</h4><p>5 applications + 4 shared packages, npm workspaces.</p></div>
+          <div class="card"><h4>Single API</h4><p>NestJS 11, 22 business modules, about 120 endpoints, MongoDB (replica set).</p></div>
+          <div class="card"><h4>Three front ends</h4><p>Farmer + partner web panel, admin panel, Expo mobile app.</p></div>
+          <div class="card"><h4>Device contract</h4><p>The device talks only to <code>device-gateway</code>, <code>ota</code> and MQTT; the simulator uses the same contract.</p></div>
+        </div>
+        <pre><code>┌─────────────┐  HTTP (device-gateway, ota)          ┌──────────────────┐
+│ IoT device   │ ───────────────────────────────────► │                  │
+│ (or          │  MQTT (telemetry)                    │   NestJS API     │──► MongoDB (replica set)
+│  simulator)  │ ───────────────► Broker ───────────► │   /api           │──► Partner webhook (HMAC)
+└─────────────┘                                       └──────┬───────────┘
+                              REST + SSE                     │
+        ┌───────────────┬───────────────┬────────────────────┤
+        ▼               ▼               ▼                    ▼
+   apps/web        apps/admin      apps/mobile        /api/v1 (API key)
+   farmer+partner  admin           farmer             partner integration</code></pre>
+        <p>
+          The two most important design decisions in the system are: <b>two parallel ownership hierarchies</b> (individual farmer and
+          partner company, which intersect only at the device–animal assignment) and a <b>fixed device contract</b> (when real firmware
+          arrives the API does not change; the endpoints the simulator talks to today are the ones the real device will talk to). Most of the
+          decisions in the rest of this document follow from these two.
+        </p>
+
+        <h2 id="monorepo">2. Monorepo and npm workspaces</h2>
+        <pre><code>animaIOT/
+├─ apps/
+│  ├─ api/         NestJS API (single backend) — REST, SSE, MQTT consumer
+│  ├─ web/         Individual farmer (/) + partner (/partner/*) panel — React + Vite
+│  ├─ admin/       Admin panel — React + Vite
+│  ├─ mobile/      Farmer mobile app — Expo (React Native)
+│  └─ simulator/   Virtual collar fleet (CLI + local control server)
+├─ packages/
+│  ├─ types/       @repo/types  — API contract: enums, constants, request/response types
+│  ├─ http/        @repo/http   — HTTP client, session, auth API, React Query defaults
+│  ├─ ui/          @repo/ui     — shadcn components, shared components, app shell, theme tokens
+│  └─ config/      @repo/config — shared tsconfig and ESLint
+├─ docs/           Architecture, schema, per-module API reference, panel docs, this page
+├─ .github/workflows/ci.yml
+└─ package.json    workspaces: ["apps/*", "packages/*"] + root scripts + React overrides</code></pre>
+        <div class="why">
+          <b>Why a monorepo?</b> The API and the three front ends use the same enums (alarm type, device status, account type), the same route and
+          header constants (<code>AUTH_ROUTES</code>, <code>x-auth-session</code>) and the same session logic.
+          In separate repositories these would be copied and drift apart. In a single repository, when a field changes in <code>@repo/types</code> the compiler
+          flags the API and the panels together; the change ships in a single commit.
+        </div>
+        <div class="why">
+          <b>Why npm workspaces (and no Turborepo)?</b> The project is small, with five applications and four packages; the task graph is simple
+          (<code>@repo/types</code> is built first, then everything else). This order is defined by hand in the root scripts and the <code>pre*</code>
+          hooks. The root <code>overrides</code> pin the React version (<code>19.3.0</code>) for web, admin and
+          mobile from a single place — which is why a mobile SDK upgrade also affects the React version of web/admin.
+        </div>
+
+        <h2 id="uygulamalar">3. Applications and technologies</h2>
+        <table>
+          <tr><th>Application</th><th>Used by</th><th>Technology</th><th>Port (development)</th></tr>
+          <tr><td><code>apps/api</code></td><td>All front ends, devices, partner servers</td><td>NestJS 11, Mongoose 9 (MongoDB), mqtt 5, nestjs-i18n, @nestjs/jwt + passport-jwt, bcrypt, helmet, @nestjs/throttler, @nestjs/schedule, class-validator, Jest 30</td><td>3000 (<code>/api</code>)</td></tr>
+          <tr><td><code>apps/web</code></td><td>Individual/corporate farmer + partner company</td><td>React 19.3, Vite 8, React Router 7, TanStack Query 5, Zustand 5, React Hook Form + Zod 4, Tailwind 4 + shadcn/ui, Recharts, react-i18next</td><td>5173</td></tr>
+          <tr><td><code>apps/admin</code></td><td>AnimaIOT team (superadmin → observer)</td><td>Same stack as web; UI fixed in Turkish</td><td>5174</td></tr>
+          <tr><td><code>apps/mobile</code></td><td>Farmer (phone)</td><td>Expo SDK 58, React Native 0.88, expo-router, PanelUI (<code>panelui-native</code>) + Uniwind (Tailwind 4), Reanimated 4, react-native-keyboard-controller</td><td>8081 (Metro)</td></tr>
+          <tr><td><code>apps/simulator</code></td><td>Developer / testing</td><td>Node + TypeScript, commander, mqtt; local control server</td><td>3005 (<code>serve</code>)</td></tr>
+        </table>
+        <div class="why">
+          <b>Why are the panels client-side (Vite SPA)?</b> The panels sit behind a login; search engines do not see them, so server-side
+          rendering brings no benefit. The built static files are served by Caddy, and <code>/api</code> is proxied to the API from the same origin
+          (see <a href="#deploy">Deploy</a>) — which lets the browser session work with an httpOnly cookie.
+        </div>
+        <div class="why">
+          <b>Why is the simulator a separate application?</b> To run the system end to end before real collars are available. The simulator
+          uses nothing API-specific; it speaks only the real device contract. When it is removed and a real device is
+          connected, no change is needed in the API.
+        </div>
+
+        <h2 id="paketler">4. Shared packages</h2>
+        <table>
+          <tr><th>Package</th><th>Contents</th><th>Rule</th></tr>
+          <tr><td><code>@repo/types</code></td><td><code>enums.ts</code> (status/role/type + <code>*_VALUES</code>), <code>api.ts</code> (<code>API_PREFIX</code>, <code>LANG_HEADER</code>, <code>AUTH_SESSION_HEADER</code>, <code>refreshCookieName()</code>, password limits), <code>auth.ts</code>, <code>firmware.ts</code>, <code>contracts.ts</code></td><td>When a field is added to a backend schema/DTO, the contract type is updated in the same PR. The API and mobile read the compiled <code>dist/</code>; the Vite apps read the source.</td></tr>
+          <tr><td><code>@repo/http</code></td><td><code>createHttpClient</code> (envelope unwrapping, <code>x-lang</code>, single silent refresh on 401), <code>createAuthStore</code>, <code>createAuthApi</code>, <code>createAppQueryClient</code>; browser-only <code>@repo/http/web</code> → <code>createWebSession()</code></td><td>The core is platform-independent (it works as-is in React Native); storage, notifications and navigation are injected from outside.</td></tr>
+          <tr><td><code>@repo/ui</code></td><td>shadcn/ui components, shared components (DataTable, PageHeader, ConfirmDialog, PasswordInput, ChangePasswordCard), app shell (<code>AppShell</code>, <code>SidebarAppLayout</code>, <code>SessionGate</code> …), theme tokens (<code>styles/index.css</code>)</td><td>The strings expected by shared components are checked at compile time against the <code>UiTranslations</code> contract.</td></tr>
+          <tr><td><code>@repo/config</code></td><td><code>tsconfig/react-app.json</code>, <code>react-library.json</code>, <code>vite-node.json</code>, <code>eslint/react.mjs</code></td><td>Applications extend them via relative paths.</td></tr>
+        </table>
+        <p>
+          Dependencies flow in one direction only: <code>apps → packages</code>. Everything that web, admin and mobile share comes from a
+          single source in a package. Deliberately left inside the applications: feature-specific types/services/query keys
+          (web and admin use different endpoints for the same entity), route definitions and mobile UI components
+          (<code>@repo/ui</code> is DOM/Radix-based).
+        </p>
+
+        <h2 id="api">5. API architecture</h2>
+        <p>
+          The API is a <b>modular monolith</b>: a single process, a single database, modules split by business domain. All endpoints
+          are served under the <code>/api</code> prefix. Modules (22): <code>auth</code>, <code>users</code>, <code>partners</code>,
+          <code>farms</code>, <code>animals</code>, <code>devices</code>, <code>assignments</code>, <code>telemetry</code>,
+          <code>device-gateway</code>, <code>ota</code>, <code>firmware</code>, <code>config-profiles</code>,
+          <code>alarms</code>, <code>alarm-rules</code>, <code>dashboard</code>, <code>cities</code>, <code>tickets</code>,
+          <code>audit-logs</code>, <code>webhooks</code>, <code>system-settings</code>, <code>iot-gateways</code>,
+          <code>health</code>.
+        </p>
+        <div class="why">
+          <b>Why no "god module"?</b> Admin endpoints are not collected in a separate <code>admin</code> module; each domain carries its own
+          admin controller (<code>controllers/admin-*.controller.ts</code> → <code>/api/admin/...</code>).
+          This keeps a domain's rules (e.g. device deletion) in a single module. A repository layer and a separate RBAC module are also
+          deliberately absent: Mongoose + services are enough, and role checks are done with <code>auth</code> + <code>users</code>.
+        </div>
+
+        <h3 id="api-modul">Module structure</h3>
+        <p>Folder depth scales with complexity; not every module has to have the same tree.</p>
+        <pre><code># Flat structure — simple CRUD (cities, dashboard, assignments, animals, farms, ota, telemetry)
+cities/
+├─ cities.module.ts
+├─ cities.controller.ts
+├─ cities.service.ts
+└─ city.schema.ts
+
+# Rich domain — multiple services, uploads, orchestration (firmware, devices)
+firmware/
+├─ firmware.module.ts
+├─ controllers/   admin-firmware.controller.ts
+├─ services/      firmware.service.ts, rollout.service.ts, firmware-storage.service.ts
+├─ use-cases/     deploy-firmware.use-case.ts   (multi-step orchestration only)
+├─ dto/  schemas/  config/  types/  utils/</code></pre>
+        <table>
+          <tr><th>Folder</th><th>When to create it</th></tr>
+          <tr><td><code>controllers/</code>, <code>services/</code></td><td>When there are 2+ controllers / 2+ services</td></tr>
+          <tr><td><code>dto/</code>, <code>schemas/</code></td><td>When there is at least one DTO / Mongoose schema</td></tr>
+          <tr><td><code>use-cases/</code></td><td>Only for multi-step orchestration (e.g. <code>DeployFirmwareUseCase</code>); not created for CRUD</td></tr>
+          <tr><td><code>config/</code>, <code>types/</code>, <code>utils/</code></td><td>Module-specific configuration / non-DTO types / pure helpers</td></tr>
+        </table>
+        <p>Shared infrastructure lives under <code>apps/api/src/common/</code>:</p>
+        <table>
+          <tr><th>Part</th><th>Role</th></tr>
+          <tr><td><code>guards/</code></td><td><code>JwtAuthGuard</code>, <code>RolesGuard</code> (<code>@Roles</code>, <code>@MinAdminRole</code>), <code>ApiKeyGuard</code></td></tr>
+          <tr><td><code>interceptors/</code></td><td><code>TransformInterceptor</code> (response envelope + message translation), <code>RequestLoggingInterceptor</code></td></tr>
+          <tr><td><code>filters/all-exceptions.filter.ts</code></td><td>Error translation + standard error body</td></tr>
+          <tr><td><code>messages.ts</code></td><td>All i18n message keys (<code>MESSAGES.*</code>)</td></tr>
+          <tr><td><code>database/</code></td><td><code>runInTransaction()</code>, soft-delete plugin, replica set setup, farm scope helper</td></tr>
+          <tr><td><code>decorators/</code></td><td><code>@Public</code>, <code>@ResponseMessage</code>, <code>@RawResponse</code>, <code>@Roles</code>, <code>@MinAdminRole</code></td></tr>
+          <tr><td><code>crypto/</code></td><td><code>SecretCryptoService</code> — secrets stored encrypted with AES-256-GCM (SMTP password, webhook secret)</td></tr>
+          <tr><td><code>pipes/parse-object-id.pipe.ts</code></td><td>Returns 400 for an invalid ObjectId</td></tr>
+        </table>
+
+        <h3 id="api-istek">The path of a request</h3>
+        <table>
+          <tr><th>Order</th><th>Layer</th><th>What it does</th></tr>
+          <tr><td>1</td><td><code>helmet</code>, CORS</td><td>Security headers; in production <code>CORS_ORIGINS</code> is required, in development all origins are allowed.</td></tr>
+          <tr><td>2</td><td><code>RequestContextMiddleware</code></td><td>Prepares the request context (actor and IP for the audit log).</td></tr>
+          <tr><td>3</td><td><code>ThrottlerGuard</code> (global)</td><td>Default 100 requests/min; custom limits on login, registration, refresh and device endpoints.</td></tr>
+          <tr><td>4</td><td><code>JwtAuthGuard</code> (global)</td><td>Every endpoint except <code>@Public()</code> requires a valid access token.</td></tr>
+          <tr><td>5</td><td><code>RolesGuard</code> (global)</td><td>Enforces <code>@Roles(AccountType.Admin)</code> and <code>@MinAdminRole(...)</code> metadata if present; otherwise passes.</td></tr>
+          <tr><td>6</td><td><code>ValidationPipe</code></td><td>Validates the DTO (<code>whitelist</code> + <code>transform</code>); errors are mapped to an i18n key by constraint name.</td></tr>
+          <tr><td>7</td><td>Controller → Service</td><td>Business rules; <code>runInTransaction()</code> when a multi-document write is needed.</td></tr>
+          <tr><td>8</td><td><code>TransformInterceptor</code> / <code>AllExceptionsFilter</code></td><td>Wraps success or error in a uniform envelope; translates the message into the <code>x-lang</code> language.</td></tr>
+        </table>
+        <p>
+          Device endpoints (<code>device-gateway</code>, <code>ota</code>) are <code>@Public()</code>, but instead of a JWT they are
+          authenticated in <code>DeviceAuthService</code> with <code>deviceCode + deviceSecret</code>. Partner server endpoints
+          (<code>/api/v1/*</code>) are protected by <code>ApiKeyGuard</code>.
+        </p>
+
+        <h3 id="api-zarf">Response envelope</h3>
+        <pre><code>// Success (TransformInterceptor) — message is the translation of the @ResponseMessage(MESSAGES...) key
+{ "success": true, "message": "Animal created", "data": { … } }
+
+// Error (AllExceptionsFilter)
+{ "success": false, "message": "This ear tag number is already registered", "data": null }</code></pre>
+        <ul>
+          <li><code>@RawResponse()</code> (SSE streams) and file downloads (<code>StreamableFile</code>/<code>Buffer</code>) are not wrapped in the envelope.</li>
+          <li>Mongo <code>CastError</code> → 400 (<code>common.invalidId</code>); duplicate key (E11000) → 409, with a field-specific message (<code>DUPLICATE_FIELD_MESSAGES</code>).</li>
+          <li>The frontend unwraps the envelope in <code>@repo/http</code>; screens work directly with <code>data</code>.</li>
+        </ul>
+        <div class="why">
+          <b>Why an envelope?</b> Success and error messages always come from the server, in the user's language. The UI does not write
+          endpoint-specific error text; mutation notifications are shown in the HTTP layer from the server message.
+        </div>
+
+        <h2 id="veri">6. Data model and MongoDB</h2>
+        <h3 id="veri-hiyerarsi">Two ownership hierarchies</h3>
+        <pre><code>Partner (company)                          User (individual farmer)
+  └─ Device (device fleet)                 └─ Farm (farm)
+        │                                        └─ Animal (animal, ear tag no.)
+        │                                              │
+        └────────── Assignment (deviceId ↔ animalId, startDate/endDate) ─┘</code></pre>
+        <ul>
+          <li><b>Partner</b> (<code>accountType=company</code>): B2B features such as the device fleet, webhooks, tickets and alarm rules. There is no self-registration; partners are created by an admin.</li>
+          <li><b>Individual user</b> (<code>accountType=individual</code>): manages their farms and animals; claims a device with its code + activation code (<code>claim</code>) and assigns it to an animal.</li>
+          <li><b>Device</b> carries both <code>farmId</code> and <code>assignedToPartnerId</code>; the same model supports both ownership paths.</li>
+          <li><b>Admin</b> (<code>accountType=admin</code>): the third class, which manages the system; roles are <code>superadmin &gt; admin &gt; support &gt; observer</code>.</li>
+        </ul>
+        <div class="why">
+          <b>Why is there no <code>tenantId</code> in every collection?</b> There is no single tenant root (dual ownership). Scope is
+          provided by the existing <code>farmId</code> / <code>partnerId</code> fields; an extra <code>tenantId</code> would just be noise.
+          A telemetry record carries only <code>deviceId</code>; matching it to an animal is done at read time using <code>Assignment</code>
+          windows — when a device is moved to another animal, historical data stays with the correct animal.
+        </div>
+
+        <h3 id="veri-diyagram">Database diagrams</h3>
+        <p>
+          Arrows point from the referencing field (child) to the referenced collection (parent). MongoDB has no foreign key
+          constraints; integrity is ensured by services and transactions. A dashed line is a link via a string code rather than an
+          ObjectId; a box with a dashed border is a collection detailed in another diagram. Boxes show only the fields that matter
+          for relationships and queries; the full list is in <code>docs/database-schema.md</code>.
+        </p>
+        <!-- ERD:core -->
+<figure class="erd"><svg viewBox="0 0 960 760" role="img" aria-labelledby="erd-core-t">
+<title id="erd-core-t">Çekirdek koleksiyonlar: kullanıcı, partner, çiftlik, hayvan, cihaz, atama, telemetri ve alarm ilişkileri</title>
+<defs><marker id="erd-core-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="erd-ah"/></marker></defs>
+<path class="erd-e" d="M220 90 L260 90" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M500 90 L460 90" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M120 40 L120 18 L600 18 L600 40" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M120 236 L120 188" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M220 262 L360 262 L360 152" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M500 330 L220 330" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M600 236 L600 188" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M120 468 L120 348" marker-end="url(#erd-core-arrow)"/><path class="erd-e dash" d="M120 616 L120 664" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M260 530 L220 530" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M360 468 L360 390 L500 390" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M600 468 L600 420" marker-end="url(#erd-core-arrow)"/><path class="erd-e" d="M740 330 L700 330" marker-end="url(#erd-core-arrow)"/>
+<g class="erd-box"><rect x="20" y="40" width="200" height="148" rx="8"/><path class="erd-head" d="M20 70h200"/><text class="erd-title" x="30" y="60">users</text><text class="erd-tag" x="210" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="87">_id</text><text class="erd-n" x="210" y="87" text-anchor="end">PK</text><text class="erd-f" x="30" y="105">email</text><text class="erd-n" x="210" y="105" text-anchor="end">partial unique</text><text class="erd-f" x="30" y="123">accountType</text><text class="erd-n" x="210" y="123" text-anchor="end">3 hesap tipi</text><text class="erd-f" x="30" y="141">role</text><text class="erd-n" x="210" y="141" text-anchor="end">yalnız admin</text><text class="erd-f fk" x="30" y="159">partnerId</text><text class="erd-n fk" x="210" y="159" text-anchor="end">→ partners</text><text class="erd-f fk" x="30" y="177">companyCityId</text><text class="erd-n fk" x="210" y="177" text-anchor="end">→ cities</text></g><g class="erd-box"><rect x="260" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M260 70h200"/><text class="erd-title" x="270" y="60">cities</text><text class="erd-tag" x="450" y="60" text-anchor="end">seed</text><text class="erd-f pk" x="270" y="87">_id</text><text class="erd-n" x="450" y="87" text-anchor="end">PK</text><text class="erd-f" x="270" y="105">countryCode</text><text class="erd-f" x="270" y="123">code</text><text class="erd-n" x="450" y="123" text-anchor="end">{countryCode,code} unique</text><text class="erd-f" x="270" y="141">districts[]</text><text class="erd-n" x="450" y="141" text-anchor="end">gömülü</text></g><g class="erd-box"><rect x="500" y="40" width="200" height="148" rx="8"/><path class="erd-head" d="M500 70h200"/><text class="erd-title" x="510" y="60">partners</text><text class="erd-tag" x="690" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="510" y="87">_id</text><text class="erd-n" x="690" y="87" text-anchor="end">PK</text><text class="erd-f" x="510" y="105">name</text><text class="erd-f" x="510" y="123">email</text><text class="erd-n" x="690" y="123" text-anchor="end">partial unique</text><text class="erd-f" x="510" y="141">apiKey</text><text class="erd-n" x="690" y="141" text-anchor="end">SHA-256 özeti</text><text class="erd-f" x="510" y="159">status</text><text class="erd-f fk" x="510" y="177">cityId</text><text class="erd-n fk" x="690" y="177" text-anchor="end">→ cities</text></g><g class="erd-box"><rect x="740" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M740 70h200"/><text class="erd-title" x="750" y="60">alarmrules</text><text class="erd-f" x="750" y="87">scope</text><text class="erd-n" x="930" y="87" text-anchor="end">system|partner|farm|device</text><text class="erd-f fk" x="750" y="105">entityId</text><text class="erd-n fk" x="930" y="105" text-anchor="end">partner|farm|device</text><text class="erd-f" x="750" y="123">thresholds</text><text class="erd-n" x="930" y="123" text-anchor="end">gömülü eşikler</text><text class="erd-f" x="750" y="141">enabled</text></g><g class="erd-box"><rect x="20" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M20 266h200"/><text class="erd-title" x="30" y="256">farms</text><text class="erd-tag" x="210" y="256" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="283">_id</text><text class="erd-n" x="210" y="283" text-anchor="end">PK</text><text class="erd-f" x="30" y="301">name</text><text class="erd-f fk" x="30" y="319">userId</text><text class="erd-n fk" x="210" y="319" text-anchor="end">→ users</text><text class="erd-f fk" x="30" y="337">cityId</text><text class="erd-n fk" x="210" y="337" text-anchor="end">→ cities</text></g><g class="erd-box"><rect x="500" y="236" width="200" height="184" rx="8"/><path class="erd-head" d="M500 266h200"/><text class="erd-title" x="510" y="256">devices</text><text class="erd-tag" x="690" y="256" text-anchor="end">soft delete</text><text class="erd-f pk" x="510" y="283">_id</text><text class="erd-n" x="690" y="283" text-anchor="end">PK</text><text class="erd-f" x="510" y="301">deviceCode</text><text class="erd-n" x="690" y="301" text-anchor="end">partial unique</text><text class="erd-f" x="510" y="319">status</text><text class="erd-f" x="510" y="337">lastSeenAt</text><text class="erd-f fk" x="510" y="355">farmId</text><text class="erd-n fk" x="690" y="355" text-anchor="end">→ farms</text><text class="erd-f fk" x="510" y="373">assignedToPartnerId</text><text class="erd-n fk" x="690" y="373" text-anchor="end">→ partners</text><text class="erd-f fk" x="510" y="391">currentFirmwareId</text><text class="erd-n fk" x="690" y="391" text-anchor="end">→ OTA</text><text class="erd-f fk" x="510" y="409">configProfileId</text><text class="erd-n fk" x="690" y="409" text-anchor="end">→ OTA</text></g><g class="erd-box"><rect x="740" y="236" width="200" height="184" rx="8"/><path class="erd-head" d="M740 266h200"/><text class="erd-title" x="750" y="256">alarms</text><text class="erd-f" x="750" y="283">type · metric</text><text class="erd-f" x="750" y="301">value · threshold</text><text class="erd-f" x="750" y="319">status</text><text class="erd-n" x="930" y="319" text-anchor="end">aktif|çözüldü</text><text class="erd-f fk" x="750" y="337">deviceId</text><text class="erd-n fk" x="930" y="337" text-anchor="end">→ devices</text><text class="erd-f fk" x="750" y="355">animalId</text><text class="erd-n fk" x="930" y="355" text-anchor="end">denormalize</text><text class="erd-f fk" x="750" y="373">farmId</text><text class="erd-n fk" x="930" y="373" text-anchor="end">denormalize</text><text class="erd-f fk" x="750" y="391">partnerId</text><text class="erd-n fk" x="930" y="391" text-anchor="end">denormalize</text><text class="erd-f" x="750" y="409">resolvedAt</text></g><g class="erd-box"><rect x="20" y="468" width="200" height="148" rx="8"/><path class="erd-head" d="M20 498h200"/><text class="erd-title" x="30" y="488">animals</text><text class="erd-tag" x="210" y="488" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="515">_id</text><text class="erd-n" x="210" y="515" text-anchor="end">PK</text><text class="erd-f" x="30" y="533">earTag</text><text class="erd-n" x="210" y="533" text-anchor="end">partial unique</text><text class="erd-f" x="30" y="551">animalType</text><text class="erd-n" x="210" y="551" text-anchor="end">kod → animaltypes</text><text class="erd-f" x="30" y="569">breed</text><text class="erd-n" x="210" y="569" text-anchor="end">kod</text><text class="erd-f" x="30" y="587">status</text><text class="erd-f fk" x="30" y="605">farmId</text><text class="erd-n fk" x="210" y="605" text-anchor="end">→ farms</text></g><g class="erd-box"><rect x="260" y="468" width="200" height="130" rx="8"/><path class="erd-head" d="M260 498h200"/><text class="erd-title" x="270" y="488">assignments</text><text class="erd-f pk" x="270" y="515">_id</text><text class="erd-n" x="450" y="515" text-anchor="end">PK</text><text class="erd-f fk" x="270" y="533">animalId</text><text class="erd-n fk" x="450" y="533" text-anchor="end">→ animals</text><text class="erd-f fk" x="270" y="551">deviceId</text><text class="erd-n fk" x="450" y="551" text-anchor="end">→ devices</text><text class="erd-f" x="270" y="569">startDate</text><text class="erd-f" x="270" y="587">endDate</text><text class="erd-n" x="450" y="587" text-anchor="end">null = aktif</text></g><g class="erd-box"><rect x="500" y="468" width="200" height="112" rx="8"/><path class="erd-head" d="M500 498h200"/><text class="erd-title" x="510" y="488">telemetries</text><text class="erd-tag" x="690" y="488" text-anchor="end">Time Series</text><text class="erd-f fk" x="510" y="515">deviceId</text><text class="erd-n fk" x="690" y="515" text-anchor="end">metaField → devices</text><text class="erd-f" x="510" y="533">timestamp</text><text class="erd-n" x="690" y="533" text-anchor="end">timeField</text><text class="erd-f" x="510" y="551">metrics</text><text class="erd-n" x="690" y="551" text-anchor="end">sıcaklık, nabız…</text><text class="erd-f" x="510" y="569">deviceInfo</text><text class="erd-n" x="690" y="569" text-anchor="end">pil, sinyal…</text></g><g class="erd-box"><rect x="20" y="664" width="200" height="76" rx="8"/><path class="erd-head" d="M20 694h200"/><text class="erd-title" x="30" y="684">animaltypes</text><text class="erd-tag" x="210" y="684" text-anchor="end">seed</text><text class="erd-f" x="30" y="711">code</text><text class="erd-n" x="210" y="711" text-anchor="end">string kod</text><text class="erd-f" x="30" y="729">breeds[]</text><text class="erd-n" x="210" y="729" text-anchor="end">gömülü</text></g>
+</svg></figure>
+<!-- /ERD -->
+        <p><b>Core.</b> The two ownership trees (user → farm → animal, partner → device) intersect only via
+          <code>assignments</code>. <code>alarmrules.entityId</code> points to a partner, farm
+          or device depending on <code>scope</code> (polymorphic). <code>alarms</code> copies the farm/partner/animal IDs
+          for query speed.</p>
+        <!-- ERD:ota -->
+<figure class="erd"><svg viewBox="0 0 960 490" role="img" aria-labelledby="erd-ota-t">
+<title id="erd-ota-t">OTA ve konfigürasyon koleksiyonları: cihaz, konfigürasyon profili, firmware sürümü, rollout ve güncelleme kaydı</title>
+<defs><marker id="erd-ota-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="erd-ah"/></marker></defs>
+<path class="erd-e" d="M260 110 L220 110" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M460 130 L500 130" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M360 300 L360 170" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M460 330 L600 330 L600 196" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M460 400 L740 400" marker-end="url(#erd-ota-arrow)"/><path class="erd-e" d="M840 300 L840 120 L700 120" marker-end="url(#erd-ota-arrow)"/>
+<g class="erd-box"><rect x="20" y="40" width="200" height="130" rx="8"/><path class="erd-head" d="M20 70h200"/><text class="erd-title" x="30" y="60">configprofiles</text><text class="erd-tag" x="210" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="30" y="87">_id</text><text class="erd-n" x="210" y="87" text-anchor="end">PK</text><text class="erd-f" x="30" y="105">profileName</text><text class="erd-f" x="30" y="123">protocol</text><text class="erd-n" x="210" y="123" text-anchor="end">http|mqtt|lora…</text><text class="erd-f" x="30" y="141">intervalSec</text><text class="erd-f" x="30" y="159">updatePolicy</text><text class="erd-n" x="210" y="159" text-anchor="end">kanal + politika</text></g><g class="erd-box ref"><rect x="260" y="40" width="200" height="130" rx="8"/><path class="erd-head" d="M260 70h200"/><text class="erd-title" x="270" y="60">devices</text><text class="erd-tag" x="450" y="60" text-anchor="end">çekirdek</text><text class="erd-f pk" x="270" y="87">_id</text><text class="erd-n" x="450" y="87" text-anchor="end">PK</text><text class="erd-f" x="270" y="105">hardwareType</text><text class="erd-f" x="270" y="123">bootloaderVersion</text><text class="erd-f fk" x="270" y="141">configProfileId</text><text class="erd-n fk" x="450" y="141" text-anchor="end">→ configprofiles</text><text class="erd-f fk" x="270" y="159">currentFirmwareId</text><text class="erd-n fk" x="450" y="159" text-anchor="end">→ firmware</text></g><g class="erd-box"><rect x="500" y="40" width="200" height="148" rx="8"/><path class="erd-head" d="M500 70h200"/><text class="erd-title" x="510" y="60">firmwareversions</text><text class="erd-tag" x="690" y="60" text-anchor="end">soft delete</text><text class="erd-f pk" x="510" y="87">_id</text><text class="erd-n" x="690" y="87" text-anchor="end">PK</text><text class="erd-f" x="510" y="105">version</text><text class="erd-n" x="690" y="105" text-anchor="end">{version,hw} unique</text><text class="erd-f" x="510" y="123">supportedHardware[]</text><text class="erd-f" x="510" y="141">minimumBootloader</text><text class="erd-f" x="510" y="159">channel</text><text class="erd-n" x="690" y="159" text-anchor="end">stable|beta…</text><text class="erd-f" x="510" y="177">checksum · storageKey</text></g><g class="erd-box"><rect x="260" y="300" width="200" height="166" rx="8"/><path class="erd-head" d="M260 330h200"/><text class="erd-title" x="270" y="320">firmwareupdaterecords</text><text class="erd-f fk" x="270" y="347">deviceId</text><text class="erd-n fk" x="450" y="347" text-anchor="end">→ devices</text><text class="erd-f fk" x="270" y="365">firmwareId</text><text class="erd-n fk" x="450" y="365" text-anchor="end">→ firmwareversions</text><text class="erd-f fk" x="270" y="383">rolloutId</text><text class="erd-n fk" x="450" y="383" text-anchor="end">→ rollouts</text><text class="erd-f fk" x="270" y="401">fromFirmwareId</text><text class="erd-n fk" x="450" y="401" text-anchor="end">geri dönüş hedefi</text><text class="erd-f" x="270" y="419">isRollback</text><text class="erd-n" x="450" y="419" text-anchor="end">geri dönüş kaydı</text><text class="erd-f" x="270" y="437">status</text><text class="erd-n" x="450" y="437" text-anchor="end">pending…success</text><text class="erd-f" x="270" y="455">downloadCount · attempt</text></g><g class="erd-box"><rect x="740" y="300" width="200" height="166" rx="8"/><path class="erd-head" d="M740 330h200"/><text class="erd-title" x="750" y="320">firmwarerollouts</text><text class="erd-f fk" x="750" y="347">firmwareId</text><text class="erd-n fk" x="930" y="347" text-anchor="end">→ firmwareversions</text><text class="erd-f fk" x="750" y="365">rollbackFirmwareId</text><text class="erd-n fk" x="930" y="365" text-anchor="end">→ firmware</text><text class="erd-f" x="750" y="383">targetType</text><text class="erd-n" x="930" y="383" text-anchor="end">devices|partners|hw|profil</text><text class="erd-f fk" x="750" y="401">targetDeviceIds[]</text><text class="erd-n fk" x="930" y="401" text-anchor="end">→ devices</text><text class="erd-f fk" x="750" y="419">targetPartnerIds[]</text><text class="erd-n fk" x="930" y="419" text-anchor="end">→ partners</text><text class="erd-f fk" x="750" y="437">createdBy</text><text class="erd-n fk" x="930" y="437" text-anchor="end">→ users</text><text class="erd-f" x="750" y="455">status</text><text class="erd-n" x="930" y="455" text-anchor="end">halted · rolledBackAt</text></g>
+</svg></figure>
+<!-- /ERD -->
+        <p><b>OTA and configuration.</b> Each rollout creates one <code>firmwareupdaterecords</code> record per device; there is
+          a single active record per device (partial unique). On rollback, records with the same <code>rolloutId</code> and
+          <code>isRollback: true</code> are created; the target is <code>rollbackFirmwareId</code> or
+          <code>fromFirmwareId</code>.</p>
+        <!-- ERD:ops -->
+<figure class="erd"><svg viewBox="0 0 960 600" role="img" aria-labelledby="erd-ops-t">
+<title id="erd-ops-t">Kimlik, entegrasyon ve yönetim koleksiyonları: oturum ve sıfırlama tokenları, denetim günlüğü, webhook, gateway, destek talebi ve tekil ayarlar</title>
+<defs><marker id="erd-ops-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="erd-ah"/></marker></defs>
+<path class="erd-e" d="M360 152 L360 236" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M220 290 L260 290" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M460 300 L500 300" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M600 152 L600 236" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M740 100 L700 100" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M740 300 L700 300" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M360 450 L360 364" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M600 450 L600 346" marker-end="url(#erd-ops-arrow)"/><path class="erd-e" d="M500 500 L480 500 L480 340 L460 340" marker-end="url(#erd-ops-arrow)"/>
+<g class="erd-box"><rect x="20" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M20 70h200"/><text class="erd-title" x="30" y="60">systemsettings</text><text class="erd-tag" x="210" y="60" text-anchor="end">tekil belge</text><text class="erd-f" x="30" y="87">defaultIntervalSec</text><text class="erd-f" x="30" y="105">maintenanceMode</text><text class="erd-f" x="30" y="123">maxDevicesPerPartner</text><text class="erd-f" x="30" y="141">sessionTimeoutMinutes</text></g><g class="erd-box"><rect x="260" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M260 70h200"/><text class="erd-title" x="270" y="60">refreshtokens</text><text class="erd-tag" x="450" y="60" text-anchor="end">TTL</text><text class="erd-f fk" x="270" y="87">userId</text><text class="erd-n fk" x="450" y="87" text-anchor="end">→ users</text><text class="erd-f" x="270" y="105">tokenHash</text><text class="erd-n" x="450" y="105" text-anchor="end">unique, SHA-256</text><text class="erd-f" x="270" y="123">expiresAt</text><text class="erd-n" x="450" y="123" text-anchor="end">TTL index</text><text class="erd-f" x="270" y="141">revokedAt</text><text class="erd-n" x="450" y="141" text-anchor="end">rotation / reuse</text></g><g class="erd-box"><rect x="500" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M500 70h200"/><text class="erd-title" x="510" y="60">webhooks</text><text class="erd-tag" x="690" y="60" text-anchor="end">soft delete</text><text class="erd-f" x="510" y="87">name · url</text><text class="erd-f" x="510" y="105">events[]</text><text class="erd-f" x="510" y="123">isActive</text><text class="erd-f fk" x="510" y="141">partnerId</text><text class="erd-n fk" x="690" y="141" text-anchor="end">→ partners</text></g><g class="erd-box"><rect x="740" y="40" width="200" height="112" rx="8"/><path class="erd-head" d="M740 70h200"/><text class="erd-title" x="750" y="60">webhookdeliveries</text><text class="erd-tag" x="930" y="60" text-anchor="end">TTL 30 gün</text><text class="erd-f fk" x="750" y="87">webhookId</text><text class="erd-n fk" x="930" y="87" text-anchor="end">→ webhooks</text><text class="erd-f fk" x="750" y="105">partnerId</text><text class="erd-n fk" x="930" y="105" text-anchor="end">→ partners</text><text class="erd-f" x="750" y="123">status · attempt</text><text class="erd-f" x="750" y="141">nextAttemptAt</text><text class="erd-n" x="930" y="141" text-anchor="end">retry işi</text></g><g class="erd-box"><rect x="20" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M20 266h200"/><text class="erd-title" x="30" y="256">passwordresettokens</text><text class="erd-tag" x="210" y="256" text-anchor="end">TTL</text><text class="erd-f fk" x="30" y="283">userId</text><text class="erd-n fk" x="210" y="283" text-anchor="end">→ users</text><text class="erd-f" x="30" y="301">tokenHash</text><text class="erd-n" x="210" y="301" text-anchor="end">unique, SHA-256</text><text class="erd-f" x="30" y="319">expiresAt</text><text class="erd-n" x="210" y="319" text-anchor="end">TTL index</text><text class="erd-f" x="30" y="337">usedAt</text><text class="erd-n" x="210" y="337" text-anchor="end">tek kullanım</text></g><g class="erd-box ref"><rect x="260" y="236" width="200" height="130" rx="8"/><path class="erd-head" d="M260 266h200"/><text class="erd-title" x="270" y="256">users</text><text class="erd-tag" x="450" y="256" text-anchor="end">çekirdek</text><text class="erd-f pk" x="270" y="283">_id</text><text class="erd-n" x="450" y="283" text-anchor="end">PK</text><text class="erd-f" x="270" y="301">email</text><text class="erd-n" x="450" y="301" text-anchor="end">partial unique</text><text class="erd-f" x="270" y="319">accountType · role</text><text class="erd-f fk" x="270" y="337">partnerId</text><text class="erd-n fk" x="450" y="337" text-anchor="end">→ partners</text><text class="erd-f" x="270" y="355">passwordChangedAt</text></g><g class="erd-box ref"><rect x="500" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M500 266h200"/><text class="erd-title" x="510" y="256">partners</text><text class="erd-tag" x="690" y="256" text-anchor="end">çekirdek</text><text class="erd-f pk" x="510" y="283">_id</text><text class="erd-n" x="690" y="283" text-anchor="end">PK</text><text class="erd-f" x="510" y="301">apiKey</text><text class="erd-n" x="690" y="301" text-anchor="end">SHA-256 özeti</text><text class="erd-f" x="510" y="319">webhookSecret</text><text class="erd-n" x="690" y="319" text-anchor="end">imza</text><text class="erd-f" x="510" y="337">status</text><text class="erd-n" x="690" y="337" text-anchor="end">askıda → oturum kapanır</text></g><g class="erd-box"><rect x="740" y="236" width="200" height="112" rx="8"/><path class="erd-head" d="M740 266h200"/><text class="erd-title" x="750" y="256">gateways</text><text class="erd-tag" x="930" y="256" text-anchor="end">soft delete</text><text class="erd-f" x="750" y="283">gatewayCode</text><text class="erd-n" x="930" y="283" text-anchor="end">partial unique</text><text class="erd-f" x="750" y="301">status · lastSeenAt</text><text class="erd-f" x="750" y="319">connectedDeviceCount</text><text class="erd-f fk" x="750" y="337">partnerId</text><text class="erd-n fk" x="930" y="337" text-anchor="end">→ partners</text></g><g class="erd-box"><rect x="20" y="450" width="200" height="112" rx="8"/><path class="erd-head" d="M20 480h200"/><text class="erd-title" x="30" y="470">smtpsettings</text><text class="erd-tag" x="210" y="470" text-anchor="end">tekil belge</text><text class="erd-f" x="30" y="497">host · port · secure</text><text class="erd-f" x="30" y="515">user</text><text class="erd-f" x="30" y="533">password</text><text class="erd-n" x="210" y="533" text-anchor="end">AES-256-GCM</text><text class="erd-f" x="30" y="551">fromAddress · fromName</text></g><g class="erd-box"><rect x="260" y="450" width="200" height="112" rx="8"/><path class="erd-head" d="M260 480h200"/><text class="erd-title" x="270" y="470">auditlogs</text><text class="erd-tag" x="450" y="470" text-anchor="end">append-only</text><text class="erd-f" x="270" y="497">action</text><text class="erd-f fk" x="270" y="515">adminUserId</text><text class="erd-n fk" x="450" y="515" text-anchor="end">→ users</text><text class="erd-f" x="270" y="533">targetEntity · targetId</text><text class="erd-f" x="270" y="551">details · ipAddress</text></g><g class="erd-box"><rect x="500" y="450" width="200" height="130" rx="8"/><path class="erd-head" d="M500 480h200"/><text class="erd-title" x="510" y="470">tickets</text><text class="erd-f fk" x="510" y="497">partnerId</text><text class="erd-n fk" x="690" y="497" text-anchor="end">→ partners</text><text class="erd-f fk" x="510" y="515">createdBy</text><text class="erd-n fk" x="690" y="515" text-anchor="end">→ users</text><text class="erd-f fk" x="510" y="533">deviceId</text><text class="erd-n fk" x="690" y="533" text-anchor="end">→ devices (ops.)</text><text class="erd-f" x="510" y="551">subject · message</text><text class="erd-f" x="510" y="569">status · priority</text></g>
+</svg></figure>
+<!-- /ERD -->
+        <p><b>Identity, integration, administration.</b> Token collections store the SHA-256 hash rather than the raw value and are
+          deleted automatically via a TTL index. <code>systemsettings</code> and <code>smtpsettings</code> are standalone singleton documents.</p>
+
+        <h3 id="veri-koleksiyon">Collections</h3>
+        <table>
+          <tr><th>Group</th><th>Collections</th></tr>
+          <tr><td>Identity</td><td><code>users</code> (all three account types in one collection), <code>partners</code>, <code>refreshtokens</code> (deleted via TTL)</td></tr>
+          <tr><td>Farm</td><td><code>farms</code>, <code>animals</code>, <code>animaltypes</code> (species + breed taxonomy), <code>cities</code> (multi-country province/district)</td></tr>
+          <tr><td>Device</td><td><code>devices</code>, <code>assignments</code>, <code>configprofiles</code>, <code>gateways</code></td></tr>
+          <tr><td>Telemetry and alarms</td><td><code>telemetries</code> (<b>Time Series</b>, 2-year retention, granularity <code>minutes</code>), <code>alarms</code>, <code>alarmrules</code></td></tr>
+          <tr><td>OTA</td><td><code>firmwareversions</code>, <code>firmwarerollouts</code>, <code>firmwareupdaterecords</code></td></tr>
+          <tr><td>Integration and administration</td><td><code>webhooks</code>, <code>webhookdeliveries</code> (30-day TTL), <code>tickets</code>, <code>auditlogs</code>, <code>smtpsettings</code>, <code>systemsettings</code>, <code>passwordresettokens</code> (password reset, TTL), <code>migrations</code>, <code>migration_locks</code></td></tr>
+        </table>
+        <ul>
+          <li><b>Soft delete</b> (<code>common/database/soft-delete.plugin.ts</code>): users, partners, farms, animals, devices, gateways, configprofiles, webhooks, firmwareversions. The plugin adds <code>deletedAt: null</code> to every query; deleted records are reached with <code>.setOptions({ withDeleted: true })</code>.</li>
+          <li>In soft-deleted collections all uniqueness constraints are <b>partial</b> (<code>deletedAt: null</code>) — a deleted record does not prevent creating a new record with the same value.</li>
+          <li>Sensitive fields: <code>devices.deviceSecret</code> and <code>pairingCode</code> are <code>select: false</code>; the device secret and the partner API key are stored as SHA-256 hashes; passwords with bcrypt.</li>
+          <li>Detailed index and field list: <code>docs/database-schema.md</code>.</li>
+        </ul>
+
+        <h3 id="veri-tx">Replica set and transactions</h3>
+        <p>
+          MongoDB <b>must be a replica set</b>; Mongoose transactions only work on a replica set.
+          When <code>MONGO_AUTO_INIT_REPLICA_SET=true</code>, the API runs <code>rs.initiate()</code> idempotently at
+          startup; but <code>mongod</code> must have been started with <code>--replSet rs0</code> (see
+          <code>apps/api/README.md</code>). Operations that use <code>runInTransaction()</code>:
+        </p>
+        <ul>
+          <li>Refresh token rotation (auth)</li>
+          <li>Creating / ending an assignment</li>
+          <li>Firmware rollout creation, scheduled rollout activation, rollout cancellation and automatic halt</li>
+          <li>Admin device deletion, admin user deletion</li>
+        </ul>
+        <div class="why">
+          <b>Why the replica set requirement?</b> These operations change several documents together (e.g. closing the device's
+          previous assignment when opening a new one). If one is left half-done, a device appears linked to two animals, or rotation ends up with two valid
+          tokens. If the replica set is skipped, these operations fail at runtime.
+        </div>
+
+        <h3 id="veri-migration">Migrations</h3>
+        <ul>
+          <li>Location: <code>apps/api/src/migrations/</code> — <code>registry.ts</code> (order), <code>runner.ts</code>, <code>scripts/</code> (35 scripts, named <code>YYYYMMDDHHmmss-description.ts</code>).</li>
+          <li>All are idempotent; applied ones are tracked in the <code>migrations</code> collection. <code>migration_locks</code> prevents concurrent runs (a lock goes stale after 30 min).</li>
+          <li>Demo seeds (<code>seed-partners-admin</code>, <code>seed-demo-device-secrets</code>) write no data when <code>NODE_ENV=production</code>.</li>
+          <li>An applied migration file is never modified afterwards; fixes are made with a new migration.</li>
+        </ul>
+
+        <h2 id="auth">7. Authentication and authorization</h2>
+        <table>
+          <tr><th>Mechanism</th><th>For whom</th><th>How</th></tr>
+          <tr><td>JWT + refresh token</td><td>Web, admin and mobile users, and partner login</td><td>Access token HS256, default 15 min (<code>JWT_EXPIRES_IN</code>). Refresh token is opaque, default 30 days (<code>JWT_REFRESH_EXPIRES_DAYS</code>). <b>Rotation + reuse detection</b> (<code>RefreshTokenService</code>): every refresh invalidates the old token; if a used token comes back, all of the user's sessions are closed.</td></tr>
+          <tr><td>API key</td><td>Partner server-to-server integration</td><td><code>ApiKeyGuard</code> — <code>/api/v1/devices</code>, <code>/api/v1/alarms</code>. The key's hash is stored; an admin can regenerate it.</td></tr>
+          <tr><td>Device secret</td><td>Devices</td><td>Over HTTP in the body, for OTA downloads in the <code>x-device-code</code> / <code>x-device-secret</code> headers, over MQTT inside the payload. The secret is never carried in the URL.</td></tr>
+          <tr><td>Public</td><td>Login/registration, health, device endpoints</td><td>The <code>@Public()</code> decorator.</td></tr>
+        </table>
+        <h3>Two transport modes</h3>
+        <table>
+          <tr><th></th><th>Cookie mode (web, admin)</th><th>Body mode (mobile, API client)</th></tr>
+          <tr><td>Triggered by</td><td>The <code>x-auth-session: user | partner | admin</code> header</td><td>No header</td></tr>
+          <tr><td>Refresh token</td><td>httpOnly cookie <code>animaiot_rt_&lt;session&gt;</code>, <code>Path=/api/auth</code>, <code>SameSite=Strict</code> (configurable), <code>Secure</code> in production</td><td>In the body; on mobile in <code>expo-secure-store</code></td></tr>
+          <tr><td>Access token</td><td>In memory only; obtained again via the cookie after a page reload</td><td>SecureStore</td></tr>
+          <tr><td>CSRF</td><td>SameSite + custom header (CORS preflight) + <code>Origin</code> check on <code>refresh</code>/<code>logout</code></td><td>—</td></tr>
+        </table>
+        <ul>
+          <li><b>Password:</b> 8–72 characters, bcrypt. On change, all refresh tokens are revoked and access tokens issued before <code>passwordChangedAt</code> are rejected.</li>
+          <li><b>Forgot password:</b> <code>POST /auth/forgot-password</code> returns a generic response that does not reveal whether the account exists; only the SHA-256 hash of the single-use token is stored (default 60 min, TTL). <code>POST /auth/reset-password</code> consumes the token atomically inside a transaction, writes the password and closes all sessions. The link points to the web (individual/partner) or admin panel depending on the account type.</li>
+          <li>Users of a <b>suspended partner</b> are rejected both in JWT validation and during rotation.</li>
+          <li><b>Admin roles</b> narrow visibility in the UI with <code>usePermission</code>; the real check is in the API (<code>@MinAdminRole</code>). Observer is read-only; support only manages support tickets.</li>
+          <li><b>First super admin:</b> created at startup if <code>INITIAL_ADMIN_EMAIL</code> / <code>INITIAL_ADMIN_PASSWORD</code> are set and no super admin exists; afterwards the variables are removed and the password is changed.</li>
+          <li><b>Audit log:</b> admin controllers record who/what/when via <code>AuditLogsService</code> on significant mutations; <code>GET /api/admin/audit-logs</code>.</li>
+        </ul>
+        <div class="why">
+          <b>Why a cookie in the browser and the body on mobile?</b> Keeping a long-lived refresh token in browser storage readable by JavaScript
+          lets it be stolen through XSS; an httpOnly cookie prevents that. On mobile there is no XSS surface, and
+          the operating system's secure storage (Keychain/Keystore) is a better fit. Both modes use the same <code>RefreshTokenService</code>.
+        </div>
+
+        <h2 id="iot">8. IoT data flow</h2>
+        <h3 id="iot-ingest">From telemetry to screen</h3>
+        <pre><code>device ──MQTT telemetry/{deviceCode}─► broker ──$share/&lt;group&gt;/telemetry/+─► MqttConsumerService ─┐
+device ──POST /api/device-gateway/telemetry───────────────────────────────────────────────────────┤
+                                                                                                  ▼
+                                          DeviceAuthService (deviceSecret) → range + time validation
+                                                                                                  ▼
+                                    TelemetryService.save → telemetries (Time Series, idempotent)
+                                          │                         │                          │
+                                          ▼                         ▼                          ▼
+                              AlarmEvaluationService      TelemetryEventsService (SSE)   lastSeenAt / online
+                                          │                         │                          │
+                                          ▼                         ▼                          ▼
+                               alarms + webhook            web/partner live screen    DeviceStatusMonitorService
+                         (alarm.created / alarm.resolved)                              → device.offline webhook</code></pre>
+        <ol>
+          <li><b>Ingest:</b> MQTT (<code>telemetry/{deviceCode}</code>) or HTTP (<code>POST /device-gateway/telemetry</code>). Both paths are authenticated with the device secret; over MQTT the topic and payload <code>deviceCode</code> must match.</li>
+          <li><b>Validation:</b> physical range (e.g. temperature −40…85, heart rate 0…400) and time window (now − 30 days … now + 5 min). Out-of-range values are rejected and do not produce false alarms.</li>
+          <li><b>Storage:</b> the <code>telemetries</code> Time Series collection. The same <code>(deviceId, timestamp)</code> is never written twice — HTTP retries and MQTT QoS 1 redelivery are safe.</li>
+          <li><b>Alarm:</b> <code>AlarmEvaluationService</code> runs asynchronously and sequentially per device (see below).</li>
+          <li><b>Live stream:</b> SSE — individual <code>GET /animals/:id/telemetry/stream</code>, partner <code>GET /partners/devices/:id/telemetry/stream</code>. Mobile connects to the same stream with <code>expo/fetch</code> (while the screen is focused and the app is in the foreground); if the connection fails repeatedly it falls back to 10 s polling.</li>
+          <li><b>Status monitoring:</b> <code>DeviceStatusMonitorService</code> marks a device offline based on <code>lastSeenAt</code>; the threshold is 2× the effective reporting interval, at least <code>DEVICE_OFFLINE_GRACE_SEC</code>. The transition is atomic; a single <code>device.offline</code> event is produced.</li>
+        </ol>
+
+        <h3 id="iot-alarm">Alarm rules</h3>
+        <ul>
+          <li>Types: <code>high_temperature</code>, <code>low_temperature</code>, <code>high_heart_rate</code>, <code>low_heart_rate</code>, <code>low_battery</code>, <code>cover_open</code>. Status: <code>active</code> → <code>resolved</code>.</li>
+          <li>Rule precedence is <b>device → farm → partner → system</b>; the first match wins (30 s in-process cache). System defaults are managed by the admin, partner overrides by the partner.</li>
+          <li>An alarm opens when a threshold is exceeded and resolves automatically once the value returns outside the hysteresis band. A single active alarm per device + type is guaranteed by a partial unique index (with the consecutive-reading requirement set by <code>ALARM_TRIGGER_CONSECUTIVE</code>).</li>
+          <li>If the device is assigned to a partner, the event goes to the partner's webhooks.</li>
+        </ul>
+
+        <h3 id="iot-config">Device configuration</h3>
+        <ul>
+          <li><b>ConfigProfile</b> is only a template (measurement period, etc.). The effective config is the merge of the profile + device overrides (<code>DeviceRuntimeConfigService</code>) and produces a <code>configHash</code>.</li>
+          <li>On first boot the device fetches its effective config with <code>POST /device-gateway/bootstrap</code>. Every telemetry response returns the current <code>configHash</code>; if the hash has changed, the device bootstraps again.</li>
+          <li><b>IoT gateway</b> records (<code>/admin/gateways</code>) are the inventory of the LoRa/MQTT bridge devices in the field.</li>
+        </ul>
+
+        <h3 id="iot-ota">OTA (firmware update)</h3>
+        <ol>
+          <li>The admin uploads the binary (<code>POST /admin/firmware</code>); the file is streamed to disk without being buffered in memory, and an optional <code>expectedSha256</code> is verified.</li>
+          <li>The admin opens a rollout campaign (<code>POST /admin/firmware/:id/rollout</code>, <code>DeployFirmwareUseCase</code>, transactional). Staged via <code>percentage</code> (deterministic cohort), scheduled via <code>scheduledAt</code>; scheduled rollouts are started atomically by <code>RolloutSchedulerService</code> once a minute.</li>
+          <li>The device calls <code>POST /ota/check</code> → <code>GET /ota/firmware/:id/download</code> (authenticated via headers, <code>Range</code> supported) → verifies SHA-256 → <code>POST /ota/ack</code>.</li>
+          <li>If the failure-rate threshold is exceeded, the rollout halts automatically (pending records are cancelled) and an <b>automatic rollback</b> is queued in the same transaction: devices that received/attempted the new version return to the selected rollback version (<code>rollbackFirmwareId</code>; otherwise the device's previous version) as a normal OTA update — the device contract does not change. When cancelling, the admin can also choose "iptal et ve geri al" (cancel and roll back) (<code>{ rollback: true }</code>).</li>
+        </ol>
+
+        <h3 id="iot-sim">Simulator</h3>
+        <p>
+          <code>apps/simulator</code> is the behavioral model of the default OTA-capable firmware: the bootstrap → telemetry →
+          OTA loop. Device code pattern: <code>HYO-A26-0001</code> (<code>{prefix}-{batch}-{seq}</code>). Scenarios:
+          <code>normal</code>, <code>fever</code>, <code>low-battery</code>, <code>cover-open</code>, <code>offline</code>,
+          <code>ota-fail</code>, <code>flappy</code>. The "Cihaz Simülatörü" (Device Simulator) page in the admin panel is included in the build only in development
+          (or with <code>VITE_ENABLE_SIMULATOR=true</code>) and connects to the control
+          server at <code>127.0.0.1:3005</code>. Generated device secrets are kept in <code>apps/simulator/devices.json</code> and are not committed to git.
+        </p>
+
+        <h2 id="frontend">9. Frontend architecture</h2>
+        <p>Web and admin use the same pattern: <b>feature-first folders + container pattern + shared session and app shell</b>.</p>
+        <h3 id="fe-klasor">Folder structure</h3>
+        <pre><code>apps/web/src/                      (apps/admin/src/ is similar)
+├─ routes/          AppRoutes.tsx, paths.ts (ROUTES, PARTNER_ROUTES)
+├─ core/
+│  ├─ api/          session.ts (session via @repo/http), http.ts, partnerHttp.ts, queryClient.ts
+│  ├─ i18n/         locales/&lt;lang&gt;/&lt;namespace&gt;.json, config, dateLocale, setLanguage
+│  └─ layouts/      MainLayout, AuthLayout
+├─ components/      common/ (ProtectedRoute, RequireFarm, NavUser …), sidebar/
+├─ hooks/           useEventStream (shared SSE), usePersistHydrated, useActiveFarmScope
+├─ store/           Zustand stores
+└─ features/
+   └─ animals/
+      ├─ types/        animalTypes.ts           (mirror of the API contract)
+      ├─ services/     animalsService.ts        (HTTP calls only)
+      ├─ hooks/        useAnimals.ts            (TanStack Query, query keys)
+      ├─ schemas/      animalSchema.ts          (Zod form schema)
+      ├─ components/   AnimalFormDialog.tsx …   (presentation)
+      ├─ containers/   AnimalsContainer.tsx …   (orchestration: wires up the hooks)
+      └─ utils/        labels.ts, format.ts</code></pre>
+        <p>
+          Features in web: <code>animals</code>, <code>auth</code>, <code>cities</code>, <code>dashboard</code>,
+          <code>devices</code>, <code>farms</code>, and for the partner area <code>partner-auth</code>,
+          <code>partner-devices</code>, <code>partner-tickets</code>, <code>partner-alarm-rules</code>,
+          <code>partner-settings</code>. In admin: <code>partners</code>, <code>devices</code>, <code>config-profiles</code>,
+          <code>firmware</code>, <code>ota</code> (data layer deliberately taken from <code>firmware</code>), <code>alarm-rules</code>,
+          <code>gateways</code>, <code>integrations</code>, <code>tickets</code>, <code>audit-logs</code>,
+          <code>admin-users</code>, <code>settings</code>, <code>account</code>, <code>simulator</code>, <code>dashboard</code>.
+        </p>
+        <h3 id="fe-akis">Data flow and session</h3>
+        <pre><code>Route → Container → hooks/ (TanStack Query) → services/ → @repo/http client → /api
+                └→ Component / Form (receives props only)</code></pre>
+        <ul>
+          <li><b>Server state</b> lives in TanStack Query (<code>retry: 1</code>, <code>staleTime: 30 s</code>), <b>client state</b> (session profile, active farm) in Zustand.</li>
+          <li><b>Session:</b> <code>createWebSession()</code> sets up the store + http + auth API + <code>logout</code> + cross-tab sync. Web has two separate sessions (<code>userSession</code>, <code>partnerSession</code>); admin has <code>adminSession</code>.</li>
+          <li><b>Silent refresh:</b> on a 401 a single refresh is performed and the request is retried. The outcome has three states: <i>ok</i>, <i>invalid</i> (401/403 → the session is closed), <i>transient</i> (network error / 429 / 5xx → the session is kept). Refreshes are serialized across tabs with Web Locks.</li>
+          <li><b>Live data:</b> <code>useEventStream</code> (fetch-event-source, <code>Authorization</code> header); on a 401 it refreshes the token and reconnects, on a network error it backs off exponentially from 1 s → 30 s.</li>
+          <li><b>Forms:</b> React Hook Form + Zod v4. In dialog/sheet forms <code>form.reset()</code> is called <b>when the dialog opens</b> (<code>useEffect</code> + <code>open</code>), not when it closes.</li>
+          <li><b>Proxy:</b> in development Vite proxies <code>/api</code> to <code>API_PROXY_TARGET</code> (default <code>http://localhost:3000</code>).</li>
+        </ul>
+
+        <h2 id="mobil">10. Mobile app</h2>
+        <ul>
+          <li><b>Stack:</b> Expo SDK 58, React Native 0.88, expo-router (file-based routes in <code>src/app/</code>), React Query + Zustand, RHF + Zod. Dependencies are installed with <code>npm install</code> at the root; RN packages are hoisted to the root (PanelUI and Uniwind resolve <code>react-native</code> from there).</li>
+          <li><b>UI:</b> its own design system (<code>src/ui/</code> + <code>src/global.css</code> tokens, light theme only). <code>panelui-native</code> for form controls, sheets, pickers and charts; the styling pipeline is Uniwind (Tailwind 4).</li>
+          <li><b>Session:</b> body mode; the token pair is in <code>expo-secure-store</code>, the profile in AsyncStorage. The HTTP core comes from the same package as web (<code>@repo/http</code>).</li>
+          <li><b>Overlay rules:</b> <code>QueryClientProvider</code> sits outside <code>PanelUIProvider</code> (sheets are rendered into a portal). Native modal routes (<code>presentation: 'modal'</code>) are wrapped in <code>ModalPortalScope</code>; sheets containing an Input end with a <code>SheetKeyboardSpacer</code>.</li>
+          <li><b>Expo Go:</b> on iOS it only runs the latest SDK; when Expo Go on the phone is updated, the project is upgraded with <code>npx expo install expo@^&lt;sdk&gt; --fix</code>.</li>
+          <li>Details and known gaps: <code>docs/panels/mobile.md</code>.</li>
+        </ul>
+
+        <h2 id="tasarim">11. Design system</h2>
+        <ul>
+          <li>Web and admin: <b>shadcn/ui</b> (New York style, neutral base), Radix primitives, <b>Tailwind CSS v4</b>. Shared components are in <code>@repo/ui</code>.</li>
+          <li>Colors are defined as CSS custom properties in <b>OKLCH</b> (<code>apps/web/src/index.css</code>, <code>apps/admin/src/index.css</code>, same token set). The philosophy is <b>grayscale + minimal accent</b>: primary/secondary/accent/muted are neutral (chroma 0).</li>
+          <li>Status colors come only from tokens: <code>--destructive</code>, <code>--success</code>, <code>--info</code>, <code>--warning</code>. Hardcoded colors such as <code>text-green-500</code> are forbidden.</li>
+          <li>There is a single font family: <b>Geist Variable</b>. Base radius <code>--radius: 0.625rem</code>. Dark mode via the <code>.dark</code> class; in dark mode sidebar-primary uses a blue accent.</li>
+          <li>Icons come only from <b>Lucide React</b>. Class merging via <code>cn()</code> (clsx + tailwind-merge), variants via CVA.</li>
+          <li>No inline <code>style</code>, no hex/rgb; if a new color is needed it is added to the variable system in <code>index.css</code>.</li>
+          <li>Responsive breakpoint 768 px (<code>useIsMobile</code>); the sidebar collapses on mobile.</li>
+        </ul>
+
+        <h2 id="isim">12. Naming and coding conventions</h2>
+        <table>
+          <tr><th>What</th><th>Rule</th><th>Example</th></tr>
+          <tr><td>Language</td><td>Code and variable names in English; comments in Turkish; every user-visible string via i18n</td><td><code>createAnimal</code> · <code>// Küpe no partial unique</code> ("ear tag no. partial unique")</td></tr>
+          <tr><td>API files</td><td>kebab-case + role suffix</td><td><code>admin-devices.controller.ts</code>, <code>device-auth.service.ts</code>, <code>device.schema.ts</code>, <code>firmware.dto.ts</code>, <code>deploy-firmware.use-case.ts</code></td></tr>
+          <tr><td>API module folder</td><td>kebab-case, domain name</td><td><code>iot-gateways</code>, <code>audit-logs</code></td></tr>
+          <tr><td>Admin endpoints</td><td>In the same module, prefixed with <code>admin/</code></td><td><code>@Controller('admin/devices')</code></td></tr>
+          <tr><td>Frontend component file</td><td>PascalCase</td><td><code>AnimalFormDialog.tsx</code>, <code>AnimalsContainer.tsx</code></td></tr>
+          <tr><td>Hook / service / schema</td><td>camelCase</td><td><code>useAnimals.ts</code>, <code>animalsService.ts</code>, <code>animalSchema.ts</code></td></tr>
+          <tr><td>Constant set</td><td><code>as const</code> object + derived type + <code>*_VALUES</code></td><td><code>AlarmType</code>, <code>ALARM_TYPE_VALUES</code></td></tr>
+          <tr><td>Enum value</td><td>lowercase snake_case</td><td><code>high_temperature</code>, <code>in_progress</code></td></tr>
+          <tr><td>Webhook event</td><td><code>entity.past_tense</code></td><td><code>alarm.created</code>, <code>device.offline</code></td></tr>
+          <tr><td>Message key</td><td>Namespaced i18n key via <code>MESSAGES.*</code></td><td><code>auth.error.invalidRefreshToken</code></td></tr>
+          <tr><td>Migration</td><td>Timestamp + description</td><td><code>20261124130000-iot-pipeline-hardening.ts</code></td></tr>
+          <tr><td>Product name</td><td><code>AnimaIOT</code> on screen, <code>animaiot</code> in technical identifiers</td><td><code>animaiot_rt_user</code>, <code>x-animaiot-signature</code></td></tr>
+        </table>
+
+        <h2 id="i18n">13. Internationalization</h2>
+        <table>
+          <tr><th>Where</th><th>Languages</th><th>Location and rule</th></tr>
+          <tr><td>Web</td><td>tr, en, de, az, es, ru</td><td><code>apps/web/src/core/i18n/locales/&lt;lang&gt;/&lt;ns&gt;.json</code>; namespaces: common, auth, farms, animals, devices, dashboard, partner, tickets. Outside hooks use <code>i18n.t('ns:key')</code>; date formatting via <code>getDateLocale()</code>.</td></tr>
+          <tr><td>Admin</td><td>Fixed tr</td><td><code>apps/admin/src/core/i18n/</code>; shared component strings are compiled against the <code>UiTranslations</code> contract.</td></tr>
+          <tr><td>Mobile</td><td>tr, en, de, az, es, ru</td><td><code>apps/mobile/src/i18n/locales/</code>; device language on first launch, en if unsupported.</td></tr>
+          <tr><td>API</td><td>tr, en, de, az, es, ru</td><td><code>apps/api/src/i18n/&lt;lang&gt;/</code> (12 namespaces). Language is resolved in order from the <code>x-lang</code> header, <code>?lang=</code>, <code>Accept-Language</code>; default tr.</td></tr>
+        </table>
+        <ul>
+          <li>New backend message: a key in <code>common/messages.ts</code> + translations in every language JSON. Translation is done by <code>TransformInterceptor</code> and <code>AllExceptionsFilter</code>.</li>
+          <li>New language (backend): creating an <code>i18n/&lt;code&gt;/</code> folder and translating the JSON files is enough; no code change is needed. On the frontend: folder + registration in <code>config.ts</code> + flag (<code>public/flags/</code>).</li>
+          <li>Before every PR: has every new user-facing string been given a key, has it been added to all language files (at least English), is any hardcoded Turkish left?</li>
+        </ul>
+
+        <h2 id="entegrasyon">14. Integrations</h2>
+        <table>
+          <tr><th>Topic</th><th>Approach</th></tr>
+          <tr><td>Partner webhooks</td><td>Events: <code>alarm.created</code>, <code>alarm.resolved</code>, <code>device.online</code>, <code>device.offline</code> (only devices assigned to a partner). Body <code>{ event, timestamp, data }</code>; headers <code>x-animaiot-event</code> and <code>x-animaiot-signature: sha256=&lt;hex&gt;</code> (HMAC-SHA256 over the raw body with the partner's <code>whsec_…</code> secret). Deliveries are written to <code>webhookdeliveries</code>; persistent retry (exponential backoff + jitter, at most 1 hour), <code>lockedUntil</code> lock, concurrency limit. SSRF protection: in production only https and public IPs, DNS resolved on every send, the connection pinned to the validated IP, redirects not followed.</td></tr>
+          <tr><td>Partner REST (v1)</td><td><code>/api/v1/devices</code>, <code>/api/v1/devices/:id</code>, <code>/api/v1/alarms</code> — with an API key.</td></tr>
+          <tr><td>MQTT broker</td><td>An external broker is required (Mosquitto in development, <code>MQTT_URL</code>). Shared subscription <code>$share/&lt;MQTT_SHARED_GROUP&gt;/telemetry/+</code>, persistent session + fixed <code>MQTT_CLIENT_ID</code>, backpressure with <code>MQTT_MAX_IN_FLIGHT</code>. <code>MQTT_TLS=true</code> is recommended in production. Broker configuration is not in the repository.</td></tr>
+          <tr><td>SMTP</td><td>Settings are entered in the admin panel; the password is stored encrypted with AES-256-GCM. <code>MailService</code> (nodemailer) reads the settings from the database on every send; <code>POST /admin/settings/smtp/test</code> sends a real test mail with the saved settings to the session owner's address. "Forgot password" mails are also sent with these settings, in the request's language; if SMTP is not configured the request still succeeds and a warning is logged.</td></tr>
+          <tr><td>Firmware storage</td><td>Local disk (<code>FIRMWARE_STORAGE_PATH</code>, <code>FIRMWARE_MAX_FILE_SIZE_MB</code>).</td></tr>
+        </table>
+
+        <h2 id="kalite">15. Quality: types, lint, tests, CI</h2>
+        <ul>
+          <li><b>CI</b> (<code>.github/workflows/ci.yml</code>, Node 22): parallel jobs on push to <code>main</code> and on every PR — <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run test</code>, <code>npm run build</code> and API e2e (<code>npm run test:e2e</code>).</li>
+          <li><b>Type checking</b> across all workspaces (<code>@repo/types</code> is built first).</li>
+          <li><b>Lint</b> from the root for web, admin, mobile, <code>@repo/ui</code>, <code>@repo/http</code> (web/admin/packages use <code>packages/config/eslint/react.mjs</code>; mobile uses <code>apps/mobile/eslint.config.js</code> with <code>eslint-config-expo</code>). The API has its own ESLint configuration but is not part of the root lint.</li>
+          <li><b>Tests:</b> 13 test files and 178 tests with Jest in the API — role guard, webhook URL validation and SSRF protection, alarm decision logic, refresh token rotation, auth cookie, dashboard, rollout helpers, OTA controller and HTTP Range, telemetry DTO, MQTT consumer, password reset, email service and rollout rollback.</li>
+          <li><b>API e2e</b> (<code>apps/api/test/</code>, <code>npm run test:e2e</code>): health, registration, login, refresh rotation/reuse and cookie mode on an in-memory single-node MongoDB replica set (<code>mongodb-memory-server-core</code>); runs as a separate job in CI. It does not touch the development database or broker.</li>
+          <li><b>Frontend tests</b> with Vitest + Testing Library (jsdom): <code>@repo/http</code> (silent refresh, logout rules, auth store), web (zod schemas, <code>DeviceFormDialog</code>) and admin (firmware schema, <code>GatewayFormSheet</code>). There are no tests on mobile.</li>
+        </ul>
+
+        <h2 id="pratik">16. Best practices</h2>
+        <h3>Do</h3>
+        <ul class="do">
+          <li>Run any operation that changes several documents together inside <code>runInTransaction()</code>.</li>
+          <li>Use <code>@ResponseMessage(MESSAGES...)</code> on new endpoints; add the message key to <code>messages.ts</code> and to every language JSON.</li>
+          <li>Create admin endpoints in the relevant module as <code>controllers/admin-*.controller.ts</code>; protect destructive operations with <code>@MinAdminRole</code> and write an audit log entry.</li>
+          <li>Update the contract type (<code>@repo/types</code>) in the same PR as the backend DTO/schema change.</li>
+          <li>When adding a unique field to a soft-deleted collection, make the index partial with <code>deletedAt: null</code>.</li>
+          <li>Perform data transformations that require a schema change with an idempotent migration.</li>
+          <li>When device-side behavior changes, update the simulator too; the contract must stay the same in both.</li>
+          <li>When you add a new endpoint/module/page, update the relevant <code>docs/</code> file in the same PR.</li>
+          <li>If a new UI component is needed, add it from shadcn/ui first (<code>npx shadcn@latest add &lt;component&gt;</code>).</li>
+        </ul>
+        <h3>Don't</h3>
+        <ul class="dont">
+          <li>Hardcode user-visible text in a component or an API message.</li>
+          <li>Write hardcoded colors (<code>text-green-500</code>, hex, rgb) or inline <code>style</code>.</li>
+          <li>Carry device secrets or tokens in URLs, or log them.</li>
+          <li>Create a separate <code>admin</code> module, a repository layer, or <code>use-cases/</code> for CRUD.</li>
+          <li>Modify an applied migration file.</li>
+          <li>Check permissions only in the UI; every rule is also enforced in the API.</li>
+          <li>Reset a dialog form on close (the fields empty out during the closing animation).</li>
+          <li>Commit the <code>.env</code> file, <code>devices.json</code> or real secrets to the repository.</li>
+          <li>Scale to multiple API instances without first resolving the single-instance assumptions below.</li>
+        </ul>
+
+        <h2 id="komutlar">17. Setup and commands</h2>
+        <p><b>Prerequisites:</b> Node.js 20+ (CI uses 22) and Docker. The <code>docker-compose.yml</code> at the root brings up the development infrastructure: a single-node MongoDB <b>replica set</b> (<code>rs0</code>; the healthcheck runs <code>rs.initiate</code> itself) and Mosquitto (<code>localhost:1883</code>, no authentication — development only). For a setup without Docker see <code>apps/api/README.md</code> → "Replica Set".</p>
+        <pre><code>docker compose up -d              # MongoDB (replica set) + Mosquitto
+npm install                       # all workspaces; postinstall builds @repo/types
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+cp apps/admin/.env.example apps/admin/.env
+cp apps/simulator/.env.example apps/simulator/.env
+npm run migrate                   # migrations + demo data (idempotent, locked)
+
+npm run api                       # API — http://localhost:3000/api
+npm run web                       # Farmer/partner panel — http://localhost:5173
+npm run admin                     # Admin panel — http://localhost:5174
+npm run mobile                    # Expo (Metro); cache issues: cd apps/mobile &amp;&amp; npx expo start --clear
+
+npm run setup:replica-set --workspace=apps/api # rs.initiate (idempotent; setup without Docker)
+docker compose down -v            # stop the infrastructure + delete the database
+
+npm run typecheck                 # types + all workspaces
+npm run lint                      # web, admin, mobile, @repo/ui, @repo/http
+npm run test                      # API Jest + web/admin/@repo/http Vitest
+npm run test:e2e                  # API e2e (in-memory MongoDB)
+npm run build                     # types + API + web + admin
+npm run dev:types                 # @repo/types watch
+
+npm run sim -- provision --prefix HYO --batch A26 --count 10 --hw STM32
+npm run sim -- run --scenario normal --scale 10
+npm run sim:serve                 # control server used by the admin "Cihaz Simülatörü" (Device Simulator) page
+npm run sim -- scenario HYO-A26-0003 fever
+npm run sim -- webhook-listen &lt;whsec_...&gt;</code></pre>
+        <p><b>Demo accounts</b> (<code>migrate</code> creates them only when <code>NODE_ENV</code> is not production): admin panel <code>admin@animaiot.com</code> / <code>admin123</code>, partner <code>partner@demo.com</code> / <code>partner123</code>; individual farmers sign up via <code>/register</code>. If there are no devices, <code>npm run sim -- provision --count 5</code> and <code>npm run sim -- run</code> make a virtual fleet send telemetry.</p>
+        <p><b>Important API environment variables</b> (<code>apps/api/.env.example</code>):</p>
+        <table>
+          <tr><th>Group</th><th>Variables</th></tr>
+          <tr><td>Database</td><td><code>MONGO_URI</code> (<code>?replicaSet=rs0</code>), <code>MONGO_AUTO_INIT_REPLICA_SET</code>, <code>MONGO_REPLICA_SET_NAME</code></td></tr>
+          <tr><td>Auth</td><td><code>JWT_SECRET</code> (≥ 32 characters in production, cannot be the example value), <code>JWT_EXPIRES_IN</code>, <code>JWT_REFRESH_EXPIRES_DAYS</code>, <code>SECRETS_ENCRYPTION_KEY</code> (64 hex), <code>INITIAL_ADMIN_EMAIL</code> / <code>_PASSWORD</code>, <code>AUTH_COOKIE_SAMESITE</code> / <code>_SECURE</code> / <code>_DOMAIN</code></td></tr>
+          <tr><td>Email</td><td><code>WEB_APP_URL</code>, <code>ADMIN_APP_URL</code> (panel addresses for reset links; set the public address in production), <code>PASSWORD_RESET_TOKEN_TTL_MINUTES</code> (default 60). The SMTP server is configured in the admin panel, not in env.</td></tr>
+          <tr><td>Network</td><td><code>PORT</code>, <code>CORS_ORIGINS</code> (required in production), <code>TRUST_PROXY</code></td></tr>
+          <tr><td>MQTT</td><td><code>MQTT_URL</code>, <code>MQTT_USERNAME</code> / <code>_PASSWORD</code>, <code>MQTT_TLS</code>, <code>MQTT_REQUIRE_DEVICE_AUTH</code>, <code>MQTT_SHARED_GROUP</code>, <code>MQTT_CLIENT_ID</code>, <code>MQTT_MAX_IN_FLIGHT</code></td></tr>
+          <tr><td>Device and OTA</td><td><code>DEVICE_OFFLINE_CHECK_INTERVAL_MS</code>, <code>DEVICE_OFFLINE_GRACE_SEC</code>, <code>DEVICE_RATE_LIMIT_PER_MIN</code>, <code>FIRMWARE_STORAGE_PATH</code>, <code>OTA_ROLLOUT_FAILURE_THRESHOLD_PERCENT</code>, <code>ALARM_TRIGGER_CONSECUTIVE</code></td></tr>
+          <tr><td>Webhook</td><td><code>WEBHOOK_TIMEOUT_MS</code>, <code>WEBHOOK_RETRY_DELAY_MS</code>, <code>WEBHOOK_MAX_ATTEMPTS</code>, <code>WEBHOOK_MAX_CONCURRENCY</code>, <code>WEBHOOK_ALLOW_HTTP</code>, <code>WEBHOOK_ALLOW_PRIVATE_TARGETS</code></td></tr>
+        </table>
+
+        <h2 id="deploy">18. Deploy (Docker)</h2>
+        <p>Platform-independent: each application has its own <code>Dockerfile</code> and runs in any container environment. The build context is the repository root (because of npm workspaces the applications cannot be built on their own), e.g. <code>docker build -f apps/api/Dockerfile .</code></p>
+        <table>
+          <tr><th>Service</th><th>Image</th><th>Startup</th><th>Health check</th></tr>
+          <tr><td><code>api</code></td><td><code>node:22-alpine</code>; only the api + types workspaces are installed</td><td><code>start.sh</code>: <code>setup:replica-set</code> → <code>migrate</code> → <code>node apps/api/dist/src/main.js</code></td><td><code>/api/health</code></td></tr>
+          <tr><td><code>web</code>, <code>admin</code></td><td>Vite build → <code>caddy:2-alpine</code></td><td>Caddy serves the static files and proxies <code>/api/*</code> to <code>API_INTERNAL_URL</code> (default <code>http://api:3000</code>; in admin, <code>SIM_INTERNAL_URL</code> for the simulator); <code>flush_interval -1</code> for SSE</td><td><code>/</code></td></tr>
+          <tr><td><code>simulator</code></td><td>Node</td><td><code>node /app/apps/simulator/dist/main.js serve</code></td><td>—</td></tr>
+        </table>
+        <ul>
+          <li>The <code>docker-compose.yml</code> at the root is for local development only (unauthenticated broker, single-node replica set). In production, MongoDB (replica set) and the MQTT broker (authentication + TLS) must be provided as separate services.</li>
+          <li>In production: <code>NODE_ENV=production</code>, a strong <code>JWT_SECRET</code> and <code>SECRETS_ENCRYPTION_KEY</code>, <code>CORS_ORIGINS</code> must include the origins serving the panels, <code>TRUST_PROXY</code> behind a proxy, and a unique, fixed <code>MQTT_CLIENT_ID</code> for each API instance.</li>
+          <li>The product has not gone live yet; the choice of hosting environment is left to whoever sets it up.</li>
+        </ul>
+
+        <h2 id="eksikler">19. Known gaps and roadmap</h2>
+        <h3>Single-instance assumptions (must be resolved before horizontal scaling)</h3>
+        <table>
+          <tr><th>Component</th><th>Problem</th><th>Direction of the fix</th></tr>
+          <tr><td>SSE live stream</td><td>In-process <code>Subject</code>; a client only sees readings that land on the instance it is connected to</td><td>Redis pub/sub</td></tr>
+          <tr><td>Rate limiting</td><td>Counters are in memory; the limit is applied per instance</td><td>Shared throttler store</td></tr>
+          <tr><td>Firmware storage</td><td>Local disk; not shared between instances, lost in an ephemeral container</td><td>Persistent volume or S3-compatible storage</td></tr>
+        </table>
+        <p>Redis is not in use yet (<code>IS_REDIS_ENABLED=false</code>). MQTT consumption, telemetry storage, opening/closing alarms, the offline transition, scheduled rollouts and webhook retries, on the other hand, are safe with multiple instances (atomic conditional updates).</p>
+        <h3>Product and infrastructure gaps</h3>
+        <ul>
+          <li><b>Email (resolved):</b> sending via SMTP, a real SMTP test and the "forgot password" flow (web, partner, admin; link request on mobile) now work. Remaining: there is no email verification and no notification mail; on mobile the new password is set not in the app but via the web link in the email.</li>
+          <li><b>The real device firmware is not in the repository;</b> the system is validated with the simulator today. Since the contract is fixed, real firmware should not require API changes.</li>
+          <li><b>Test coverage is narrow:</b> frontend tests cover only critical flows (session refresh, schemas, two forms); there are no tests on mobile.</li>
+          <li><b>CSP in report-only mode:</b> the web/admin Caddyfiles add <code>Content-Security-Policy-Report-Only</code> and basic security headers (<code>nosniff</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>); the Lottie player's <code>eval</code> violation should be verified in the production console before switching to an enforced <code>Content-Security-Policy</code>, and there is no report collector endpoint — <code>docs/api/auth.md</code>.</li>
+          <li><b>Mobile:</b> the weather card was removed; the offline cache is read-only (changes made offline are not queued); the <code>app.json</code>/EAS release identifiers (iOS <code>bundleIdentifier</code>, EAS <code>projectId</code>) are not real yet.</li>        </ul>
+        <p class="lead">
+          Details: <code>docs/architecture.md</code>, <code>docs/database-schema.md</code>, <code>docs/packages.md</code>,
+          <code>docs/api/</code> (per-module endpoint reference), <code>docs/panels/</code> (web, admin, mobile, simulator),
+          <code>apps/api/README.md</code> and <code>apps/api/src/modules/README.md</code>. Screen-by-screen usage:
+          <a href="user-guide.html">user guide</a>.
+        </p>
+      </main>
+    </div>
+  </body>
+</html>

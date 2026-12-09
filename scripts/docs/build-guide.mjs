@@ -1,18 +1,20 @@
 /* eslint-disable no-console */
-// `node scripts/docs/build-guide.mjs` → docs/kullanim-kilavuzu.html.
+// `node scripts/docs/build-guide.mjs` → docs/kullanim-kilavuzu.html (TR) + docs/user-guide.html (EN).
 // Önce görseller: `node scripts/docs/guide-shots.mjs` (bkz. scripts/docs/README.md).
 //
 //   GUIDE_OUT=<klasör> node scripts/docs/build-guide.mjs [--embed-tanitim] [--embed]
 //
+// Metinler: guide-content.mjs (TR) ve guide-content.en.mjs (EN) — aynı yapı, aynı görsel adları.
+// Bölüm id'leri iki dilde de TR içerikten türetilir; dil değiştirince #bağlantı aynı bölüme gider.
 // Varsayılan: görseller docs/images/screens/<ad>.jpg olarak kopyalanır, HTML göreli yolla bağlar
 // (git'te ayrı dosya, README ve GitHub Pages aynı görselleri kullanır).
 // --embed: görseller HTML'e base64 gömülür — e-postayla gönderilecek tek dosyalık kopya için.
-// --embed-tanitim: docs/tanitim.html içindeki <!-- SHOT:<ad> --> yer tutucularına da aynı görselleri koyar
-// (daha önce konmuş görseller yeniden üretimde güncellenir).
+// --embed-tanitim: docs/tanitim.html ve docs/overview.html içindeki <!-- SHOT:<ad> --> yer tutucularına da aynı
+// görselleri koyar (daha önce konmuş görseller yeniden üretimde güncellenir).
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { ADMIN, FARMER, FLOWS, INTRO, PARTNER, QUICKSTART } from './guide-content.mjs';
+import * as TR_CONTENT from './guide-content.mjs';
 
 const OUT = process.env.GUIDE_OUT ?? './.guide';
 const IMG = `${OUT}/shots`;
@@ -22,6 +24,47 @@ const REPO_URL = 'https://github.com/koraytuncer/animaIOT';
 const docsPath = (name) => fileURLToPath(new URL(`../../docs/${name}`, import.meta.url));
 if (!EMBED) mkdirSync(docsPath(SCREENS_DIR), { recursive: true });
 
+const enPath = fileURLToPath(new URL('./guide-content.en.mjs', import.meta.url));
+const EN_CONTENT = existsSync(enPath) ? await import('./guide-content.en.mjs') : null;
+
+// Dile göre şablon metinleri ve dosya adları
+const LANGS = {
+  tr: {
+    file: 'kullanim-kilavuzu.html',
+    title: 'AnimaIOT — Kullanım kılavuzu',
+    brand: 'Kılavuz',
+    search: 'Menü ara…',
+    intro: 'Giriş',
+    panels: 'Paneller',
+    conventions: 'Ekranlarda ortak kurallar',
+    quickstart: 'Hızlı başlangıç: ilk hayvanı izlemeye almak',
+    part: 'Bölüm',
+    parts: ['Çiftçi paneli', 'Partner paneli', 'Yönetim paneli', 'Sık yapılan işler'],
+    actions: 'Neler yapılır',
+    tip: 'İpucu:',
+    meta: (d) =>
+      `Ekran görüntüleri demo verisiyle ${d} tarihinde alınmıştır; görseldeki kişi, firma ve cihaz adları örnektir. Görsele tıklayınca büyür.`,
+    other: `Diğer dokümanlar: <a href="tanitim.html">Ürün tanıtımı</a> · <a href="teknik-dokumantasyon.html">Teknik dokümantasyon</a> (kurulum, mimari) · <a href="${REPO_URL}">Kaynak kod (GitHub)</a>`,
+  },
+  en: {
+    file: 'user-guide.html',
+    title: 'AnimaIOT — User guide',
+    brand: 'Guide',
+    search: 'Search the menu…',
+    intro: 'Introduction',
+    panels: 'Panels',
+    conventions: 'Conventions used on every screen',
+    quickstart: 'Quick start: monitoring your first animal',
+    part: 'Part',
+    parts: ['Farmer panel', 'Partner panel', 'Admin panel', 'Common tasks'],
+    actions: 'What you can do',
+    tip: 'Tip:',
+    meta: (d) =>
+      `Screenshots were taken on ${d} with demo data and show the Turkish interface; the farmer and partner panels are also available in English (the admin panel is Turkish only). Names of people, companies and devices are examples. Click an image to enlarge it.`,
+    other: `Other documents: <a href="overview.html">Product overview</a> · <a href="technical-docs.html">Technical documentation</a> (setup, architecture) · <a href="${REPO_URL}">Source code (GitHub)</a>`,
+  },
+};
+
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const slug = (s) =>
@@ -30,13 +73,13 @@ const slug = (s) =>
     .replace(/[^a-z0-9çğıöşü]+/g, '-')
     .replace(/^-|-$/g, '');
 
-const missing = [];
+const missing = new Set();
 // Kılavuz altındaki tarih için en yeni görselin çekim zamanı (betiğin çalıştığı gün değil)
 let shotDate = 0;
 const imageSrc = (name) => {
   const file = `${IMG}/${name}.jpg`;
   if (!existsSync(file)) {
-    missing.push(name);
+    missing.add(name);
     return null;
   }
   shotDate = Math.max(shotDate, statSync(file).mtimeMs);
@@ -51,63 +94,71 @@ const image = (name, alt) => {
     : '';
 };
 
-// ── İçindekiler + gövde ──────────────────────────────────────────────────────
-const toc = [];
-const heading = (id, title, level) => {
-  toc.push({ id, title, level });
-  return `<h${level} id="${id}">${esc(title)}</h${level}>`;
-};
+/** Bir dilin kılavuzunu üretir; `ids` TR içeriğidir (id'ler her dilde aynı kalsın diye). */
+function render(lang, c, ids) {
+  const L = LANGS[lang];
+  const toc = [];
+  const heading = (id, title, level) => {
+    toc.push({ id, title, level });
+    return `<h${level} id="${id}">${esc(title)}</h${level}>`;
+  };
 
-function menuItems(groups, prefix) {
-  return groups
-    .map(([group, items]) => {
-      const gid = `${prefix}-${slug(group)}`;
-      return (
-        heading(gid, group, 2) +
-        items
-          .map(([img, title, what, actions, tip]) => {
-            const id = `${gid}-${slug(title)}`;
-            return `<article class="item">${heading(id, title, 3)}<p>${esc(what)}</p>
-              ${actions?.length ? `<p class="label">Neler yapılır</p><ul>${actions.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
-              ${tip ? `<p class="tip"><b>İpucu:</b> ${esc(tip)}</p>` : ''}
+  const menuItems = (groups, idGroups, prefix) =>
+    groups
+      .map(([group, items], gi) => {
+        const gid = `${prefix}-${slug(idGroups[gi][0])}`;
+        return (
+          heading(gid, group, 2) +
+          items
+            .map(([img, title, what, actions, tip], ii) => {
+              const id = `${gid}-${slug(idGroups[gi][1][ii][1])}`;
+              return `<article class="item">${heading(id, title, 3)}<p>${esc(what)}</p>
+              ${actions?.length ? `<p class="label">${esc(L.actions)}</p><ul>${actions.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+              ${tip ? `<p class="tip"><b>${esc(L.tip)}</b> ${esc(tip)}</p>` : ''}
               ${image(img, title)}</article>`;
-          })
-          .join('')
-      );
-    })
-    .join('');
-}
+            })
+            .join('')
+        );
+      })
+      .join('');
 
-const part = (id, n, title) => {
-  toc.push({ id, title: `Bölüm ${n} · ${title}`, level: 1 });
-  return `<div class="part" id="${id}"><span>Bölüm ${n}</span>${esc(title)}</div>`;
-};
+  const part = (id, n) => {
+    const title = L.parts[n - 1];
+    toc.push({ id, title: `${L.part} ${n} · ${title}`, level: 1 });
+    return `<div class="part" id="${id}"><span>${esc(L.part)} ${n}</span>${esc(title)}</div>`;
+  };
 
-let body = `<section class="hero"><h1>${esc(INTRO.title)}</h1><p>${esc(INTRO.lead)}</p></section>`;
-toc.push({ id: 'giris', title: 'Giriş', level: 1 });
-body += `<div id="giris"></div>`;
-body +=
-  heading('paneller', 'Paneller', 2) +
-  `<div class="panels">${INTRO.panels.map(([t, d]) => `<div class="panel"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>`;
-body +=
-  heading('genel-kurallar', 'Ekranlarda ortak kurallar', 2) +
-  `<ul>${INTRO.conventions.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`;
-body +=
-  heading('hizli-baslangic', 'Hızlı başlangıç: ilk hayvanı izlemeye almak', 2) +
-  `<ol class="steps">${QUICKSTART.map(([t, d]) => `<li><b>${esc(t)}</b><br />${esc(d)}</li>`).join('')}</ol>`;
-body += part('ciftci', 1, 'Çiftçi paneli') + menuItems(FARMER, 'ciftci');
-body += part('partner', 2, 'Partner paneli') + menuItems(PARTNER, 'partner');
-body += part('admin', 3, 'Yönetim paneli') + menuItems(ADMIN, 'admin');
-body += part('akislar', 4, 'Sık yapılan işler');
-body += FLOWS.map(
-  ([title, steps]) =>
-    `<article class="item">${heading(`akis-${slug(title)}`, title, 3)}<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></article>`,
-).join('');
+  let body = `<section class="hero"><h1>${esc(c.INTRO.title)}</h1><p>${esc(c.INTRO.lead)}</p></section>`;
+  toc.push({ id: 'giris', title: L.intro, level: 1 });
+  body += `<div id="giris"></div>`;
+  body +=
+    heading('paneller', L.panels, 2) +
+    `<div class="panels">${c.INTRO.panels.map(([t, d]) => `<div class="panel"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>`;
+  body +=
+    heading('genel-kurallar', L.conventions, 2) +
+    `<ul>${c.INTRO.conventions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  body +=
+    heading('hizli-baslangic', L.quickstart, 2) +
+    `<ol class="steps">${c.QUICKSTART.map(([t, d]) => `<li><b>${esc(t)}</b><br />${esc(d)}</li>`).join('')}</ol>`;
+  body += part('ciftci', 1) + menuItems(c.FARMER, ids.FARMER, 'ciftci');
+  body += part('partner', 2) + menuItems(c.PARTNER, ids.PARTNER, 'partner');
+  body += part('admin', 3) + menuItems(c.ADMIN, ids.ADMIN, 'admin');
+  body += part('akislar', 4);
+  body += c.FLOWS.map(
+    ([title, steps], i) =>
+      `<article class="item">${heading(`akis-${slug(ids.FLOWS[i][0])}`, title, 3)}<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></article>`,
+  ).join('');
 
-const nav = toc.map((t) => `<a class="l${t.level}" href="#${t.id}">${esc(t.title)}</a>`).join('');
+  const nav = toc.map((t) => `<a class="l${t.level}" href="#${t.id}">${esc(t.title)}</a>`).join('');
+  // Tek dosyalık (--embed) kopyada dil geçişi yok: assets/ yanında olmayabilir
+  const alternates = EMBED
+    ? ''
+    : `<link rel="alternate" hreflang="tr" href="${LANGS.tr.file}" /><link rel="alternate" hreflang="en" href="${LANGS.en.file}" />
+<script src="assets/lang-switch.js" defer></script>`;
 
-const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AnimaIOT — Kullanım kılavuzu</title>
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${esc(L.title)}</title>
+${alternates}
 <style>
 :root {
   --brand: oklch(0.488 0.243 264.376); --brand-ink: oklch(0.38 0.2 264); --brand-soft: oklch(0.97 0.02 264);
@@ -136,15 +187,15 @@ ul, ol { margin: 4px 0 8px; padding-left: 22px; } .steps li { margin: 8px 0; }
 .tip { background: var(--brand-soft); border-left: 3px solid var(--brand); padding: 8px 12px; border-radius: 6px; font-size: 14px; }
 figure { margin: 14px 0 0; } figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; display: block; }
 figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.lightbox { position: fixed; inset: 0; background: oklch(0.2 0.02 260 / 0.85); display: none; align-items: center; justify-content: center; z-index: 9; cursor: zoom-out; }
+.lightbox { position: fixed; inset: 0; background: oklch(0.2 0.02 260 / 0.85); display: none; align-items: center; justify-content: center; z-index: 30; cursor: zoom-out; }
 .lightbox.open { display: flex; } .lightbox img { max-width: 96vw; max-height: 94vh; border-radius: 8px; }
 .meta { color: var(--muted); font-size: 12.5px; margin-top: 40px; } .meta + .meta { margin-top: 4px; } .meta a { color: var(--brand-ink); }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } .panels { grid-template-columns: 1fr; } main { padding: 18px; } }
 @media print { nav, .lightbox { display: none !important; } .layout { grid-template-columns: 1fr; } .item { break-inside: avoid; } }
 </style></head><body><div class="layout">
-<nav><div class="brand"><b>AnimaIOT</b> · Kılavuz</div><input id="filter" type="search" placeholder="Menü ara…" />${nav}</nav>
-<main>${body}<p class="meta">Ekran görüntüleri demo verisiyle ${new Date(shotDate || Date.now()).toISOString().slice(0, 10)} tarihinde alınmıştır; görseldeki kişi, firma ve cihaz adları örnektir. Görsele tıklayınca büyür.</p>
-<p class="meta">Diğer dokümanlar: <a href="tanitim.html">Ürün tanıtımı</a> · <a href="teknik-dokumantasyon.html">Teknik dokümantasyon</a> (kurulum, mimari) · <a href="${REPO_URL}">Kaynak kod (GitHub)</a></p></main></div>
+<nav><div class="brand"><b>AnimaIOT</b> · ${esc(L.brand)}</div><input id="filter" type="search" placeholder="${esc(L.search)}" />${nav}</nav>
+<main>${body}<p class="meta">${esc(L.meta(new Date(shotDate || Date.now()).toISOString().slice(0, 10)))}</p>
+<p class="meta">${L.other}</p></main></div>
 <div class="lightbox" id="lightbox"><img alt="" /></div>
 <script>
 const lb = document.getElementById('lightbox')
@@ -152,41 +203,84 @@ document.querySelectorAll('figure img').forEach((img) => img.addEventListener('c
 lb.addEventListener('click', () => lb.classList.remove('open'))
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open') })
 document.getElementById('filter').addEventListener('input', (e) => {
-  const q = e.target.value.toLocaleLowerCase('tr')
-  document.querySelectorAll('nav a').forEach((a) => { a.style.display = !q || a.textContent.toLocaleLowerCase('tr').includes(q) ? '' : 'none' })
+  const q = e.target.value.toLocaleLowerCase('${lang}')
+  document.querySelectorAll('nav a').forEach((a) => { a.style.display = !q || a.textContent.toLocaleLowerCase('${lang}').includes(q) ? '' : 'none' })
 })
 const links = [...document.querySelectorAll('nav a')]
 const observer = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle('active', a.hash === '#' + en.target.id)) }), { rootMargin: '0px 0px -75% 0px' })
 document.querySelectorAll('h2[id], h3[id], .part[id]').forEach((h) => observer.observe(h))
 </script></body></html>`;
+}
 
-writeFileSync(docsPath('kullanim-kilavuzu.html'), html);
-console.log(
-  `docs/kullanim-kilavuzu.html yazıldı (${Math.round(html.length / 1024)} KB, ${EMBED ? 'görseller gömülü' : `görseller docs/${SCREENS_DIR}/`})`,
-  missing.length ? `— eksik görsel: ${missing.join(', ')}` : '',
-);
+/** EN içeriğin TR ile aynı yapıda olduğunu doğrular (id eşlemesi buna dayanır). */
+function assertSameShape(en, tr) {
+  for (const key of ['FARMER', 'PARTNER', 'ADMIN']) {
+    if (en[key].length !== tr[key].length) throw new Error(`${key}: grup sayısı farklı`);
+    en[key].forEach(([, items], gi) => {
+      const trItems = tr[key][gi][1];
+      if (items.length !== trItems.length) throw new Error(`${key}[${gi}]: madde sayısı farklı`);
+      items.forEach(([img], ii) => {
+        if (img !== trItems[ii][0]) throw new Error(`${key}[${gi}][${ii}]: görsel adı farklı (${img})`);
+      });
+    });
+  }
+  if (en.FLOWS.length !== tr.FLOWS.length) throw new Error('FLOWS: akış sayısı farklı');
+}
 
-// ── Tanıtım belgesine görsel gömme ───────────────────────────────────────────
-const TANITIM_ALT = {
-  'web-dashboard': 'Çiftçi paneli ana sayfa ekranı',
-  'web-animal-detail': 'Hayvan detayı: canlı ölçüm kartları ve sağlık grafiği',
-  'admin-devices': 'Yönetim paneli cihaz listesi',
-  'mobile-home': 'Mobil uygulama ana ekranı',
-};
-if (process.argv.includes('--embed-tanitim')) {
-  const file = docsPath('tanitim.html');
-  let doc = readFileSync(file, 'utf8');
-  let count = 0;
-  // Hem ilk kez (yalnız yorum) hem yeniden üretim (yorum + önceki görsel) durumunu karşılar.
-  doc = doc.replace(
-    /<!-- SHOT:([\w-]+) -->(\s*<div class="shot">[\s\S]*?<\/div>)?/g,
-    (whole, name) => {
-      const src = imageSrc(name);
-      if (!src) return whole;
-      count += 1;
-      return `<!-- SHOT:${name} -->\n            <div class="shot"><img src="${src}" alt="${esc(TANITIM_ALT[name] ?? name)}" /></div>`;
-    },
+const outputs = [['tr', TR_CONTENT]];
+if (EN_CONTENT) {
+  assertSameShape(EN_CONTENT, TR_CONTENT);
+  outputs.push(['en', EN_CONTENT]);
+} else {
+  console.warn('guide-content.en.mjs yok — yalnızca TR kılavuz üretildi');
+}
+for (const [lang, content] of outputs) {
+  const html = render(lang, content, TR_CONTENT);
+  writeFileSync(docsPath(LANGS[lang].file), html);
+  console.log(
+    `docs/${LANGS[lang].file} yazıldı (${Math.round(html.length / 1024)} KB, ${EMBED ? 'görseller gömülü' : `görseller docs/${SCREENS_DIR}/`})`,
   );
-  writeFileSync(file, doc);
-  console.log(`docs/tanitim.html: ${count} görsel gömüldü`);
+}
+if (missing.size) console.log(`eksik görsel: ${[...missing].join(', ')}`);
+
+// ── Tanıtım belgelerine görsel gömme ─────────────────────────────────────────
+const TANITIM = [
+  [
+    'tanitim.html',
+    {
+      'web-dashboard': 'Çiftçi paneli ana sayfa ekranı',
+      'web-animal-detail': 'Hayvan detayı: canlı ölçüm kartları ve sağlık grafiği',
+      'admin-devices': 'Yönetim paneli cihaz listesi',
+      'mobile-home': 'Mobil uygulama ana ekranı',
+    },
+  ],
+  [
+    'overview.html',
+    {
+      'web-dashboard': 'Farmer panel dashboard',
+      'web-animal-detail': 'Animal detail: live reading cards and health chart',
+      'admin-devices': 'Admin panel device list',
+      'mobile-home': 'Mobile app home screen',
+    },
+  ],
+];
+if (process.argv.includes('--embed-tanitim')) {
+  for (const [name, alts] of TANITIM) {
+    const file = docsPath(name);
+    if (!existsSync(file)) continue;
+    let doc = readFileSync(file, 'utf8');
+    let count = 0;
+    // Hem ilk kez (yalnız yorum) hem yeniden üretim (yorum + önceki görsel) durumunu karşılar.
+    doc = doc.replace(
+      /<!-- SHOT:([\w-]+) -->(\s*<div class="shot">[\s\S]*?<\/div>)?/g,
+      (whole, shot) => {
+        const src = imageSrc(shot);
+        if (!src) return whole;
+        count += 1;
+        return `<!-- SHOT:${shot} -->\n            <div class="shot"><img src="${src}" alt="${esc(alts[shot] ?? shot)}" /></div>`;
+      },
+    );
+    writeFileSync(file, doc);
+    console.log(`docs/${name}: ${count} görsel`);
+  }
 }

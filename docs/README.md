@@ -21,11 +21,16 @@
 `docs/` klasörü GitHub Pages ile yayınlanır: **https://koraytuncer.github.io/animaIOT/** — giriş sayfası
 [index.html](index.html). Dosyalar tarayıcıda yerelden de açılır.
 
-| Doküman | Kimin için |
-|---------|-----------|
-| [kullanim-kilavuzu.html](kullanim-kilavuzu.html) | Son kullanıcılar — çiftçi, partner ve yönetim paneli, ekran görüntüleriyle menü menü |
-| [tanitim.html](tanitim.html) | Ürünü tanımak isteyenler — ne yaptığı, kimler için olduğu, açık kaynak lisansı |
-| [teknik-dokumantasyon.html](teknik-dokumantasyon.html) | Katkı verecek ya da kendi sunucusunda çalıştıracak geliştiriciler — mimari, kurulum, bilinen eksikler |
+Her doküman Türkçe ve İngilizce iki dosyadır. Sayfalar birbirini `<link rel="alternate" hreflang>` ile tanır;
+[assets/lang-switch.js](assets/lang-switch.js) sağ üstte TR/EN geçişini kurar. Giriş sayfası tek dosyada iki dillidir
+(`?lang=tr|en`, son seçim hatırlanır). Bölüm `id` değerleri iki dilde aynıdır; bir dilde içerik değişince diğer dil
+de aynı PR'da güncellenir.
+
+| Türkçe | English | Kimin için |
+|--------|---------|-----------|
+| [kullanim-kilavuzu.html](kullanim-kilavuzu.html) | [user-guide.html](user-guide.html) | Son kullanıcılar — çiftçi, partner ve yönetim paneli, ekran görüntüleriyle menü menü (`scripts/docs/build-guide.mjs` üretir) |
+| [tanitim.html](tanitim.html) | [overview.html](overview.html) | Ürünü tanımak isteyenler — ne yaptığı, kimler için olduğu, açık kaynak lisansı |
+| [teknik-dokumantasyon.html](teknik-dokumantasyon.html) | [technical-docs.html](technical-docs.html) | Katkı verecek ya da kendi sunucusunda çalıştıracak geliştiriciler — mimari, kurulum, bilinen eksikler |
 
 Ekran görüntüleri `images/screens/<ad>.jpg` altındadır; kılavuz, tanıtım, Pages giriş sayfası ve kök README aynı
 dosyaları kullanır. `scripts/docs/` betikleriyle yeniden üretilir ([scripts/docs/README.md](../scripts/docs/README.md));

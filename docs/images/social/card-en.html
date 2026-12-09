@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>AnimaIOT — social card (EN)</title>
+    <!-- Paylaşım görseli kaynağı. PNG: Playwright ile 800×780, deviceScaleFactor 2 ekran görüntüsü. -->
+    <style>
+      :root {
+        --brand: oklch(0.52 0.22 275);
+        --brand-soft: oklch(0.96 0.025 275);
+        --ink: oklch(0.24 0.03 260);
+        --ink-2: oklch(0.45 0.02 260);
+        --muted: oklch(0.55 0.02 260);
+        --line: oklch(0.92 0.006 260);
+        --bg: oklch(0.985 0.003 250);
+        --card: oklch(1 0 0);
+        --dark: oklch(0.2 0.03 260);
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body { width: 800px; height: 780px; background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+      .card { padding: 52px 50px 40px; height: 100%; display: flex; flex-direction: column; }
+      .top { display: flex; justify-content: space-between; align-items: center; }
+      .logo { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; }
+      .logo span { color: var(--brand); }
+      .badge { display: inline-flex; align-items: center; gap: 7px; background: var(--brand); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .04em; padding: 8px 15px; border-radius: 999px; }
+      .badge svg { width: 15px; height: 15px; }
+      h1 { font-size: 41px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin-top: 52px; }
+      .lead { font-size: 19px; line-height: 1.5; color: var(--ink-2); margin-top: 10px; max-width: 700px; }
+      .flow { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: center; margin-top: 48px; }
+      .node { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 12px; text-align: center; min-height: 84px; display: flex; flex-direction: column; justify-content: center; }
+      .node small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+      .node b { display: block; font-size: 16px; margin-top: 4px; line-height: 1.3; }
+      .node.api { background: var(--dark); border-color: var(--dark); color: #fff; }
+      .node.api small { color: oklch(0.72 0.12 275); }
+      .arrow { color: var(--muted); display: flex; justify-content: center; }
+      .arrow svg { width: 18px; height: 18px; }
+      .features { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 52px; }
+      .feature { display: flex; align-items: center; gap: 12px; background: var(--brand-soft); border-radius: 10px; padding: 13px 16px; font-size: 16px; font-weight: 500; }
+      .feature svg { width: 19px; height: 19px; color: var(--brand); flex: none; }
+      .foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 18px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); }
+      .foot b { color: var(--ink); font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+      .foot svg { width: 17px; height: 17px; }
+      svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="top">
+        <div class="logo">Anima<span>IOT</span></div>
+        <div class="badge"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg>OPEN SOURCE</div>
+      </div>
+
+      <h1>End-to-end IoT platform<br />for livestock</h1>
+      <p class="lead">Collects sensor data, matches it to each animal and raises early health alerts.</p>
+
+      <div class="flow">
+        <div class="node"><small>Device</small><b>Collar · Ear tag · Sensor</b></div>
+        <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></div>
+        <div class="node api"><small>MQTT / HTTP</small><b>AnimaIOT API</b></div>
+        <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></div>
+        <div class="node"><small>Interfaces</small><b>Web · Mobile · Webhook</b></div>
+      </div>
+
+      <div class="features">
+        <div class="feature"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>Live telemetry &amp; history charts</div>
+        <div class="feature"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>Early health alarms</div>
+        <div class="feature"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>OTA firmware updates</div>
+        <div class="feature"><svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg>Farmer · Partner · Admin panels</div>
+        <div class="feature"><svg viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" /><path d="M12 18h.01" /></svg>iOS / Android app</div>
+        <div class="feature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>6 languages</div>
+      </div>
+
+      <div class="foot">
+        <span>NestJS · MongoDB · React · Expo · MQTT</span>
+        <b><svg viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>github.com/koraytuncer/animaIOT</b>
+      </div>
+    </div>
+  </body>
+</html>
