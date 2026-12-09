@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AnimaIOT — Product overview</title>
+    <link rel="alternate" hreflang="tr" href="tanitim.html" />
+    <link rel="alternate" hreflang="en" href="overview.html" />
+    <script src="assets/lang-switch.js" defer></script>
+    <style>
+      :root {
+        --brand: oklch(0.488 0.243 264.376);
+        --brand-ink: oklch(0.38 0.2 264);
+        --brand-soft: oklch(0.97 0.02 264);
+        --ink: oklch(0.28 0.02 260);
+        --muted: oklch(0.55 0.02 260);
+        --line: oklch(0.92 0.005 260);
+        --bg: oklch(0.985 0.003 250);
+        --card: oklch(1 0 0);
+        --ok: oklch(0.55 0.15 145);
+        --ok-soft: oklch(0.96 0.04 145);
+        --warn: oklch(0.6 0.13 75);
+        --warn-soft: oklch(0.97 0.04 85);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font: 15.5px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+      .page { max-width: 1040px; margin: 0 auto; padding: 0 clamp(18px, 5vw, 56px) 80px; }
+
+      /* Kapak */
+      .cover { background: var(--brand); color: oklch(0.99 0 0); padding: 72px clamp(18px, 5vw, 56px) 64px; }
+      .cover .inner { max-width: 1040px; margin: 0 auto; }
+      .cover .tag { display: inline-block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; background: oklch(1 0 0 / 0.16); padding: 4px 10px; border-radius: 999px; }
+      .cover h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; margin: 18px 0 12px; letter-spacing: -0.02em; }
+      .cover h1 span { opacity: .75; }
+      .cover p.value { font-size: clamp(17px, 2.2vw, 21px); max-width: 720px; margin: 0; opacity: .95; }
+      .cover .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 36px; }
+      .cover .fact { background: oklch(1 0 0 / 0.12); border: 1px solid oklch(1 0 0 / 0.22); border-radius: 12px; padding: 12px 14px; }
+      .cover .fact b { display: block; font-size: 20px; }
+      .cover .fact small { opacity: .85; font-size: 13px; }
+
+      section { padding-top: 8px; }
+      h2 { font-size: 26px; margin: 56px 0 6px; letter-spacing: -0.01em; }
+      h2 + .lead { margin-top: 0; }
+      .eyebrow { display: block; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); margin-top: 56px; }
+      .eyebrow + h2 { margin-top: 4px; }
+      h3 { font-size: 17px; margin: 0 0 6px; }
+      p { margin: 10px 0; }
+      .lead { color: var(--muted); font-size: 17px; max-width: 760px; }
+
+      .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 18px; }
+      .grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+      .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+      .card ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; }
+      .card .icon { width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; margin-bottom: 10px; }
+      .card .icon svg { width: 18px; height: 18px; }
+      .persona { border-top: 4px solid var(--brand); }
+
+      .problem { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 18px; }
+      .problem .card b { color: var(--brand-ink); }
+
+      figure { margin: 22px 0 0; }
+      figure .shot { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      figure .shot img { display: block; width: 100%; }
+      figure .shot:empty { display: none; }
+      /* Görsel henüz gömülmediyse (yalnız SHOT yer tutucusu) figür gizlenir. */
+      figure:not(:has(img)) { display: none; }
+      figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+      .shots { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+      .shots figure.phone .shot { max-width: 300px; }
+
+      .flow { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-top: 18px; }
+      .flow svg { width: 100%; height: auto; display: block; }
+      .steps { counter-reset: s; list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+      .steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 12px 52px; position: relative; }
+      .steps li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: oklch(1 0 0); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+
+      table { width: 100%; border-collapse: collapse; margin: 18px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14.5px; }
+      th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { background: oklch(0.97 0.005 260); font-weight: 600; width: 30%; }
+      tr:last-child td, tr:last-child th { border-bottom: 0; }
+      code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: oklch(0.95 0.008 260); padding: 1px 5px; border-radius: 4px; }
+
+      .status { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 18px; }
+      .status .card.ready { border-left: 4px solid var(--ok); }
+      .status .card.next { border-left: 4px solid var(--warn); }
+      .pill { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-bottom: 8px; }
+      .pill.ok { background: var(--ok-soft); color: var(--ok); }
+      .pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+      .note { background: var(--brand-soft); border-left: 4px solid var(--brand); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 18px 0 0; }
+      .contact { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 18px; text-align: center; }
+      .contact .who { font-size: 18px; font-weight: 600; margin: 6px 0; }
+      .contact .placeholder { color: var(--muted); }
+      footer { color: var(--muted); font-size: 12.5px; margin-top: 40px; text-align: center; }
+
+      @media (max-width: 640px) { .shots { grid-template-columns: 1fr; } th { width: 40%; } }
+      @page { size: A4; margin: 14mm 12mm; }
+      @media print {
+        body { background: oklch(1 0 0); font-size: 11pt; }
+        .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 40px 28px; }
+        .page { padding: 0 4px; max-width: none; }
+        h2 { margin-top: 28px; }
+        .eyebrow { margin-top: 28px; }
+        section { break-inside: auto; }
+        .card, .steps li, figure, table, .flow, .contact { break-inside: avoid; }
+        .eyebrow, h2 { break-after: avoid; }
+        .shots { grid-template-columns: 1fr 1fr; }
+        .pill, .card .icon, .steps li::before, .note, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cover">
+      <div class="inner">
+        <span class="tag">Product overview · Open source (AGPL-3.0)</span>
+        <h1>AnimaIOT<span>.</span></h1>
+        <p class="value">
+          An end-to-end IoT management platform for cattle and small-ruminant farming: it collects data from
+          sensor devices, matches it to the right animal, turns it into alarms, and presents it to farmers,
+          business partners and the platform team, each in their own panel.
+        </p>
+        <div class="facts">
+          <div class="fact"><b>3 clients</b><small>Web, admin panel, mobile app</small></div>
+          <div class="fact"><b>22 API modules</b><small>Each with its own reference document</small></div>
+          <div class="fact"><b>6 languages</b><small>TR, EN, DE, AZ, ES, RU</small></div>
+          <div class="fact"><b>Open source</b><small>AGPL-3.0 licensed, runs on your own server</small></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- Problem -->
+      <section id="problem">
+        <span class="eyebrow">Why</span>
+        <h2>The problem it solves</h2>
+        <p class="lead">
+          Animal health and productivity are monitored in the field, but the hardware that collects the data
+          and the software that makes it useful often live in separate worlds.
+        </p>
+        <div class="problem">
+          <div class="card">
+            <h3>Hardware, but no platform</h3>
+            <p>For a company making collars, ear tags or bolus sensors, selling the device is not enough: farmers need software to see the data, receive alarms and manage their devices. Building that from scratch takes months.</p>
+          </div>
+          <div class="card">
+            <h3>Data, but no meaning</h3>
+            <p>Body temperature, activity, rumination and heart rate data only become an <b>early warning</b> once they are matched to the right animal and interpreted against threshold rules.</p>
+          </div>
+          <div class="card">
+            <h3>A fleet that is hard to manage</h3>
+            <p>Online status, configuration and firmware updates for hundreds of devices in the field cannot be handled by hand; they need a central, secure management layer.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kimler için -->
+      <section id="kimler">
+        <span class="eyebrow">Users</span>
+        <h2>Who it is for</h2>
+        <p class="lead">Three distinct user types on a single API, each with its own interface.</p>
+        <div class="grid">
+          <div class="card persona">
+            <h3>Individual and business farmers</h3>
+            <p>Manage their farms and animals, claim a device with a code and assign it to an animal, follow live telemetry and historical charts, and see alarms.</p>
+            <ul><li>Web panel and mobile app</li><li>Onboarding with tax/company details for business accounts</li></ul>
+          </div>
+          <div class="card persona">
+            <h3>Partner (business integration)</h3>
+            <p>Monitors its own device fleet, customizes alarm thresholds, receives events in its own system via webhooks, and integrates server-to-server with an API key.</p>
+            <ul><li>Separate partner area in the web panel</li><li><code>/v1</code> API key endpoints</li></ul>
+          </div>
+          <div class="card persona">
+            <h3>Platform team (admin)</h3>
+            <p>Manages partners, device inventory, firmware rollouts, system alarm thresholds, support tickets and audit logs from a single panel.</p>
+            <ul><li>Role levels: superadmin, admin, support, observer</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Özellikler -->
+      <section id="ozellikler">
+        <span class="eyebrow">Scope</span>
+        <h2>Key features</h2>
+        <div class="grid">
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></div>
+            <h3>Farm and animal management</h3>
+            <p>Farms with province/district location, animal records (ear tag number, breed, species taxonomy), animal history and a detail page.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+            <h3>Device management</h3>
+            <p>Bulk device provisioning, claiming by code, animal assignment history, partner fleets and online/offline monitoring.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <h3>Telemetry</h3>
+            <p>Body temperature, activity, rumination, heart rate and battery data; ingestion over MQTT or HTTP, 2-year retention in a time-series collection, live streaming to the panels (SSE).</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></div>
+            <h3>Alarm rules</h3>
+            <p>Threshold rules with device → farm → partner → system precedence; automatic resolution with hysteresis, so no repeated false alarms.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2M6 17l3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06M12 6l3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></svg></div>
+            <h3>Partner integration via webhooks</h3>
+            <p>Alarm and device status events are delivered to the partner's system with an HMAC signature; persistent retries, delivery history and SSRF protection.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
+            <h3>OTA firmware updates</h3>
+            <p>Firmware catalog, SHA-256 verification, staged (percentage-based) and scheduled rollout campaigns, automatic halt when the failure rate crosses a threshold.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
+            <h3>Configuration profiles</h3>
+            <p>Settings such as the measurement interval are defined as templates and can be overridden per device; the device detects changes itself via a hash and pulls the new settings.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></div>
+            <h3>IoT gateway inventory</h3>
+            <p>LoRa/MQTT gateway records and their status are tracked from the admin panel.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <h3>Support tickets</h3>
+            <p>A threaded support ticket flow between partners and the platform team.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div>
+            <h3>Audit log</h3>
+            <p>Administrative actions are recorded with who changed what, and when.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+            <h3>Multilingual</h3>
+            <p>Interface and server messages in Turkish, English, German, Azerbaijani, Spanish and Russian; a new language is added with a translation file, without code changes.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="11" rx="2"/><rect x="15" y="9" width="7" height="12" rx="1.5"/><path d="M6 18h6"/></svg></div>
+            <h3>Web + admin + mobile</h3>
+            <p>The farmer and partner web panel, the platform admin panel and the iOS/Android mobile app all use the same API.</p>
+          </div>
+        </div>
+
+        <div class="shots">
+          <figure>
+            <!-- SHOT:web-dashboard -->
+            <div class="shot"><img src="images/screens/web-dashboard.jpg" alt="Farmer panel home screen" /></div>
+            <figcaption>Farmer panel — overview: farm, animal, device and assignment summaries, and the herd's health status distribution.</figcaption>
+          </figure>
+          <figure>
+            <!-- SHOT:web-animal-detail -->
+            <div class="shot"><img src="images/screens/web-animal-detail.jpg" alt="Animal detail: live measurement cards and health chart" /></div>
+            <figcaption>Animal detail — latest measurements, live telemetry and history chart.</figcaption>
+          </figure>
+          <figure>
+            <!-- SHOT:admin-devices -->
+            <div class="shot"><img src="images/screens/admin-devices.jpg" alt="Admin panel device list" /></div>
+            <figcaption>Admin panel — device fleet: bulk provisioning, configuration and firmware assignment.</figcaption>
+          </figure>
+          <figure class="phone">
+            <!-- SHOT:mobile-home -->
+            <figcaption>Mobile app — home screen.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Nasıl çalışır -->
+      <section id="nasil">
+        <span class="eyebrow">Architecture</span>
+        <h2>How it works</h2>
+        <p class="lead">The only point where a device talks to the platform is a fixed device contract; when real firmware arrives, the API does not change.</p>
+        <div class="flow">
+          <svg viewBox="0 0 960 300" role="img" aria-label="Data flow: device, MQTT broker, AnimaIOT API, MongoDB and panels, alarms, webhook">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="oklch(0.55 0.02 260)" />
+              </marker>
+            </defs>
+            <g font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="14">
+              <!-- Cihaz -->
+              <rect x="10" y="110" width="150" height="80" rx="12" fill="oklch(0.97 0.02 264)" stroke="oklch(0.488 0.243 264.376)" />
+              <text x="85" y="145" text-anchor="middle" font-weight="700" fill="oklch(0.28 0.02 260)">IoT device</text>
+              <text x="85" y="166" text-anchor="middle" font-size="12" fill="oklch(0.55 0.02 260)">collar · sensor · simulator</text>
+              <!-- Broker -->
+              <rect x="220" y="60" width="140" height="56" rx="12" fill="oklch(1 0 0)" stroke="oklch(0.92 0.005 260)" />
+              <text x="290" y="93" text-anchor="middle" font-weight="600" fill="oklch(0.28 0.02 260)">MQTT broker</text>
+              <!-- HTTP -->
+              <rect x="220" y="184" width="140" height="56" rx="12" fill="oklch(1 0 0)" stroke="oklch(0.92 0.005 260)" />
+              <text x="290" y="210" text-anchor="middle" font-weight="600" fill="oklch(0.28 0.02 260)">HTTP</text>
+              <text x="290" y="228" text-anchor="middle" font-size="11.5" fill="oklch(0.55 0.02 260)">bootstrap · OTA</text>
+              <!-- API -->
+              <rect x="420" y="90" width="180" height="120" rx="14" fill="oklch(0.488 0.243 264.376)" />
+              <text x="510" y="135" text-anchor="middle" font-weight="700" font-size="16" fill="oklch(1 0 0)">AnimaIOT API</text>
+              <text x="510" y="157" text-anchor="middle" font-size="12" fill="oklch(0.93 0.03 264)">validation · matching</text>
+              <text x="510" y="175" text-anchor="middle" font-size="12" fill="oklch(0.93 0.03 264)">alarm evaluation</text>
+              <!-- DB -->
+              <rect x="440" y="244" width="140" height="44" rx="10" fill="oklch(1 0 0)" stroke="oklch(0.92 0.005 260)" />
+              <text x="510" y="271" text-anchor="middle" font-size="13" fill="oklch(0.28 0.02 260)">MongoDB (time series)</text>
+              <!-- Çıkışlar -->
+              <rect x="680" y="20" width="270" height="60" rx="12" fill="oklch(1 0 0)" stroke="oklch(0.92 0.005 260)" />
+              <text x="815" y="46" text-anchor="middle" font-weight="600" fill="oklch(0.28 0.02 260)">Panels (live, SSE)</text>
+              <text x="815" y="66" text-anchor="middle" font-size="12" fill="oklch(0.55 0.02 260)">web · admin · mobile</text>
+              <rect x="680" y="120" width="270" height="60" rx="12" fill="oklch(0.97 0.04 85)" stroke="oklch(0.6 0.13 75)" />
+              <text x="815" y="146" text-anchor="middle" font-weight="600" fill="oklch(0.28 0.02 260)">Alarms</text>
+              <text x="815" y="166" text-anchor="middle" font-size="12" fill="oklch(0.55 0.02 260)">threshold breach · auto-resolve</text>
+              <rect x="680" y="220" width="270" height="60" rx="12" fill="oklch(1 0 0)" stroke="oklch(0.92 0.005 260)" />
+              <text x="815" y="246" text-anchor="middle" font-weight="600" fill="oklch(0.28 0.02 260)">Partner system</text>
+              <text x="815" y="266" text-anchor="middle" font-size="12" fill="oklch(0.55 0.02 260)">HMAC-signed webhook · /v1 API</text>
+            </g>
+            <g stroke="oklch(0.55 0.02 260)" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+              <path d="M160 135 C190 120, 195 95, 218 90" />
+              <path d="M160 165 C190 180, 195 205, 218 210" />
+              <path d="M360 88 C390 95, 395 120, 418 130" />
+              <path d="M360 212 C390 205, 395 180, 418 172" />
+              <path d="M510 210 L510 242" />
+              <path d="M600 120 C640 100, 650 60, 678 52" />
+              <path d="M600 150 L678 150" />
+              <path d="M600 180 C640 200, 650 240, 678 248" />
+            </g>
+          </svg>
+        </div>
+        <ol class="steps">
+          <li><b>Ingestion.</b> The device sends a measurement over MQTT or HTTP; every message is authenticated with the device ID and secret key, and physically implausible values are rejected.</li>
+          <li><b>Storage and matching.</b> The measurement is written to the time-series collection exactly once (resending is safe); the animal it belongs to is determined from the assignment history.</li>
+          <li><b>Alarms.</b> The measurement is checked against threshold rules; a breach opens an alarm, and the alarm closes by itself once the value returns to normal.</li>
+          <li><b>Distribution.</b> The panels see the data live; if the device belongs to a partner, the event is forwarded to the partner's system via webhook.</li>
+          <li><b>Management.</b> Devices receive their configuration and firmware updates from the platform; a device that goes offline is flagged automatically.</li>
+        </ol>
+      </section>
+
+      <!-- Teknik altyapı -->
+      <section id="teknik">
+        <span class="eyebrow">Technical foundation</span>
+        <h2>Tech stack</h2>
+        <p class="lead">Widely used, well-documented technologies that are easy to hire for; shared types and components in a single repository.</p>
+        <table>
+          <tr><th>Server</th><td>NestJS (TypeScript) REST API with a modular structure; MQTT consumer; global rate limiting</td></tr>
+          <tr><th>Database</th><td>MongoDB replica set; time-series collection for telemetry; critical operations (token refresh, device assignment, firmware rollout, deletion) run in transactions</td></tr>
+          <tr><th>Web and admin panels</th><td>React 19, Vite, TypeScript, TanStack Query, Zustand, React Hook Form + Zod, shadcn/ui design system</td></tr>
+          <tr><th>Mobile</th><td>Expo SDK 58 (React Native 0.88), expo-router, iOS and Android</td></tr>
+          <tr><th>Authentication</th><td>JWT access token + refresh token rotation with reuse detection; httpOnly cookie in the browser; API key for partners; secret key for devices</td></tr>
+          <tr><th>Internationalization</th><td>nestjs-i18n on the server, react-i18next on the clients; every request declares its language in a header</td></tr>
+          <tr><th>Deployment</th><td>A ready Dockerfile for each app, runs in any container environment (not yet deployed to production); database migrations are managed with scripts</td></tr>
+          <tr><th>Codebase</th><td>npm workspaces monorepo: <code>api</code>, <code>web</code>, <code>admin</code>, <code>mobile</code>, <code>simulator</code> + shared <code>types</code>, <code>http</code>, <code>ui</code> packages</td></tr>
+        </table>
+      </section>
+
+      <!-- Geliştiriciler -->
+      <section id="hazir">
+        <span class="eyebrow">For developers</span>
+        <h2>What is ready</h2>
+        <div class="grid two">
+          <div class="card">
+            <h3>Documentation</h3>
+            <ul>
+              <li>Endpoint reference for each of the 22 API modules</li>
+              <li>End-to-end system architecture and database schema</li>
+              <li>Web, admin, mobile and simulator panel docs</li>
+              <li><a href="technical-docs.html">Technical documentation</a> and a <a href="user-guide.html">user guide</a> with screenshots</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Development and testing without hardware</h3>
+            <ul>
+              <li>Device simulator: provisions devices in bulk and runs the telemetry and OTA cycle against the real device contract</li>
+              <li>Scenarios such as fever can be triggered live to exercise the alarm flow</li>
+              <li>The partner webhook can be received locally and its signature verified</li>
+              <li>224 unit tests and 12 end-to-end tests in the API; 45 UI tests across the web panel, admin panel and shared HTTP package</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Açık kaynak -->
+      <section id="acik-kaynak">
+        <span class="eyebrow">Open source</span>
+        <h2>Open source and license</h2>
+        <p class="lead">All of AnimaIOT's source code is available under the GNU Affero General Public License v3 (AGPL-3.0).</p>
+        <div class="grid">
+          <div class="card"><h3>Use it freely</h3><p>You can download the code and run it on your own server, study it, modify it, and use it for commercial purposes too.</p></div>
+          <div class="card"><h3>Share your changes</h3><p>If you distribute a modified version or offer it to others as a network service, you must make that version's source code available to your users under the same license.</p></div>
+          <div class="card"><h3>Everything is in the repository</h3><p>All apps and shared packages, API references, architecture, database schema, technical documentation, user guide, and setup and Docker deployment steps.</p></div>
+          <div class="card"><h3>Open to contributions</h3><p>Bug reports, suggestions and pull requests are welcome on GitHub; security vulnerabilities are reported through a private channel.</p></div>
+        </div>
+      </section>
+
+      <!-- Durum ve yol haritası -->
+      <section id="durum">
+        <span class="eyebrow">Transparency</span>
+        <h2>Current status and roadmap</h2>
+        <p class="lead">We are open about what is ready and where contributions are needed most.</p>
+        <div class="status">
+          <div class="card ready">
+            <span class="pill ok">Ready</span>
+            <h3>Platform core</h3>
+            <p>Telemetry ingestion, the alarm engine, webhooks, OTA, configuration profiles, and the partner and admin flows are working and documented.</p>
+          </div>
+          <div class="card ready">
+            <span class="pill ok">Ready</span>
+            <h3>Web and admin panels</h3>
+            <p>The farmer, partner and platform team interfaces are usable with all of their core functionality.</p>
+          </div>
+          <div class="card next">
+            <span class="pill warn">Next step</span>
+            <h3>Physical device integration</h3>
+            <p>The device contract has been verified end to end with the simulator; real hardware firmware is not part of this repository. For a hardware maker, this means connecting their own device to the existing contract.</p>
+          </div>
+          <div class="card next">
+            <span class="pill warn">Next step</span>
+            <h3>Finishing the mobile app</h3>
+            <p>The mobile app works against the real API; live measurement streaming and showing the last known data while offline are ready. App store release settings (app identifiers) are not finished yet.</p>
+          </div>
+          <div class="card next">
+            <span class="pill warn">Next step</span>
+            <h3>Test coverage</h3>
+            <p>The API has unit and end-to-end tests, and the web and admin panels have tests for critical flows; coverage can be extended to the mobile app and broader UI scenarios.</p>
+          </div>
+        </div>
+        <p class="note">This document contains no customer, revenue or market data; it only describes the product itself and information that can be verified from the codebase.</p>
+      </section>
+
+      <!-- İletişim -->
+      <section id="iletisim">
+        <span class="eyebrow">Get started</span>
+        <h2>Source code and contributing</h2>
+        <div class="contact">
+          <p class="who"><a href="https://github.com/koraytuncer/animaIOT">github.com/koraytuncer/animaIOT</a></p>
+          <p class="placeholder">For setup, read the <a href="https://github.com/koraytuncer/animaIOT#readme">README</a> in the repository and the <a href="technical-docs.html#komutlar">technical documentation</a>; for contributing, read <a href="https://github.com/koraytuncer/animaIOT/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. A screen-by-screen walkthrough of the panels is in the <a href="user-guide.html">user guide</a>. For questions and suggestions, open an issue on GitHub.</p>
+        </div>
+      </section>
+
+      <footer>AnimaIOT · Product overview · AGPL-3.0</footer>
+    </main>
+  </body>
+</html>

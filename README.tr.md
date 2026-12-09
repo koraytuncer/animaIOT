@@ -11,7 +11,7 @@ panellerine canlı yansıtır ve partner sistemlerine webhook ile iletir.
 
 NestJS REST API · iki React web paneli · Expo mobil uygulama · MongoDB · MQTT · cihaz simülatörü.
 
-**Dokümanlar:** [Ürün tanıtımı](https://koraytuncer.github.io/animaIOT/tanitim.html) ·
+**Dokümanlar** ([Türkçe](https://koraytuncer.github.io/animaIOT/?lang=tr) · [English](https://koraytuncer.github.io/animaIOT/?lang=en)): [Ürün tanıtımı](https://koraytuncer.github.io/animaIOT/tanitim.html) ·
 [Kullanım kılavuzu](https://koraytuncer.github.io/animaIOT/kullanim-kilavuzu.html) ·
 [Teknik dokümantasyon](https://koraytuncer.github.io/animaIOT/teknik-dokumantasyon.html)
 

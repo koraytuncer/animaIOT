@@ -1,11 +1,29 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-lang="tr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AnimaIOT — Dokümantasyon</title>
-    <meta name="description" content="AnimaIOT: açık kaynak (AGPL-3.0) hayvancılık IoT platformu — tanıtım, kullanım kılavuzu ve teknik dokümantasyon." />
-    <!-- GitHub Pages giriş sayfası (docs/ klasöründen yayınlanır). Tasarım token'ları tanitim.html ile aynı. -->
+    <meta name="description" content="AnimaIOT: open-source (AGPL-3.0) IoT platform for livestock — product overview, user guide and technical documentation." />
+    <meta property="og:title" content="AnimaIOT — End-to-end IoT platform for livestock" />
+    <meta property="og:description" content="Open source (AGPL-3.0): NestJS API, React panels, Expo mobile app, MQTT telemetry, OTA and a device simulator." />
+    <meta property="og:image" content="https://koraytuncer.github.io/animaIOT/images/social/animaiot-social-en@2x.png" />
+    <meta property="og:url" content="https://koraytuncer.github.io/animaIOT/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- GitHub Pages giriş sayfası (docs/ klasöründen yayınlanır). Tasarım token'ları tanitim.html ile aynı.
+         Dil: ?lang=tr|en > son seçim (localStorage) > tarayıcı dili; metinler data-l="tr|en" ile çiftlenir. -->
+    <script>
+      (function () {
+        var KEY = 'animaiot-lang';
+        var q = new URLSearchParams(location.search).get('lang');
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        var nav = (navigator.language || '').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+        var lang = q === 'tr' || q === 'en' ? q : saved === 'tr' || saved === 'en' ? saved : nav;
+        document.documentElement.lang = lang;
+        document.documentElement.dataset.lang = lang;
+      })();
+    </script>
     <style>
       :root {
         --brand: oklch(0.488 0.243 264.376);
@@ -19,9 +37,16 @@
       }
       * { box-sizing: border-box; }
       body { margin: 0; font: 15.5px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
-      .cover { background: var(--brand); color: oklch(0.99 0 0); padding: 64px clamp(18px, 5vw, 56px) 56px; }
+      /* Dil çifti: yalnızca etkin dilin metni görünür */
+      [data-l] { display: none; }
+      html[data-lang="tr"] [data-l="tr"], html[data-lang="en"] [data-l="en"] { display: revert; }
+      .cover { background: var(--brand); color: oklch(0.99 0 0); padding: 28px clamp(18px, 5vw, 56px) 56px; }
       .inner { max-width: 1040px; margin: 0 auto; }
-      .tag { display: inline-block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; background: oklch(1 0 0 / 0.16); padding: 4px 10px; border-radius: 999px; }
+      .bar { display: flex; justify-content: flex-end; }
+      .langs { display: inline-flex; border: 1px solid oklch(1 0 0 / 0.4); border-radius: 999px; padding: 3px; gap: 2px; }
+      .langs button { font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: oklch(0.99 0 0); background: none; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+      .langs button[aria-pressed="true"] { background: oklch(1 0 0); color: var(--brand-ink); }
+      .tag { display: inline-block; margin-top: 18px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; background: oklch(1 0 0 / 0.16); padding: 4px 10px; border-radius: 999px; }
       h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.05; margin: 18px 0 12px; letter-spacing: -0.02em; }
       h1 span { opacity: .75; }
       .cover p { font-size: clamp(16px, 2vw, 19px); max-width: 720px; margin: 0; opacity: .95; }
@@ -31,6 +56,7 @@
       .btn.ghost { border: 1px solid oklch(1 0 0 / 0.5); color: oklch(0.99 0 0); }
       main { max-width: 1040px; margin: 0 auto; padding: 40px clamp(18px, 5vw, 56px) 72px; }
       h2 { font-size: 20px; margin: 36px 0 12px; }
+      .note { margin: -4px 0 14px; color: var(--muted); font-size: 14px; }
       .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
       .card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: border-color .15s; }
       .card:hover { border-color: var(--brand); }
@@ -40,7 +66,7 @@
       .card p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
       .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 20px; padding: 0; list-style: none; }
       .list a { color: var(--brand-ink); font-weight: 600; text-decoration: none; }
-      .list span { color: var(--muted); font-size: 14px; }
+      .list .sub { color: var(--muted); font-size: 14px; }
       footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; }
       footer a { color: var(--brand-ink); }
     </style>
@@ -48,46 +74,100 @@
   <body>
     <header class="cover">
       <div class="inner">
-        <span class="tag">Açık kaynak · AGPL-3.0</span>
+        <div class="bar">
+          <div class="langs" role="group" aria-label="Dil / Language">
+            <button type="button" data-set-lang="tr">TR</button>
+            <button type="button" data-set-lang="en">EN</button>
+          </div>
+        </div>
+        <span class="tag"><span data-l="tr">Açık kaynak</span><span data-l="en">Open source</span> · AGPL-3.0</span>
         <h1>Anima<span>IOT</span></h1>
-        <p>Büyükbaş ve küçükbaş hayvancılık için IoT izleme platformu: tasma cihazlarından gelen sağlık verisini toplar, alarm üretir, çiftçi, partner ve yönetim panellerine canlı yansıtır.</p>
+        <p data-l="tr">Büyükbaş ve küçükbaş hayvancılık için IoT izleme platformu: tasma cihazlarından gelen sağlık verisini toplar, alarm üretir, çiftçi, partner ve yönetim panellerine canlı yansıtır.</p>
+        <p data-l="en">An IoT monitoring platform for cattle, sheep and goat farming: it collects health data from collar devices, raises alarms and streams it live to the farmer, partner and admin panels.</p>
         <div class="actions">
-          <a class="btn primary" href="https://github.com/koraytuncer/animaIOT">GitHub'da kaynak kod</a>
-          <a class="btn ghost" href="https://github.com/koraytuncer/animaIOT#quick-start">Hızlı başlangıç</a>
+          <a class="btn primary" href="https://github.com/koraytuncer/animaIOT"><span data-l="tr">GitHub'da kaynak kod</span><span data-l="en">Source code on GitHub</span></a>
+          <a class="btn ghost" data-l="tr" href="https://github.com/koraytuncer/animaIOT/blob/main/README.tr.md#hızlı-başlangıç">Hızlı başlangıç</a>
+          <a class="btn ghost" data-l="en" href="https://github.com/koraytuncer/animaIOT#quick-start">Quick start</a>
         </div>
       </div>
     </header>
     <main>
-      <h2>Dokümanlar</h2>
+      <h2><span data-l="tr">Dokümanlar</span><span data-l="en">Documentation</span></h2>
       <div class="cards">
-        <a class="card" href="tanitim.html">
-          <img src="images/screens/web-dashboard.jpg" alt="Çiftçi paneli ana sayfası" loading="lazy" />
-          <div class="body"><b>Ürün tanıtımı</b><p>Ne yaptığı, kimler için olduğu, nasıl çalıştığı ve yol haritası.</p></div>
+        <a class="card" href="tanitim.html" data-href-en="overview.html">
+          <img src="images/screens/web-dashboard.jpg" data-alt-tr="Çiftçi paneli ana sayfası" data-alt-en="Farmer panel dashboard" alt="" loading="lazy" />
+          <div class="body">
+            <b><span data-l="tr">Ürün tanıtımı</span><span data-l="en">Product overview</span></b>
+            <p data-l="tr">Ne yaptığı, kimler için olduğu, nasıl çalıştığı ve yol haritası.</p>
+            <p data-l="en">What it does, who it is for, how it works and the roadmap.</p>
+          </div>
         </a>
-        <a class="card" href="kullanim-kilavuzu.html">
-          <img src="images/screens/web-animal-detail.jpg" alt="Hayvan detayı ve sağlık grafiği" loading="lazy" />
-          <div class="body"><b>Kullanım kılavuzu</b><p>Çiftçi, partner ve yönetim panelleri — ekran görüntüleriyle menü menü.</p></div>
+        <a class="card" href="kullanim-kilavuzu.html" data-href-en="user-guide.html">
+          <img src="images/screens/web-animal-detail.jpg" data-alt-tr="Hayvan detayı ve sağlık grafiği" data-alt-en="Animal detail with health chart" alt="" loading="lazy" />
+          <div class="body">
+            <b><span data-l="tr">Kullanım kılavuzu</span><span data-l="en">User guide</span></b>
+            <p data-l="tr">Çiftçi, partner ve yönetim panelleri — ekran görüntüleriyle menü menü.</p>
+            <p data-l="en">Farmer, partner and admin panels — menu by menu, with screenshots.</p>
+          </div>
         </a>
-        <a class="card" href="teknik-dokumantasyon.html">
-          <img src="images/screens/admin-devices.jpg" alt="Yönetim paneli cihaz listesi" loading="lazy" />
-          <div class="body"><b>Teknik dokümantasyon</b><p>Mimari, veri modeli, IoT akışı, kurulum, deploy ve bilinen eksikler.</p></div>
+        <a class="card" href="teknik-dokumantasyon.html" data-href-en="technical-docs.html">
+          <img src="images/screens/admin-devices.jpg" data-alt-tr="Yönetim paneli cihaz listesi" data-alt-en="Admin panel device list" alt="" loading="lazy" />
+          <div class="body">
+            <b><span data-l="tr">Teknik dokümantasyon</span><span data-l="en">Technical documentation</span></b>
+            <p data-l="tr">Mimari, veri modeli, IoT akışı, kurulum, deploy ve bilinen eksikler.</p>
+            <p data-l="en">Architecture, data model, IoT flow, setup, deployment and known gaps.</p>
+          </div>
         </a>
       </div>
 
-      <h2>Geliştirici referansı</h2>
+      <h2><span data-l="tr">Geliştirici referansı</span><span data-l="en">Developer reference</span></h2>
+      <p class="note" data-l="en">These Markdown references on GitHub are written in Turkish.</p>
       <ul class="list">
-        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/architecture.md">Mimari</a><br /><span>Sahiplik hiyerarşileri, veri akışı, auth</span></li>
-        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/api/README.md">REST API</a><br /><span>Modül modül uç referansı</span></li>
-        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/database-schema.md">Veritabanı şeması</a><br /><span>MongoDB koleksiyonları ve index'ler</span></li>
-        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/packages.md">Paylaşılan paketler</a><br /><span>@repo/types, http, ui, config</span></li>
-        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/panels/simulator.md">Cihaz simülatörü</a><br /><span>Cihazsız uçtan uca test</span></li>
-        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/CONTRIBUTING.md">Katkı rehberi</a><br /><span>Kurallar, komutlar, PR süreci</span></li>
+        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/architecture.md"><span data-l="tr">Mimari</span><span data-l="en">Architecture</span></a><br /><span class="sub" data-l="tr">Sahiplik hiyerarşileri, veri akışı, auth</span><span class="sub" data-l="en">Ownership hierarchies, data flow, auth</span></li>
+        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/api/README.md">REST API</a><br /><span class="sub" data-l="tr">Modül modül uç referansı</span><span class="sub" data-l="en">Endpoint reference, module by module</span></li>
+        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/database-schema.md"><span data-l="tr">Veritabanı şeması</span><span data-l="en">Database schema</span></a><br /><span class="sub" data-l="tr">MongoDB koleksiyonları ve index'ler</span><span class="sub" data-l="en">MongoDB collections and indexes</span></li>
+        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/packages.md"><span data-l="tr">Paylaşılan paketler</span><span data-l="en">Shared packages</span></a><br /><span class="sub">@repo/types, http, ui, config</span></li>
+        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/docs/panels/simulator.md"><span data-l="tr">Cihaz simülatörü</span><span data-l="en">Device simulator</span></a><br /><span class="sub" data-l="tr">Cihazsız uçtan uca test</span><span class="sub" data-l="en">End-to-end testing without hardware</span></li>
+        <li><a href="https://github.com/koraytuncer/animaIOT/blob/main/CONTRIBUTING.md"><span data-l="tr">Katkı rehberi</span><span data-l="en">Contributing</span></a><br /><span class="sub" data-l="tr">Kurallar, komutlar, PR süreci</span><span class="sub" data-l="en">Conventions, commands, PR process</span></li>
       </ul>
 
       <footer>
-        Dokümanlar Türkçedir; İngilizce genel bakış için <a href="https://github.com/koraytuncer/animaIOT#readme">README</a>.
-        · Documentation is in Turkish; see the <a href="https://github.com/koraytuncer/animaIOT#readme">README</a> for an English overview.
+        <span data-l="tr">AnimaIOT · GNU AGPL-3.0 · İngilizce genel bakış ve kurulum için <a href="https://github.com/koraytuncer/animaIOT#readme">README</a>, Türkçesi <a href="https://github.com/koraytuncer/animaIOT/blob/main/README.tr.md">README.tr.md</a>.</span>
+        <span data-l="en">AnimaIOT · GNU AGPL-3.0 · The Markdown developer reference is in Turkish; code identifiers are in English. Issues and pull requests are welcome.</span>
       </footer>
     </main>
+    <script>
+      (function () {
+        var KEY = 'animaiot-lang';
+        var TITLES = { tr: 'AnimaIOT — Dokümantasyon', en: 'AnimaIOT — Documentation' };
+        function apply(lang) {
+          var root = document.documentElement;
+          root.lang = lang;
+          root.dataset.lang = lang;
+          document.title = TITLES[lang];
+          document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.dataset.setLang === lang));
+          });
+          document.querySelectorAll('a[data-href-en]').forEach(function (a) {
+            if (!a.dataset.hrefTr) a.dataset.hrefTr = a.getAttribute('href');
+            a.setAttribute('href', lang === 'en' ? a.dataset.hrefEn : a.dataset.hrefTr);
+          });
+          document.querySelectorAll('img[data-alt-' + lang + ']').forEach(function (img) {
+            img.alt = img.getAttribute('data-alt-' + lang);
+          });
+        }
+        document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var lang = b.dataset.setLang;
+            try { localStorage.setItem(KEY, lang); } catch (e) {}
+            var url = new URL(location.href);
+            url.searchParams.set('lang', lang);
+            history.replaceState(null, '', url);
+            apply(lang);
+          });
+        });
+        apply(document.documentElement.dataset.lang);
+      })();
+    </script>
   </body>
 </html>
