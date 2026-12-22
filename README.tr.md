@@ -81,6 +81,43 @@ npm run sim -- run --scenario normal   # telemetri göndermeye başlar
 
 Cihazları yönetim panelinde görür, bir çiftliğe/hayvana atayıp canlı telemetriyi web panelinde izlersiniz. Senaryolar (`fever`, `low-battery`, `ota-fail`…) alarm ve OTA akışlarını tetikler. Yönetim panelindeki **Cihaz Simülatörü** sayfası için ayrıca `npm run sim:serve` çalıştırın.
 
+#### İlk okuma: kurulumun çalıştığını nasıl anlarsınız
+
+Okumayı en hızlı görebileceğiniz yer partner panelidir, çünkü partnere atanan cihazlar orada doğrudan listelenir:
+
+1. Cihazları demo partner için üretin. Ya `npm run sim:serve` çalıştırıp yönetim panelinde **Cihaz Simülatörü** sayfasında partner olarak **Demo Hayvancılık A.Ş.**'yi seçerek birkaç cihaz üretin ve başlatın; ya da CLI'ı, yönetim panelindeki partner detay adresinden (`/partners/<id>`) aldığınız partner ID'siyle kullanın:
+   ```bash
+   npm run sim -- provision --count 3 --partner <partnerId>
+   npm run sim -- run --scenario normal
+   ```
+2. Simülatör terminalinde her cihaz için önce `Bootstrap başarılı`, ardından `Telemetri yayını başarılı` satırlarını görmelisiniz. İlk paket bootstrap'ten hemen sonra gönderilir; raporlama aralığının dolmasını beklemeniz gerekmez.
+3. http://localhost:5173/partner/login adresinden `partner@demo.com` ile girin ve **Cihazlar** listesinden bir cihaz açın (kodu `HYO-` ile başlar). Telemetri kartları değerlerle dolar, yeni okumalar SSE ile canlı gelir.
+
+Bir okuma şuna benzer. MQTT'de `telemetry/{deviceCode}` topic'ine, HTTP'de `POST /api/device-gateway/telemetry` adresine gider:
+
+```json
+{
+  "deviceCode": "HYO-A26-0001",
+  "deviceSecret": "<apps/simulator/devices.json'daki sır>",
+  "timestamp": "2026-12-22T09:30:00.000Z",
+  "batteryLevel": 99.9,
+  "bodyTemperature": 38.5,
+  "heartRate": 71,
+  "bloodOxygenLevel": 97,
+  "animalActivity": 46,
+  "ruminationActivity": 55,
+  "coverOpen": false,
+  "signalStrength": -72,
+  "deviceIp": "192.168.1.150",
+  "wifiVersion": "1.2.3",
+  "ssid": "Farm_SSID_Secure"
+}
+```
+
+Alarm görmek için bir cihazı ateş senaryosuna alın: `npm run sim -- scenario <deviceCode> fever` (vücut ısısı birkaç okumada 40.6 °C'ye çıkar).
+
+**Okuma gelmiyorsa:** `Bootstrap hatası` simülatörün API'ye ulaşamadığını gösterir; `apps/simulator/.env` içindeki `API_URL`'i kontrol edin. `Telemetri gönderim hatası` MQTT broker'a ulaşılamadığını gösterir; `docker compose up -d`'nin çalıştığını kontrol edin. Cihaz partner panelinde hiç listelenmiyorsa partner seçilmeden üretilmiştir.
+
 ### Mobil
 
 ```bash

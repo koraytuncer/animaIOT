@@ -81,6 +81,43 @@ npm run sim -- run --scenario normal   # starts sending telemetry
 
 The devices show up in the admin panel; assign them to a farm/animal and watch live telemetry in the web panel. Scenarios (`fever`, `low-battery`, `ota-fail`…) trigger the alarm and OTA flows. For the **Device Simulator** page in the admin panel, also run `npm run sim:serve`.
 
+#### Your first reading: how to tell the setup worked
+
+The quickest place to see a reading is the partner panel, because devices assigned to a partner appear there directly:
+
+1. Create the devices for the demo partner. Either run `npm run sim:serve`, open **Cihaz Simülatörü** (Device Simulator) in the admin panel (Turkish-only), create a few devices with **Demo Hayvancılık A.Ş.** as the partner and start them; or use the CLI with the partner ID from the admin panel's partner detail URL (`/partners/<id>`):
+   ```bash
+   npm run sim -- provision --count 3 --partner <partnerId>
+   npm run sim -- run --scenario normal
+   ```
+2. In the simulator terminal you should see `Bootstrap başarılı` (bootstrap succeeded), then `Telemetri yayını başarılı` (telemetry published) for each device. The first packet is sent right after bootstrap, so you don't have to wait for the reporting interval.
+3. Sign in at http://localhost:5173/partner/login as `partner@demo.com` and open a device from **Devices** (its code starts with `HYO-`). The telemetry cards fill with values, and new readings arrive live over SSE.
+
+A reading looks like this. Over MQTT it goes to the `telemetry/{deviceCode}` topic; over HTTP to `POST /api/device-gateway/telemetry`:
+
+```json
+{
+  "deviceCode": "HYO-A26-0001",
+  "deviceSecret": "<secret from apps/simulator/devices.json>",
+  "timestamp": "2026-12-22T09:30:00.000Z",
+  "batteryLevel": 99.9,
+  "bodyTemperature": 38.5,
+  "heartRate": 71,
+  "bloodOxygenLevel": 97,
+  "animalActivity": 46,
+  "ruminationActivity": 55,
+  "coverOpen": false,
+  "signalStrength": -72,
+  "deviceIp": "192.168.1.150",
+  "wifiVersion": "1.2.3",
+  "ssid": "Farm_SSID_Secure"
+}
+```
+
+To see an alarm, switch one device to fever: `npm run sim -- scenario <deviceCode> fever` (body temperature climbs to 40.6 °C over a few readings).
+
+**No reading?** `Bootstrap hatası` (bootstrap error) means the simulator can't reach the API: check `API_URL` in `apps/simulator/.env`. `Telemetri gönderim hatası` (telemetry send error) means the MQTT broker isn't reachable: check that `docker compose up -d` is running. If the device doesn't appear in the partner panel at all, it was created without a partner.
+
 ### Mobile
 
 ```bash
